@@ -23,10 +23,16 @@ export function BalanceCard({
 
   return (
     <LinearGradient
-      colors={[theme.primary, theme.primaryHover]}
+      colors={["#4F92FD", "#0000EE"]}
       start={{ x: 0, y: 0 }}
       end={{ x: 1, y: 1 }}
-      style={[styles.card, Shadow.medium]}
+      style={[styles.card, {
+        shadowColor: "#0000EE",
+        shadowOffset: { width: 0, height: 6 },
+        shadowOpacity: 0.25,
+        shadowRadius: 16,
+        elevation: 10,
+      }]}
     >
       <Text style={styles.label}>Total Balance</Text>
       <Text style={styles.balance}>${balance.toFixed(2)}</Text>
