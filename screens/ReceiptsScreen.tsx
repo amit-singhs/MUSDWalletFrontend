@@ -7,7 +7,7 @@ import { ReceiptCard } from "@/components/ReceiptCard";
 import { ThemedText } from "@/components/ThemedText";
 import { Spacing, BorderRadius, Typography } from "@/constants/theme";
 import { useTheme } from "@/hooks/useTheme";
-import { MOCK_RECEIPTS } from "@/constants/mockData";
+import { useApp } from "@/contexts/AppContext";
 import { ReceiptsStackParamList } from "@/navigation/ReceiptsStackNavigator";
 
 type ReceiptsScreenProps = {
@@ -16,9 +16,10 @@ type ReceiptsScreenProps = {
 
 export default function ReceiptsScreen({ navigation }: ReceiptsScreenProps) {
   const { theme } = useTheme();
+  const { receipts } = useApp();
   const [searchQuery, setSearchQuery] = useState("");
 
-  const filteredReceipts = MOCK_RECEIPTS.filter((receipt) =>
+  const filteredReceipts = receipts.filter((receipt) =>
     receipt.merchantName.toLowerCase().includes(searchQuery.toLowerCase())
   );
 

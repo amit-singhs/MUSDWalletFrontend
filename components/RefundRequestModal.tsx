@@ -46,7 +46,7 @@ export function RefundRequestModal({
   onSubmit,
 }: RefundRequestModalProps) {
   const { theme, isDark } = useTheme();
-  const { viewMode } = useApp();
+  const { viewMode, submitRefundRequest } = useApp();
   const [selectedReason, setSelectedReason] = useState("");
   const [customReason, setCustomReason] = useState("");
   const [refundAmount, setRefundAmount] = useState(receipt.amount.toString());
@@ -77,7 +77,12 @@ export function RefundRequestModal({
           text: "Request Refund",
           style: "default",
           onPress: () => {
-            onSubmit(reason, amount);
+            // Update the shared state
+            submitRefundRequest(receipt.id, reason, amount);
+            // Call the original callback if provided (for backward compatibility)
+            if (onSubmit) {
+              onSubmit(reason, amount);
+            }
             onClose();
             Alert.alert(
               "Request Sent",

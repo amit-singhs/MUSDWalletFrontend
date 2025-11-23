@@ -23,9 +23,14 @@ interface NFTDetailScreenProps {
 
 export default function NFTDetailScreen({ route, navigation }: NFTDetailScreenProps) {
   const { theme } = useTheme();
-  const { viewMode } = useApp();
+  const { viewMode, receipts } = useApp();
   const { type, data } = route.params;
   const [showRefundModal, setShowRefundModal] = useState(false);
+  
+  // Get the latest receipt data from shared state if it's a receipt
+  const currentData = type === 'receipt' 
+    ? receipts.find(r => r.id === (data as Receipt).id) || data
+    : data;
 
   const handleViewOnBlockchain = () => {
     Alert.alert(
@@ -36,7 +41,7 @@ export default function NFTDetailScreen({ route, navigation }: NFTDetailScreenPr
   };
 
   const handleRefundRequest = (reason: string, amount: number) => {
-    // In a real app, this would send the request to the backend
+    // The RefundRequestModal now handles the state update directly
     console.log('Refund requested:', { reason, amount });
   };
 
@@ -367,14 +372,14 @@ export default function NFTDetailScreen({ route, navigation }: NFTDetailScreenPr
     let tokenStandard = 'CashTokens';
 
     if (type === 'receipt') {
-      const receipt = data as Receipt;
+      const receipt = currentData as Receipt;
       tokenId = `#${Date.now().toString().slice(-8)}`;
       contractAddress = '0xMUSDD...RECEIPT';
       collectionName = `${receipt.merchantName} Receipts`;
       mintNumber = Math.floor(Math.random() * 1000) + 1;
       totalSupply = 10000;
     } else if (type === 'membership') {
-      const membership = data as MembershipNFT;
+      const membership = currentData as MembershipNFT;
       tokenId = membership.tokenId;
       contractAddress = membership.contractAddress;
       collectionName = membership.collectionName;
@@ -382,7 +387,7 @@ export default function NFTDetailScreen({ route, navigation }: NFTDetailScreenPr
       totalSupply = membership.totalSupply;
       tokenStandard = membership.tokenStandard;
     } else if (type === 'coupon') {
-      const coupon = data as Coupon;
+      const coupon = currentData as Coupon;
       tokenId = coupon.tokenId;
       contractAddress = coupon.contractAddress;
       collectionName = coupon.collectionName;
@@ -450,9 +455,9 @@ export default function NFTDetailScreen({ route, navigation }: NFTDetailScreenPr
   return (
     <ScreenScrollView>
       <View style={styles.content}>
-        {type === 'receipt' && renderReceiptDetails(data as Receipt)}
-        {type === 'membership' && renderMembershipDetails(data as MembershipNFT)}
-        {type === 'coupon' && renderCouponDetails(data as Coupon)}
+        {type === 'receipt' && renderReceiptDetails(currentData as Receipt)}
+        {type === 'membership' && renderMembershipDetails(currentData as MembershipNFT)}
+        {type === 'coupon' && renderCouponDetails(currentData as Coupon)}
 
         {renderMetadata()}
 

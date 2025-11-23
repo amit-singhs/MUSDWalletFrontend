@@ -15,7 +15,6 @@ import { Button } from "@/components/Button";
 import { useTheme } from "@/hooks/useTheme";
 import { useApp } from "@/contexts/AppContext";
 import { Spacing, BorderRadius, Typography } from "@/constants/theme";
-import { MOCK_RECEIPTS } from "@/constants/mockData";
 import { RefundStatus } from "@/constants/mockData";
 
 type MerchantRefundScreenProps = {
@@ -26,10 +25,10 @@ export default function MerchantRefundScreen({
   navigation,
 }: MerchantRefundScreenProps) {
   const { theme } = useTheme();
-  const { viewMode } = useApp();
+  const { viewMode, receipts, approveRefund, rejectRefund } = useApp();
   
   // Filter receipts with refund requests
-  const refundRequests = MOCK_RECEIPTS.filter(
+  const refundRequests = receipts.filter(
     (receipt) => receipt.refundRequest && receipt.refundStatus !== "none"
   );
 
@@ -58,11 +57,17 @@ export default function MerchantRefundScreen({
         text: actionText,
         style: action === "approve" ? "default" : "destructive",
         onPress: () => {
-          // In a real app, this would update the backend
+          // Update the shared state
+          if (action === "approve") {
+            approveRefund(receiptId, note);
+          } else {
+            rejectRefund(receiptId, note);
+          }
+          
           Alert.alert(
             "Success",
             action === "approve"
-              ? `Refund of $${receipt.refundRequest?.amount.toFixed(2)} has been approved and processed.`
+              ? `Refund of $${receipt.refundRequest?.amount.toFixed(2)} has been approved and will be processed.`
               : "Refund request has been rejected.",
             [{ text: "OK" }]
           );
