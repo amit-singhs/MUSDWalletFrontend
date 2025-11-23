@@ -4,6 +4,7 @@ import { Feather } from "@expo/vector-icons";
 import { ScreenKeyboardAwareScrollView } from "@/components/ScreenKeyboardAwareScrollView";
 import { Spacing, BorderRadius, Typography } from "@/constants/theme";
 import { useTheme } from "@/hooks/useTheme";
+import { useApp } from "@/contexts/AppContext";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { HomeStackParamList } from "@/navigation/HomeStackNavigator";
 
@@ -13,10 +14,13 @@ type SendScreenProps = {
 
 export default function SendScreen({ navigation }: SendScreenProps) {
   const { theme } = useTheme();
+  const { viewMode } = useApp();
   const [address, setAddress] = useState("");
   const [amount, setAmount] = useState("");
   const [memo, setMemo] = useState("");
   const [issueNFT, setIssueNFT] = useState(true);
+  const [useBCH, setUseBCH] = useState(false);
+  const [selectedFee, setSelectedFee] = useState<"slow" | "normal" | "fast">("normal");
 
   const handleSend = () => {
     navigation.goBack();
@@ -50,9 +54,26 @@ export default function SendScreen({ navigation }: SendScreenProps) {
           </View>
 
           <View style={styles.inputGroup}>
-            <Text style={[styles.label, { color: theme.textSecondary }]}>
-              Amount
-            </Text>
+            <View style={styles.labelRow}>
+              <Text style={[styles.label, { color: theme.textSecondary }]}>
+                Amount
+              </Text>
+              {viewMode === "advanced" && (
+                <Pressable
+                  onPress={() => setUseBCH(!useBCH)}
+                  style={({ pressed }) => [
+                    styles.currencyToggle,
+                    { backgroundColor: theme.surface, borderColor: theme.primary },
+                    pressed && styles.pressed,
+                  ]}
+                >
+                  <Text style={[styles.currencyToggleText, { color: theme.primary }]}>
+                    {useBCH ? "BCH" : "USD"}
+                  </Text>
+                  <Feather name="refresh-cw" size={14} color={theme.primary} />
+                </Pressable>
+              )}
+            </View>
             <View
               style={[
                 styles.amountContainer,
@@ -60,7 +81,7 @@ export default function SendScreen({ navigation }: SendScreenProps) {
               ]}
             >
               <Text style={[styles.currencySymbol, { color: theme.text }]}>
-                $
+                {useBCH ? "BCH" : "$"}
               </Text>
               <TextInput
                 style={[styles.amountInput, { color: theme.text }]}
@@ -72,9 +93,55 @@ export default function SendScreen({ navigation }: SendScreenProps) {
               />
             </View>
             <Text style={[styles.subtitle, { color: theme.textSecondary }]}>
-              ≈ ${amount || "0.00"} USD
+              {useBCH 
+                ? `≈ $${amount ? (parseFloat(amount) * 507).toFixed(2) : "0.00"} USD`
+                : `≈ ${amount ? (parseFloat(amount) / 507).toFixed(6) : "0.000000"} BCH`}
             </Text>
           </View>
+
+          {viewMode === "advanced" && (
+            <View style={styles.inputGroup}>
+              <Text style={[styles.label, { color: theme.textSecondary }]}>
+                Network Fee
+              </Text>
+              <View style={styles.feeOptions}>
+                {(["slow", "normal", "fast"] as const).map((fee) => (
+                  <Pressable
+                    key={fee}
+                    onPress={() => setSelectedFee(fee)}
+                    style={({ pressed }) => [
+                      styles.feeOption,
+                      selectedFee === fee && styles.feeOptionSelected,
+                      { 
+                        backgroundColor: selectedFee === fee ? theme.primary : theme.surface,
+                        borderColor: theme.border,
+                      },
+                      pressed && styles.pressed,
+                    ]}
+                  >
+                    <Text style={[
+                      styles.feeOptionTitle,
+                      { color: selectedFee === fee ? "#FFFFFF" : theme.text }
+                    ]}>
+                      {fee.charAt(0).toUpperCase() + fee.slice(1)}
+                    </Text>
+                    <Text style={[
+                      styles.feeOptionAmount,
+                      { color: selectedFee === fee ? "#FFFFFF" : theme.textSecondary }
+                    ]}>
+                      {fee === "slow" ? "0.000010" : fee === "normal" ? "0.000021" : "0.000042"} BCH
+                    </Text>
+                    <Text style={[
+                      styles.feeOptionTime,
+                      { color: selectedFee === fee ? "#FFFFFFCC" : theme.textSecondary }
+                    ]}>
+                      {fee === "slow" ? "~60 min" : fee === "normal" ? "~10 min" : "~2 min"}
+                    </Text>
+                  </Pressable>
+                ))}
+              </View>
+            </View>
+          )}
 
           <View style={styles.inputGroup}>
             <Text style={[styles.label, { color: theme.textSecondary }]}>
@@ -215,5 +282,53 @@ const styles = StyleSheet.create({
   },
   pressed: {
     opacity: 0.8,
+  },
+  labelRow: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    marginBottom: Spacing.xs,
+  },
+  currencyToggle: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 4,
+    paddingHorizontal: Spacing.sm,
+    paddingVertical: 4,
+    borderRadius: BorderRadius.xs,
+    borderWidth: 1,
+  },
+  currencyToggleText: {
+    fontSize: Typography.caption.fontSize,
+    fontWeight: "600",
+  },
+  feeOptions: {
+    flexDirection: "row",
+    gap: Spacing.sm,
+  },
+  feeOption: {
+    flex: 1,
+    padding: Spacing.md,
+    borderRadius: BorderRadius.xs,
+    borderWidth: 1,
+    alignItems: "center",
+  },
+  feeOptionSelected: {
+    borderWidth: 2,
+  },
+  feeOptionTitle: {
+    fontSize: Typography.caption.fontSize,
+    fontWeight: "600",
+    marginBottom: 2,
+  },
+  feeOptionAmount: {
+    fontSize: Typography.caption.fontSize,
+    fontWeight: "500",
+    fontFamily: "monospace",
+    marginBottom: 2,
+  },
+  feeOptionTime: {
+    fontSize: 10,
+    fontWeight: "400",
   },
 });

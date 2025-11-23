@@ -8,9 +8,10 @@ import { Transaction } from "@/constants/mockData";
 interface TransactionItemProps {
   transaction: Transaction;
   onPress?: () => void;
+  advancedMode?: boolean;
 }
 
-export function TransactionItem({ transaction, onPress }: TransactionItemProps) {
+export function TransactionItem({ transaction, onPress, advancedMode = false }: TransactionItemProps) {
   const { theme } = useTheme();
 
   const formattedDate = new Intl.DateTimeFormat("en-US", {
@@ -26,6 +27,7 @@ export function TransactionItem({ transaction, onPress }: TransactionItemProps) 
       style={({ pressed }) => [
         styles.container,
         { backgroundColor: theme.surface },
+        advancedMode && styles.advancedContainer,
         pressed && styles.pressed,
       ]}
     >
@@ -52,18 +54,55 @@ export function TransactionItem({ transaction, onPress }: TransactionItemProps) 
         <Text style={[styles.date, { color: theme.textSecondary }]}>
           {formattedDate}
         </Text>
+        
+        {advancedMode && (
+          <>
+            <View style={styles.techDetails}>
+              <Text style={[styles.techText, { color: theme.textSecondary }]}>
+                <Text style={styles.techLabel}>TX: </Text>
+                {transaction.txHash || "0x...pending"}
+              </Text>
+            </View>
+            <View style={styles.techRow}>
+              <View style={styles.confirmationBadge}>
+                <Feather
+                  name="check-circle"
+                  size={12}
+                  color={transaction.confirmations && transaction.confirmations >= 6 ? theme.success : theme.warning}
+                />
+                <Text style={[styles.confirmationText, { 
+                  color: transaction.confirmations && transaction.confirmations >= 6 ? theme.success : theme.warning 
+                }]}>
+                  {transaction.confirmations || 0} confs
+                </Text>
+              </View>
+              <Text style={[styles.feeText, { color: theme.textSecondary }]}>
+                Fee: {transaction.networkFee?.toFixed(6) || "0.000021"} BCH
+              </Text>
+            </View>
+          </>
+        )}
       </View>
 
-      <Text
-        style={[
-          styles.amount,
-          {
-            color: transaction.type === "received" ? theme.success : theme.text,
-          },
-        ]}
-      >
-        {transaction.type === "received" ? "+" : ""}${Math.abs(transaction.amount).toFixed(2)}
-      </Text>
+      <View style={styles.amountColumn}>
+        <Text
+          style={[
+            styles.amount,
+            {
+              color: transaction.type === "received" ? theme.success : theme.text,
+            },
+          ]}
+        >
+          {transaction.type === "received" ? "+" : ""}${Math.abs(transaction.amount).toFixed(2)}
+        </Text>
+        {advancedMode && (
+          <Text style={[styles.bchAmount, { color: theme.textSecondary }]}>
+            {transaction.bchAmount 
+              ? `${transaction.bchAmount > 0 ? "+" : ""}${Math.abs(transaction.bchAmount).toFixed(6)} BCH`
+              : "-- BCH"}
+          </Text>
+        )}
+      </View>
     </Pressable>
   );
 }
@@ -125,5 +164,45 @@ const styles = StyleSheet.create({
   amount: {
     fontSize: Typography.bodyLarge.fontSize,
     fontWeight: "700",
+  },
+  advancedContainer: {
+    paddingVertical: Spacing.xl,
+  },
+  amountColumn: {
+    alignItems: "flex-end",
+  },
+  bchAmount: {
+    fontSize: Typography.caption.fontSize,
+    fontWeight: "500",
+    marginTop: 2,
+  },
+  techDetails: {
+    marginTop: Spacing.xs,
+  },
+  techText: {
+    fontSize: Typography.caption.fontSize,
+    fontFamily: "monospace",
+  },
+  techLabel: {
+    fontWeight: "600",
+  },
+  techRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    marginTop: Spacing.xs,
+    gap: Spacing.md,
+  },
+  confirmationBadge: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 4,
+  },
+  confirmationText: {
+    fontSize: Typography.caption.fontSize,
+    fontWeight: "600",
+  },
+  feeText: {
+    fontSize: Typography.caption.fontSize,
+    fontWeight: "400",
   },
 });

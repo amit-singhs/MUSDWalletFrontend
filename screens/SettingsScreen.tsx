@@ -1,15 +1,22 @@
-import React, { useState } from "react";
+import React from "react";
 import { View, StyleSheet } from "react-native";
 import { ScreenScrollView } from "@/components/ScreenScrollView";
 import { ProfileHeader } from "@/components/ProfileHeader";
 import { SettingsSection, SettingItem } from "@/components/SettingsSection";
 import { Spacing } from "@/constants/theme";
+import { useApp } from "@/contexts/AppContext";
 
 export default function SettingsScreen() {
-  const [viewMode, setViewMode] = useState<"beginner" | "advanced">("beginner");
-  const [savingsMode, setSavingsMode] = useState(false);
-  const [autoNFTReceipts, setAutoNFTReceipts] = useState(true);
-  const [showBCH, setShowBCH] = useState(false);
+  const { 
+    viewMode, 
+    setViewMode, 
+    savingsMode, 
+    setSavingsMode, 
+    autoNFTReceipts, 
+    setAutoNFTReceipts, 
+    showBCH, 
+    setShowBCH 
+  } = useApp();
 
   return (
     <ScreenScrollView>

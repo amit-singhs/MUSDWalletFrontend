@@ -35,11 +35,29 @@ export function BalanceCard({
       }]}
     >
       <Text style={styles.label}>Total Balance</Text>
-      <Text style={styles.balance}>${balance.toFixed(2)}</Text>
-      <Text style={styles.subtitle}>≈ ${balance.toFixed(2)} USD</Text>
-
-      {showBCH && (
-        <Text style={styles.bchBalance}>{bchBalance.toFixed(4)} BCH</Text>
+      
+      {showBCH ? (
+        <>
+          <View style={styles.dualBalanceContainer}>
+            <View style={styles.balanceColumn}>
+              <Text style={styles.balance}>${balance.toFixed(2)}</Text>
+              <Text style={styles.currencyLabel}>USD</Text>
+            </View>
+            <View style={styles.divider} />
+            <View style={styles.balanceColumn}>
+              <Text style={styles.balance}>{bchBalance.toFixed(4)}</Text>
+              <Text style={styles.currencyLabel}>BCH</Text>
+            </View>
+          </View>
+          <Text style={styles.subtitle}>
+            1 BCH ≈ ${(balance / bchBalance).toFixed(2)} USD
+          </Text>
+        </>
+      ) : (
+        <>
+          <Text style={styles.balance}>${balance.toFixed(2)}</Text>
+          <Text style={styles.subtitle}>≈ ${balance.toFixed(2)} USD</Text>
+        </>
       )}
 
       {showAPY && (
@@ -95,5 +113,29 @@ const styles = StyleSheet.create({
     fontSize: Typography.caption.fontSize,
     fontWeight: "600",
     color: "#FFFFFF",
+  },
+  dualBalanceContainer: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-around",
+    marginBottom: Spacing.xs,
+  },
+  balanceColumn: {
+    flex: 1,
+    alignItems: "center",
+  },
+  currencyLabel: {
+    fontSize: Typography.caption.fontSize,
+    fontWeight: "600",
+    color: "#FFFFFF",
+    opacity: 0.9,
+    marginTop: Spacing.xs,
+  },
+  divider: {
+    width: 1,
+    height: 40,
+    backgroundColor: "#FFFFFF",
+    opacity: 0.3,
+    marginHorizontal: Spacing.lg,
   },
 });

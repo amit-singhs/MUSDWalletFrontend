@@ -6,6 +6,10 @@ export interface Transaction {
   type: "sent" | "received";
   hasNFT: boolean;
   merchantColor: string;
+  bchAmount?: number;
+  txHash?: string;
+  confirmations?: number;
+  networkFee?: number;
 }
 
 export interface Receipt {
@@ -48,6 +52,10 @@ export const MOCK_TRANSACTIONS: Transaction[] = [
     type: "sent",
     hasNFT: true,
     merchantColor: "#8B4513",
+    bchAmount: -0.00886,
+    txHash: "0x7f9fade1c0d5...b2aa1c79c564",
+    confirmations: 6,
+    networkFee: 0.000021,
   },
   {
     id: "2",
@@ -57,6 +65,10 @@ export const MOCK_TRANSACTIONS: Transaction[] = [
     type: "sent",
     hasNFT: true,
     merchantColor: "#DC143C",
+    bchAmount: -0.08914,
+    txHash: "0x3e8fd9c2a1b5...d4cc2e91f768",
+    confirmations: 12,
+    networkFee: 0.000023,
   },
   {
     id: "3",
@@ -66,6 +78,10 @@ export const MOCK_TRANSACTIONS: Transaction[] = [
     type: "sent",
     hasNFT: true,
     merchantColor: "#228B22",
+    bchAmount: -0.13391,
+    txHash: "0x9b4e2c8d7a3f...e1fa6c8b5d92",
+    confirmations: 24,
+    networkFee: 0.000025,
   },
   {
     id: "4",
@@ -75,6 +91,10 @@ export const MOCK_TRANSACTIONS: Transaction[] = [
     type: "received",
     hasNFT: false,
     merchantColor: "#4169E1",
+    bchAmount: 0.09863,
+    txHash: "0x5d7c9e2f1a8b...c3df4e6b7a91",
+    confirmations: 48,
+    networkFee: 0.000022,
   },
   {
     id: "5",
@@ -84,6 +104,10 @@ export const MOCK_TRANSACTIONS: Transaction[] = [
     type: "sent",
     hasNFT: true,
     merchantColor: "#FF6347",
+    bchAmount: -0.06343,
+    txHash: "0x2a9f6e3c8d1b...f7ae5c9b2d83",
+    confirmations: 72,
+    networkFee: 0.000021,
   },
   {
     id: "6",
@@ -93,6 +117,10 @@ export const MOCK_TRANSACTIONS: Transaction[] = [
     type: "sent",
     hasNFT: true,
     merchantColor: "#9370DB",
+    bchAmount: -0.17752,
+    txHash: "0x8c3d5f9a2e7b...d1bc6e4a9f72",
+    confirmations: 96,
+    networkFee: 0.000024,
   },
   {
     id: "7",
@@ -102,6 +130,10 @@ export const MOCK_TRANSACTIONS: Transaction[] = [
     type: "sent",
     hasNFT: true,
     merchantColor: "#8B4513",
+    bchAmount: -0.01036,
+    txHash: "0x1f8e7c3a9d2b...e6cf8b4a5d91",
+    confirmations: 120,
+    networkFee: 0.000020,
   },
   {
     id: "8",
@@ -111,6 +143,10 @@ export const MOCK_TRANSACTIONS: Transaction[] = [
     type: "sent",
     hasNFT: true,
     merchantColor: "#228B22",
+    bchAmount: -0.22156,
+    txHash: "0x4b7e2f9c8a3d...b9fa5e6c1d82",
+    confirmations: 144,
+    networkFee: 0.000026,
   },
 ];
 

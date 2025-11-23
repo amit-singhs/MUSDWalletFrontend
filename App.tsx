@@ -8,11 +8,13 @@ import { StatusBar } from "expo-status-bar";
 
 import MainTabNavigator from "@/navigation/MainTabNavigator";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
+import { AppProvider } from "@/contexts/AppContext";
 
 export default function App() {
   return (
   <ErrorBoundary>
     <SafeAreaProvider>
+      <AppProvider>
         <GestureHandlerRootView style={styles.root}>
           <KeyboardProvider>
             <NavigationContainer>
@@ -21,7 +23,8 @@ export default function App() {
             <StatusBar style="auto" />
           </KeyboardProvider>
         </GestureHandlerRootView>
-      </SafeAreaProvider>
+      </AppProvider>
+    </SafeAreaProvider>
   </ErrorBoundary>
   );
 }

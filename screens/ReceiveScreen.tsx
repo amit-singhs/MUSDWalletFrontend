@@ -4,12 +4,19 @@ import { Feather } from "@expo/vector-icons";
 import { ScreenScrollView } from "@/components/ScreenScrollView";
 import { Spacing, BorderRadius, Typography, Shadow } from "@/constants/theme";
 import { useTheme } from "@/hooks/useTheme";
+import { useApp } from "@/contexts/AppContext";
 
 export default function ReceiveScreen() {
   const { theme } = useTheme();
+  const { viewMode } = useApp();
   const [requestAmount, setRequestAmount] = useState("");
+  const [showBCHAmount, setShowBCHAmount] = useState(false);
 
-  const mockAddress = "bitcoincash:qp...h8x9";
+  const mockAddress = viewMode === "advanced"
+    ? "bitcoincash:qp3wjpa3tjlj042z2wv7hahsldgwhwy0rq9sywjpyy"
+    : "bitcoincash:qp...h8x9";
+  
+  const mockLegacyAddress = "1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa";
 
   return (
     <ScreenScrollView>
@@ -60,7 +67,7 @@ export default function ReceiveScreen() {
 
         <View style={styles.addressSection}>
           <Text style={[styles.label, { color: theme.textSecondary }]}>
-            Your Address
+            {viewMode === "advanced" ? "BCH Address (CashAddr Format)" : "Your Address"}
           </Text>
           <Pressable
             style={({ pressed }) => [
@@ -70,16 +77,66 @@ export default function ReceiveScreen() {
             ]}
             onPress={() => {}}
           >
-            <Text style={[styles.address, { color: theme.text }]}>
+            <Text style={[styles.address, { color: theme.text }]} numberOfLines={viewMode === "advanced" ? 2 : 1}>
               {mockAddress}
             </Text>
             <Feather name="copy" size={20} color={theme.primary} />
           </Pressable>
 
+          {viewMode === "advanced" && (
+            <>
+              <Text style={[styles.label, { color: theme.textSecondary, marginTop: Spacing.md }]}>
+                Legacy Address Format
+              </Text>
+              <Pressable
+                style={({ pressed }) => [
+                  styles.addressContainer,
+                  { backgroundColor: theme.surface, borderColor: theme.border },
+                  pressed && styles.pressed,
+                ]}
+                onPress={() => {}}
+              >
+                <Text style={[styles.address, { color: theme.text }]} numberOfLines={1}>
+                  {mockLegacyAddress}
+                </Text>
+                <Feather name="copy" size={20} color={theme.primary} />
+              </Pressable>
+              
+              <View style={styles.techInfoContainer}>
+                <View style={styles.techInfoRow}>
+                  <Text style={[styles.techInfoLabel, { color: theme.textSecondary }]}>
+                    Address Type:
+                  </Text>
+                  <Text style={[styles.techInfoValue, { color: theme.text }]}>
+                    P2PKH (Pay-to-Public-Key-Hash)
+                  </Text>
+                </View>
+                <View style={styles.techInfoRow}>
+                  <Text style={[styles.techInfoLabel, { color: theme.textSecondary }]}>
+                    Network:
+                  </Text>
+                  <Text style={[styles.techInfoValue, { color: theme.text }]}>
+                    Bitcoin Cash Mainnet
+                  </Text>
+                </View>
+                <View style={styles.techInfoRow}>
+                  <Text style={[styles.techInfoLabel, { color: theme.textSecondary }]}>
+                    Derivation Path:
+                  </Text>
+                  <Text style={[styles.techInfoValue, { color: theme.text }]}>
+                    m/44'/145'/0'/0/0
+                  </Text>
+                </View>
+              </View>
+            </>
+          )}
+
           <View style={styles.privacyBadge}>
             <Feather name="shield" size={16} color={theme.success} />
             <Text style={[styles.privacyText, { color: theme.success }]}>
-              Enhanced privacy enabled
+              {viewMode === "advanced" 
+                ? "SRPA Enhanced Privacy Protocol Active" 
+                : "Enhanced privacy enabled"}
             </Text>
           </View>
         </View>
@@ -239,5 +296,27 @@ const styles = StyleSheet.create({
   },
   pressed: {
     opacity: 0.8,
+  },
+  techInfoContainer: {
+    marginTop: Spacing.md,
+    padding: Spacing.md,
+    backgroundColor: "#049FCE10",
+    borderRadius: BorderRadius.xs,
+  },
+  techInfoRow: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    marginBottom: Spacing.xs,
+  },
+  techInfoLabel: {
+    fontSize: Typography.caption.fontSize,
+    fontWeight: "500",
+  },
+  techInfoValue: {
+    fontSize: Typography.caption.fontSize,
+    fontWeight: "400",
+    fontFamily: "monospace",
+    flex: 1,
+    textAlign: "right",
   },
 });
