@@ -210,25 +210,25 @@ export const MOCK_MEMBERSHIP_NFTS: MembershipNFT[] = [
     totalSupply: 10000,
   },
   {
-    id: "m2",
-    merchantId: "walmart",
-    merchantName: "Walmart",
-    levelName: "Premium Shopper",
+    id: "m3",
+    merchantId: "target",
+    merchantName: "Target",
+    levelName: "Circle Member",
     benefits: [
-      "5% cashback on groceries",
-      "Free shipping on orders over $35",
-      "Early access to deals",
-      "Exclusive member prices"
+      "5% off with RedCard",
+      "Free 2-day shipping",
+      "Extended returns",
+      "Birthday gift"
     ],
-    tokenId: "WMT-PREM-2025-1847",
-    contractAddress: "0xE8942...7b2d",
+    tokenId: "TGT-CIRCLE-2025-3421",
+    contractAddress: "0xCC000...5b9e",
     tokenStandard: "ERC-721",
-    airdropDate: new Date(2025, 8, 15, 14, 30),
-    collectionName: "Walmart Premium Members",
-    mintNumber: 1847,
-    totalSupply: 50000,
+    airdropDate: new Date(2025, 10, 5, 11, 15),
+    collectionName: "Target Circle Membership",
+    mintNumber: 3421,
+    totalSupply: 25000,
   },
-  // User does not have Target membership
+  // User does not have Walmart membership NFT yet
 ];
 
 export const MOCK_COUPONS: Coupon[] = [
