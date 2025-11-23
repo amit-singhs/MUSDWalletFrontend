@@ -12,8 +12,9 @@ import { useTheme } from "@/hooks/useTheme";
 import { Spacing, BorderRadius } from "@/constants/theme";
 
 interface CardProps {
-  elevation: number;
+  elevation: 'small' | 'medium' | 'large';
   onPress?: () => void;
+  children?: React.ReactNode;
 }
 
 const springConfig: WithSpringConfig = {
@@ -25,15 +26,15 @@ const springConfig: WithSpringConfig = {
 };
 
 const getBackgroundColorForElevation = (
-  elevation: number,
+  elevation: 'small' | 'medium' | 'large',
   theme: any,
 ): string => {
   switch (elevation) {
-    case 1:
+    case 'small':
       return theme.backgroundDefault;
-    case 2:
+    case 'medium':
       return theme.backgroundSecondary;
-    case 3:
+    case 'large':
       return theme.backgroundTertiary;
     default:
       return theme.backgroundRoot;
@@ -42,7 +43,7 @@ const getBackgroundColorForElevation = (
 
 const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
 
-export function Card({ elevation, onPress }: CardProps) {
+export function Card({ elevation, onPress, children }: CardProps) {
   const { theme } = useTheme();
   const scale = useSharedValue(1);
 
@@ -73,12 +74,16 @@ export function Card({ elevation, onPress }: CardProps) {
         animatedStyle,
       ]}
     >
-      <ThemedText type="h4" style={styles.cardTitle}>
-        Card - Elevation {elevation}
-      </ThemedText>
-      <ThemedText type="small" style={styles.cardDescription}>
-        This card has an elevation of {elevation}
-      </ThemedText>
+      {children || (
+        <>
+          <ThemedText type="h4" style={styles.cardTitle}>
+            Card - Elevation {elevation}
+          </ThemedText>
+          <ThemedText type="small" style={styles.cardDescription}>
+            This card has an elevation of {elevation}
+          </ThemedText>
+        </>
+      )}
     </AnimatedPressable>
   );
 }

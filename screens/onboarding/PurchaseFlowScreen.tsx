@@ -58,26 +58,27 @@ export default function PurchaseFlowScreen() {
 
       <View style={styles.stepsContainer}>
         {steps.map((step, index) => (
-          <Card key={index} elevation="small">
-            <View style={styles.stepCard}>
-              <View style={[styles.stepIcon, { backgroundColor: step.color + '20' }]}>
-                <Feather name={step.icon} size={24} color={step.color} />
+          <View key={index} style={styles.stepWrapper}>
+            <Card elevation="small">
+              <View style={styles.stepCard}>
+                <View style={[styles.stepIcon, { backgroundColor: step.color + '20' }]}>
+                  <Feather name={step.icon} size={24} color={step.color} />
+                </View>
+                
+                <View style={styles.stepContent}>
+                  <ThemedText style={styles.stepTitle}>
+                    {step.title}
+                  </ThemedText>
+                  <ThemedText style={[styles.stepDescription, { color: theme.textSecondary }]}>
+                    {step.description}
+                  </ThemedText>
+                </View>
               </View>
-              
-              <View style={styles.stepContent}>
-                <ThemedText style={styles.stepTitle}>
-                  {step.title}
-                </ThemedText>
-                <ThemedText style={[styles.stepDescription, { color: theme.textSecondary }]}>
-                  {step.description}
-                </ThemedText>
-              </View>
-              
-              {index < steps.length - 1 && (
-                <View style={[styles.connector, { backgroundColor: theme.border }]} />
-              )}
-            </View>
-          </Card>
+            </Card>
+            {index < steps.length - 1 && (
+              <View style={[styles.connector, { backgroundColor: theme.border }]} />
+            )}
+          </View>
         ))}
       </View>
 
@@ -131,9 +132,12 @@ const styles = StyleSheet.create({
   stepsContainer: {
     marginBottom: Spacing['2xl'],
   },
-  stepCard: {
-    padding: Spacing.lg,
+  stepWrapper: {
     position: 'relative',
+    marginBottom: Spacing.md,
+  },
+  stepCard: {
+    flexDirection: 'column',
   },
   stepIcon: {
     width: 48,
@@ -157,11 +161,12 @@ const styles = StyleSheet.create({
   },
   connector: {
     position: 'absolute',
-    bottom: -Spacing.md,
+    bottom: -Spacing.lg,
     left: '50%',
     width: 2,
-    height: Spacing.xl,
+    height: Spacing.md,
     marginLeft: -1,
+    zIndex: -1,
   },
   featureBox: {
     flexDirection: 'row',
