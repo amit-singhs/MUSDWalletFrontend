@@ -150,17 +150,25 @@ export default function SeedPhraseScreen() {
         </Pressable>
 
         <View style={styles.continueContainer}>
-          <View 
-            style={[
-              styles.continueButtonDisabled,
-              hasConfirmed && styles.continueButtonEnabled,
-              { opacity: hasConfirmed ? 1 : 0.5 }
+          <Pressable
+            onPress={() => {
+              // Button is only functional when checkbox is checked
+              // In onboarding flow, this would typically trigger next page
+              // For now, it's visual only as navigation is handled by OnboardingNavigator
+            }}
+            disabled={!hasConfirmed}
+            style={({ pressed }) => [
+              styles.continueButton,
+              { 
+                backgroundColor: '#4F92FD',
+                opacity: hasConfirmed ? (pressed ? 0.8 : 1) : 0.5
+              }
             ]}
           >
             <ThemedText style={styles.continueText}>
-              {hasConfirmed ? 'Continue' : 'Please confirm above'}
+              Continue
             </ThemedText>
-          </View>
+          </Pressable>
         </View>
       </View>
     </View>
@@ -269,14 +277,10 @@ const styles = StyleSheet.create({
     width: '100%',
     alignItems: 'center',
   },
-  continueButtonDisabled: {
+  continueButton: {
     paddingHorizontal: Spacing['3xl'],
     paddingVertical: Spacing.md,
     borderRadius: BorderRadius.full,
-    backgroundColor: '#4F92FD',
-  },
-  continueButtonEnabled: {
-    backgroundColor: '#4F92FD',
   },
   continueText: {
     color: '#FFFFFF',

@@ -1,12 +1,12 @@
 import React from 'react';
-import { View, StyleSheet, Pressable, ScrollView, Alert } from 'react-native';
+import { View, StyleSheet, Pressable, Alert } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import { ThemedText } from '@/components/ThemedText';
 import { ThemedView } from '@/components/ThemedView';
+import { ScreenScrollView } from '@/components/ScreenScrollView';
 import { useTheme } from '@/hooks/useTheme';
 import { useApp } from '@/contexts/AppContext';
 import { Spacing, BorderRadius, Typography } from '@/constants/theme';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Receipt, MembershipNFT, Coupon } from '@/constants/mockData';
 
@@ -23,7 +23,6 @@ interface NFTDetailScreenProps {
 export default function NFTDetailScreen({ route, navigation }: NFTDetailScreenProps) {
   const { theme } = useTheme();
   const { viewMode } = useApp();
-  const insets = useSafeAreaInsets();
   const { type, data } = route.params;
 
   const handleViewOnBlockchain = () => {
@@ -307,14 +306,8 @@ export default function NFTDetailScreen({ route, navigation }: NFTDetailScreenPr
   };
 
   return (
-    <View style={[styles.container, { backgroundColor: theme.background }]}>
-      <ScrollView 
-        contentContainerStyle={[
-          styles.scrollContent,
-          { paddingTop: insets.top + Spacing.xl, paddingBottom: insets.bottom + 100 }
-        ]}
-        showsVerticalScrollIndicator={false}
-      >
+    <ScreenScrollView>
+      <View style={styles.content}>
         {type === 'receipt' && renderReceiptDetails(data as Receipt)}
         {type === 'membership' && renderMembershipDetails(data as MembershipNFT)}
         {type === 'coupon' && renderCouponDetails(data as Coupon)}
@@ -337,16 +330,13 @@ export default function NFTDetailScreen({ route, navigation }: NFTDetailScreenPr
             View on Blockchain
           </ThemedText>
         </Pressable>
-      </ScrollView>
-    </View>
+      </View>
+    </ScreenScrollView>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-  },
-  scrollContent: {
+  content: {
     padding: Spacing.lg,
   },
   receiptCard: {

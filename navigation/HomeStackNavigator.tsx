@@ -3,6 +3,8 @@ import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import HomeScreen from "@/screens/HomeScreen";
 import SendScreen from "@/screens/SendScreen";
 import ReceiveScreen from "@/screens/ReceiveScreen";
+import ScanScreen from "@/screens/ScanScreen";
+import PaymentScreen from "@/screens/PaymentScreen";
 import { HeaderTitle } from "@/components/HeaderTitle";
 import { useTheme } from "@/hooks/useTheme";
 import { getCommonScreenOptions } from "@/navigation/screenOptions";
@@ -11,6 +13,16 @@ export type HomeStackParamList = {
   Home: undefined;
   Send: undefined;
   Receive: undefined;
+  Scan: undefined;
+  Payment: {
+    qrData: {
+      type: string;
+      merchantId: string;
+      merchantName: string;
+      amount: number;
+      supportsNFT: boolean;
+    };
+  };
 };
 
 const Stack = createNativeStackNavigator<HomeStackParamList>();
@@ -44,6 +56,22 @@ export default function HomeStackNavigator() {
         component={ReceiveScreen}
         options={{
           headerTitle: "Receive MUSD",
+          presentation: "modal",
+        }}
+      />
+      <Stack.Screen
+        name="Scan"
+        component={ScanScreen}
+        options={{
+          headerTitle: "Scan to Pay",
+          presentation: "modal",
+        }}
+      />
+      <Stack.Screen
+        name="Payment"
+        component={PaymentScreen}
+        options={{
+          headerTitle: "Payment",
           presentation: "modal",
         }}
       />

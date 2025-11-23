@@ -42,7 +42,7 @@ export default function HomeScreen({ navigation }: HomeScreenProps) {
         <QuickActions
           onReceive={() => navigation.navigate("Receive")}
           onSend={() => navigation.navigate("Send")}
-          onScan={() => navigation.navigate("Send")}
+          onScan={() => navigation.navigate("Scan")}
         />
 
         <View style={styles.section}>
