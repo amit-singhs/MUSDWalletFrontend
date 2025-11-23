@@ -1,11 +1,12 @@
 import React, { useState, useEffect } from 'react';
-import { View, StyleSheet, Pressable, Alert, TextInput, Dimensions } from 'react-native';
+import { View, StyleSheet, Pressable, Alert, TextInput, Dimensions, ScrollView } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import { ThemedText } from '@/components/ThemedText';
-import { ScreenKeyboardAwareScrollView } from '@/components/ScreenKeyboardAwareScrollView';
 import { useTheme } from '@/hooks/useTheme';
 import { Spacing, BorderRadius, Typography } from '@/constants/theme';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 
 const { width } = Dimensions.get('window');
 const SEED_PHRASE_KEY = '@musd_wallet_seed_phrase';
@@ -16,6 +17,7 @@ interface SeedPhraseVerifyScreenProps {
 
 export default function SeedPhraseVerifyScreen({ onVerified }: SeedPhraseVerifyScreenProps) {
   const { theme } = useTheme();
+  const insets = useSafeAreaInsets();
   const [seedPhrase, setSeedPhrase] = useState<string[]>([]);
   const [verificationIndices, setVerificationIndices] = useState<number[]>([]);
   const [userInputs, setUserInputs] = useState<string[]>(['', '', '']);
@@ -100,7 +102,13 @@ export default function SeedPhraseVerifyScreen({ onVerified }: SeedPhraseVerifyS
   const isButtonDisabled = userInputs.some(input => input === '') || isVerifying;
 
   return (
-    <ScreenKeyboardAwareScrollView>
+    <KeyboardAwareScrollView 
+      style={{ flex: 1 }}
+      contentContainerStyle={{ 
+        paddingTop: insets.top + Spacing.lg,
+        paddingBottom: insets.bottom + Spacing.lg 
+      }}
+    >
       <View style={styles.container}>
         <View style={styles.iconContainer}>
           <View style={[styles.iconCircle, { backgroundColor: '#4F92FD' }]}>
@@ -182,7 +190,7 @@ export default function SeedPhraseVerifyScreen({ onVerified }: SeedPhraseVerifyS
           </ThemedText>
         </View>
       </View>
-    </ScreenKeyboardAwareScrollView>
+    </KeyboardAwareScrollView>
   );
 }
 
