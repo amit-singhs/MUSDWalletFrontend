@@ -14,7 +14,6 @@ import ReceiptsStackNavigator from "@/navigation/ReceiptsStackNavigator";
 import LoyaltyStackNavigator from "@/navigation/LoyaltyStackNavigator";
 import SettingsStackNavigator from "@/navigation/SettingsStackNavigator";
 import { useTheme } from "@/hooks/useTheme";
-import { useBottomTabBarHeight } from "@react-navigation/bottom-tabs";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Spacing, Shadow } from "@/constants/theme";
 
@@ -32,7 +31,6 @@ const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
 function SendFAB() {
   const { theme } = useTheme();
   const navigation = useNavigation();
-  const tabBarHeight = useBottomTabBarHeight();
   const insets = useSafeAreaInsets();
   const scale = useSharedValue(1);
 
@@ -61,7 +59,7 @@ function SendFAB() {
         styles.fab,
         {
           backgroundColor: theme.primary,
-          bottom: tabBarHeight + Spacing.xl,
+          bottom: insets.bottom + 80, // Tab bar is typically around 50px + spacing
         },
         animatedStyle,
       ]}
