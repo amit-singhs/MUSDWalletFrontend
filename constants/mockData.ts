@@ -24,6 +24,7 @@ export interface Receipt {
 
 export interface Coupon {
   id: string;
+  merchantId: string;
   merchantName: string;
   discount: string;
   expiresAt: Date;
@@ -39,12 +40,29 @@ export interface Coupon {
   totalSupply: number;
 }
 
-export interface LoyaltyProgram {
+export interface MembershipNFT {
   id: string;
+  merchantId: string;
   merchantName: string;
-  points: number;
-  tier: "silver" | "gold";
+  levelName: string;
+  benefits: string[];
+  tokenId: string;
+  contractAddress: string;
+  tokenStandard: string;
+  airdropDate: Date;
+  expiryDate?: Date;
+  imageUrl?: string;
+  collectionName: string;
+  mintNumber: number;
+  totalSupply: number;
+}
+
+export interface MerchantLoyaltyCollection {
+  merchantId: string;
+  merchantName: string;
   merchantColor: string;
+  membershipNFT?: MembershipNFT;
+  coupons: Coupon[];
 }
 
 export const MOCK_BALANCE = 1247.85;
@@ -171,77 +189,170 @@ export const MOCK_RECEIPTS: Receipt[] = MOCK_TRANSACTIONS.filter(
   merchantColor: tx.merchantColor,
 }));
 
-export const MOCK_COUPONS: Coupon[] = [
+export const MOCK_MEMBERSHIP_NFTS: MembershipNFT[] = [
   {
-    id: "1",
-    merchantName: "Coffee Shop",
-    discount: "20% off",
-    expiresAt: new Date(2025, 11, 1),
-    merchantColor: "#8B4513",
-    airdropDate: new Date(2025, 10, 15, 9, 0),
-    tokenId: "CSP-2025-001247",
-    collectionName: "Coffee Shop Rewards NFT",
-    contractAddress: "0x8B4513...3a2f",
+    id: "m1",
+    merchantId: "starbucks",
+    merchantName: "Starbucks",
+    levelName: "Gold Star Member",
+    benefits: [
+      "Free refills on brewed coffee",
+      "Birthday reward",
+      "Double stars on Tuesdays",
+      "Mobile order & pay"
+    ],
+    tokenId: "SBX-GOLD-2025-042",
+    contractAddress: "0x00612...8f3a",
     tokenStandard: "ERC-721",
-    rarity: "uncommon",
+    airdropDate: new Date(2025, 9, 1, 10, 0),
+    collectionName: "Starbucks Gold Membership",
+    mintNumber: 42,
+    totalSupply: 10000,
+  },
+  {
+    id: "m2",
+    merchantId: "walmart",
+    merchantName: "Walmart",
+    levelName: "Premium Shopper",
+    benefits: [
+      "5% cashback on groceries",
+      "Free shipping on orders over $35",
+      "Early access to deals",
+      "Exclusive member prices"
+    ],
+    tokenId: "WMT-PREM-2025-1847",
+    contractAddress: "0xE8942...7b2d",
+    tokenStandard: "ERC-721",
+    airdropDate: new Date(2025, 8, 15, 14, 30),
+    collectionName: "Walmart Premium Members",
+    mintNumber: 1847,
+    totalSupply: 50000,
+  },
+  // User does not have Target membership
+];
+
+export const MOCK_COUPONS: Coupon[] = [
+  // Starbucks coupons
+  {
+    id: "c1",
+    merchantId: "starbucks",
+    merchantName: "Starbucks",
+    discount: "Free Drink",
+    expiresAt: new Date(2025, 11, 1),
+    merchantColor: "#00704A",
+    airdropDate: new Date(2025, 10, 15, 9, 0),
+    tokenId: "SBX-CPN-2025-001247",
+    collectionName: "Starbucks Rewards Collection",
+    contractAddress: "0x00612...3a2f",
+    tokenStandard: "ERC-1155",
+    rarity: "rare",
     mintNumber: 247,
     totalSupply: 1000,
   },
   {
-    id: "2",
-    merchantName: "Restaurant",
-    discount: "Buy 1 Get 1",
+    id: "c2",
+    merchantId: "starbucks",
+    merchantName: "Starbucks",
+    discount: "20% off Food",
     expiresAt: new Date(2025, 10, 28),
-    merchantColor: "#FF6347",
+    merchantColor: "#00704A",
     airdropDate: new Date(2025, 10, 20, 14, 30),
-    tokenId: "RST-2025-000089",
-    collectionName: "Restaurant VIP Offers",
-    contractAddress: "0xFF6347...7b9e",
+    tokenId: "SBX-CPN-2025-000892",
+    collectionName: "Starbucks Rewards Collection",
+    contractAddress: "0x00612...3a2f",
     tokenStandard: "ERC-1155",
-    rarity: "rare",
-    mintNumber: 89,
-    totalSupply: 500,
+    rarity: "uncommon",
+    mintNumber: 892,
+    totalSupply: 5000,
   },
+  // Walmart coupons
   {
-    id: "3",
-    merchantName: "Online Store",
+    id: "c3",
+    merchantId: "walmart",
+    merchantName: "Walmart",
     discount: "$10 off $50",
     expiresAt: new Date(2025, 10, 30),
-    merchantColor: "#9370DB",
+    merchantColor: "#0071DC",
     airdropDate: new Date(2025, 10, 18, 11, 0),
-    tokenId: "ONS-2025-003421",
-    collectionName: "Digital Store Loyalty NFT",
-    contractAddress: "0x9370DB...4c8d",
+    tokenId: "WMT-CPN-2025-003421",
+    collectionName: "Walmart Savings NFTs",
+    contractAddress: "0xE8942...4c8d",
     tokenStandard: "ERC-721",
     rarity: "common",
     mintNumber: 3421,
     totalSupply: 10000,
   },
+  {
+    id: "c4",
+    merchantId: "walmart",
+    merchantName: "Walmart",
+    discount: "15% off Electronics",
+    expiresAt: new Date(2025, 11, 5),
+    merchantColor: "#0071DC",
+    airdropDate: new Date(2025, 10, 10, 8, 0),
+    tokenId: "WMT-CPN-2025-001156",
+    collectionName: "Walmart Savings NFTs",
+    contractAddress: "0xE8942...4c8d",
+    tokenStandard: "ERC-721",
+    rarity: "uncommon",
+    mintNumber: 1156,
+    totalSupply: 5000,
+  },
+  // Target coupons (user has coupons but no membership)
+  {
+    id: "c5",
+    merchantId: "target",
+    merchantName: "Target",
+    discount: "Buy 2 Get 1 Free",
+    expiresAt: new Date(2025, 10, 27),
+    merchantColor: "#CC0000",
+    airdropDate: new Date(2025, 10, 12, 15, 0),
+    tokenId: "TGT-CPN-2025-000456",
+    collectionName: "Target Circle Offers",
+    contractAddress: "0xCC000...9e7f",
+    tokenStandard: "ERC-1155",
+    rarity: "rare",
+    mintNumber: 456,
+    totalSupply: 2000,
+  },
+  {
+    id: "c6",
+    merchantId: "target",
+    merchantName: "Target",
+    discount: "$5 off $25",
+    expiresAt: new Date(2025, 11, 3),
+    merchantColor: "#CC0000",
+    airdropDate: new Date(2025, 10, 19, 12, 30),
+    tokenId: "TGT-CPN-2025-002891",
+    collectionName: "Target Circle Offers",
+    contractAddress: "0xCC000...9e7f",
+    tokenStandard: "ERC-1155",
+    rarity: "common",
+    mintNumber: 2891,
+    totalSupply: 15000,
+  },
 ];
 
-export const MOCK_LOYALTY_PROGRAMS: LoyaltyProgram[] = [
+export const MOCK_MERCHANT_LOYALTY: MerchantLoyaltyCollection[] = [
   {
-    id: "1",
-    merchantName: "Coffee Shop",
-    points: 450,
-    tier: "silver",
-    merchantColor: "#8B4513",
+    merchantId: "starbucks",
+    merchantName: "Starbucks",
+    merchantColor: "#00704A",
+    membershipNFT: MOCK_MEMBERSHIP_NFTS.find(m => m.merchantId === "starbucks"),
+    coupons: MOCK_COUPONS.filter(c => c.merchantId === "starbucks"),
   },
   {
-    id: "2",
-    merchantName: "Grocery Store",
-    points: 1200,
-    tier: "gold",
-    merchantColor: "#228B22",
+    merchantId: "walmart",
+    merchantName: "Walmart",
+    merchantColor: "#0071DC",
+    membershipNFT: MOCK_MEMBERSHIP_NFTS.find(m => m.merchantId === "walmart"),
+    coupons: MOCK_COUPONS.filter(c => c.merchantId === "walmart"),
   },
   {
-    id: "3",
-    merchantName: "Gas Station",
-    points: 300,
-    tier: "silver",
-    merchantColor: "#DC143C",
+    merchantId: "target",
+    merchantName: "Target",
+    merchantColor: "#CC0000",
+    membershipNFT: undefined, // User doesn't have Target membership
+    coupons: MOCK_COUPONS.filter(c => c.merchantId === "target"),
   },
 ];
-
-export const MOCK_TIER_PROGRESS = 0.8;
-export const MOCK_CURRENT_TIER = "silver";

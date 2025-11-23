@@ -1,192 +1,192 @@
 import React from "react";
-import { View, StyleSheet, Text, ScrollView, Pressable } from "react-native";
+import { View, StyleSheet, Text, ScrollView } from "react-native";
 import { Feather } from "@expo/vector-icons";
 import { ScreenScrollView } from "@/components/ScreenScrollView";
-import { TierCard } from "@/components/TierCard";
+import { MembershipCard } from "@/components/MembershipCard";
 import { CouponCard } from "@/components/CouponCard";
 import { Spacing, Typography, BorderRadius } from "@/constants/theme";
 import { useTheme } from "@/hooks/useTheme";
 import { useApp } from "@/contexts/AppContext";
-import {
-  MOCK_COUPONS,
-  MOCK_LOYALTY_PROGRAMS,
-  MOCK_TIER_PROGRESS,
-  MOCK_CURRENT_TIER,
-  MOCK_REFERRAL_COUNT,
-} from "@/constants/mockData";
+import { MOCK_MERCHANT_LOYALTY } from "@/constants/mockData";
 
 export default function LoyaltyScreen() {
   const { theme } = useTheme();
   const { viewMode } = useApp();
 
+  const totalMembershipNFTs = MOCK_MERCHANT_LOYALTY.filter(m => m.membershipNFT).length;
+  const totalCouponNFTs = MOCK_MERCHANT_LOYALTY.reduce((acc, m) => acc + m.coupons.length, 0);
+
   return (
     <ScreenScrollView>
       <View style={styles.container}>
-        <TierCard
-          currentTier={MOCK_CURRENT_TIER as "silver" | "gold"}
-          progress={MOCK_TIER_PROGRESS}
-        />
-
-        <View style={styles.nftInfoSection}>
-          <View style={styles.nftHeader}>
-            <Feather name="gift" size={20} color={theme.primary} />
-            <Text style={[styles.nftInfoTitle, { color: theme.text }]}>
-              Merchant NFT Offers
+        {/* Header Section */}
+        <View style={styles.headerSection}>
+          <View style={styles.headerTitle}>
+            <Feather name="award" size={24} color={theme.primary} />
+            <Text style={[styles.mainTitle, { color: theme.text }]}>
+              Merchant Loyalty NFTs
             </Text>
           </View>
-          <Text style={[styles.nftDescription, { color: theme.textSecondary }]}>
-            Promotional NFTs air-dropped to your wallet by merchants
+          <Text style={[styles.description, { color: theme.textSecondary }]}>
+            Your decentralized loyalty memberships and rewards. Each merchant independently
+            manages their loyalty program through NFT airdrops to your wallet.
           </Text>
           {viewMode === "advanced" && (
             <View style={[styles.technicalInfo, { backgroundColor: theme.surface }]}>
-              <Feather name="database" size={14} color={theme.textSecondary} />
+              <Feather name="shield" size={14} color={theme.textSecondary} />
               <Text style={[styles.technicalText, { color: theme.textSecondary }]}>
-                Blockchain-verified • ERC-721 & ERC-1155 • Non-custodial
+                Non-custodial • On-chain verified • ERC-721 & ERC-1155
               </Text>
             </View>
           )}
         </View>
 
-        <View style={styles.section}>
-          <Text style={[styles.sectionTitle, { color: theme.text }]}>
-            Active NFT Offers ({MOCK_COUPONS.length})
-          </Text>
-          <Text style={[styles.sectionSubtitle, { color: theme.textSecondary }]}>
-            Swipe to view all air-dropped promotions
-          </Text>
-          <ScrollView
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            contentContainerStyle={styles.couponsScroll}
-          >
-            {MOCK_COUPONS.map((coupon) => (
-              <CouponCard key={coupon.id} coupon={coupon} />
-            ))}
-          </ScrollView>
-        </View>
-
-        <View style={styles.section}>
-          <Text style={[styles.sectionTitle, { color: theme.text }]}>
-            Rewards Programs
-          </Text>
-          {MOCK_LOYALTY_PROGRAMS.map((program) => (
-            <Pressable
-              key={program.id}
-              style={({ pressed }) => [
-                styles.programCard,
-                { backgroundColor: theme.surface },
-                pressed && styles.pressed,
-              ]}
-            >
-              <View
-                style={[
-                  styles.merchantIcon,
-                  { backgroundColor: program.merchantColor },
-                ]}
-              >
-                <Text style={styles.merchantIconText}>
-                  {program.merchantName.charAt(0)}
-                </Text>
-              </View>
-              <View style={styles.programInfo}>
-                <Text style={[styles.merchantName, { color: theme.text }]}>
-                  {program.merchantName}
-                </Text>
-                <Text
-                  style={[styles.pointsText, { color: theme.textSecondary }]}
-                >
-                  {program.points} points
-                </Text>
-              </View>
-              <View
-                style={[
-                  styles.tierBadge,
-                  {
-                    backgroundColor:
-                      program.tier === "gold" ? "#FCD34D" : "#E5E7EB",
-                  },
-                ]}
-              >
-                <Text
-                  style={[
-                    styles.tierBadgeText,
-                    {
-                      color: program.tier === "gold" ? "#92400E" : "#6B7280",
-                    },
-                  ]}
-                >
-                  {program.tier.toUpperCase()}
-                </Text>
-              </View>
-            </Pressable>
-          ))}
-        </View>
-
-        <View
-          style={[
-            styles.referralCard,
-            { backgroundColor: theme.primary + "20", borderColor: theme.primary },
-          ]}
-        >
-          <View style={styles.referralHeader}>
-            <Feather name="users" size={24} color={theme.primary} />
-            <Text style={[styles.referralTitle, { color: theme.primary }]}>
-              Refer Friends
+        {/* Overview Stats */}
+        <View style={[styles.statsContainer, { backgroundColor: theme.surface }]}>
+          <View style={styles.statItem}>
+            <Text style={[styles.statValue, { color: theme.primary }]}>
+              {totalMembershipNFTs}
+            </Text>
+            <Text style={[styles.statLabel, { color: theme.textSecondary }]}>
+              Memberships
             </Text>
           </View>
-          <Text style={[styles.referralText, { color: theme.text }]}>
-            You've referred {MOCK_REFERRAL_COUNT} friends. Share your code and
-            earn rewards!
-          </Text>
-          <Pressable
-            style={({ pressed }) => [
-              styles.referralButton,
-              { backgroundColor: theme.primary },
-              pressed && styles.pressed,
-            ]}
-          >
-            <Text style={styles.referralButtonText}>Share Code</Text>
-          </Pressable>
+          <View style={[styles.statDivider, { backgroundColor: theme.border }]} />
+          <View style={styles.statItem}>
+            <Text style={[styles.statValue, { color: theme.primary }]}>
+              {totalCouponNFTs}
+            </Text>
+            <Text style={[styles.statLabel, { color: theme.textSecondary }]}>
+              Active Offers
+            </Text>
+          </View>
+          <View style={[styles.statDivider, { backgroundColor: theme.border }]} />
+          <View style={styles.statItem}>
+            <Text style={[styles.statValue, { color: theme.primary }]}>
+              {MOCK_MERCHANT_LOYALTY.length}
+            </Text>
+            <Text style={[styles.statLabel, { color: theme.textSecondary }]}>
+              Merchants
+            </Text>
+          </View>
         </View>
 
+        {/* Merchant Collections */}
+        {MOCK_MERCHANT_LOYALTY.map((collection) => (
+          <View key={collection.merchantId} style={styles.merchantSection}>
+            {/* Merchant Header */}
+            <View style={styles.merchantHeader}>
+              <View
+                style={[
+                  styles.merchantLogo,
+                  { backgroundColor: collection.merchantColor }
+                ]}
+              >
+                <Text style={styles.merchantLogoText}>
+                  {collection.merchantName.charAt(0)}
+                </Text>
+              </View>
+              <View style={styles.merchantInfo}>
+                <Text style={[styles.merchantName, { color: theme.text }]}>
+                  {collection.merchantName}
+                </Text>
+                <Text style={[styles.merchantStats, { color: theme.textSecondary }]}>
+                  {collection.membershipNFT ? "Member" : "No membership"} • {collection.coupons.length} offers
+                </Text>
+              </View>
+              {collection.membershipNFT && (
+                <View style={[styles.memberBadge, { backgroundColor: collection.merchantColor + "20" }]}>
+                  <Feather name="check-circle" size={16} color={collection.merchantColor} />
+                </View>
+              )}
+            </View>
+
+            {/* Membership NFT Card */}
+            {collection.membershipNFT ? (
+              <MembershipCard membership={collection.membershipNFT} />
+            ) : (
+              <View style={[styles.noMembershipCard, { backgroundColor: theme.surface, borderColor: theme.border }]}>
+                <Feather name="lock" size={20} color={theme.textSecondary} />
+                <Text style={[styles.noMembershipText, { color: theme.textSecondary }]}>
+                  No membership NFT from this merchant yet
+                </Text>
+                <Text style={[styles.noMembershipSubtext, { color: theme.textSecondary }]}>
+                  Shop to earn membership rewards
+                </Text>
+              </View>
+            )}
+
+            {/* Coupon NFTs */}
+            {collection.coupons.length > 0 && (
+              <View style={styles.couponsSection}>
+                <Text style={[styles.couponsTitle, { color: theme.text }]}>
+                  Active Coupon NFTs
+                </Text>
+                <ScrollView
+                  horizontal
+                  showsHorizontalScrollIndicator={false}
+                  contentContainerStyle={styles.couponsScroll}
+                >
+                  {collection.coupons.map((coupon) => (
+                    <CouponCard key={coupon.id} coupon={coupon} />
+                  ))}
+                </ScrollView>
+              </View>
+            )}
+          </View>
+        ))}
+
+        {/* Advanced Mode: Portfolio Overview */}
         {viewMode === "advanced" && (
-          <View style={[styles.nftPortfolio, { backgroundColor: theme.surface }]}>
+          <View style={[styles.portfolioCard, { backgroundColor: theme.surface }]}>
             <View style={styles.portfolioHeader}>
-              <Feather name="layers" size={20} color={theme.primary} />
+              <Feather name="database" size={20} color={theme.primary} />
               <Text style={[styles.portfolioTitle, { color: theme.text }]}>
-                NFT Portfolio Overview
+                On-Chain Portfolio
               </Text>
             </View>
-            <View style={styles.portfolioStats}>
-              <View style={styles.statItem}>
-                <Text style={[styles.statValue, { color: theme.text }]}>
-                  {MOCK_COUPONS.length}
+            <View style={styles.portfolioGrid}>
+              <View style={styles.portfolioItem}>
+                <Text style={[styles.portfolioLabel, { color: theme.textSecondary }]}>
+                  Membership Contracts
                 </Text>
-                <Text style={[styles.statLabel, { color: theme.textSecondary }]}>
-                  Total NFTs
-                </Text>
-              </View>
-              <View style={styles.statDivider} />
-              <View style={styles.statItem}>
-                <Text style={[styles.statValue, { color: theme.text }]}>
-                  {MOCK_COUPONS.filter(c => c.rarity === "rare" || c.rarity === "legendary").length}
-                </Text>
-                <Text style={[styles.statLabel, { color: theme.textSecondary }]}>
-                  Rare+
+                <Text style={[styles.portfolioValue, { color: theme.text }]}>
+                  {new Set(MOCK_MERCHANT_LOYALTY
+                    .filter(m => m.membershipNFT)
+                    .map(m => m.membershipNFT?.contractAddress?.split('...')[0])
+                  ).size}
                 </Text>
               </View>
-              <View style={styles.statDivider} />
-              <View style={styles.statItem}>
-                <Text style={[styles.statValue, { color: theme.text }]}>
-                  3
+              <View style={styles.portfolioItem}>
+                <Text style={[styles.portfolioLabel, { color: theme.textSecondary }]}>
+                  Coupon Contracts
                 </Text>
-                <Text style={[styles.statLabel, { color: theme.textSecondary }]}>
-                  Collections
+                <Text style={[styles.portfolioValue, { color: theme.text }]}>
+                  {new Set(MOCK_MERCHANT_LOYALTY
+                    .flatMap(m => m.coupons)
+                    .map(c => c.contractAddress?.split('...')[0])
+                  ).size}
+                </Text>
+              </View>
+              <View style={styles.portfolioItem}>
+                <Text style={[styles.portfolioLabel, { color: theme.textSecondary }]}>
+                  Token Standards
+                </Text>
+                <Text style={[styles.portfolioValue, { color: theme.text }]}>
+                  ERC-721, ERC-1155
+                </Text>
+              </View>
+              <View style={styles.portfolioItem}>
+                <Text style={[styles.portfolioLabel, { color: theme.textSecondary }]}>
+                  Wallet Type
+                </Text>
+                <Text style={[styles.portfolioValue, { color: theme.text }]}>
+                  Non-custodial
                 </Text>
               </View>
             </View>
             <Text style={[styles.portfolioNote, { color: theme.textSecondary }]}>
-              All NFTs are stored in your non-custodial wallet
+              All NFTs are verifiable on the blockchain and fully owned by your wallet address
             </Text>
           </View>
         )}
@@ -200,25 +200,70 @@ const styles = StyleSheet.create({
     padding: Spacing.lg,
     gap: Spacing.xl,
   },
-  section: {
-    gap: Spacing.sm,
-  },
-  sectionTitle: {
-    fontSize: Typography.h2.fontSize,
-    fontWeight: "600",
+  headerSection: {
     marginBottom: Spacing.sm,
   },
-  couponsScroll: {
-    paddingRight: Spacing.lg,
-  },
-  programCard: {
+  headerTitle: {
     flexDirection: "row",
     alignItems: "center",
+    gap: Spacing.sm,
+    marginBottom: Spacing.md,
+  },
+  mainTitle: {
+    fontSize: Typography.h1.fontSize,
+    fontWeight: "700",
+  },
+  description: {
+    fontSize: Typography.body.fontSize,
+    fontWeight: "400",
+    lineHeight: 22,
+  },
+  technicalInfo: {
+    flexDirection: "row",
+    alignItems: "center",
+    padding: Spacing.md,
+    borderRadius: BorderRadius.xs,
+    marginTop: Spacing.md,
+    gap: Spacing.sm,
+  },
+  technicalText: {
+    fontSize: Typography.caption.fontSize,
+    fontWeight: "500",
+    flex: 1,
+  },
+  statsContainer: {
+    flexDirection: "row",
     padding: Spacing.lg,
     borderRadius: BorderRadius.sm,
-    marginBottom: Spacing.sm,
+    alignItems: "center",
   },
-  merchantIcon: {
+  statItem: {
+    flex: 1,
+    alignItems: "center",
+  },
+  statValue: {
+    fontSize: 28,
+    fontWeight: "700",
+    marginBottom: 4,
+  },
+  statLabel: {
+    fontSize: Typography.caption.fontSize,
+    fontWeight: "500",
+  },
+  statDivider: {
+    width: 1,
+    height: 40,
+    marginHorizontal: Spacing.md,
+  },
+  merchantSection: {
+    marginBottom: Spacing.lg,
+  },
+  merchantHeader: {
+    flexDirection: "row",
+    alignItems: "center",
+    marginBottom: Spacing.md,
+  },
+  merchantLogo: {
     width: 48,
     height: 48,
     borderRadius: 24,
@@ -226,102 +271,60 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     marginRight: Spacing.md,
   },
-  merchantIconText: {
-    fontSize: 20,
+  merchantLogoText: {
+    fontSize: 24,
     fontWeight: "700",
     color: "#FFFFFF",
   },
-  programInfo: {
+  merchantInfo: {
     flex: 1,
   },
   merchantName: {
-    fontSize: Typography.bodyLarge.fontSize,
+    fontSize: Typography.h2.fontSize,
     fontWeight: "600",
     marginBottom: 2,
   },
-  pointsText: {
+  merchantStats: {
     fontSize: Typography.caption.fontSize,
     fontWeight: "400",
   },
-  tierBadge: {
-    paddingHorizontal: Spacing.md,
-    paddingVertical: Spacing.xs,
-    borderRadius: BorderRadius.full,
-  },
-  tierBadgeText: {
-    fontSize: Typography.caption.fontSize,
-    fontWeight: "700",
-  },
-  pressed: {
-    opacity: 0.7,
-  },
-  referralCard: {
-    padding: Spacing.lg,
-    borderRadius: BorderRadius.sm,
-    borderWidth: 2,
-  },
-  referralHeader: {
-    flexDirection: "row",
+  memberBadge: {
+    width: 36,
+    height: 36,
+    borderRadius: 18,
     alignItems: "center",
+    justifyContent: "center",
+  },
+  noMembershipCard: {
+    padding: Spacing.xl,
+    borderRadius: BorderRadius.sm,
+    alignItems: "center",
+    borderWidth: 1,
+    borderStyle: "dashed",
     marginBottom: Spacing.md,
-    gap: Spacing.sm,
   },
-  referralTitle: {
-    fontSize: Typography.h2.fontSize,
-    fontWeight: "600",
-  },
-  referralText: {
+  noMembershipText: {
     fontSize: Typography.body.fontSize,
-    fontWeight: "400",
-    marginBottom: Spacing.lg,
-  },
-  referralButton: {
-    padding: Spacing.lg,
-    borderRadius: BorderRadius.sm,
-    alignItems: "center",
-  },
-  referralButtonText: {
-    fontSize: Typography.button.fontSize,
-    fontWeight: Typography.button.fontWeight,
-    color: "#FFFFFF",
-  },
-  nftInfoSection: {
-    backgroundColor: "transparent",
-    marginBottom: -Spacing.md,
-  },
-  nftHeader: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: Spacing.sm,
+    fontWeight: "500",
+    marginTop: Spacing.sm,
     marginBottom: Spacing.xs,
   },
-  nftInfoTitle: {
-    fontSize: Typography.h2.fontSize,
+  noMembershipSubtext: {
+    fontSize: Typography.caption.fontSize,
+    fontWeight: "400",
+  },
+  couponsSection: {
+    marginTop: Spacing.md,
+  },
+  couponsTitle: {
+    fontSize: Typography.bodyLarge.fontSize,
     fontWeight: "600",
-  },
-  nftDescription: {
-    fontSize: Typography.body.fontSize,
-    fontWeight: "400",
     marginBottom: Spacing.sm,
   },
-  technicalInfo: {
-    flexDirection: "row",
-    alignItems: "center",
-    padding: Spacing.md,
-    borderRadius: BorderRadius.xs,
-    gap: Spacing.sm,
+  couponsScroll: {
+    paddingRight: Spacing.lg,
   },
-  technicalText: {
-    fontSize: Typography.caption.fontSize,
-    fontWeight: "500",
-  },
-  sectionSubtitle: {
-    fontSize: Typography.caption.fontSize,
-    fontWeight: "400",
-    marginBottom: Spacing.sm,
-    marginTop: -Spacing.xs,
-  },
-  nftPortfolio: {
+  portfolioCard: {
     padding: Spacing.lg,
     borderRadius: BorderRadius.sm,
   },
@@ -329,39 +332,34 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: Spacing.sm,
-    marginBottom: Spacing.md,
+    marginBottom: Spacing.lg,
   },
   portfolioTitle: {
     fontSize: Typography.h2.fontSize,
     fontWeight: "600",
   },
-  portfolioStats: {
+  portfolioGrid: {
     flexDirection: "row",
-    justifyContent: "space-around",
+    flexWrap: "wrap",
     marginBottom: Spacing.md,
-    paddingVertical: Spacing.md,
   },
-  statItem: {
-    flex: 1,
-    alignItems: "center",
+  portfolioItem: {
+    width: "50%",
+    marginBottom: Spacing.md,
   },
-  statValue: {
-    fontSize: 24,
-    fontWeight: "700",
-    marginBottom: 2,
-  },
-  statLabel: {
+  portfolioLabel: {
     fontSize: Typography.caption.fontSize,
     fontWeight: "400",
+    marginBottom: 2,
   },
-  statDivider: {
-    width: 1,
-    backgroundColor: "#E5E7EB",
-    marginHorizontal: Spacing.md,
+  portfolioValue: {
+    fontSize: Typography.bodyLarge.fontSize,
+    fontWeight: "600",
   },
   portfolioNote: {
     fontSize: Typography.caption.fontSize,
     fontWeight: "400",
     textAlign: "center",
+    marginTop: Spacing.sm,
   },
 });
