@@ -1,9 +1,7 @@
 import React from "react";
 import { View, StyleSheet, Pressable, Text } from "react-native";
-import { Feather } from "@expo/vector-icons";
-import { LinearGradient } from "expo-linear-gradient";
 import { useTheme } from "@/hooks/useTheme";
-import { Spacing, BorderRadius, Typography } from "@/constants/theme";
+import { Spacing, BorderRadius } from "@/constants/theme";
 import { Receipt } from "@/constants/mockData";
 
 interface ReceiptCardProps {
@@ -15,42 +13,70 @@ export function ReceiptCard({ receipt, onPress }: ReceiptCardProps) {
   const { theme } = useTheme();
 
   const formattedDate = new Intl.DateTimeFormat("en-US", {
-    year: "numeric",
-    month: "long",
-    day: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    year: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
   }).format(receipt.date);
+
+  const formattedTime = new Intl.DateTimeFormat("en-US", {
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
+  }).format(receipt.date);
+
+  // Create a simple transaction ID based on the date
+  const txId = `#${Math.floor(Date.now() / 1000).toString().slice(-6)}`;
 
   return (
     <Pressable
       onPress={onPress}
       style={({ pressed }) => [
         styles.container,
-        { backgroundColor: theme.surface },
         pressed && styles.pressed,
       ]}
     >
-      <LinearGradient
-        colors={[receipt.merchantColor + "40", receipt.merchantColor + "20"]}
-        start={{ x: 0, y: 0 }}
-        end={{ x: 1, y: 1 }}
-        style={styles.nftPreview}
-      >
-        <Text style={styles.nftText}>{receipt.merchantName.charAt(0)}</Text>
-      </LinearGradient>
-
-      <View style={styles.details}>
-        <View style={styles.header}>
-          <Text style={[styles.merchantName, { color: theme.text }]}>
-            {receipt.merchantName}
+      {/* Receipt Paper Background */}
+      <View style={styles.receiptPaper}>
+        {/* Top edge (perforated look) */}
+        <View style={styles.perforatedEdge} />
+        
+        {/* Receipt Content */}
+        <View style={styles.receiptContent}>
+          {/* Merchant Header */}
+          <Text style={[styles.merchantHeader, { color: receipt.merchantColor }]}>
+            {receipt.merchantName.toUpperCase()}
           </Text>
-          <Feather name="check-circle" size={16} color={theme.success} />
+          <Text style={styles.receiptText}>{"━".repeat(22)}</Text>
+          
+          {/* Date and Time */}
+          <Text style={styles.receiptText}>{formattedDate}</Text>
+          <Text style={styles.receiptText}>TIME: {formattedTime}</Text>
+          <Text style={styles.receiptText}>{"- ".repeat(11)}</Text>
+          
+          {/* Items */}
+          <Text style={styles.receiptText}>PURCHASE</Text>
+          <View style={styles.receiptRow}>
+            <Text style={styles.receiptText}>SUBTOTAL</Text>
+            <Text style={styles.receiptText}>${receipt.amount.toFixed(2)}</Text>
+          </View>
+          
+          {/* Total */}
+          <Text style={styles.receiptText}>{"- ".repeat(11)}</Text>
+          <View style={styles.receiptRow}>
+            <Text style={styles.receiptBold}>TOTAL</Text>
+            <Text style={styles.receiptBold}>${receipt.amount.toFixed(2)}</Text>
+          </View>
+          <Text style={styles.receiptText}>{"━".repeat(22)}</Text>
+          
+          {/* Footer */}
+          <Text style={styles.receiptSmall}>NFT RECEIPT {txId}</Text>
+          <Text style={styles.receiptSmall}>BLOCKCHAIN VERIFIED</Text>
         </View>
-        <Text style={[styles.amount, { color: theme.text }]}>
-          ${receipt.amount.toFixed(2)}
-        </Text>
-        <Text style={[styles.date, { color: theme.textSecondary }]}>
-          {formattedDate}
-        </Text>
+        
+        {/* Bottom edge (perforated look) */}
+        <View style={styles.perforatedEdge} />
       </View>
     </Pressable>
   );
@@ -58,48 +84,62 @@ export function ReceiptCard({ receipt, onPress }: ReceiptCardProps) {
 
 const styles = StyleSheet.create({
   container: {
-    flexDirection: "row",
-    padding: Spacing.lg,
-    borderRadius: BorderRadius.sm,
-    marginBottom: Spacing.sm,
+    marginHorizontal: Spacing.md,
+    marginBottom: Spacing.lg,
   },
   pressed: {
-    opacity: 0.7,
+    opacity: 0.95,
+    transform: [{ scale: 0.98 }],
   },
-  nftPreview: {
-    width: 64,
-    height: 64,
-    borderRadius: BorderRadius.xs,
-    alignItems: "center",
-    justifyContent: "center",
-    marginRight: Spacing.md,
+  receiptPaper: {
+    backgroundColor: "#FAFAF8", // Off-white paper color
+    borderRadius: 0,
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.1,
+    shadowRadius: 4,
+    elevation: 3,
   },
-  nftText: {
-    fontSize: 28,
+  perforatedEdge: {
+    height: 8,
+    backgroundColor: "#FAFAF8",
+    borderStyle: "dashed",
+    borderTopWidth: 1,
+    borderColor: "#DDD",
+  },
+  receiptContent: {
+    padding: Spacing.lg,
+    backgroundColor: "#FAFAF8",
+  },
+  merchantHeader: {
+    fontFamily: "Courier",
+    fontSize: 16,
     fontWeight: "700",
-    color: "#FFFFFF",
+    textAlign: "center",
+    marginBottom: 4,
   },
-  details: {
-    flex: 1,
-    justifyContent: "center",
+  receiptText: {
+    fontFamily: "Courier",
+    fontSize: 11,
+    color: "#333",
+    lineHeight: 16,
   },
-  header: {
+  receiptBold: {
+    fontFamily: "Courier",
+    fontSize: 12,
+    color: "#000",
+    fontWeight: "700",
+  },
+  receiptSmall: {
+    fontFamily: "Courier",
+    fontSize: 9,
+    color: "#666",
+    textAlign: "center",
+    marginTop: 4,
+  },
+  receiptRow: {
     flexDirection: "row",
-    alignItems: "center",
-    marginBottom: Spacing.xs,
-  },
-  merchantName: {
-    fontSize: Typography.bodyLarge.fontSize,
-    fontWeight: "600",
-    marginRight: Spacing.xs,
-  },
-  amount: {
-    fontSize: Typography.h2.fontSize,
-    fontWeight: "700",
-    marginBottom: 2,
-  },
-  date: {
-    fontSize: Typography.caption.fontSize,
-    fontWeight: "400",
+    justifyContent: "space-between",
+    marginVertical: 2,
   },
 });
