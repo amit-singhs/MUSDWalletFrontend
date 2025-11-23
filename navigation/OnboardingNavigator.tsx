@@ -36,6 +36,17 @@ export default function OnboardingNavigator({ onComplete }: OnboardingNavigatorP
   // Simple: Preference + Welcome + PurchaseFlow + CouponRewards + GetStarted = 5
   // Advanced: Preference + Welcome + SeedPhrase + SeedVerify + DigitalDollars + NFTReceipts + GetStarted = 7
   const TOTAL_SCREENS = displayMode === 'simple' ? 5 : (displayMode === 'advanced' ? 7 : 5);
+  
+  // Check if we're on the GetStarted screen (last screen)
+  const isLastScreen = currentPage === TOTAL_SCREENS - 1;
+  
+  // Debug logging
+  console.log('OnboardingNavigator Debug:', {
+    currentPage,
+    displayMode,
+    TOTAL_SCREENS,
+    isLastScreen,
+  });
 
   // Listen for display mode changes
   useEffect(() => {
@@ -203,9 +214,9 @@ export default function OnboardingNavigator({ onComplete }: OnboardingNavigatorP
         </View>
       </ScrollView>
 
-      <View style={[styles.footer, { paddingBottom: insets.bottom + Spacing.xl }]}>
-        {renderProgressDots()}
-        {currentPage < TOTAL_SCREENS - 1 && (
+      {!isLastScreen && (
+        <View style={[styles.footer, { paddingBottom: insets.bottom + Spacing.xl }]}>
+          {renderProgressDots()}
           <Pressable
             onPress={handleNext}
             style={({ pressed }) => [
@@ -215,8 +226,13 @@ export default function OnboardingNavigator({ onComplete }: OnboardingNavigatorP
           >
             <ThemedText style={styles.nextText}>Next</ThemedText>
           </Pressable>
-        )}
-      </View>
+        </View>
+      )}
+      {isLastScreen && (
+        <View style={[styles.footer, { paddingBottom: insets.bottom + Spacing.xl }]}>
+          {renderProgressDots()}
+        </View>
+      )}
     </View>
   );
 }
