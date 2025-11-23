@@ -106,10 +106,10 @@ export default function OnboardingNavigator({ onComplete }: OnboardingNavigatorP
     }
   };
 
-  const handleSkip = () => {
-    const lastPage = TOTAL_SCREENS - 1;
-    scrollRef.current?.scrollTo({ x: lastPage * width, animated: true });
-    setCurrentPage(lastPage);
+  const handleSkip = async () => {
+    // Skip directly to completing onboarding instead of navigating to last page
+    await setOnboardingComplete();
+    onComplete();
   };
 
   const handleGetStarted = async () => {

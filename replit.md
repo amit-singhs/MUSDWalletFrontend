@@ -19,6 +19,14 @@ MUSD Wallet is a React Native mobile wallet application for managing digital dol
   - NFT receipt education
   - 7 screens total (Preference → Welcome → SeedPhrase → SeedVerify → DigitalDollars → NFTReceipts → GetStarted)
 
+### POS-Based Synchronous Refund System
+- **Removed Async Request System**: Eliminated all async refund request/approval infrastructure
+- **Merchant QR Generation**: Created MerchantRefundQRScreen for merchants to generate refund QR codes
+- **Customer QR Scanning**: Created RefundScanScreen with mock scanner (no camera required for prototype)
+- **Synchronous Flow**: Customer physically returns to store → Merchant generates QR → Customer scans → NFT transfers → Immediate refund
+- **Mock Implementation**: Uses simulated QR scanning with 2-second delay for prototype testing
+- **Navigation Integration**: Added "Refunds" section in Settings with both customer and merchant options
+
 ## User Preferences
 
 Preferred communication style: Simple, everyday language.
