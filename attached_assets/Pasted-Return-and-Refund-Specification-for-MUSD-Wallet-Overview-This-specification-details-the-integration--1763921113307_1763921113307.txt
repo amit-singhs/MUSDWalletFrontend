@@ -1,0 +1,38 @@
+Return and Refund Specification for MUSD Wallet
+Overview
+This specification details the integration of return and refund functionality into the existing MUSD Wallet app, a BCH-native stablecoin wallet. The process leverages existing NFT receipts (CashTokens on Bitcoin Cash) as proof of purchase. Users must send the receipt NFT back to the merchant for processing. The merchant can then optionally return the NFT with a “refund” or “return” stamp (metadata update via covenants). All operations are on-chain, abstracted in the UI to feel like simple digital transactions. No fiat ramps involved; refunds are in MUSD. Supports dual modes: Mode 1 (stablecoin-only view for non-technical users, no implementation details shown) and Mode 2 (advanced view for crypto-aware users, provides insights into underlying operations like BCH details). Nudges toward Mode 1.
+Key Requirements
+	•	NFT Receipt as Core Element: Receipts are immutable on-chain NFTs with embedded metadata (amount, date, merchant name, transaction ID). Users “send back” the NFT to initiate returns/refunds, triggering smart contract logic.
+	•	No Direct Fiat Involvement: Refunds issued solely in MUSD; automatic micro-swaps handle BCH fees in background.
+	•	Time-Limited Validity: Refunds/returns must check NFT metadata for expiration (e.g., 30 days from purchase, enforced by covenants).
+	•	Stamping Mechanism: Merchant can update NFT metadata (via covenant scripts post-2025 VM upgrade) to add “Refunded” or “Returned” stamps, then send back to user if applicable.
+	•	UI Abstraction: In Mode 1, show as “Send Receipt for Refund” buttons without any implementation details. In Mode 2, expose insights such as raw transaction IDs and BCH fee details.
+	•	Security and Privacy: Use SRPA for addresses; ensure refunds are atomic (via covenants) to prevent partial failures.
+	•	Integration with Existing Features: Ties into NFT receipt issuance, merchant loyalty tools (e.g., airdrops to non-refunded holders), and smart-contract refunds.
+User Flow: Initiating a Return/Refund (Buyer Perspective)
+	•	Step 1: Locate Receipt. In app history, view NFTs as “Receipts” tab (sortable by date/merchant). Tap receipt for details (Mode 1: simple summary; Mode 2: includes on-chain metadata insights).
+	•	Step 2: Send Back NFT. Tap “Request Refund/Return” → Scan merchant QR or enter address → Confirm with PIN. App sends NFT to merchant’s address, attaching optional note (e.g., “Faulty item”). (Mode 1: hides transfer details; Mode 2: shows transaction progress and BCH elements).
+	•	Step 3: Wait for Processing. Notification: “Receipt sent. Awaiting merchant response.” Background: On-chain transfer visible in history (Mode 2: with tx ID).
+	•	Step 4: Receive Outcome. If approved, get MUSD refund + optional stamped NFT back. Notification: “Refund of $X received!” If denied, NFT returned unstamped or not at all (merchant policy). Show status in history (Mode 2: includes covenant execution details).
+Merchant Flow: Processing a Return/Refund
+	•	Step 1: Receive NFT. Notification: “Return request from [User] for $X purchase.” View details in “Incoming Requests” tab (Mode 1: basic info; Mode 2: full on-chain data).
+	•	Step 2: Verify and Decide. Check NFT metadata for validity (e.g., non-expired). Options: Approve Refund, Approve Return (no refund, e.g., exchange), Deny. (Mode 2: shows metadata insights like timestamp verification).
+	•	Step 3: Execute via Smart Contract. If approve:
+	◦	Refund: Covenant transfers MUSD back; optionally stamps NFT (“Refunded”) and sends to user.
+	◦	Return: Stamps NFT (“Returned”) and sends back (no MUSD transfer).
+	◦	Deny: Send NFT back unstamped or retain (with reason note). Background: Auto-fees in MUSD; covenants ensure atomicity (Mode 2: displays covenant script outcomes).
+	•	Step 4: Confirmation. Both parties notified; logged in history. Integrate with loyalty: e.g., exclude refunded NFTs from airdrops.
+Edge Cases and Error Handling
+	•	Expired Receipts: Auto-reject if metadata timestamp > limit; notify user: “Too late for refund.”
+	•	Lost NFTs: If user loses access, no recovery (on-chain nature); advise backups.
+	•	Partial Refunds: Support via covenant (e.g., refund 50% MUSD, stamp accordingly).
+	•	Disputes: No built-in arbitration; users can export NFT as proof for external resolution.
+	•	Network Issues: App retries txs; show “Pending” status (Mode 2: with network insights).
+	•	Mode Switching: Switching modes anytime in settings doesn’t interrupt flows; Mode 2 adds operational transparency without requiring user action.
+Technical Implementation Notes
+	•	Blockchain Layer: Use CashTokens for NFTs; 2025 VM covenants for conditional transfers/stamping (BigInt for precise MUSD amounts).
+	•	App Integration: Build on existing send/receive UI; add “Refunds” section in settings/history.
+	•	Data Storage: On-chain only; app caches for offline viewing (sync on connect).
+	•	Testing Considerations: Simulate on BCH testnet; ensure low fees (<$0.01) for accessibility.
+	•	Compliance: No KYC; inform users of crypto risks in onboarding (e.g., volatility, though MUSD pegged).
+This spec extends existing features (e.g., NFT receipts, covenants) without altering core MUSD focus.

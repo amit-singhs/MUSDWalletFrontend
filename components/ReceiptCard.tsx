@@ -1,8 +1,9 @@
 import React from "react";
 import { View, StyleSheet, Pressable, Text } from "react-native";
+import { Feather } from "@expo/vector-icons";
 import { useTheme } from "@/hooks/useTheme";
 import { Spacing, BorderRadius } from "@/constants/theme";
-import { Receipt } from "@/constants/mockData";
+import { Receipt, RefundStatus } from "@/constants/mockData";
 
 interface ReceiptCardProps {
   receipt: Receipt;
@@ -28,6 +29,44 @@ export function ReceiptCard({ receipt, onPress }: ReceiptCardProps) {
 
   // Create a simple transaction ID based on the date
   const txId = `#${Math.floor(Date.now() / 1000).toString().slice(-6)}`;
+  
+  const getRefundStatusColor = (status: RefundStatus) => {
+    switch (status) {
+      case 'requested':
+        return '#F59E0B'; // Warning
+      case 'approved':
+      case 'refunded':
+        return '#10B981'; // Success
+      case 'rejected':
+      case 'expired':
+        return '#EF4444'; // Error
+      case 'processing':
+        return '#049FCE'; // Primary
+      default:
+        return '#6B7280'; // Text secondary
+    }
+  };
+
+  const getRefundStatusIcon = (status: RefundStatus) => {
+    switch (status) {
+      case 'requested':
+        return 'clock';
+      case 'approved':
+        return 'check-circle';
+      case 'refunded':
+        return 'check-square';
+      case 'rejected':
+        return 'x-circle';
+      case 'processing':
+        return 'loader';
+      case 'expired':
+        return 'alert-circle';
+      default:
+        return null;
+    }
+  };
+
+  const hasRefundStatus = receipt.refundStatus && receipt.refundStatus !== 'none';
 
   return (
     <Pressable
@@ -39,6 +78,27 @@ export function ReceiptCard({ receipt, onPress }: ReceiptCardProps) {
     >
       {/* Receipt Paper Background */}
       <View style={styles.receiptPaper}>
+        {/* Refund Status Badge */}
+        {hasRefundStatus && (
+          <View 
+            style={[
+              styles.refundStatusBadge, 
+              { backgroundColor: getRefundStatusColor(receipt.refundStatus!) }
+            ]}
+          >
+            {getRefundStatusIcon(receipt.refundStatus!) && (
+              <Feather 
+                name={getRefundStatusIcon(receipt.refundStatus!) as any} 
+                size={12} 
+                color="#FFFFFF" 
+              />
+            )}
+            <Text style={styles.refundStatusText}>
+              {receipt.refundStatus!.toUpperCase()}
+            </Text>
+          </View>
+        )}
+        
         {/* Top edge (perforated look) */}
         <View style={styles.perforatedEdge} />
         
@@ -141,5 +201,23 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     justifyContent: "space-between",
     marginVertical: 2,
+  },
+  refundStatusBadge: {
+    position: 'absolute',
+    top: 10,
+    right: 10,
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    borderRadius: 4,
+    zIndex: 1,
+    gap: 4,
+  },
+  refundStatusText: {
+    color: '#FFFFFF',
+    fontSize: 10,
+    fontWeight: '700',
+    fontFamily: 'Courier',
   },
 });

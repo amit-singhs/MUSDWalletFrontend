@@ -12,6 +12,27 @@ export interface Transaction {
   networkFee?: number;
 }
 
+export type RefundStatus = 
+  | "none"
+  | "requested"
+  | "processing"
+  | "approved"
+  | "rejected"
+  | "refunded"
+  | "expired";
+
+export interface RefundRequest {
+  id: string;
+  receiptId: string;
+  requestDate: Date;
+  reason: string;
+  amount: number;
+  status: RefundStatus;
+  merchantResponseDate?: Date;
+  merchantNote?: string;
+  refundTxHash?: string;
+}
+
 export interface Receipt {
   id: string;
   transactionId: string;
@@ -20,6 +41,9 @@ export interface Receipt {
   date: Date;
   txHash: string;
   merchantColor: string;
+  refundStatus?: RefundStatus;
+  refundRequest?: RefundRequest;
+  isEligibleForRefund?: boolean;
 }
 
 export interface Coupon {
@@ -179,15 +203,65 @@ export const MOCK_TRANSACTIONS: Transaction[] = [
 
 export const MOCK_RECEIPTS: Receipt[] = MOCK_TRANSACTIONS.filter(
   (tx) => tx.hasNFT
-).map((tx) => ({
-  id: tx.id,
-  transactionId: tx.id,
-  merchantName: tx.merchantName,
-  amount: Math.abs(tx.amount),
-  date: tx.date,
-  txHash: `0x${Math.random().toString(16).substring(2, 66)}`,
-  merchantColor: tx.merchantColor,
-}));
+).map((tx, index) => {
+  const now = new Date();
+  const daysSincePurchase = Math.floor((now.getTime() - tx.date.getTime()) / (1000 * 60 * 60 * 24));
+  const isEligibleForRefund = daysSincePurchase <= 30;
+  
+  // Add different refund statuses for demonstration
+  let refundStatus: RefundStatus = "none";
+  let refundRequest: RefundRequest | undefined;
+  
+  if (index === 1) { // Gas Station - Refund requested
+    refundStatus = "requested";
+    refundRequest = {
+      id: `ref_${tx.id}`,
+      receiptId: tx.id,
+      requestDate: new Date(2025, 10, 22, 10, 0),
+      reason: "Product quality issue",
+      amount: Math.abs(tx.amount),
+      status: "requested"
+    };
+  } else if (index === 5) { // Online Store - Refund approved
+    refundStatus = "approved";
+    refundRequest = {
+      id: `ref_${tx.id}`,
+      receiptId: tx.id,
+      requestDate: new Date(2025, 10, 18, 14, 0),
+      reason: "Item not as described",
+      amount: Math.abs(tx.amount),
+      status: "approved",
+      merchantResponseDate: new Date(2025, 10, 19, 9, 0),
+      merchantNote: "Refund approved. Please return the NFT receipt to process."
+    };
+  } else if (index === 6) { // Older Coffee Shop - Refunded
+    refundStatus = "refunded";
+    refundRequest = {
+      id: `ref_${tx.id}`,
+      receiptId: tx.id,
+      requestDate: new Date(2025, 10, 17, 8, 0),
+      reason: "Wrong order received",
+      amount: 5.25,
+      status: "refunded",
+      merchantResponseDate: new Date(2025, 10, 17, 8, 30),
+      merchantNote: "Refund processed successfully.",
+      refundTxHash: "0xr3fund..." + Math.random().toString(16).substring(2, 10)
+    };
+  }
+  
+  return {
+    id: tx.id,
+    transactionId: tx.id,
+    merchantName: tx.merchantName,
+    amount: Math.abs(tx.amount),
+    date: tx.date,
+    txHash: `0x${Math.random().toString(16).substring(2, 66)}`,
+    merchantColor: tx.merchantColor,
+    refundStatus,
+    refundRequest,
+    isEligibleForRefund
+  };
+});
 
 export const MOCK_MEMBERSHIP_NFTS: MembershipNFT[] = [
   {

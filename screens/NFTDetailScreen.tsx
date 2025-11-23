@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { View, StyleSheet, Pressable, Alert } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import { ThemedText } from '@/components/ThemedText';
@@ -8,7 +8,8 @@ import { useTheme } from '@/hooks/useTheme';
 import { useApp } from '@/contexts/AppContext';
 import { Spacing, BorderRadius, Typography } from '@/constants/theme';
 import { LinearGradient } from 'expo-linear-gradient';
-import { Receipt, MembershipNFT, Coupon } from '@/constants/mockData';
+import { Receipt, MembershipNFT, Coupon, RefundStatus } from '@/constants/mockData';
+import { RefundRequestModal } from '@/components/RefundRequestModal';
 
 interface NFTDetailScreenProps {
   route: {
@@ -24,6 +25,7 @@ export default function NFTDetailScreen({ route, navigation }: NFTDetailScreenPr
   const { theme } = useTheme();
   const { viewMode } = useApp();
   const { type, data } = route.params;
+  const [showRefundModal, setShowRefundModal] = useState(false);
 
   const handleViewOnBlockchain = () => {
     Alert.alert(
@@ -31,6 +33,49 @@ export default function NFTDetailScreen({ route, navigation }: NFTDetailScreenPr
       'This would open the blockchain explorer to view this NFT. (Mock functionality)',
       [{ text: 'OK', style: 'default' }]
     );
+  };
+
+  const handleRefundRequest = (reason: string, amount: number) => {
+    // In a real app, this would send the request to the backend
+    console.log('Refund requested:', { reason, amount });
+  };
+
+  const getRefundStatusColor = (status: RefundStatus) => {
+    switch (status) {
+      case 'requested':
+        return theme.warning;
+      case 'approved':
+        return theme.success;
+      case 'refunded':
+        return theme.success;
+      case 'rejected':
+        return theme.error;
+      case 'expired':
+        return theme.error;
+      case 'processing':
+        return theme.primary;
+      default:
+        return theme.textSecondary;
+    }
+  };
+
+  const getRefundStatusIcon = (status: RefundStatus) => {
+    switch (status) {
+      case 'requested':
+        return 'clock';
+      case 'approved':
+        return 'check-circle';
+      case 'refunded':
+        return 'check-square';
+      case 'rejected':
+        return 'x-circle';
+      case 'processing':
+        return 'loader';
+      case 'expired':
+        return 'alert-circle';
+      default:
+        return 'help-circle';
+    }
   };
 
   const renderReceiptDetails = (receipt: Receipt) => {
@@ -41,6 +86,12 @@ export default function NFTDetailScreen({ route, navigation }: NFTDetailScreenPr
       hour: "2-digit",
       minute: "2-digit",
     }).format(receipt.date);
+
+    const daysSincePurchase = Math.floor(
+      (new Date().getTime() - receipt.date.getTime()) / (1000 * 60 * 60 * 24)
+    );
+    const isEligibleForRefund = receipt.isEligibleForRefund !== false && daysSincePurchase <= 30;
+    const hasRefundStatus = receipt.refundStatus && receipt.refundStatus !== 'none';
 
     return (
       <>
@@ -93,8 +144,99 @@ export default function NFTDetailScreen({ route, navigation }: NFTDetailScreenPr
                 </ThemedText>
               </View>
             </View>
+            {hasRefundStatus && (
+              <View style={styles.detailRow}>
+                <ThemedText style={[styles.detailLabel, { color: theme.textSecondary }]}>
+                  Refund Status
+                </ThemedText>
+                <View style={styles.statusBadge}>
+                  <Feather 
+                    name={getRefundStatusIcon(receipt.refundStatus)} 
+                    size={14} 
+                    color={getRefundStatusColor(receipt.refundStatus)} 
+                  />
+                  <ThemedText 
+                    style={[styles.statusText, { color: getRefundStatusColor(receipt.refundStatus) }]}
+                  >
+                    {receipt.refundStatus.charAt(0).toUpperCase() + receipt.refundStatus.slice(1)}
+                  </ThemedText>
+                </View>
+              </View>
+            )}
           </View>
         </View>
+
+        {/* Refund Information Card */}
+        {receipt.refundRequest && (
+          <ThemedView style={[styles.refundInfoCard, { backgroundColor: theme.surface }]}>
+            <ThemedText style={styles.refundTitle}>Refund Information</ThemedText>
+            <View style={styles.refundDetails}>
+              <View style={styles.detailRow}>
+                <ThemedText style={[styles.detailLabel, { color: theme.textSecondary }]}>
+                  Request Date
+                </ThemedText>
+                <ThemedText style={styles.detailValue}>
+                  {receipt.refundRequest.requestDate.toLocaleDateString()}
+                </ThemedText>
+              </View>
+              <View style={styles.detailRow}>
+                <ThemedText style={[styles.detailLabel, { color: theme.textSecondary }]}>
+                  Reason
+                </ThemedText>
+                <ThemedText style={styles.detailValue}>
+                  {receipt.refundRequest.reason}
+                </ThemedText>
+              </View>
+              <View style={styles.detailRow}>
+                <ThemedText style={[styles.detailLabel, { color: theme.textSecondary }]}>
+                  Refund Amount
+                </ThemedText>
+                <ThemedText style={styles.detailValue}>
+                  ${receipt.refundRequest.amount.toFixed(2)}
+                </ThemedText>
+              </View>
+              {receipt.refundRequest.merchantNote && (
+                <View style={[styles.merchantNoteCard, { backgroundColor: theme.background }]}>
+                  <ThemedText style={[styles.noteTitle, { color: theme.textSecondary }]} type="caption">
+                    Merchant Response:
+                  </ThemedText>
+                  <ThemedText style={styles.noteText} type="body">
+                    {receipt.refundRequest.merchantNote}
+                  </ThemedText>
+                </View>
+              )}
+            </View>
+          </ThemedView>
+        )}
+
+        {/* Refund Action Button */}
+        {!hasRefundStatus && isEligibleForRefund && (
+          <Pressable
+            onPress={() => setShowRefundModal(true)}
+            style={({ pressed }) => [
+              styles.refundButton,
+              { 
+                backgroundColor: theme.warning,
+                opacity: pressed ? 0.8 : 1
+              }
+            ]}
+          >
+            <Feather name="rotate-ccw" size={20} color="#FFFFFF" />
+            <ThemedText style={styles.refundButtonText}>
+              Request Refund
+            </ThemedText>
+          </Pressable>
+        )}
+
+        {/* Refund Modal */}
+        {type === 'receipt' && (
+          <RefundRequestModal
+            visible={showRefundModal}
+            receipt={receipt}
+            onClose={() => setShowRefundModal(false)}
+            onSubmit={handleRefundRequest}
+          />
+        )}
       </>
     );
   };
@@ -556,5 +698,43 @@ const styles = StyleSheet.create({
   blockchainButtonText: {
     fontSize: Typography.bodyLarge.fontSize,
     fontWeight: '600',
+  },
+  refundButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: BorderRadius.md,
+    padding: Spacing.md,
+    gap: Spacing.sm,
+    marginBottom: Spacing.lg,
+  },
+  refundButtonText: {
+    fontSize: Typography.bodyLarge.fontSize,
+    fontWeight: '600',
+    color: '#FFFFFF',
+  },
+  refundInfoCard: {
+    borderRadius: BorderRadius.md,
+    padding: Spacing.lg,
+    marginBottom: Spacing.lg,
+  },
+  refundTitle: {
+    fontSize: Typography.h2.fontSize,
+    fontWeight: '600',
+    marginBottom: Spacing.md,
+  },
+  refundDetails: {
+    gap: Spacing.sm,
+  },
+  merchantNoteCard: {
+    padding: Spacing.md,
+    borderRadius: BorderRadius.xs,
+    marginTop: Spacing.md,
+  },
+  noteTitle: {
+    marginBottom: Spacing.xs,
+  },
+  noteText: {
+    fontSize: Typography.body.fontSize,
   },
 });

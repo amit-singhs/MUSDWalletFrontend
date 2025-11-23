@@ -1,5 +1,6 @@
 import React from "react";
 import { View, StyleSheet, Alert, Pressable } from "react-native";
+import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { ScreenScrollView } from "@/components/ScreenScrollView";
 import { ProfileHeader } from "@/components/ProfileHeader";
 import { SettingsSection, SettingItem } from "@/components/SettingsSection";
@@ -11,8 +12,13 @@ import { Feather } from "@expo/vector-icons";
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { resetOnboarding } from "@/utils/onboarding";
 import { reloadAppAsync } from 'expo';
+import { SettingsStackParamList } from "@/navigation/SettingsStackNavigator";
 
-export default function SettingsScreen() {
+type SettingsScreenProps = {
+  navigation: NativeStackNavigationProp<SettingsStackParamList, 'Settings'>;
+};
+
+export default function SettingsScreen({ navigation }: SettingsScreenProps) {
   const { theme } = useTheme();
   const { 
     viewMode, 
@@ -101,6 +107,21 @@ export default function SettingsScreen() {
               icon="database"
             />
           )}
+        </SettingsSection>
+
+        <SettingsSection title="Merchant Portal">
+          <SettingItem
+            label="Manage Refund Requests"
+            type="navigation"
+            icon="rotate-ccw"
+            onPress={() => navigation.navigate('MerchantRefunds')}
+          />
+          <SettingItem
+            label="Transaction History"
+            type="navigation"
+            icon="list"
+            onPress={() => {}}
+          />
         </SettingsSection>
 
         <SettingsSection title="Privacy">
