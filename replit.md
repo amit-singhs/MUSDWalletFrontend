@@ -1,0 +1,180 @@
+# MUSD Wallet
+
+## Overview
+
+MUSD Wallet is a React Native mobile wallet application for managing digital dollars (MUSD) built with Expo. The app provides a user-friendly interface for sending, receiving, and tracking MUSD transactions with NFT receipt generation capabilities. It features a beginner-friendly "Digital Dollars" mode and an advanced "BCH View" mode for users familiar with Bitcoin Cash. The application is local-first with no authentication required, storing all data on-device.
+
+## User Preferences
+
+Preferred communication style: Simple, everyday language.
+
+## System Architecture
+
+### Frontend Architecture
+
+**Framework**: React Native with Expo SDK 54
+- **Platform Support**: iOS, Android, and Web
+- **Navigation**: React Navigation 7.x with native stack and bottom tabs
+- **State Management**: React hooks and local component state (no global state management library)
+- **UI Components**: Custom themed components with TypeScript support
+- **Animations**: Reanimated 4.x for smooth, performant animations
+- **Gestures**: React Native Gesture Handler for touch interactions
+
+**Component Structure**:
+- Modular component architecture with reusable UI elements (Button, Card, ThemedText, ThemedView)
+- Custom screen wrappers (ScreenScrollView, ScreenFlatList, ScreenKeyboardAwareScrollView) that handle safe areas and insets
+- Specialized components for domain features (BalanceCard, TransactionItem, ReceiptCard, CouponCard)
+
+**Navigation Architecture**:
+- Bottom tab navigator with 4 main tabs (Home, Receipts, Loyalty, Settings)
+- Floating Action Button (FAB) for quick Send access
+- Stack navigators within each tab for screen hierarchy
+- Modal presentation for Send/Receive screens
+- Shared screen options with blur effects on iOS
+
+### Theme System
+
+**Design Token Architecture**:
+- Centralized theme constants in `constants/theme.ts`
+- Light and dark color schemes with automatic switching
+- Consistent spacing scale (xs: 4, sm: 8, md: 12, lg: 16, xl: 20, xxl: 24)
+- Typography system with predefined text styles (h1-h4, body, small, link)
+- Border radius values (sm: 8, md: 12, lg: 16, full: 9999)
+- Shadow presets (small, medium, large)
+
+**Theme Hook**:
+- `useTheme()` hook provides current theme and dark mode status
+- Platform-specific color scheme detection (with web hydration support)
+- Automatic theme propagation through component tree
+
+### Display Modes
+
+**Beginner Mode** ("Digital Dollars"):
+- Simplified USD-centric view
+- Hides blockchain complexity
+- Focus on dollar amounts
+
+**Advanced Mode** ("BCH View"):
+- Shows BCH balances alongside USD
+- Displays blockchain transaction details
+- More technical information exposed
+
+### Feature Modules
+
+**Balance & Transactions**:
+- Gradient balance card with optional APY display (savings mode)
+- Recent transaction list with merchant categorization
+- NFT receipt badges on transactions
+- Quick actions (Receive, Send, Scan)
+
+**NFT Receipts**:
+- On-chain receipt generation for transactions
+- Searchable receipt history
+- Detailed receipt view with transaction hash
+- Verification badges for blockchain-confirmed receipts
+
+**Loyalty & Rewards**:
+- Tiered loyalty system (Silver, Gold, Platinum)
+- Progress tracking toward next tier
+- Merchant-specific coupon management
+- Points-based rewards programs
+
+**Settings & Preferences**:
+- Profile customization (avatar, display name)
+- Mode switching (Beginner/Advanced)
+- Feature toggles (Savings Mode, Auto NFT Receipts)
+- Display preferences
+
+### Error Handling
+
+**Error Boundary Pattern**:
+- Top-level ErrorBoundary component wraps entire app
+- Graceful error fallback UI with restart capability
+- Development mode shows detailed error information in modal
+- Production mode shows user-friendly error messages
+
+### Platform-Specific Considerations
+
+**iOS**:
+- Blur effects for navigation headers
+- Tab bar blur with safe area insets
+- Haptic feedback support
+
+**Android**:
+- Edge-to-edge display enabled
+- Predictive back gesture disabled
+- Adaptive icon with background/foreground/monochrome variants
+
+**Web**:
+- Single-page application output
+- Fallback for platform-specific features (e.g., keyboard handling)
+- Hydration-safe color scheme detection
+
+### Development Configuration
+
+**Module Resolution**:
+- Path alias `@/` points to project root
+- Babel module resolver for clean imports
+- TypeScript path mapping for type support
+
+**Code Quality**:
+- ESLint with Expo configuration
+- Prettier for code formatting
+- Strict TypeScript mode enabled
+
+**Experimental Features**:
+- React Compiler enabled
+- Expo New Architecture support
+
+## External Dependencies
+
+### Core Framework
+- **Expo SDK 54**: Cross-platform framework and development tooling
+- **React 19.1.0**: UI library with concurrent features
+- **React Native 0.81.5**: Native platform rendering
+
+### Navigation
+- **@react-navigation/native 7.x**: Core navigation library
+- **@react-navigation/bottom-tabs 7.x**: Bottom tab navigation
+- **@react-navigation/native-stack 7.x**: Native stack navigation
+- **@react-navigation/elements 2.x**: Shared navigation components
+
+### UI & Animations
+- **react-native-reanimated 4.1**: High-performance animations
+- **react-native-gesture-handler 2.28**: Touch gesture handling
+- **expo-linear-gradient**: Gradient backgrounds
+- **expo-blur**: iOS/Android blur effects
+- **expo-glass-effect**: Liquid glass visual effects
+- **@expo/vector-icons**: Icon library (Feather icons)
+
+### Platform Integration
+- **expo-image**: Optimized image component
+- **expo-splash-screen**: Splash screen management
+- **expo-status-bar**: Status bar styling
+- **expo-haptics**: Haptic feedback
+- **expo-symbols**: SF Symbols support (iOS)
+- **expo-system-ui**: System UI styling
+- **expo-web-browser**: In-app browser
+- **expo-linking**: Deep linking support
+
+### Keyboard & Safe Areas
+- **react-native-keyboard-controller 1.18**: Advanced keyboard handling
+- **react-native-safe-area-context 5.6**: Safe area insets
+- **react-native-screens 4.16**: Native screen optimization
+
+### Development Tools
+- **TypeScript 5.9**: Type safety
+- **ESLint 9.x**: Code linting with Expo and Prettier configs
+- **Prettier 3.6**: Code formatting
+- **babel-plugin-module-resolver**: Path aliasing
+
+### Data Storage (Future)
+- Application is designed for local-first data storage
+- No current database integration (uses mock data)
+- Architecture supports future integration of local storage solution (e.g., AsyncStorage, SQLite, or IndexedDB for web)
+
+### Blockchain Integration (Future)
+- BCH (Bitcoin Cash) transaction support (mock implementation)
+- NFT receipt minting capability (mock implementation)
+- Transaction hash verification (mock implementation)
+- Future integration points for blockchain SDK/API
