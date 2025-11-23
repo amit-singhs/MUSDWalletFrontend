@@ -227,7 +227,7 @@ export default function NFTDetailScreen({ route, navigation }: NFTDetailScreenPr
     if (type === 'receipt') {
       const receipt = data as Receipt;
       tokenId = `#${Date.now().toString().slice(-8)}`;
-      contractAddress = receipt.contractAddress || '0xMUSDD...RECEIPT';
+      contractAddress = '0xMUSDD...RECEIPT';
       collectionName = `${receipt.merchantName} Receipts`;
       mintNumber = Math.floor(Math.random() * 1000) + 1;
       totalSupply = 10000;

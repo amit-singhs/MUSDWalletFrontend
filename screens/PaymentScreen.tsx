@@ -48,13 +48,21 @@ export default function PaymentScreen({ route, navigation }: PaymentScreenProps)
     if (!selectedCoupon) return 0;
     
     const baseAmount = parseFloat(amount) || 0;
-    const discountText = selectedCoupon.discount;
+    const discountText = selectedCoupon.discount.toLowerCase();
     
-    if (discountText.includes('%')) {
-      const percentage = parseFloat(discountText.replace('%', ''));
+    // Handle "Free" items - 100% discount
+    if (discountText.includes('free')) {
+      return baseAmount;
+    }
+    // Handle percentage discounts (e.g., "20% off")
+    else if (discountText.includes('%')) {
+      const percentage = parseFloat(discountText.replace(/[^0-9.]/g, ''));
       return (baseAmount * percentage) / 100;
-    } else if (discountText.includes('$')) {
-      return parseFloat(discountText.replace('$', ''));
+    }
+    // Handle fixed dollar discounts (e.g., "$10 off")
+    else if (discountText.includes('$')) {
+      const dollarAmount = parseFloat(discountText.replace(/[^0-9.]/g, ''));
+      return Math.min(dollarAmount, baseAmount); // Don't exceed the total
     }
     
     return 0;
