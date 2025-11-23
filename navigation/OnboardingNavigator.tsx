@@ -8,6 +8,7 @@ import { setOnboardingComplete } from '@/utils/onboarding';
 
 import WelcomeScreen from '@/screens/onboarding/WelcomeScreen';
 import SeedPhraseScreen from '@/screens/onboarding/SeedPhraseScreen';
+import SeedPhraseVerifyScreen from '@/screens/onboarding/SeedPhraseVerifyScreen';
 import DigitalDollarsScreen from '@/screens/onboarding/DigitalDollarsScreen';
 import NFTReceiptsScreen from '@/screens/onboarding/NFTReceiptsScreen';
 import PreferenceScreen from '@/screens/onboarding/PreferenceScreen';
@@ -19,7 +20,7 @@ interface OnboardingNavigatorProps {
   onComplete: () => void;
 }
 
-const TOTAL_SCREENS = 6;
+const TOTAL_SCREENS = 7;
 
 export default function OnboardingNavigator({ onComplete }: OnboardingNavigatorProps) {
   const { theme } = useTheme();
@@ -32,6 +33,22 @@ export default function OnboardingNavigator({ onComplete }: OnboardingNavigatorP
       const nextPage = currentPage + 1;
       scrollRef.current?.scrollTo({ x: nextPage * width, animated: true });
       setCurrentPage(nextPage);
+    }
+  };
+
+  const handleSeedPhraseContinue = () => {
+    // Navigate from SeedPhraseScreen (index 1) to SeedPhraseVerifyScreen (index 2)
+    if (currentPage === 1) {
+      scrollRef.current?.scrollTo({ x: 2 * width, animated: true });
+      setCurrentPage(2);
+    }
+  };
+
+  const handleSeedPhraseVerified = () => {
+    // Navigate from SeedPhraseVerifyScreen (index 2) to DigitalDollarsScreen (index 3)
+    if (currentPage === 2) {
+      scrollRef.current?.scrollTo({ x: 3 * width, animated: true });
+      setCurrentPage(3);
     }
   };
 
@@ -105,7 +122,10 @@ export default function OnboardingNavigator({ onComplete }: OnboardingNavigatorP
           <WelcomeScreen />
         </View>
         <View style={[styles.page, { width }]}>
-          <SeedPhraseScreen />
+          <SeedPhraseScreen onContinue={handleSeedPhraseContinue} />
+        </View>
+        <View style={[styles.page, { width }]}>
+          <SeedPhraseVerifyScreen onVerified={handleSeedPhraseVerified} />
         </View>
         <View style={[styles.page, { width }]}>
           <DigitalDollarsScreen />

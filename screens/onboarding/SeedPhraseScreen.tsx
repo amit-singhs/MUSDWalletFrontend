@@ -27,7 +27,11 @@ const MOCK_WORD_LIST = [
 
 const SEED_PHRASE_KEY = '@musd_wallet_seed_phrase';
 
-export default function SeedPhraseScreen() {
+interface SeedPhraseScreenProps {
+  onContinue?: () => void;
+}
+
+export default function SeedPhraseScreen({ onContinue }: SeedPhraseScreenProps) {
   const { theme } = useTheme();
   const [seedPhrase, setSeedPhrase] = useState<string[]>([]);
   const [hasConfirmed, setHasConfirmed] = useState(false);
@@ -110,6 +114,13 @@ export default function SeedPhraseScreen() {
           </ThemedText>
         </View>
 
+        <View style={[styles.warningBox, { backgroundColor: '#FEE2E2', borderColor: '#EF4444' }]}>
+          <Feather name="camera-off" size={20} color="#991B1B" />
+          <ThemedText style={[styles.warningText, { color: '#991B1B' }]}>
+            Do not take a screenshot of this screen. Write down your seed phrase on paper.
+          </ThemedText>
+        </View>
+
         <View style={styles.seedPhraseGrid}>
           {seedPhrase.map((word, index) => renderSeedWord(word, index))}
         </View>
@@ -152,16 +163,16 @@ export default function SeedPhraseScreen() {
         <View style={styles.continueContainer}>
           <Pressable
             onPress={() => {
-              // Button is only functional when checkbox is checked
-              // In onboarding flow, this would typically trigger next page
-              // For now, it's visual only as navigation is handled by OnboardingNavigator
+              if (hasConfirmed && onContinue) {
+                onContinue();
+              }
             }}
             disabled={!hasConfirmed}
             style={({ pressed }) => [
               styles.continueButton,
               { 
                 backgroundColor: '#4F92FD',
-                opacity: hasConfirmed ? (pressed ? 0.8 : 1) : 0.5
+                opacity: !hasConfirmed ? 0.5 : (pressed ? 0.8 : 1)
               }
             ]}
           >
@@ -210,7 +221,7 @@ const styles = StyleSheet.create({
     padding: Spacing.md,
     borderRadius: BorderRadius.sm,
     borderWidth: 1,
-    marginBottom: Spacing.xl,
+    marginBottom: Spacing.md,
     width: '100%',
   },
   warningText: {

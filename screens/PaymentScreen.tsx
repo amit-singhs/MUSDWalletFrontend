@@ -79,11 +79,17 @@ export default function PaymentScreen({ route, navigation }: PaymentScreenProps)
       setIsProcessing(false);
       Alert.alert(
         'Payment Successful!',
-        `Payment of $${finalAmount.toFixed(2)} to ${qrData.merchantName} completed.\n\nNFT receipt will be airdropped to your wallet.`,
+        `Payment of $${finalAmount.toFixed(2)} to ${qrData.merchantName} completed.\n\nPlease request the NFT receipt from the vendor.`,
         [
           {
             text: 'OK',
-            onPress: () => navigation.navigate('Home')
+            onPress: () => {
+              // Reset navigation stack and go to Home
+              navigation.reset({
+                index: 0,
+                routes: [{ name: 'Home' }],
+              });
+            }
           }
         ]
       );
@@ -231,12 +237,12 @@ export default function PaymentScreen({ route, navigation }: PaymentScreenProps)
         <View style={styles.buttonContainer}>
           <Pressable
             onPress={handlePayment}
-            disabled={isProcessing || finalAmount <= 0}
+            disabled={isProcessing}
             style={({ pressed }) => [
               styles.primaryButton,
               { 
                 backgroundColor: '#049FCE',
-                opacity: pressed || isProcessing || finalAmount <= 0 ? 0.7 : 1
+                opacity: pressed || isProcessing ? 0.7 : 1
               }
             ]}
           >
