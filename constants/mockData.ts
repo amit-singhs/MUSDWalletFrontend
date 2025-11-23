@@ -345,14 +345,14 @@ export const MOCK_MERCHANT_LOYALTY: MerchantLoyaltyCollection[] = [
     merchantId: "walmart",
     merchantName: "Walmart",
     merchantColor: "#0071DC",
-    membershipNFT: MOCK_MEMBERSHIP_NFTS.find(m => m.merchantId === "walmart"),
+    membershipNFT: undefined, // User doesn't have Walmart membership NFT yet
     coupons: MOCK_COUPONS.filter(c => c.merchantId === "walmart"),
   },
   {
     merchantId: "target",
     merchantName: "Target",
     merchantColor: "#CC0000",
-    membershipNFT: undefined, // User doesn't have Target membership
+    membershipNFT: MOCK_MEMBERSHIP_NFTS.find(m => m.merchantId === "target"),
     coupons: MOCK_COUPONS.filter(c => c.merchantId === "target"),
   },
 ];
