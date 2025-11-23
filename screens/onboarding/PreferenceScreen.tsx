@@ -82,22 +82,18 @@ export default function PreferenceScreen({ onContinue }: PreferenceScreenProps) 
     <View style={[styles.container, { backgroundColor: theme.background }]}>
       <View style={styles.content}>
         <ThemedText style={styles.title}>How would you like to use MUSD?</ThemedText>
-        
-        <ThemedText style={[styles.subtitle, { color: theme.textSecondary }]}>
-          This helps us show you the right information
-        </ThemedText>
 
         <View style={styles.optionsContainer}>
           {renderOption(
             'simple',
-            'Just Digital Dollars',
-            'I want to send and receive money easily'
+            'I just want access to Digital Dollar',
+            'choose this if unsure'
           )}
           
           {renderOption(
             'advanced',
-            'Full Crypto View',
-            'I understand blockchain and want technical details'
+            'I know what crypto is',
+            'you can always change these to the previous option, later'
           )}
         </View>
 
@@ -129,11 +125,6 @@ const styles = StyleSheet.create({
     fontWeight: '700',
     textAlign: 'center',
     marginBottom: Spacing.sm,
-  },
-  subtitle: {
-    fontSize: 16,
-    textAlign: 'center',
-    marginBottom: Spacing['3xl'],
   },
   optionsContainer: {
     width: '100%',
