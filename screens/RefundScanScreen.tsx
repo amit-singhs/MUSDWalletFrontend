@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { View, StyleSheet, Alert, Dimensions } from 'react-native';
-import { BarCodeScanner } from 'expo-barcode-scanner';
+import { View, StyleSheet, Alert, Dimensions, Pressable } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { ThemedText } from '@/components/ThemedText';
 import { ThemedView } from '@/components/ThemedView';
@@ -25,53 +24,48 @@ interface RefundQRData {
 }
 
 export const RefundScanScreen = () => {
-  const [hasPermission, setHasPermission] = useState<boolean | null>(null);
-  const [scanned, setScanned] = useState(false);
+  const [isScanning, setIsScanning] = useState(false);
   const [refundData, setRefundData] = useState<RefundQRData | null>(null);
   const { theme } = useTheme();
   const navigation = useNavigation();
   const { processRefundTransaction, receipts } = useApp();
   const insets = useSafeAreaInsets();
 
-  useEffect(() => {
-    (async () => {
-      const { status } = await BarCodeScanner.requestPermissionsAsync();
-      setHasPermission(status === 'granted');
-    })();
-  }, []);
-
-  const handleBarCodeScanned = ({ type, data }: { type: string; data: string }) => {
-    setScanned(true);
+  // Simulate scanning after a delay
+  const simulateScan = () => {
+    setIsScanning(true);
     
-    try {
-      const parsedData = JSON.parse(data) as RefundQRData;
+    // Simulate scanning delay
+    setTimeout(() => {
+      // Mock refund data - in a real app, this would come from the QR code
+      const mockData: RefundQRData = {
+        type: 'REFUND_TRANSACTION',
+        merchantId: 'merchant_001',
+        merchantName: receipts[0]?.merchantName || 'Coffee House',
+        receiptId: receipts[0]?.id || 'receipt_001',
+        refundAmount: receipts[0]?.amount || 12.50,
+        timestamp: Date.now(),
+        transactionId: `TXN${Date.now()}`
+      };
       
-      if (parsedData.type !== 'REFUND_TRANSACTION') {
-        Alert.alert('Invalid QR Code', 'This is not a valid refund QR code.');
-        setScanned(false);
-        return;
-      }
-
-      // Find the matching receipt
-      const receipt = receipts.find(r => r.id === parsedData.receiptId);
+      // Check if we have a valid receipt to refund
+      const receipt = receipts.find(r => r.id === mockData.receiptId);
       
       if (!receipt) {
-        Alert.alert('Receipt Not Found', 'You do not have this receipt in your wallet.');
-        setScanned(false);
+        Alert.alert('No Receipts', 'You need at least one receipt to test the refund flow.');
+        setIsScanning(false);
         return;
       }
 
       if (receipt.refundStatus === 'refunded') {
-        Alert.alert('Already Refunded', 'This receipt has already been refunded.');
-        setScanned(false);
+        Alert.alert('Already Refunded', 'This receipt has already been refunded. Try another one.');
+        setIsScanning(false);
         return;
       }
 
-      setRefundData(parsedData);
-    } catch (error) {
-      Alert.alert('Invalid QR Code', 'Could not read the refund information.');
-      setScanned(false);
-    }
+      setRefundData(mockData);
+      setIsScanning(false);
+    }, 2000);
   };
 
   const handleConfirmRefund = () => {
@@ -85,7 +79,7 @@ export const RefundScanScreen = () => {
           text: 'Cancel',
           style: 'cancel',
           onPress: () => {
-            setScanned(false);
+            setIsScanning(false);
             setRefundData(null);
           }
         },
@@ -112,40 +106,18 @@ export const RefundScanScreen = () => {
     );
   };
 
-  if (hasPermission === null) {
-    return (
-      <ThemedView style={styles.container}>
-        <ThemedText>Requesting camera permission...</ThemedText>
-      </ThemedView>
-    );
-  }
-
-  if (hasPermission === false) {
-    return (
-      <ThemedView style={styles.container}>
-        <Card elevation="small">
-          <View style={styles.errorContainer}>
-            <Feather name="camera-off" size={48} color={theme.error} />
-            <ThemedText style={styles.errorTitle}>Camera Permission Required</ThemedText>
-            <ThemedText style={styles.errorText}>
-              Please enable camera access in your device settings to scan refund QR codes.
-            </ThemedText>
-          </View>
-        </Card>
-      </ThemedView>
-    );
-  }
-
   return (
     <View style={[styles.container, { backgroundColor: theme.background }]}>
       {!refundData ? (
-        <>
-          <BarCodeScanner
-            onBarCodeScanned={scanned ? undefined : handleBarCodeScanned}
-            style={StyleSheet.absoluteFillObject}
-          />
+        <View style={[styles.overlay, { paddingTop: insets.top + Spacing.xl }]}>
+          {/* Mock camera view */}
+          <View style={styles.mockCameraView}>
+            <View style={styles.cameraBackground}>
+              <Feather name="camera" size={64} color="rgba(255, 255, 255, 0.3)" />
+            </View>
+          </View>
           
-          <View style={[styles.overlay, { paddingTop: insets.top + Spacing.xl }]}>
+          <View style={styles.scannerContent}>
             <ThemedView style={styles.header}>
               <ThemedText style={styles.title}>Scan Refund QR Code</ThemedText>
               <ThemedText style={styles.instructions}>
@@ -158,17 +130,35 @@ export const RefundScanScreen = () => {
               <View style={[styles.corner, styles.topRight]} />
               <View style={[styles.corner, styles.bottomLeft]} />
               <View style={[styles.corner, styles.bottomRight]} />
+              
+              {isScanning && (
+                <View style={styles.scanningIndicator}>
+                  <ThemedText style={styles.scanningText}>Scanning...</ThemedText>
+                </View>
+              )}
             </View>
 
-            {scanned && (
-              <View style={styles.rescanContainer}>
-                <Button onPress={() => setScanned(false)}>
-                  <ThemedText style={styles.rescanText}>Tap to Scan Again</ThemedText>
-                </Button>
-              </View>
-            )}
+            <View style={styles.actionContainer}>
+              {!isScanning ? (
+                <Pressable
+                  style={({ pressed }) => [
+                    styles.scanButton,
+                    { 
+                      backgroundColor: '#4F92FD',
+                      opacity: pressed ? 0.8 : 1 
+                    }
+                  ]}
+                  onPress={simulateScan}
+                >
+                  <Feather name="camera" size={20} color="#FFFFFF" />
+                  <ThemedText style={styles.scanButtonText}>Tap to Simulate Scan</ThemedText>
+                </Pressable>
+              ) : (
+                <ThemedText style={styles.waitText}>Point at QR code...</ThemedText>
+              )}
+            </View>
           </View>
-        </>
+        </View>
       ) : (
         <View style={[styles.confirmContainer, { paddingTop: insets.top + Spacing.xl }]}>
           <Card elevation="medium">
@@ -212,7 +202,7 @@ export const RefundScanScreen = () => {
 
             <Button
               onPress={() => {
-                setScanned(false);
+                setIsScanning(false);
                 setRefundData(null);
               }}
               style={[styles.cancelButton, { borderColor: theme.border }]}
@@ -286,6 +276,65 @@ const styles = StyleSheet.create({
     right: 0,
     borderLeftWidth: 0,
     borderTopWidth: 0,
+  },
+  mockCameraView: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    backgroundColor: '#000000',
+  },
+  cameraBackground: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    backgroundColor: 'rgba(0, 0, 0, 0.8)',
+  },
+  scannerContent: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+  scanningIndicator: {
+    position: 'absolute',
+    top: '50%',
+    left: '50%',
+    transform: [{ translateX: -50 }, { translateY: -20 }],
+    backgroundColor: 'rgba(79, 146, 253, 0.9)',
+    paddingHorizontal: Spacing.lg,
+    paddingVertical: Spacing.sm,
+    borderRadius: BorderRadius.md,
+  },
+  scanningText: {
+    color: '#FFFFFF',
+    fontSize: 16,
+    fontWeight: '600',
+  },
+  actionContainer: {
+    paddingBottom: Spacing['3xl'],
+    alignItems: 'center',
+  },
+  scanButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.sm,
+    paddingHorizontal: Spacing['2xl'],
+    paddingVertical: Spacing.lg,
+    borderRadius: BorderRadius.full,
+  },
+  scanButtonText: {
+    color: '#FFFFFF',
+    fontSize: 16,
+    fontWeight: '600',
+  },
+  waitText: {
+    color: 'rgba(255, 255, 255, 0.8)',
+    fontSize: 16,
   },
   rescanContainer: {
     paddingBottom: Spacing['3xl'],
