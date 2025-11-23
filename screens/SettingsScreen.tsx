@@ -109,6 +109,21 @@ export default function SettingsScreen({ navigation }: SettingsScreenProps) {
           )}
         </SettingsSection>
 
+        <SettingsSection title="Refunds">
+          <SettingItem
+            label="Scan Refund QR Code"
+            type="navigation"
+            icon="camera"
+            onPress={() => navigation.getParent()?.navigate('Home', { screen: 'RefundScan' })}
+          />
+          <SettingItem
+            label="Generate Refund QR (Merchant)"
+            type="navigation"
+            icon="qr-code"
+            onPress={() => navigation.navigate('MerchantRefundQR')}
+          />
+        </SettingsSection>
+
         <SettingsSection title="Merchant Portal">
           <SettingItem
             label="Manage Refund Requests"

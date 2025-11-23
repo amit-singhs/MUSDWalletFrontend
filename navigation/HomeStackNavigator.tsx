@@ -5,6 +5,7 @@ import SendScreen from "@/screens/SendScreen";
 import ReceiveScreen from "@/screens/ReceiveScreen";
 import ScanScreen from "@/screens/ScanScreen";
 import PaymentScreen from "@/screens/PaymentScreen";
+import { RefundScanScreen } from "@/screens/RefundScanScreen";
 import { HeaderTitle } from "@/components/HeaderTitle";
 import { useTheme } from "@/hooks/useTheme";
 import { getCommonScreenOptions } from "@/navigation/screenOptions";
@@ -14,6 +15,7 @@ export type HomeStackParamList = {
   Send: undefined;
   Receive: undefined;
   Scan: undefined;
+  RefundScan: undefined;
   Payment: {
     qrData: {
       type: string;
@@ -72,6 +74,14 @@ export default function HomeStackNavigator() {
         component={PaymentScreen}
         options={{
           headerTitle: "Payment",
+          presentation: "modal",
+        }}
+      />
+      <Stack.Screen
+        name="RefundScan"
+        component={RefundScanScreen}
+        options={{
+          headerTitle: "Scan Refund QR",
           presentation: "modal",
         }}
       />

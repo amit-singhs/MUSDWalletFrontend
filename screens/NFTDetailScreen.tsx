@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { View, StyleSheet, Pressable, Alert } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import { ThemedText } from '@/components/ThemedText';
@@ -9,7 +9,6 @@ import { useApp } from '@/contexts/AppContext';
 import { Spacing, BorderRadius, Typography } from '@/constants/theme';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Receipt, MembershipNFT, Coupon, RefundStatus } from '@/constants/mockData';
-import { RefundRequestModal } from '@/components/RefundRequestModal';
 
 interface NFTDetailScreenProps {
   route: {
@@ -25,7 +24,6 @@ export default function NFTDetailScreen({ route, navigation }: NFTDetailScreenPr
   const { theme } = useTheme();
   const { viewMode, receipts } = useApp();
   const { type, data } = route.params;
-  const [showRefundModal, setShowRefundModal] = useState(false);
   
   // Get the latest receipt data from shared state if it's a receipt
   const currentData = type === 'receipt' 
@@ -38,11 +36,6 @@ export default function NFTDetailScreen({ route, navigation }: NFTDetailScreenPr
       'This would open the blockchain explorer to view this NFT. (Mock functionality)',
       [{ text: 'OK', style: 'default' }]
     );
-  };
-
-  const handleRefundRequest = (reason: string, amount: number) => {
-    // The RefundRequestModal now handles the state update directly
-    console.log('Refund requested:', { reason, amount });
   };
 
   const getRefundStatusColor = (status: RefundStatus) => {
@@ -217,30 +210,26 @@ export default function NFTDetailScreen({ route, navigation }: NFTDetailScreenPr
         {/* Refund Action Button */}
         {!hasRefundStatus && isEligibleForRefund && (
           <Pressable
-            onPress={() => setShowRefundModal(true)}
+            onPress={() => {
+              Alert.alert(
+                'Return Process',
+                'To return this item and receive a refund:\n\n1. Bring the item to the store\n2. Show this receipt to the cashier\n3. They will generate a refund QR code\n4. Scan the code to transfer your receipt NFT\n5. Receive your refund instantly\n\nRefund eligible within 30 days of purchase.',
+                [{ text: 'Got it' }]
+              );
+            }}
             style={({ pressed }) => [
               styles.refundButton,
               { 
-                backgroundColor: theme.warning,
+                backgroundColor: theme.primary,
                 opacity: pressed ? 0.8 : 1
               }
             ]}
           >
-            <Feather name="rotate-ccw" size={20} color="#FFFFFF" />
+            <Feather name="info" size={20} color="#FFFFFF" />
             <ThemedText style={styles.refundButtonText}>
-              Request Refund
+              Return at Store
             </ThemedText>
           </Pressable>
-        )}
-
-        {/* Refund Modal */}
-        {type === 'receipt' && (
-          <RefundRequestModal
-            visible={showRefundModal}
-            receipt={receipt}
-            onClose={() => setShowRefundModal(false)}
-            onSubmit={handleRefundRequest}
-          />
         )}
       </>
     );
