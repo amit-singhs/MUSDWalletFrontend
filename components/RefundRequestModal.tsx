@@ -362,19 +362,35 @@ export function RefundRequestModal({
           </View>
 
           {/* Bottom Actions */}
-          <View style={styles.bottomActions}>
-            <Button
-              title="Cancel"
-              variant="secondary"
+          <View style={[styles.bottomActions, { borderTopColor: theme.border }]}>
+            <Pressable
               onPress={onClose}
-              style={styles.actionButton}
-            />
-            <Button
-              title="Request Refund"
+              style={[
+                styles.actionButton,
+                styles.secondaryButton,
+                { backgroundColor: theme.surface, borderColor: theme.border }
+              ]}
+            >
+              <ThemedText style={[styles.buttonText, { color: theme.text }]}>
+                Cancel
+              </ThemedText>
+            </Pressable>
+            <Pressable
               onPress={handleSubmit}
-              style={styles.actionButton}
               disabled={daysRemaining <= 0}
-            />
+              style={[
+                styles.actionButton,
+                styles.primaryButton,
+                { 
+                  backgroundColor: daysRemaining <= 0 ? theme.border : "#4F92FD",
+                  opacity: daysRemaining <= 0 ? 0.5 : 1
+                }
+              ]}
+            >
+              <ThemedText style={[styles.buttonText, { color: "#FFFFFF" }]}>
+                Submit Request
+              </ThemedText>
+            </Pressable>
           </View>
         </ThemedView>
       </KeyboardAvoidingView>
@@ -566,5 +582,24 @@ const styles = StyleSheet.create({
   },
   actionButton: {
     flex: 1,
+    paddingHorizontal: Spacing.xl,
+    paddingVertical: Spacing.md,
+    borderRadius: BorderRadius.full,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  primaryButton: {
+    elevation: 2,
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.1,
+    shadowRadius: 4,
+  },
+  secondaryButton: {
+    borderWidth: 1,
+  },
+  buttonText: {
+    fontSize: 16,
+    fontWeight: "600",
   },
 });
