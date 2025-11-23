@@ -1,12 +1,19 @@
 import React from "react";
-import { View, StyleSheet } from "react-native";
+import { View, StyleSheet, Alert, Pressable } from "react-native";
 import { ScreenScrollView } from "@/components/ScreenScrollView";
 import { ProfileHeader } from "@/components/ProfileHeader";
 import { SettingsSection, SettingItem } from "@/components/SettingsSection";
-import { Spacing } from "@/constants/theme";
+import { Spacing, BorderRadius } from "@/constants/theme";
 import { useApp } from "@/contexts/AppContext";
+import { ThemedText } from "@/components/ThemedText";
+import { useTheme } from "@/hooks/useTheme";
+import { Feather } from "@expo/vector-icons";
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { resetOnboarding } from "@/utils/onboarding";
+import { reloadAppAsync } from 'expo';
 
 export default function SettingsScreen() {
+  const { theme } = useTheme();
   const { 
     viewMode, 
     setViewMode, 
@@ -17,6 +24,36 @@ export default function SettingsScreen() {
     showBCH, 
     setShowBCH 
   } = useApp();
+
+  const handleLogout = () => {
+    Alert.alert(
+      "Log Out",
+      "This will delete your wallet data. Make sure you have your seed phrase backed up.",
+      [
+        {
+          text: "Cancel",
+          style: "cancel"
+        },
+        {
+          text: "Log Out",
+          style: "destructive",
+          onPress: async () => {
+            try {
+              // Clear all AsyncStorage data
+              await AsyncStorage.clear();
+              // Reset onboarding status
+              await resetOnboarding();
+              // Reload the app to start fresh
+              await reloadAppAsync();
+            } catch (error) {
+              console.error('Error during logout:', error);
+              Alert.alert('Error', 'Failed to log out. Please try again.');
+            }
+          }
+        }
+      ]
+    );
+  };
 
   return (
     <ScreenScrollView>
@@ -107,6 +144,22 @@ export default function SettingsScreen() {
             onPress={() => {}}
           />
         </SettingsSection>
+
+        <View style={styles.logoutSection}>
+          <Pressable
+            onPress={handleLogout}
+            style={({ pressed }) => [
+              styles.logoutButton,
+              { opacity: pressed ? 0.8 : 1 }
+            ]}
+          >
+            <Feather name="log-out" size={20} color="#FFFFFF" />
+            <ThemedText style={styles.logoutButtonText}>Log Out</ThemedText>
+          </Pressable>
+          <ThemedText style={[styles.logoutWarning, { color: theme.textSecondary }]}>
+            Make sure you have your seed phrase backed up before logging out
+          </ThemedText>
+        </View>
       </View>
     </ScreenScrollView>
   );
@@ -115,5 +168,31 @@ export default function SettingsScreen() {
 const styles = StyleSheet.create({
   container: {
     padding: Spacing.lg,
+  },
+  logoutSection: {
+    marginTop: Spacing['3xl'],
+    marginBottom: Spacing.xl,
+    alignItems: 'center',
+  },
+  logoutButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: '#EF4444',
+    paddingVertical: Spacing.md,
+    paddingHorizontal: Spacing['2xl'],
+    borderRadius: BorderRadius.full,
+    gap: Spacing.sm,
+    width: '100%',
+  },
+  logoutButtonText: {
+    fontSize: 16,
+    fontWeight: '600',
+    color: '#FFFFFF',
+  },
+  logoutWarning: {
+    fontSize: 12,
+    textAlign: 'center',
+    marginTop: Spacing.sm,
   },
 });

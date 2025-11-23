@@ -55,7 +55,10 @@ export default function ReceiptsScreen({ navigation }: ReceiptsScreenProps) {
               key={receipt.id}
               receipt={receipt}
               onPress={() =>
-                navigation.navigate("ReceiptDetail", { receiptId: receipt.id })
+                navigation.navigate("NFTDetail", { 
+                  type: 'receipt',
+                  data: receipt 
+                })
               }
             />
           ))}

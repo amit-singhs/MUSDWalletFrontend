@@ -7,8 +7,10 @@ import { Spacing, BorderRadius } from '@/constants/theme';
 import { setOnboardingComplete } from '@/utils/onboarding';
 
 import WelcomeScreen from '@/screens/onboarding/WelcomeScreen';
+import SeedPhraseScreen from '@/screens/onboarding/SeedPhraseScreen';
 import DigitalDollarsScreen from '@/screens/onboarding/DigitalDollarsScreen';
 import NFTReceiptsScreen from '@/screens/onboarding/NFTReceiptsScreen';
+import PreferenceScreen from '@/screens/onboarding/PreferenceScreen';
 import GetStartedScreen from '@/screens/onboarding/GetStartedScreen';
 
 const { width } = Dimensions.get('window');
@@ -17,7 +19,7 @@ interface OnboardingNavigatorProps {
   onComplete: () => void;
 }
 
-const TOTAL_SCREENS = 4;
+const TOTAL_SCREENS = 6;
 
 export default function OnboardingNavigator({ onComplete }: OnboardingNavigatorProps) {
   const { theme } = useTheme();
@@ -103,10 +105,16 @@ export default function OnboardingNavigator({ onComplete }: OnboardingNavigatorP
           <WelcomeScreen />
         </View>
         <View style={[styles.page, { width }]}>
+          <SeedPhraseScreen />
+        </View>
+        <View style={[styles.page, { width }]}>
           <DigitalDollarsScreen />
         </View>
         <View style={[styles.page, { width }]}>
           <NFTReceiptsScreen />
+        </View>
+        <View style={[styles.page, { width }]}>
+          <PreferenceScreen />
         </View>
         <View style={[styles.page, { width }]}>
           <GetStartedScreen onGetStarted={handleGetStarted} />

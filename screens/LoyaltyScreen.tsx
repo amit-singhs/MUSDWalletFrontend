@@ -1,6 +1,7 @@
 import React from "react";
 import { View, StyleSheet, Text, ScrollView } from "react-native";
 import { Feather } from "@expo/vector-icons";
+import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { ScreenScrollView } from "@/components/ScreenScrollView";
 import { MembershipCard } from "@/components/MembershipCard";
 import { CouponCard } from "@/components/CouponCard";
@@ -8,8 +9,13 @@ import { Spacing, Typography, BorderRadius } from "@/constants/theme";
 import { useTheme } from "@/hooks/useTheme";
 import { useApp } from "@/contexts/AppContext";
 import { MOCK_MERCHANT_LOYALTY } from "@/constants/mockData";
+import { LoyaltyStackParamList } from "@/navigation/LoyaltyStackNavigator";
 
-export default function LoyaltyScreen() {
+type LoyaltyScreenProps = {
+  navigation: NativeStackNavigationProp<LoyaltyStackParamList, "Loyalty">;
+};
+
+export default function LoyaltyScreen({ navigation }: LoyaltyScreenProps) {
   const { theme } = useTheme();
   const { viewMode } = useApp();
 
@@ -103,7 +109,15 @@ export default function LoyaltyScreen() {
 
             {/* Membership NFT Card */}
             {collection.membershipNFT ? (
-              <MembershipCard membership={collection.membershipNFT} />
+              <MembershipCard 
+                membership={collection.membershipNFT} 
+                onPress={() =>
+                  navigation.navigate("NFTDetail", {
+                    type: 'membership',
+                    data: collection.membershipNFT
+                  })
+                }
+              />
             ) : (
               <View style={[styles.noMembershipCard, { backgroundColor: theme.surface, borderColor: theme.border }]}>
                 <Feather name="lock" size={20} color={theme.textSecondary} />
@@ -128,7 +142,16 @@ export default function LoyaltyScreen() {
                   contentContainerStyle={styles.couponsScroll}
                 >
                   {collection.coupons.map((coupon) => (
-                    <CouponCard key={coupon.id} coupon={coupon} />
+                    <CouponCard 
+                      key={coupon.id} 
+                      coupon={coupon} 
+                      onPress={() =>
+                        navigation.navigate("NFTDetail", {
+                          type: 'coupon',
+                          data: coupon
+                        })
+                      }
+                    />
                   ))}
                 </ScrollView>
               </View>

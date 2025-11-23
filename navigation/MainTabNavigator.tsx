@@ -73,7 +73,7 @@ export default function MainTabNavigator() {
         options={{
           title: "Loyalty",
           tabBarIcon: ({ color, size }) => (
-            <Feather name="gift" size={size} color={color} />
+            <Feather name="award" size={size} color={color} />
           ),
         }}
       />
