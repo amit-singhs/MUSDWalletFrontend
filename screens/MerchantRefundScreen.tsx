@@ -323,9 +323,7 @@ export default function MerchantRefundScreen({
                           numberOfLines={3}
                         />
                         <View style={styles.actionButtons}>
-                          <Button
-                            title="Reject"
-                            variant="secondary"
+                          <Pressable
                             onPress={() =>
                               handleProcessRefund(
                                 receipt.id,
@@ -333,10 +331,17 @@ export default function MerchantRefundScreen({
                                 merchantNote
                               )
                             }
-                            style={[styles.actionButton, styles.rejectButton]}
-                          />
-                          <Button
-                            title="Approve Refund"
+                            style={[
+                              styles.actionButton,
+                              styles.rejectButton,
+                              { backgroundColor: theme.error }
+                            ]}
+                          >
+                            <ThemedText style={styles.buttonText}>
+                              Reject
+                            </ThemedText>
+                          </Pressable>
+                          <Pressable
                             onPress={() =>
                               handleProcessRefund(
                                 receipt.id,
@@ -344,8 +349,16 @@ export default function MerchantRefundScreen({
                                 merchantNote
                               )
                             }
-                            style={styles.actionButton}
-                          />
+                            style={[
+                              styles.actionButton,
+                              styles.approveButton,
+                              { backgroundColor: theme.success }
+                            ]}
+                          >
+                            <ThemedText style={styles.buttonText}>
+                              Approve
+                            </ThemedText>
+                          </Pressable>
                         </View>
                       </View>
                     )}
@@ -538,9 +551,22 @@ const styles = StyleSheet.create({
   },
   actionButton: {
     flex: 1,
+    paddingHorizontal: Spacing.xl,
+    paddingVertical: Spacing.md,
+    borderRadius: BorderRadius.full,
+    alignItems: "center",
+    justifyContent: "center",
   },
   rejectButton: {
-    borderColor: "#EF4444",
+    opacity: 0.9,
+  },
+  approveButton: {
+    opacity: 1,
+  },
+  buttonText: {
+    color: "#FFFFFF",
+    fontSize: 16,
+    fontWeight: "600",
   },
   merchantNoteContainer: {
     marginTop: Spacing.md,

@@ -115,7 +115,7 @@ export default function OnboardingNavigator({ onComplete }: OnboardingNavigatorP
 
   const renderProgressDots = () => {
     return (
-      <View style={styles.progressContainer}>
+      <View style={styles.progressContainer} pointerEvents="none">
         {Array.from({ length: TOTAL_SCREENS }).map((_, index) => (
           <View
             key={index}
@@ -229,7 +229,10 @@ export default function OnboardingNavigator({ onComplete }: OnboardingNavigatorP
         </View>
       )}
       {isLastScreen && (
-        <View style={[styles.footer, { paddingBottom: insets.bottom + Spacing.xl }]}>
+        <View 
+          style={[styles.footer, { paddingBottom: insets.bottom + Spacing.xl }]}
+          pointerEvents="box-none"
+        >
           {renderProgressDots()}
         </View>
       )}
