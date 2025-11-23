@@ -28,6 +28,15 @@ export interface Coupon {
   discount: string;
   expiresAt: Date;
   merchantColor: string;
+  // NFT-specific fields
+  airdropDate: Date;
+  tokenId: string;
+  collectionName: string;
+  contractAddress: string;
+  tokenStandard: string;
+  rarity: "common" | "uncommon" | "rare" | "legendary";
+  mintNumber: number;
+  totalSupply: number;
 }
 
 export interface LoyaltyProgram {
@@ -169,6 +178,14 @@ export const MOCK_COUPONS: Coupon[] = [
     discount: "20% off",
     expiresAt: new Date(2025, 11, 1),
     merchantColor: "#8B4513",
+    airdropDate: new Date(2025, 10, 15, 9, 0),
+    tokenId: "CSP-2025-001247",
+    collectionName: "Coffee Shop Rewards NFT",
+    contractAddress: "0x8B4513...3a2f",
+    tokenStandard: "ERC-721",
+    rarity: "uncommon",
+    mintNumber: 247,
+    totalSupply: 1000,
   },
   {
     id: "2",
@@ -176,6 +193,14 @@ export const MOCK_COUPONS: Coupon[] = [
     discount: "Buy 1 Get 1",
     expiresAt: new Date(2025, 10, 28),
     merchantColor: "#FF6347",
+    airdropDate: new Date(2025, 10, 20, 14, 30),
+    tokenId: "RST-2025-000089",
+    collectionName: "Restaurant VIP Offers",
+    contractAddress: "0xFF6347...7b9e",
+    tokenStandard: "ERC-1155",
+    rarity: "rare",
+    mintNumber: 89,
+    totalSupply: 500,
   },
   {
     id: "3",
@@ -183,6 +208,14 @@ export const MOCK_COUPONS: Coupon[] = [
     discount: "$10 off $50",
     expiresAt: new Date(2025, 10, 30),
     merchantColor: "#9370DB",
+    airdropDate: new Date(2025, 10, 18, 11, 0),
+    tokenId: "ONS-2025-003421",
+    collectionName: "Digital Store Loyalty NFT",
+    contractAddress: "0x9370DB...4c8d",
+    tokenStandard: "ERC-721",
+    rarity: "common",
+    mintNumber: 3421,
+    totalSupply: 10000,
   },
 ];
 
