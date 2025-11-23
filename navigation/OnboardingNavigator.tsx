@@ -1,6 +1,7 @@
-import React, { useRef, useState } from 'react';
+import React, { useRef, useState, useEffect } from 'react';
 import { View, StyleSheet, Dimensions, Pressable, ScrollView } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useTheme } from '@/hooks/useTheme';
 import { ThemedText } from '@/components/ThemedText';
 import { Spacing, BorderRadius } from '@/constants/theme';
@@ -12,21 +13,51 @@ import SeedPhraseVerifyScreen from '@/screens/onboarding/SeedPhraseVerifyScreen'
 import DigitalDollarsScreen from '@/screens/onboarding/DigitalDollarsScreen';
 import NFTReceiptsScreen from '@/screens/onboarding/NFTReceiptsScreen';
 import PreferenceScreen from '@/screens/onboarding/PreferenceScreen';
+import PurchaseFlowScreen from '@/screens/onboarding/PurchaseFlowScreen';
+import CouponRewardsScreen from '@/screens/onboarding/CouponRewardsScreen';
 import GetStartedScreen from '@/screens/onboarding/GetStartedScreen';
 
 const { width } = Dimensions.get('window');
+const DISPLAY_MODE_KEY = 'display_mode';
 
 interface OnboardingNavigatorProps {
   onComplete: () => void;
 }
-
-const TOTAL_SCREENS = 7;
 
 export default function OnboardingNavigator({ onComplete }: OnboardingNavigatorProps) {
   const { theme } = useTheme();
   const insets = useSafeAreaInsets();
   const scrollRef = useRef<ScrollView>(null);
   const [currentPage, setCurrentPage] = useState(0);
+  const [displayMode, setDisplayMode] = useState<'simple' | 'advanced' | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
+  
+  // Dynamically calculate total screens based on display mode
+  // Simple: Preference + Welcome + PurchaseFlow + CouponRewards + GetStarted = 5
+  // Advanced: Preference + Welcome + SeedPhrase + SeedVerify + DigitalDollars + NFTReceipts + GetStarted = 7
+  const TOTAL_SCREENS = displayMode === 'simple' ? 5 : (displayMode === 'advanced' ? 7 : 5);
+
+  // Listen for display mode changes
+  useEffect(() => {
+    const checkDisplayMode = async () => {
+      const mode = await AsyncStorage.getItem(DISPLAY_MODE_KEY);
+      if (mode === 'simple' || mode === 'advanced') {
+        setDisplayMode(mode);
+      } else {
+        // Default to simple if no mode is set
+        setDisplayMode('simple');
+      }
+      setIsLoading(false);
+    };
+    
+    // Check display mode periodically when on preference screen
+    if (currentPage === 0) {
+      const interval = setInterval(checkDisplayMode, 200);
+      return () => clearInterval(interval);
+    } else {
+      checkDisplayMode();
+    }
+  }, [currentPage]);
 
   const handleNext = () => {
     if (currentPage < TOTAL_SCREENS - 1) {
@@ -109,6 +140,7 @@ export default function OnboardingNavigator({ onComplete }: OnboardingNavigatorP
       </View>
 
       <ScrollView
+        key={displayMode || 'loading'} // Force re-render when display mode changes
         ref={scrollRef}
         horizontal
         pagingEnabled
@@ -118,24 +150,54 @@ export default function OnboardingNavigator({ onComplete }: OnboardingNavigatorP
         bounces={false}
         style={styles.scrollView}
       >
+        {/* First screen is always PreferenceScreen */}
         <View style={[styles.page, { width }]}>
           <PreferenceScreen />
         </View>
+        
+        {/* Second screen is always WelcomeScreen */}
         <View style={[styles.page, { width }]}>
           <WelcomeScreen />
         </View>
-        <View style={[styles.page, { width }]}>
-          <SeedPhraseScreen onContinue={handleSeedPhraseContinue} />
-        </View>
-        <View style={[styles.page, { width }]}>
-          <SeedPhraseVerifyScreen onVerified={handleSeedPhraseVerified} />
-        </View>
-        <View style={[styles.page, { width }]}>
-          <DigitalDollarsScreen />
-        </View>
-        <View style={[styles.page, { width }]}>
-          <NFTReceiptsScreen />
-        </View>
+        
+        {/* Dynamic screens based on display mode */}
+        {displayMode === 'simple' ? (
+          <>
+            {/* Simplified flow: Purchase & Receipt Management */}
+            <View style={[styles.page, { width }]}>
+              <PurchaseFlowScreen />
+            </View>
+            
+            {/* Simplified flow: Coupons & Rewards */}
+            <View style={[styles.page, { width }]}>
+              <CouponRewardsScreen />
+            </View>
+          </>
+        ) : (
+          <>
+            {/* Crypto flow: Seed Phrase */}
+            <View style={[styles.page, { width }]}>
+              <SeedPhraseScreen onContinue={handleSeedPhraseContinue} />
+            </View>
+            
+            {/* Crypto flow: Seed Phrase Verification */}
+            <View style={[styles.page, { width }]}>
+              <SeedPhraseVerifyScreen onVerified={handleSeedPhraseVerified} />
+            </View>
+            
+            {/* Crypto flow: Digital Dollars Education */}
+            <View style={[styles.page, { width }]}>
+              <DigitalDollarsScreen />
+            </View>
+            
+            {/* Crypto flow: NFT Receipts */}
+            <View style={[styles.page, { width }]}>
+              <NFTReceiptsScreen />
+            </View>
+          </>
+        )}
+        
+        {/* Last screen is always GetStartedScreen */}
         <View style={[styles.page, { width }]}>
           <GetStartedScreen onGetStarted={handleGetStarted} />
         </View>

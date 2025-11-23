@@ -4,6 +4,21 @@
 
 MUSD Wallet is a React Native mobile wallet application for managing digital dollars (MUSD) built with Expo. The app provides a user-friendly interface for sending, receiving, and tracking MUSD transactions with NFT receipt generation capabilities. It features a beginner-friendly "Digital Dollars" mode and an advanced "BCH View" mode for users familiar with Bitcoin Cash. The application is local-first with no authentication required, storing all data on-device.
 
+## Recent Changes (November 23, 2025)
+
+### Two-Branch Onboarding Flow
+- **Preference Selection First**: Users now choose their experience level on the first screen
+- **Simplified Flow**: For users selecting "I just want access to Digital Dollar"
+  - No seed phrase backup required
+  - Focus on digital payments and receipt management
+  - Shows coupon and reward system benefits
+  - 5 screens total (Preference → Welcome → PurchaseFlow → CouponRewards → GetStarted)
+- **Crypto Flow**: For users selecting "I know what crypto is"
+  - Full seed phrase generation and verification
+  - Blockchain concepts explained
+  - NFT receipt education
+  - 7 screens total (Preference → Welcome → SeedPhrase → SeedVerify → DigitalDollars → NFTReceipts → GetStarted)
+
 ## User Preferences
 
 Preferred communication style: Simple, everyday language.

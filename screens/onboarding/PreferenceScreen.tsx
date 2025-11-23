@@ -8,7 +8,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 
 const { width } = Dimensions.get('window');
 
-const DISPLAY_MODE_KEY = '@musd_wallet_display_mode';
+const DISPLAY_MODE_KEY = 'display_mode';
 
 interface PreferenceScreenProps {
   onContinue?: () => void;
