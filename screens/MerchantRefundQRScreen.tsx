@@ -43,9 +43,9 @@ export const MerchantRefundQRScreen = () => {
     const refundData: RefundTransaction = {
       type: 'REFUND_TRANSACTION',
       merchantId: 'merchant_001',
-      merchantName: receipt.merchant,
+      merchantName: receipt.merchantName,
       receiptId: receipt.id,
-      refundAmount: refundAmount || receipt.total,
+      refundAmount: refundAmount || receipt.amount,
       timestamp: Date.now(),
       transactionId: `TXN${Date.now()}`
     };
@@ -81,7 +81,7 @@ export const MerchantRefundQRScreen = () => {
                   key={receipt.id}
                   onPress={() => {
                     setSelectedReceipt(receipt.id);
-                    setRefundAmount(receipt.total);
+                    setRefundAmount(receipt.amount);
                   }}
                   style={[
                     styles.receiptItem,
@@ -92,8 +92,8 @@ export const MerchantRefundQRScreen = () => {
                   ]}
                 >
                   <ThemedText style={styles.receiptId}>#{receipt.id.slice(0, 8)}</ThemedText>
-                  <ThemedText style={styles.receiptMerchant}>{receipt.merchant}</ThemedText>
-                  <ThemedText style={styles.receiptAmount}>${receipt.total.toFixed(2)}</ThemedText>
+                  <ThemedText style={styles.receiptMerchant}>{receipt.merchantName}</ThemedText>
+                  <ThemedText style={styles.receiptAmount}>${receipt.amount.toFixed(2)}</ThemedText>
                   <ThemedText style={[
                     styles.receiptDate,
                     { color: theme.textSecondary }

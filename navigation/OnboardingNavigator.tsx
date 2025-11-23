@@ -32,10 +32,22 @@ export default function OnboardingNavigator({ onComplete }: OnboardingNavigatorP
   const [displayMode, setDisplayMode] = useState<'simple' | 'advanced' | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   
-  // Dynamically calculate total screens based on display mode
-  // Simple: Preference + Welcome + PurchaseFlow + CouponRewards + GetStarted = 5
-  // Advanced: Preference + Welcome + SeedPhrase + SeedVerify + DigitalDollars + NFTReceipts + GetStarted = 7
-  const TOTAL_SCREENS = displayMode === 'simple' ? 5 : (displayMode === 'advanced' ? 7 : 5);
+  // Build the actual slides array based on display mode
+  const slides = React.useMemo(() => {
+    const baseSlides = ['preference', 'welcome'];
+    
+    if (displayMode === 'simple') {
+      return [...baseSlides, 'purchaseFlow', 'couponRewards', 'getStarted'];
+    } else if (displayMode === 'advanced') {
+      return [...baseSlides, 'seedPhrase', 'seedVerify', 'digitalDollars', 'nftReceipts', 'getStarted'];
+    }
+    
+    // Default to simple flow if display mode is not set
+    return [...baseSlides, 'purchaseFlow', 'couponRewards', 'getStarted'];
+  }, [displayMode]);
+  
+  // Derive total screens from actual slides
+  const TOTAL_SCREENS = slides.length;
   
   // Check if we're on the GetStarted screen (last screen)
   const isLastScreen = currentPage === TOTAL_SCREENS - 1;
@@ -231,7 +243,7 @@ export default function OnboardingNavigator({ onComplete }: OnboardingNavigatorP
       {isLastScreen && (
         <View 
           style={[styles.footer, { paddingBottom: insets.bottom + Spacing.xl }]}
-          pointerEvents="box-none"
+          pointerEvents="none"
         >
           {renderProgressDots()}
         </View>
