@@ -16,6 +16,7 @@ interface AppContextType {
   approveRefund: (receiptId: string, merchantNote?: string) => void;
   rejectRefund: (receiptId: string, merchantNote?: string) => void;
   processRefund: (receiptId: string) => void;
+  processRefundTransaction: (receiptId: string, refundAmount: number) => void;
 }
 
 const AppContext = createContext<AppContextType | undefined>(undefined);
@@ -168,6 +169,31 @@ export function AppProvider({ children }: { children: ReactNode }) {
     }, 3000);
   };
 
+  // Process a synchronous refund transaction at POS
+  const processRefundTransaction = (receiptId: string, refundAmount: number) => {
+    setReceipts(prevReceipts => 
+      prevReceipts.map(receipt => {
+        if (receipt.id === receiptId) {
+          return {
+            ...receipt,
+            refundStatus: "refunded",
+            refundRequest: {
+              id: `refund-${Date.now()}`,
+              requestDate: new Date(),
+              reason: "POS Return",
+              amount: refundAmount,
+              status: "refunded",
+              merchantResponseDate: new Date(),
+              merchantNote: "Refunded at point of sale",
+              refundTxHash: `0x${Math.random().toString(16).substr(2, 16)}...${Math.random().toString(16).substr(2, 8)}`
+            }
+          };
+        }
+        return receipt;
+      })
+    );
+  };
+
   return (
     <AppContext.Provider
       value={{
@@ -184,6 +210,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
         approveRefund,
         rejectRefund,
         processRefund,
+        processRefundTransaction,
       }}
     >
       {children}
