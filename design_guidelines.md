@@ -4,7 +4,7 @@
 
 ### Auth & Data
 - **Local-first**: No authentication required, all data stored on-device
-- **Profile**: User avatar (1 geometric preset in mora.money blue), display name, preferences
+- **Profile**: User avatar (1 geometric preset in Moria.money blue), display name, preferences
 
 ### Navigation: Bottom Tabs + FAB
 1. **Home** - Balance & quick actions
@@ -187,7 +187,7 @@ Small:8px | Medium:12px | Large:16px | Full:9999px
 ## Mock Data
 
 ### Assets (Generate)
-- 1 geometric avatar (mora.money blue)
+- 1 geometric avatar (Moria.money blue)
 - 5 merchant letter badges: Coffee Shop, Gas Station, Grocery Store, Restaurant, Online Store
 - 5 NFT gradient backgrounds (subtle, merchant-specific)
 
