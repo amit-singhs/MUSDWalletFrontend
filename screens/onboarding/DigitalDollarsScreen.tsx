@@ -47,7 +47,7 @@ export default function DigitalDollarsScreen() {
             1 MUSD = 1 USD
           </ThemedText>
           <ThemedText style={[styles.valueDescription, { color: theme.textSecondary }]}>
-            Always stable, always reliable
+            Designed to maintain parity with the US dollar
           </ThemedText>
         </View>
       </View>

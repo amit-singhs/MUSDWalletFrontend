@@ -24,7 +24,7 @@ export default function WelcomeScreen() {
         </ThemedText>
         
         <ThemedText style={[styles.description, { color: theme.textSecondary }]}>
-          Experience the future of payments with MUSD - stable, secure, and seamless transactions powered by Moria.money
+          Experience the future of payments with MUSD - secure and seamless transactions powered by Moria.money
         </ThemedText>
         
         <View style={[styles.brandContainer]}>
