@@ -1,0 +1,102 @@
+{
+  "colorScheme": "light",
+  "fonts": [
+    {
+      "family": "DM Sans",
+      "role": "body"
+    }
+  ],
+  "colors": {
+    "primary": "#049FCE",
+    "accent": "#374151",
+    "background": "#FFFFFF",
+    "textPrimary": "#374151",
+    "link": "#374151"
+  },
+  "typography": {
+    "fontFamilies": {
+      "primary": "DM Sans",
+      "heading": "DM Sans"
+    },
+    "fontStacks": {
+      "heading": [
+        "DM Sans",
+        "sans-serif"
+      ],
+      "body": [
+        "DM Sans",
+        "sans-serif"
+      ],
+      "paragraph": [
+        "DM Sans",
+        "sans-serif"
+      ]
+    },
+    "fontSizes": {
+      "h1": "16px",
+      "h2": "16px",
+      "body": "12.8px"
+    }
+  },
+  "spacing": {
+    "baseUnit": 4,
+    "borderRadius": "8px"
+  },
+  "components": {
+    "input": {
+      "borderColor": "#CCCCCC",
+      "borderRadius": "8px"
+    },
+    "buttonPrimary": {
+      "background": "#049FCE",
+      "textColor": "#000000",
+      "borderRadius": "11.2px",
+      "shadow": "none"
+    },
+    "buttonSecondary": {
+      "background": "#FFFFFF",
+      "textColor": "#007BFF",
+      "borderColor": "#007BFF",
+      "borderRadius": "12px",
+      "shadow": "none"
+    }
+  },
+  "images": {
+    "logo": "File saved at: attached_assets/logo.svg",
+    "favicon": "https://expireddomains.com/images/favicon.webp",
+    "ogImage": "https://expireddomains.com/logos/ed.jpg"
+  },
+  "__framework_hints": [],
+  "__llm_logo_reasoning": {
+    "selectedIndex": 0,
+    "reasoning": "Logo #0 is visible in the header and matches the brand name 'Buy mora.money', linking to the homepage, making it the most suitable choice.",
+    "confidence": 0.9
+  },
+  "__llm_button_reasoning": {
+    "primary": {
+      "index": 0,
+      "text": "Buy Now on GoDaddy",
+      "reasoning": "Button #0 has a vibrant blue background (#049FCE), which is the brand color, and action-oriented text 'Buy Now on GoDaddy', making it the primary CTA."
+    },
+    "secondary": {
+      "index": 1,
+      "text": "Buy Now on GoDaddy",
+      "reasoning": "Button #1 has a white background (#FFFFFF) with a blue text color (#007BFF), making it a less prominent option compared to the primary button. It is distinctly different in color from the primary button."
+    },
+    "confidence": 0.95
+  },
+  "personality": {
+    "tone": "modern",
+    "energy": "medium",
+    "targetAudience": "individuals and businesses looking to buy domains"
+  },
+  "designSystem": {
+    "framework": "tailwind",
+    "componentLibrary": null
+  },
+  "confidence": {
+    "buttons": 0.95,
+    "colors": 0.9,
+    "overall": 0.925
+  }
+}
