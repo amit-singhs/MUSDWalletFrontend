@@ -37,18 +37,18 @@ export default function OnboardingNavigator({ onComplete }: OnboardingNavigatorP
   };
 
   const handleSeedPhraseContinue = () => {
-    // Navigate from SeedPhraseScreen (index 1) to SeedPhraseVerifyScreen (index 2)
-    if (currentPage === 1) {
-      scrollRef.current?.scrollTo({ x: 2 * width, animated: true });
-      setCurrentPage(2);
+    // Navigate from SeedPhraseScreen (index 2) to SeedPhraseVerifyScreen (index 3)
+    if (currentPage === 2) {
+      scrollRef.current?.scrollTo({ x: 3 * width, animated: true });
+      setCurrentPage(3);
     }
   };
 
   const handleSeedPhraseVerified = () => {
-    // Navigate from SeedPhraseVerifyScreen (index 2) to DigitalDollarsScreen (index 3)
-    if (currentPage === 2) {
-      scrollRef.current?.scrollTo({ x: 3 * width, animated: true });
-      setCurrentPage(3);
+    // Navigate from SeedPhraseVerifyScreen (index 3) to DigitalDollarsScreen (index 4)
+    if (currentPage === 3) {
+      scrollRef.current?.scrollTo({ x: 4 * width, animated: true });
+      setCurrentPage(4);
     }
   };
 
@@ -119,6 +119,9 @@ export default function OnboardingNavigator({ onComplete }: OnboardingNavigatorP
         style={styles.scrollView}
       >
         <View style={[styles.page, { width }]}>
+          <PreferenceScreen />
+        </View>
+        <View style={[styles.page, { width }]}>
           <WelcomeScreen />
         </View>
         <View style={[styles.page, { width }]}>
@@ -132,9 +135,6 @@ export default function OnboardingNavigator({ onComplete }: OnboardingNavigatorP
         </View>
         <View style={[styles.page, { width }]}>
           <NFTReceiptsScreen />
-        </View>
-        <View style={[styles.page, { width }]}>
-          <PreferenceScreen />
         </View>
         <View style={[styles.page, { width }]}>
           <GetStartedScreen onGetStarted={handleGetStarted} />

@@ -27,12 +27,10 @@ export default function PreferenceScreen({ onContinue }: PreferenceScreenProps) 
     }
   };
 
-  const renderModeOption = (
+  const renderOption = (
     mode: 'simple' | 'advanced',
-    icon: string,
     title: string,
-    description: string,
-    features: string[]
+    subtitle: string
   ) => {
     const isSelected = selectedMode === mode;
     
@@ -40,68 +38,41 @@ export default function PreferenceScreen({ onContinue }: PreferenceScreenProps) 
       <Pressable
         onPress={() => handleModeSelect(mode)}
         style={({ pressed }) => [
-          styles.modeCard,
+          styles.optionCard,
           {
-            backgroundColor: theme.surface,
+            backgroundColor: isSelected ? '#4F92FD' : theme.surface,
             borderColor: isSelected ? '#4F92FD' : theme.border,
-            borderWidth: isSelected ? 2 : 1,
+            borderWidth: 2,
             opacity: pressed ? 0.9 : 1,
           },
         ]}
       >
-        <View style={styles.modeHeader}>
-          <View style={styles.radioContainer}>
-            <View
-              style={[
-                styles.radioButton,
-                {
-                  borderColor: isSelected ? '#4F92FD' : theme.border,
-                  borderWidth: isSelected ? 2 : 1,
-                },
-              ]}
-            >
-              {isSelected && (
-                <View style={[styles.radioInner, { backgroundColor: '#4F92FD' }]} />
-              )}
-            </View>
+        <View style={styles.radioCircle}>
+          <View
+            style={[
+              styles.radioOuter,
+              {
+                borderColor: isSelected ? '#FFFFFF' : theme.border,
+              },
+            ]}
+          >
+            {isSelected && <View style={styles.radioInner} />}
           </View>
-          
-          <View style={styles.modeContent}>
-            <View style={styles.modeTitleRow}>
-              <View
-                style={[
-                  styles.iconCircle,
-                  { 
-                    backgroundColor: isSelected ? '#4F92FD' : theme.border,
-                  }
-                ]}
-              >
-                <Feather name={icon as any} size={20} color="#FFFFFF" />
-              </View>
-              <ThemedText style={[styles.modeTitle, isSelected && { color: '#4F92FD' }]}>
-                {title}
-              </ThemedText>
-            </View>
-            
-            <ThemedText style={[styles.modeDescription, { color: theme.textSecondary }]}>
-              {description}
-            </ThemedText>
-            
-            <View style={styles.featuresContainer}>
-              {features.map((feature, index) => (
-                <View key={index} style={styles.featureRow}>
-                  <Feather 
-                    name="check" 
-                    size={14} 
-                    color={isSelected ? '#4F92FD' : theme.textSecondary} 
-                  />
-                  <ThemedText style={[styles.featureText, { color: theme.textSecondary }]}>
-                    {feature}
-                  </ThemedText>
-                </View>
-              ))}
-            </View>
-          </View>
+        </View>
+        
+        <View style={styles.optionContent}>
+          <ThemedText style={[
+            styles.optionTitle,
+            { color: isSelected ? '#FFFFFF' : theme.text }
+          ]}>
+            {title}
+          </ThemedText>
+          <ThemedText style={[
+            styles.optionSubtitle,
+            { color: isSelected ? 'rgba(255,255,255,0.8)' : theme.textSecondary }
+          ]}>
+            {subtitle}
+          </ThemedText>
         </View>
       </Pressable>
     );
@@ -110,50 +81,29 @@ export default function PreferenceScreen({ onContinue }: PreferenceScreenProps) 
   return (
     <View style={[styles.container, { backgroundColor: theme.background }]}>
       <View style={styles.content}>
-        <View style={styles.iconContainer}>
-          <View style={[styles.mainIconCircle, { backgroundColor: '#4F92FD' }]}>
-            <Feather name="settings" size={32} color="#FFFFFF" />
-          </View>
-        </View>
-
-        <ThemedText style={styles.title}>Choose Your Experience</ThemedText>
+        <ThemedText style={styles.title}>How would you like to use MUSD?</ThemedText>
         
         <ThemedText style={[styles.subtitle, { color: theme.textSecondary }]}>
-          Select how you want to interact with your wallet
+          This helps us show you the right information
         </ThemedText>
 
         <View style={styles.optionsContainer}>
-          {renderModeOption(
+          {renderOption(
             'simple',
-            'dollar-sign',
-            'Simple Mode',
-            'Perfect for beginners. See your balance in dollars only.',
-            [
-              'Digital dollar balance',
-              'Easy transactions',
-              'NFT receipts',
-              'Simple interface'
-            ]
+            'Just Digital Dollars',
+            'I want to send and receive money easily'
           )}
           
-          {renderModeOption(
+          {renderOption(
             'advanced',
-            'layers',
-            'Advanced Mode',
-            'For crypto users. See BCH values and blockchain details.',
-            [
-              'BCH balance display',
-              'Transaction details',
-              'Token IDs & contracts',
-              'Advanced settings'
-            ]
+            'Full Crypto View',
+            'I understand blockchain and want technical details'
           )}
         </View>
 
-        <View style={[styles.infoBox, { backgroundColor: theme.surface, borderColor: theme.border }]}>
-          <Feather name="info" size={16} color={theme.textSecondary} />
+        <View style={[styles.infoBox, { backgroundColor: theme.surface }]}>
           <ThemedText style={[styles.infoText, { color: theme.textSecondary }]}>
-            You can change this anytime in Settings
+            You can change this later in Settings
           </ThemedText>
         </View>
       </View>
@@ -170,17 +120,7 @@ const styles = StyleSheet.create({
   content: {
     flex: 1,
     width: '100%',
-    paddingHorizontal: Spacing.xl,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  iconContainer: {
-    marginBottom: Spacing.xl,
-  },
-  mainIconCircle: {
-    width: 80,
-    height: 80,
-    borderRadius: 40,
+    paddingHorizontal: Spacing.lg,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -193,83 +133,57 @@ const styles = StyleSheet.create({
   subtitle: {
     fontSize: 16,
     textAlign: 'center',
-    marginBottom: Spacing['2xl'],
+    marginBottom: Spacing['3xl'],
   },
   optionsContainer: {
     width: '100%',
     gap: Spacing.lg,
-    marginBottom: Spacing.xl,
+    marginBottom: Spacing['3xl'],
   },
-  modeCard: {
-    borderRadius: BorderRadius.md,
+  optionCard: {
+    borderRadius: BorderRadius.lg,
     padding: Spacing.lg,
-  },
-  modeHeader: {
     flexDirection: 'row',
+    alignItems: 'center',
   },
-  radioContainer: {
-    marginRight: Spacing.md,
-    paddingTop: 2,
+  radioCircle: {
+    marginRight: Spacing.lg,
   },
-  radioButton: {
-    width: 20,
-    height: 20,
-    borderRadius: 10,
+  radioOuter: {
+    width: 24,
+    height: 24,
+    borderRadius: 12,
     alignItems: 'center',
     justifyContent: 'center',
+    borderWidth: 2,
   },
   radioInner: {
-    width: 10,
-    height: 10,
-    borderRadius: 5,
+    width: 12,
+    height: 12,
+    borderRadius: 6,
+    backgroundColor: '#FFFFFF',
   },
-  modeContent: {
+  optionContent: {
     flex: 1,
   },
-  modeTitleRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginBottom: Spacing.sm,
-  },
-  iconCircle: {
-    width: 32,
-    height: 32,
-    borderRadius: 16,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginRight: Spacing.sm,
-  },
-  modeTitle: {
+  optionTitle: {
     fontSize: 18,
     fontWeight: '600',
+    marginBottom: Spacing.xs,
   },
-  modeDescription: {
+  optionSubtitle: {
     fontSize: 14,
     lineHeight: 20,
-    marginBottom: Spacing.md,
-  },
-  featuresContainer: {
-    gap: Spacing.xs,
-  },
-  featureRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-  featureText: {
-    fontSize: 13,
-    marginLeft: Spacing.sm,
   },
   infoBox: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    padding: Spacing.md,
-    borderRadius: BorderRadius.sm,
-    borderWidth: 1,
+    paddingHorizontal: Spacing.lg,
+    paddingVertical: Spacing.md,
+    borderRadius: BorderRadius.md,
     width: '100%',
+    alignItems: 'center',
   },
   infoText: {
-    flex: 1,
-    marginLeft: Spacing.sm,
     fontSize: 14,
+    textAlign: 'center',
   },
 });
