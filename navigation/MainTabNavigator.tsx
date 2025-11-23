@@ -64,7 +64,7 @@ function SendFAB() {
         animatedStyle,
       ]}
     >
-      <Feather name="arrow-up" size={28} color="#FFFFFF" />
+      <Feather name="send" size={24} color="#FFFFFF" />
     </AnimatedPressable>
   );
 }
@@ -148,12 +148,16 @@ export default function MainTabNavigator() {
 const styles = StyleSheet.create({
   fab: {
     position: "absolute",
-    width: 56,
-    height: 56,
-    borderRadius: 28,
+    width: 60,
+    height: 60,
+    borderRadius: 30,
     alignItems: "center",
     justifyContent: "center",
     alignSelf: "center",
-    ...Shadow.small,
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.2,
+    shadowRadius: 8,
+    elevation: 8,
   },
 });
