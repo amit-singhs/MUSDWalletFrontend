@@ -21,8 +21,40 @@ export default function ReceiveScreen() {
             Shadow.medium,
           ]}
         >
-          <View style={[styles.qrPlaceholder, { borderColor: theme.border }]}>
-            <Feather name="maximize" size={64} color={theme.textSecondary} />
+          <View style={styles.qrCode}>
+            {/* Generate a simple QR code pattern */}
+            {[...Array(15)].map((_, row) => (
+              <View key={row} style={styles.qrRow}>
+                {[...Array(15)].map((_, col) => {
+                  // Create a pattern that looks like a QR code
+                  const isCorner = 
+                    (row < 3 && col < 3) || // Top-left corner
+                    (row < 3 && col >= 12) || // Top-right corner
+                    (row >= 12 && col < 3); // Bottom-left corner
+                  
+                  const isPattern = 
+                    isCorner ||
+                    (row === 7 && col % 2 === 0) ||
+                    (col === 7 && row % 2 === 0) ||
+                    ((row + col) % 3 === 0 && row >= 5 && row <= 9 && col >= 5 && col <= 9) ||
+                    ((row * col) % 5 === 0);
+                    
+                  return (
+                    <View
+                      key={`${row}-${col}`}
+                      style={[
+                        styles.qrPixel,
+                        isPattern && styles.qrPixelFilled,
+                      ]}
+                    />
+                  );
+                })}
+              </View>
+            ))}
+            {/* Center logo */}
+            <View style={styles.qrLogo}>
+              <Text style={styles.qrLogoText}>M</Text>
+            </View>
           </View>
         </View>
 
@@ -102,14 +134,44 @@ const styles = StyleSheet.create({
     borderRadius: BorderRadius.md,
     alignItems: "center",
   },
-  qrPlaceholder: {
+  qrCode: {
     width: 240,
     height: 240,
-    borderWidth: 2,
-    borderStyle: "dashed",
+    backgroundColor: "#FFFFFF",
+    padding: 12,
     borderRadius: BorderRadius.sm,
+    position: "relative",
+  },
+  qrRow: {
+    flexDirection: "row",
+    height: 14,
+  },
+  qrPixel: {
+    width: 14,
+    height: 14,
+    backgroundColor: "#FFFFFF",
+  },
+  qrPixelFilled: {
+    backgroundColor: "#000000",
+  },
+  qrLogo: {
+    position: "absolute",
+    top: "50%",
+    left: "50%",
+    transform: [{ translateX: -20 }, { translateY: -20 }],
+    width: 40,
+    height: 40,
+    backgroundColor: "#FFFFFF",
+    borderRadius: 8,
     alignItems: "center",
     justifyContent: "center",
+    borderWidth: 2,
+    borderColor: "#000000",
+  },
+  qrLogoText: {
+    fontSize: 20,
+    fontWeight: "700",
+    color: "#000000",
   },
   addressSection: {
     gap: Spacing.sm,
