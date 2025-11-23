@@ -2,7 +2,7 @@ import React from "react";
 import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
 import { Feather } from "@expo/vector-icons";
 import { BlurView } from "expo-blur";
-import { Platform } from "react-native";
+import { Platform, StyleSheet } from "react-native";
 import HomeStackNavigator from "@/navigation/HomeStackNavigator";
 import ReceiptsStackNavigator from "@/navigation/ReceiptsStackNavigator";
 import LoyaltyStackNavigator from "@/navigation/LoyaltyStackNavigator";
