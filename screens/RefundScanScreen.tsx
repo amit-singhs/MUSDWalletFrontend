@@ -23,17 +23,22 @@ interface RefundQRData {
   transactionId: string;
 }
 
+interface RefundScanParams {
+  mode?: 'merchant_confirmation';
+  receiptId?: string;
+}
+
 export const RefundScanScreen = () => {
   const [isScanning, setIsScanning] = useState(false);
   const [refundData, setRefundData] = useState<RefundQRData | null>(null);
   const { theme } = useTheme();
   const navigation = useNavigation();
-  const route = useRoute();
+  const route = useRoute<any>();
   const { processRefundTransaction, completeRefund, receipts, refundSession } = useApp();
   const insets = useSafeAreaInsets();
   
   // Check if we're in merchant confirmation mode
-  const isMerchantConfirmationMode = route.params?.mode === 'merchant_confirmation';
+  const isMerchantConfirmationMode = (route.params as RefundScanParams)?.mode === 'merchant_confirmation';
 
   // Simulate scanning after a delay
   const simulateScan = () => {
@@ -45,11 +50,12 @@ export const RefundScanScreen = () => {
       
       if (isMerchantConfirmationMode) {
         // Scanning merchant's confirmation QR in customer-initiated flow
+        const params = route.params as RefundScanParams;
         mockData = {
           type: 'REFUND_TRANSACTION',
           merchantId: 'merchant_001',
           merchantName: refundSession.merchantName || 'Coffee House',
-          receiptId: refundSession.receiptId || route.params?.receiptId || 'receipt_001',
+          receiptId: refundSession.receiptId || params?.receiptId || 'receipt_001',
           refundAmount: refundSession.refundAmount || 10.00,
           timestamp: Date.now(),
           transactionId: `TXN${Date.now()}`
@@ -91,8 +97,8 @@ export const RefundScanScreen = () => {
     if (!refundData) return;
 
     Alert.alert(
-      'Confirm NFT Transfer',
-      `Transfer your receipt NFT back to ${refundData.merchantName} to complete the refund of $${refundData.refundAmount.toFixed(2)}?`,
+      'Transfer NFT & Complete Refund',
+      `Transfer your receipt NFT back to ${refundData.merchantName} to complete the refund of $${refundData.refundAmount.toFixed(2)}?\n\nNote: If you need a receipt for this refund, please request one from the merchant.`,
       [
         {
           text: 'Cancel',
@@ -112,11 +118,11 @@ export const RefundScanScreen = () => {
               
               Alert.alert(
                 'Refund Complete',
-                `Your receipt has been transferred and $${refundData.refundAmount.toFixed(2)} has been refunded to your wallet.`,
+                `Your receipt has been transferred and $${refundData.refundAmount.toFixed(2)} has been refunded to your wallet.\n\nIf you need a receipt for this refund, please ask the merchant.`,
                 [
                   {
                     text: 'OK',
-                    onPress: () => navigation.navigate('Receipts')
+                    onPress: () => navigation.getParent()?.navigate('ReceiptsTab')
                   }
                 ]
               );
