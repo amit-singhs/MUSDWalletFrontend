@@ -2,7 +2,22 @@
 
 ## Overview
 
-MUSD Wallet is a React Native mobile wallet application for managing digital dollars (MUSD) built with Expo. The app provides a user-friendly interface for sending, receiving, and tracking MUSD transactions with NFT receipt generation capabilities. It features a beginner-friendly "Digital Dollars" mode and an advanced "BCH View" mode for users familiar with Bitcoin Cash. The application is local-first with no authentication required, storing all data on-device.
+MUSD Wallet is a dual-mode React Native mobile application built with Expo that serves both customers and merchants. The app provides two distinct experiences:
+- **Customer Wallet Mode**: For managing digital dollars (MUSD), viewing receipts, and processing refunds
+- **Merchant POS Mode**: For accepting payments, issuing NFT receipts, and managing transactions
+
+The application features a mode selector on first launch, allowing users to choose their preferred experience. Both modes share the same visual design and theme system but have completely separate navigation flows and features. The application is local-first with no authentication required, storing all data on-device.
+
+## Recent Changes (November 24, 2025)
+
+### Dual-App Architecture Implementation
+- **App Mode Selector**: Created initial screen for choosing between Wallet and POS modes
+- **Separated Navigation**: RootNavigator routes to MainTabNavigator (wallet) or POSNavigator (POS)
+- **Complete POS App**: Built merchant-facing app with Dashboard, Payment, Transactions, Settings
+- **Mode Persistence**: App mode stored in AsyncStorage (@musd_app_mode) and persists across sessions
+- **Mode Switching**: Users can switch between modes from Settings screen in each app
+- **Fixed Touch Handling**: Resolved Card component touch issues by passing onPress directly to Card
+- **Single NavigationContainer**: Refactored to use single NavigationContainer for better navigation state
 
 ## Recent Changes (November 23, 2025)
 

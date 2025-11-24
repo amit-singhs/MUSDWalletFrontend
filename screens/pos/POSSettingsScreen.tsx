@@ -1,0 +1,373 @@
+import React from 'react';
+import { View, StyleSheet, Switch, Pressable, Alert } from 'react-native';
+import { useNavigation } from '@react-navigation/native';
+import { ThemedText } from '@/components/ThemedText';
+import { Card } from '@/components/Card';
+import { Spacing, BorderRadius } from '@/constants/theme';
+import { useTheme } from '@/hooks/useTheme';
+import { useApp } from '@/contexts/AppContext';
+import { Feather } from '@expo/vector-icons';
+import { ScreenScrollView } from '@/components/ScreenScrollView';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+
+export default function POSSettingsScreen() {
+  const { theme } = useTheme();
+  const navigation = useNavigation<any>();
+  const { setAppMode, autoNFTReceipts, setAutoNFTReceipts } = useApp();
+
+  const handleSwitchToWallet = () => {
+    Alert.alert(
+      'Switch to Wallet App',
+      'Are you sure you want to switch to the Customer Wallet app?',
+      [
+        { text: 'Cancel', style: 'cancel' },
+        {
+          text: 'Switch',
+          onPress: async () => {
+            await AsyncStorage.removeItem('@musd_app_mode');
+            setAppMode('wallet');
+            navigation.reset({
+              index: 0,
+              routes: [{ name: 'WalletApp' }],
+            });
+          }
+        }
+      ]
+    );
+  };
+
+  const handleClearAppMode = () => {
+    Alert.alert(
+      'Reset App Mode',
+      'This will return you to the app mode selector',
+      [
+        { text: 'Cancel', style: 'cancel' },
+        {
+          text: 'Reset',
+          onPress: async () => {
+            await AsyncStorage.removeItem('@musd_app_mode');
+            navigation.reset({
+              index: 0,
+              routes: [{ name: 'AppModeSelector' }],
+            });
+          }
+        }
+      ]
+    );
+  };
+
+  const settingSections = [
+    {
+      title: 'Store Information',
+      items: [
+        {
+          icon: 'shopping-bag',
+          label: 'Store Name',
+          value: 'Coffee House',
+          onPress: () => Alert.alert('Edit Store Name', 'This is a prototype feature'),
+        },
+        {
+          icon: 'map-pin',
+          label: 'Store Location',
+          value: 'Main Street',
+          onPress: () => Alert.alert('Edit Location', 'This is a prototype feature'),
+        },
+        {
+          icon: 'clock',
+          label: 'Business Hours',
+          value: '7AM - 10PM',
+          onPress: () => Alert.alert('Edit Hours', 'This is a prototype feature'),
+        },
+      ],
+    },
+    {
+      title: 'Payment Settings',
+      items: [
+        {
+          icon: 'credit-card',
+          label: 'Accepted Payment Methods',
+          value: 'MUSD, BCH, Cash',
+          onPress: () => Alert.alert('Payment Methods', 'This is a prototype feature'),
+        },
+        {
+          icon: 'percent',
+          label: 'Tax Rate',
+          value: '8.5%',
+          onPress: () => Alert.alert('Edit Tax Rate', 'This is a prototype feature'),
+        },
+      ],
+    },
+    {
+      title: 'Receipt Settings',
+      items: [
+        {
+          icon: 'file-text',
+          label: 'Auto-Issue NFT Receipts',
+          value: autoNFTReceipts,
+          isToggle: true,
+          onToggle: setAutoNFTReceipts,
+        },
+        {
+          icon: 'printer',
+          label: 'Print Settings',
+          value: 'Thermal Printer',
+          onPress: () => Alert.alert('Printer Settings', 'This is a prototype feature'),
+        },
+      ],
+    },
+    {
+      title: 'Analytics',
+      items: [
+        {
+          icon: 'bar-chart',
+          label: 'Sales Reports',
+          onPress: () => Alert.alert('Sales Reports', 'This is a prototype feature'),
+        },
+        {
+          icon: 'trending-up',
+          label: 'Performance Metrics',
+          onPress: () => Alert.alert('Metrics', 'This is a prototype feature'),
+        },
+        {
+          icon: 'download',
+          label: 'Export Data',
+          onPress: () => Alert.alert('Export', 'This is a prototype feature'),
+        },
+      ],
+    },
+  ];
+
+  return (
+    <ScreenScrollView>
+      <View style={styles.container}>
+        {/* Store Header */}
+        <Card elevation="small">
+          <View style={styles.storeHeader}>
+            <View style={[styles.storeLogo, { backgroundColor: theme.success }]}>
+              <Feather name="shopping-bag" size={24} color="#FFFFFF" />
+            </View>
+            <View style={styles.storeInfo}>
+              <ThemedText style={styles.storeName}>Coffee House POS</ThemedText>
+              <ThemedText style={[styles.storeId, { color: theme.textSecondary }]}>
+                Merchant ID: MER_001
+              </ThemedText>
+            </View>
+          </View>
+        </Card>
+
+        {/* Settings Sections */}
+        {settingSections.map((section, sectionIndex) => (
+          <View key={sectionIndex} style={styles.section}>
+            <ThemedText style={[styles.sectionTitle, { color: theme.textSecondary }]}>
+              {section.title}
+            </ThemedText>
+            <Card elevation="small">
+              {section.items.map((item: any, itemIndex) => (
+                <View key={itemIndex}>
+                  {item.isToggle ? (
+                    <View style={styles.settingItem}>
+                      <View style={styles.settingLeft}>
+                        <Feather name={item.icon as any} size={20} color={theme.primary} />
+                        <ThemedText style={styles.settingLabel}>{item.label}</ThemedText>
+                      </View>
+                      <Switch
+                        value={item.value as boolean}
+                        onValueChange={item.onToggle}
+                        trackColor={{ false: theme.border, true: theme.primary }}
+                      />
+                    </View>
+                  ) : (
+                    <Pressable
+                      onPress={item.onPress}
+                      style={({ pressed }) => [
+                        styles.settingItem,
+                        { opacity: pressed ? 0.8 : 1 }
+                      ]}
+                    >
+                      <View style={styles.settingLeft}>
+                        <Feather name={item.icon as any} size={20} color={theme.primary} />
+                        <ThemedText style={styles.settingLabel}>{item.label}</ThemedText>
+                      </View>
+                      <View style={styles.settingRight}>
+                        {item.value && typeof item.value === 'string' && (
+                          <ThemedText style={[styles.settingValue, { color: theme.textSecondary }]}>
+                            {item.value}
+                          </ThemedText>
+                        )}
+                        <Feather name="chevron-right" size={20} color={theme.textSecondary} />
+                      </View>
+                    </Pressable>
+                  )}
+                  {itemIndex < section.items.length - 1 && (
+                    <View style={[styles.divider, { backgroundColor: theme.border }]} />
+                  )}
+                </View>
+              ))}
+            </Card>
+          </View>
+        ))}
+
+        {/* App Mode Switcher */}
+        <View style={styles.section}>
+          <ThemedText style={[styles.sectionTitle, { color: theme.textSecondary }]}>
+            App Mode
+          </ThemedText>
+          <Card elevation="small">
+            <Pressable
+              onPress={handleSwitchToWallet}
+              style={({ pressed }) => [
+                styles.modeButton,
+                { opacity: pressed ? 0.8 : 1 }
+              ]}
+            >
+              <View style={styles.modeButtonContent}>
+                <View style={[styles.modeIcon, { backgroundColor: '#4F92FD' }]}>
+                  <Feather name="credit-card" size={20} color="#FFFFFF" />
+                </View>
+                <View style={styles.modeInfo}>
+                  <ThemedText style={styles.modeTitle}>Switch to Wallet App</ThemedText>
+                  <ThemedText style={[styles.modeDescription, { color: theme.textSecondary }]}>
+                    Access customer wallet features
+                  </ThemedText>
+                </View>
+                <Feather name="arrow-right" size={20} color={theme.primary} />
+              </View>
+            </Pressable>
+
+            <View style={[styles.divider, { backgroundColor: theme.border }]} />
+
+            <Pressable
+              onPress={handleClearAppMode}
+              style={({ pressed }) => [
+                styles.modeButton,
+                { opacity: pressed ? 0.8 : 1 }
+              ]}
+            >
+              <View style={styles.modeButtonContent}>
+                <View style={[styles.modeIcon, { backgroundColor: theme.error }]}>
+                  <Feather name="refresh-cw" size={20} color="#FFFFFF" />
+                </View>
+                <View style={styles.modeInfo}>
+                  <ThemedText style={styles.modeTitle}>Reset App Mode</ThemedText>
+                  <ThemedText style={[styles.modeDescription, { color: theme.textSecondary }]}>
+                    Return to mode selector
+                  </ThemedText>
+                </View>
+                <Feather name="arrow-right" size={20} color={theme.primary} />
+              </View>
+            </Pressable>
+          </Card>
+        </View>
+
+        {/* Version Info */}
+        <View style={styles.versionInfo}>
+          <ThemedText style={[styles.versionText, { color: theme.textSecondary }]}>
+            POS Version 1.0.0 (Prototype)
+          </ThemedText>
+        </View>
+      </View>
+    </ScreenScrollView>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: {
+    padding: Spacing.lg,
+  },
+  storeHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    padding: Spacing.lg,
+    gap: Spacing.md,
+  },
+  storeLogo: {
+    width: 48,
+    height: 48,
+    borderRadius: 24,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  storeInfo: {
+    flex: 1,
+  },
+  storeName: {
+    fontSize: 18,
+    fontWeight: '600',
+  },
+  storeId: {
+    fontSize: 12,
+    marginTop: 2,
+  },
+  section: {
+    marginTop: Spacing.xl,
+  },
+  sectionTitle: {
+    fontSize: 13,
+    fontWeight: '600',
+    marginBottom: Spacing.sm,
+    textTransform: 'uppercase',
+    letterSpacing: 0.5,
+  },
+  settingItem: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    padding: Spacing.lg,
+  },
+  settingLeft: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.md,
+    flex: 1,
+  },
+  settingLabel: {
+    fontSize: 14,
+    fontWeight: '500',
+  },
+  settingRight: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.sm,
+  },
+  settingValue: {
+    fontSize: 13,
+  },
+  divider: {
+    height: 1,
+    marginHorizontal: Spacing.lg,
+  },
+  modeButton: {
+    padding: Spacing.lg,
+  },
+  modeButtonContent: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.md,
+  },
+  modeIcon: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  modeInfo: {
+    flex: 1,
+  },
+  modeTitle: {
+    fontSize: 14,
+    fontWeight: '600',
+  },
+  modeDescription: {
+    fontSize: 12,
+    marginTop: 2,
+  },
+  versionInfo: {
+    alignItems: 'center',
+    marginTop: Spacing['2xl'],
+    marginBottom: Spacing.xl,
+  },
+  versionText: {
+    fontSize: 12,
+  },
+});

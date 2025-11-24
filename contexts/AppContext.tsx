@@ -14,6 +14,8 @@ interface RefundSession {
 }
 
 interface AppContextType {
+  appMode: "wallet" | "pos" | null;
+  setAppMode: (mode: "wallet" | "pos") => void;
   viewMode: "beginner" | "advanced";
   setViewMode: (mode: "beginner" | "advanced") => void;
   savingsMode: boolean;
@@ -39,8 +41,10 @@ interface AppContextType {
 
 const AppContext = createContext<AppContextType | undefined>(undefined);
 const DISPLAY_MODE_KEY = '@musd_wallet_display_mode';
+const APP_MODE_KEY = '@musd_app_mode';
 
 export function AppProvider({ children }: { children: ReactNode }) {
+  const [appMode, setAppModeState] = useState<"wallet" | "pos" | null>(null);
   const [viewMode, setViewModeState] = useState<"beginner" | "advanced">("beginner");
   const [savingsMode, setSavingsMode] = useState(false);
   const [autoNFTReceipts, setAutoNFTReceipts] = useState(true);
@@ -59,22 +63,63 @@ export function AppProvider({ children }: { children: ReactNode }) {
     timestamp: null,
   });
 
-  // Load display mode preference from AsyncStorage on mount
+  // Load app mode and display mode preference from AsyncStorage on mount
   useEffect(() => {
-    const loadDisplayMode = async () => {
+    const loadSettings = async () => {
+      console.log('[AppContext] === LOADING SETTINGS FROM ASYNCSTORAGE ===');
       try {
-        const storedMode = await AsyncStorage.getItem(DISPLAY_MODE_KEY);
-        if (storedMode) {
-          const mode = storedMode === 'advanced' ? 'advanced' : 'beginner';
+        const storedAppMode = await AsyncStorage.getItem(APP_MODE_KEY);
+        console.log('[AppContext] Stored app mode from AsyncStorage:', storedAppMode);
+        
+        if (storedAppMode) {
+          console.log('[AppContext] Setting app mode from storage:', storedAppMode);
+          setAppModeState(storedAppMode as "wallet" | "pos");
+        } else {
+          console.log('[AppContext] No app mode found in storage, will show selector');
+        }
+        
+        const storedDisplayMode = await AsyncStorage.getItem(DISPLAY_MODE_KEY);
+        console.log('[AppContext] Stored display mode from AsyncStorage:', storedDisplayMode);
+        
+        if (storedDisplayMode) {
+          const mode = storedDisplayMode === 'advanced' ? 'advanced' : 'beginner';
+          console.log('[AppContext] Setting view mode from storage:', mode);
           setViewModeState(mode);
           setShowBCH(mode === 'advanced');
         }
+        
+        console.log('[AppContext] === SETTINGS LOADED SUCCESSFULLY ===');
       } catch (error) {
-        console.error('Error loading display mode:', error);
+        console.error('[AppContext] Error loading settings from AsyncStorage:', error);
       }
     };
-    loadDisplayMode();
+    loadSettings();
   }, []);
+
+  // Save app mode preference when it changes
+  const setAppMode = async (mode: "wallet" | "pos") => {
+    console.log('[AppContext] === SAVING APP MODE ===');
+    console.log('[AppContext] New mode:', mode);
+    console.log('[AppContext] Previous mode:', appMode);
+    
+    // Update state first
+    setAppModeState(mode);
+    console.log('[AppContext] State updated to:', mode);
+    
+    // Save to AsyncStorage
+    try {
+      console.log('[AppContext] Saving to AsyncStorage with key:', APP_MODE_KEY);
+      await AsyncStorage.setItem(APP_MODE_KEY, mode);
+      console.log('[AppContext] Successfully saved mode to AsyncStorage');
+      
+      // Verify it was saved
+      const verifyMode = await AsyncStorage.getItem(APP_MODE_KEY);
+      console.log('[AppContext] Verification - saved mode:', verifyMode);
+      console.log('[AppContext] === APP MODE SAVE COMPLETED ===');
+    } catch (error) {
+      console.error('[AppContext] Error saving app mode to AsyncStorage:', error);
+    }
+  };
 
   // Save display mode preference when it changes
   const setViewMode = async (mode: "beginner" | "advanced") => {
@@ -307,6 +352,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
   return (
     <AppContext.Provider
       value={{
+        appMode,
+        setAppMode,
         viewMode,
         setViewMode,
         savingsMode,

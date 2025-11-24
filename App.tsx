@@ -1,13 +1,11 @@
 import React, { useState, useEffect } from "react";
 import { StyleSheet, View, ActivityIndicator } from "react-native";
-import { NavigationContainer } from "@react-navigation/native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { KeyboardProvider } from "react-native-keyboard-controller";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { StatusBar } from "expo-status-bar";
 
-import MainTabNavigator from "@/navigation/MainTabNavigator";
-import OnboardingNavigator from "@/navigation/OnboardingNavigator";
+import RootNavigator from "@/navigation/RootNavigator";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { AppProvider } from "@/contexts/AppContext";
 import { hasCompletedOnboarding } from "@/utils/onboarding";
@@ -17,22 +15,29 @@ export default function App() {
   const [showOnboarding, setShowOnboarding] = useState(false);
 
   useEffect(() => {
+    console.log('[App] === APP INITIALIZATION STARTED ===');
     checkOnboardingStatus();
   }, []);
 
   const checkOnboardingStatus = async () => {
+    console.log('[App] Checking onboarding status...');
     try {
       const completed = await hasCompletedOnboarding();
+      console.log('[App] Onboarding completed?:', completed);
       setShowOnboarding(!completed);
+      console.log('[App] Will show onboarding?:', !completed);
     } catch (error) {
-      console.error('Error checking onboarding status:', error);
+      console.error('[App] Error checking onboarding status:', error);
       setShowOnboarding(false); // Default to main app if error
     } finally {
       setIsLoading(false);
+      console.log('[App] === APP INITIALIZATION COMPLETED ===');
     }
   };
 
   const handleOnboardingComplete = () => {
+    console.log('[App] === ONBOARDING COMPLETED ===');
+    console.log('[App] Hiding onboarding and showing main app');
     setShowOnboarding(false);
   };
 
@@ -50,13 +55,10 @@ export default function App() {
       <AppProvider>
         <GestureHandlerRootView style={styles.root}>
           <KeyboardProvider>
-            {showOnboarding ? (
-              <OnboardingNavigator onComplete={handleOnboardingComplete} />
-            ) : (
-              <NavigationContainer>
-                <MainTabNavigator />
-              </NavigationContainer>
-            )}
+            <RootNavigator 
+              showOnboarding={showOnboarding}
+              onOnboardingComplete={handleOnboardingComplete}
+            />
             <StatusBar style="auto" />
           </KeyboardProvider>
         </GestureHandlerRootView>

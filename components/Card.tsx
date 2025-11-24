@@ -54,16 +54,28 @@ export function Card({ elevation, onPress, children }: CardProps) {
   }));
 
   const handlePressIn = () => {
+    console.log('[Card] Press started - animation triggered');
     scale.value = withSpring(0.98, springConfig);
   };
 
   const handlePressOut = () => {
+    console.log('[Card] Press ended - animation reset');
     scale.value = withSpring(1, springConfig);
+  };
+
+  const handlePress = () => {
+    console.log('[Card] onPress triggered - calling parent handler:', !!onPress);
+    if (onPress) {
+      console.log('[Card] Executing parent onPress handler');
+      onPress();
+    } else {
+      console.log('[Card] No onPress handler provided');
+    }
   };
 
   return (
     <AnimatedPressable
-      onPress={onPress}
+      onPress={handlePress}
       onPressIn={handlePressIn}
       onPressOut={handlePressOut}
       style={[
