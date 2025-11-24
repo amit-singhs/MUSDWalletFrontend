@@ -122,7 +122,7 @@ export const RefundScanScreen = () => {
                 [
                   {
                     text: 'OK',
-                    onPress: () => navigation.getParent()?.navigate('ReceiptsTab')
+                    onPress: () => navigation.getParent()?.navigate('HomeTab')
                   }
                 ]
               );
