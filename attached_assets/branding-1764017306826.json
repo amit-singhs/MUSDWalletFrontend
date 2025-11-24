@@ -1,0 +1,111 @@
+{
+  "colorScheme": "light",
+  "fonts": [
+    {
+      "family": "Helvetica",
+      "role": "body"
+    },
+    {
+      "family": "Arial",
+      "role": "body"
+    },
+    {
+      "family": "Sora",
+      "role": "body"
+    },
+    {
+      "family": "Avenir",
+      "role": "body"
+    },
+    {
+      "family": "Helvetica Light",
+      "role": "body"
+    }
+  ],
+  "colors": {
+    "primary": "#0000EE",
+    "accent": "#4F92FD",
+    "background": "#FFFFFF",
+    "textPrimary": "#4F92FD",
+    "link": "#4F92FD"
+  },
+  "typography": {
+    "fontFamilies": {
+      "primary": "Helvetica",
+      "heading": "Helvetica"
+    },
+    "fontStacks": {
+      "heading": [
+        "Sora",
+        "sans-serif"
+      ],
+      "body": [
+        "Arial",
+        "Helvetica",
+        "sans-serif"
+      ],
+      "paragraph": [
+        "Sora",
+        "sans-serif"
+      ]
+    },
+    "fontSizes": {
+      "h1": "100px",
+      "h2": "50px",
+      "body": "18px"
+    }
+  },
+  "spacing": {
+    "baseUnit": 4,
+    "borderRadius": "1px"
+  },
+  "components": {
+    "input": {
+      "borderColor": "#CCCCCC",
+      "borderRadius": "1px"
+    },
+    "buttonPrimary": {
+      "background": "#4F92FD",
+      "textColor": "#0000EE",
+      "borderColor": "#94B9FF",
+      "borderRadius": "50px",
+      "shadow": "none"
+    }
+  },
+  "images": {
+    "logo": "File saved at: attached_assets/logo.png",
+    "favicon": "File saved at: attached_assets/favicon.png",
+    "ogImage": "File saved at: attached_assets/ogImage.png"
+  },
+  "__framework_hints": [
+    "Wix.com Website Builder",
+    "bootstrap"
+  ],
+  "__llm_button_reasoning": {
+    "primary": {
+      "index": 0,
+      "text": "Launch",
+      "reasoning": "Button #0 has vibrant blue background color (#4F92FD) and action-oriented text 'Launch', making it the primary CTA."
+    },
+    "secondary": {
+      "index": -1,
+      "text": "N/A",
+      "reasoning": "All buttons have the same vibrant blue background color, so no valid secondary button exists."
+    },
+    "confidence": 0.9
+  },
+  "personality": {
+    "tone": "modern",
+    "energy": "high",
+    "targetAudience": "crypto enthusiasts and investors"
+  },
+  "designSystem": {
+    "framework": "bootstrap",
+    "componentLibrary": null
+  },
+  "confidence": {
+    "buttons": 0.9,
+    "colors": 0.95,
+    "overall": 0.925
+  }
+}

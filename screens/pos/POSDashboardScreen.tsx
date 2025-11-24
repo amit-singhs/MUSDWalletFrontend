@@ -21,10 +21,10 @@ export default function POSDashboardScreen() {
   };
 
   const quickActions = [
-    { id: 'payment', label: 'New Sale', icon: 'dollar-sign', color: '#22C55E' },
+    { id: 'payment', label: 'New Sale', icon: 'dollar-sign', color: '#0000EE' },
     { id: 'refund', label: 'Process Refund', icon: 'refresh-cw', color: '#EF4444' },
     { id: 'receipt', label: 'Reprint Receipt', icon: 'file-text', color: '#F59E0B' },
-    { id: 'inventory', label: 'Inventory', icon: 'package', color: '#8B5CF6' },
+    { id: 'inventory', label: 'Inventory', icon: 'package', color: '#4F92FD' },
   ];
 
   const recentTransactions = [
@@ -45,7 +45,7 @@ export default function POSDashboardScreen() {
       <View style={styles.container}>
         {/* Store Header */}
         <LinearGradient
-          colors={['#22C55E', '#10B981']}
+          colors={['#0000EE', '#4F92FD']}
           style={styles.header}
           start={{ x: 0, y: 0 }}
           end={{ x: 1, y: 1 }}
@@ -55,7 +55,7 @@ export default function POSDashboardScreen() {
               <Feather name="shopping-bag" size={24} color="#FFFFFF" />
             </View>
             <View>
-              <ThemedText style={styles.storeName}>Coffee House POS</ThemedText>
+              <ThemedText style={styles.storeName}>Moria.money POS</ThemedText>
               <ThemedText style={styles.storeStatus}>● Online</ThemedText>
             </View>
           </View>

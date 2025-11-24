@@ -116,27 +116,6 @@ export default function SettingsScreen({ navigation }: SettingsScreenProps) {
             icon="camera"
             onPress={() => navigation.getParent()?.navigate('HomeTab', { screen: 'RefundScan' })}
           />
-          <SettingItem
-            label="Generate Refund QR (Merchant)"
-            type="navigation"
-            icon="qr-code"
-            onPress={() => navigation.navigate('MerchantRefundQR')}
-          />
-        </SettingsSection>
-
-        <SettingsSection title="Merchant Portal">
-          <SettingItem
-            label="Manage Refund Requests"
-            type="navigation"
-            icon="rotate-ccw"
-            onPress={() => navigation.navigate('MerchantRefunds')}
-          />
-          <SettingItem
-            label="Transaction History"
-            type="navigation"
-            icon="list"
-            onPress={() => {}}
-          />
         </SettingsSection>
 
         <SettingsSection title="Privacy">

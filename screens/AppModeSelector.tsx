@@ -77,29 +77,29 @@ export default function AppModeSelector() {
           >
               <View style={styles.cardContent}>
                 <View style={[styles.iconContainer, { backgroundColor: '#4F92FD' }]}>
-                  <Feather name="credit-card" size={32} color="#FFFFFF" />
+                  <Feather name="credit-card" size={28} color="#FFFFFF" />
                 </View>
-                <ThemedText style={styles.cardTitle}>Customer Wallet</ThemedText>
+                <ThemedText style={styles.cardTitle}>Wallet</ThemedText>
                 <ThemedText style={[styles.cardDescription, { color: theme.textSecondary }]}>
-                  Send, receive, and manage your digital dollars with ease
+                  Manage digital dollars
                 </ThemedText>
                 <View style={styles.features}>
                   <View style={styles.featureRow}>
-                    <Feather name="check-circle" size={16} color={theme.success} />
-                    <ThemedText style={styles.featureText}>Send & Receive MUSD</ThemedText>
+                    <Feather name="check-circle" size={14} color={theme.success} />
+                    <ThemedText style={styles.featureText}>Send MUSD</ThemedText>
                   </View>
                   <View style={styles.featureRow}>
-                    <Feather name="check-circle" size={16} color={theme.success} />
-                    <ThemedText style={styles.featureText}>Store NFT Receipts</ThemedText>
+                    <Feather name="check-circle" size={14} color={theme.success} />
+                    <ThemedText style={styles.featureText}>NFT Receipts</ThemedText>
                   </View>
                   <View style={styles.featureRow}>
-                    <Feather name="check-circle" size={16} color={theme.success} />
-                    <ThemedText style={styles.featureText}>Loyalty Rewards</ThemedText>
+                    <Feather name="check-circle" size={14} color={theme.success} />
+                    <ThemedText style={styles.featureText}>Rewards</ThemedText>
                   </View>
                 </View>
                 <View style={[styles.selectButton, { backgroundColor: '#4F92FD' }]}>
-                  <ThemedText style={styles.selectButtonText}>Open Wallet</ThemedText>
-                  <Feather name="arrow-right" size={20} color="#FFFFFF" />
+                  <ThemedText style={styles.selectButtonText}>Open</ThemedText>
+                  <Feather name="arrow-right" size={18} color="#FFFFFF" />
                 </View>
               </View>
             </Card>
@@ -112,30 +112,30 @@ export default function AppModeSelector() {
             }}
           >
               <View style={styles.cardContent}>
-                <View style={[styles.iconContainer, { backgroundColor: '#22C55E' }]}>
-                  <Feather name="shopping-bag" size={32} color="#FFFFFF" />
+                <View style={[styles.iconContainer, { backgroundColor: '#0000EE' }]}>
+                  <Feather name="shopping-bag" size={28} color="#FFFFFF" />
                 </View>
-                <ThemedText style={styles.cardTitle}>Merchant POS</ThemedText>
+                <ThemedText style={styles.cardTitle}>POS</ThemedText>
                 <ThemedText style={[styles.cardDescription, { color: theme.textSecondary }]}>
-                  Accept payments and issue digital receipts for your business
+                  Accept business payments
                 </ThemedText>
                 <View style={styles.features}>
                   <View style={styles.featureRow}>
-                    <Feather name="check-circle" size={16} color={theme.success} />
-                    <ThemedText style={styles.featureText}>Accept Payments</ThemedText>
+                    <Feather name="check-circle" size={14} color={theme.success} />
+                    <ThemedText style={styles.featureText}>Payments</ThemedText>
                   </View>
                   <View style={styles.featureRow}>
-                    <Feather name="check-circle" size={16} color={theme.success} />
-                    <ThemedText style={styles.featureText}>Issue NFT Receipts</ThemedText>
+                    <Feather name="check-circle" size={14} color={theme.success} />
+                    <ThemedText style={styles.featureText}>NFT Receipts</ThemedText>
                   </View>
                   <View style={styles.featureRow}>
-                    <Feather name="check-circle" size={16} color={theme.success} />
-                    <ThemedText style={styles.featureText}>Transaction Analytics</ThemedText>
+                    <Feather name="check-circle" size={14} color={theme.success} />
+                    <ThemedText style={styles.featureText}>Analytics</ThemedText>
                   </View>
                 </View>
-                <View style={[styles.selectButton, { backgroundColor: '#22C55E' }]}>
-                  <ThemedText style={styles.selectButtonText}>Open POS</ThemedText>
-                  <Feather name="arrow-right" size={20} color="#FFFFFF" />
+                <View style={[styles.selectButton, { backgroundColor: '#0000EE' }]}>
+                  <ThemedText style={styles.selectButtonText}>Open</ThemedText>
+                  <Feather name="arrow-right" size={18} color="#FFFFFF" />
                 </View>
               </View>
             </Card>
@@ -188,56 +188,60 @@ const styles = StyleSheet.create({
     color: 'rgba(255, 255, 255, 0.9)',
   },
   cards: {
-    gap: Spacing.xl,
+    flexDirection: 'row',
+    gap: Spacing.lg,
+    justifyContent: 'center',
+    width: '100%',
   },
   cardContent: {
-    padding: Spacing.xl,
+    padding: Spacing.lg,
     alignItems: 'center',
+    width: (width - Spacing.xl * 3 - Spacing.lg) / 2, // Calculate card width for side-by-side
   },
   iconContainer: {
-    width: 64,
-    height: 64,
-    borderRadius: 32,
+    width: 56,
+    height: 56,
+    borderRadius: 28,
     justifyContent: 'center',
     alignItems: 'center',
-    marginBottom: Spacing.lg,
+    marginBottom: Spacing.md,
   },
   cardTitle: {
-    fontSize: 20,
+    fontSize: 18,
     fontWeight: '600',
-    marginBottom: Spacing.sm,
+    marginBottom: Spacing.xs,
   },
   cardDescription: {
-    fontSize: 14,
+    fontSize: 12,
     textAlign: 'center',
-    marginBottom: Spacing.lg,
-    lineHeight: 20,
+    marginBottom: Spacing.md,
+    lineHeight: 16,
   },
   features: {
     width: '100%',
-    gap: Spacing.sm,
-    marginBottom: Spacing.xl,
+    gap: Spacing.xs,
+    marginBottom: Spacing.lg,
   },
   featureRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: Spacing.sm,
+    gap: Spacing.xs,
   },
   featureText: {
-    fontSize: 13,
+    fontSize: 11,
   },
   selectButton: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: Spacing.sm,
-    paddingHorizontal: Spacing['2xl'],
-    paddingVertical: Spacing.md,
+    gap: Spacing.xs,
+    paddingHorizontal: Spacing.lg,
+    paddingVertical: Spacing.sm,
     borderRadius: BorderRadius.full,
   },
   selectButtonText: {
     color: '#FFFFFF',
-    fontSize: 16,
+    fontSize: 14,
     fontWeight: '600',
   },
   footer: {

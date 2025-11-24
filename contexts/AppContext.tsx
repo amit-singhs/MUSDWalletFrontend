@@ -15,7 +15,8 @@ interface RefundSession {
 
 interface AppContextType {
   appMode: "wallet" | "pos" | null;
-  setAppMode: (mode: "wallet" | "pos") => void;
+  setAppMode: (mode: "wallet" | "pos" | null) => void;
+  resetAppMode: () => void;
   viewMode: "beginner" | "advanced";
   setViewMode: (mode: "beginner" | "advanced") => void;
   savingsMode: boolean;
@@ -97,7 +98,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   }, []);
 
   // Save app mode preference when it changes
-  const setAppMode = async (mode: "wallet" | "pos") => {
+  const setAppMode = async (mode: "wallet" | "pos" | null) => {
     console.log('[AppContext] === SAVING APP MODE ===');
     console.log('[AppContext] New mode:', mode);
     console.log('[AppContext] Previous mode:', appMode);
@@ -106,19 +107,31 @@ export function AppProvider({ children }: { children: ReactNode }) {
     setAppModeState(mode);
     console.log('[AppContext] State updated to:', mode);
     
-    // Save to AsyncStorage
+    // Save to or clear from AsyncStorage
     try {
-      console.log('[AppContext] Saving to AsyncStorage with key:', APP_MODE_KEY);
-      await AsyncStorage.setItem(APP_MODE_KEY, mode);
-      console.log('[AppContext] Successfully saved mode to AsyncStorage');
-      
-      // Verify it was saved
-      const verifyMode = await AsyncStorage.getItem(APP_MODE_KEY);
-      console.log('[AppContext] Verification - saved mode:', verifyMode);
+      if (mode === null) {
+        console.log('[AppContext] Clearing app mode from AsyncStorage');
+        await AsyncStorage.removeItem(APP_MODE_KEY);
+        console.log('[AppContext] Successfully cleared mode from AsyncStorage');
+      } else {
+        console.log('[AppContext] Saving to AsyncStorage with key:', APP_MODE_KEY);
+        await AsyncStorage.setItem(APP_MODE_KEY, mode);
+        console.log('[AppContext] Successfully saved mode to AsyncStorage');
+        
+        // Verify it was saved
+        const verifyMode = await AsyncStorage.getItem(APP_MODE_KEY);
+        console.log('[AppContext] Verification - saved mode:', verifyMode);
+      }
       console.log('[AppContext] === APP MODE SAVE COMPLETED ===');
     } catch (error) {
-      console.error('[AppContext] Error saving app mode to AsyncStorage:', error);
+      console.error('[AppContext] Error updating app mode in AsyncStorage:', error);
     }
+  };
+
+  // Reset app mode to show selector
+  const resetAppMode = async () => {
+    console.log('[AppContext] Resetting app mode to null');
+    await setAppMode(null);
   };
 
   // Save display mode preference when it changes
@@ -354,6 +367,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       value={{
         appMode,
         setAppMode,
+        resetAppMode,
         viewMode,
         setViewMode,
         savingsMode,

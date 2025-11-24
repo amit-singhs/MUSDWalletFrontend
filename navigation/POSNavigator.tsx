@@ -1,8 +1,10 @@
 import React from 'react';
+import { View } from 'react-native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { Feather } from '@expo/vector-icons';
 import { useTheme } from '@/hooks/useTheme';
+import { FloatingAppSwitcher } from '@/components/FloatingAppSwitcher';
 import POSDashboardScreen from '@/screens/pos/POSDashboardScreen';
 import POSPaymentScreen from '@/screens/pos/POSPaymentScreen';
 import POSTransactionsScreen from '@/screens/pos/POSTransactionsScreen';
@@ -117,52 +119,55 @@ export default function POSNavigator() {
   const { theme } = useTheme();
   
   return (
-    <Tab.Navigator
-      screenOptions={({ route }) => ({
-        tabBarIcon: ({ color, size }) => {
-          let iconName: keyof typeof Feather.glyphMap = 'grid';
-          
-          if (route.name === 'DashboardTab') {
-            iconName = 'grid';
-          } else if (route.name === 'PaymentTab') {
-            iconName = 'dollar-sign';
-          } else if (route.name === 'TransactionsTab') {
-            iconName = 'list';
-          } else if (route.name === 'SettingsTab') {
-            iconName = 'settings';
-          }
-          
-          return <Feather name={iconName} size={size} color={color} />;
-        },
-        tabBarActiveTintColor: theme.primary,
-        tabBarInactiveTintColor: theme.textSecondary,
-        tabBarStyle: {
-          backgroundColor: theme.surface,
-          borderTopColor: theme.border,
-        },
-        headerShown: false,
-      })}
-    >
-      <Tab.Screen 
-        name="DashboardTab" 
-        component={POSDashboardStack}
-        options={{ tabBarLabel: 'Dashboard' }}
-      />
-      <Tab.Screen 
-        name="PaymentTab" 
-        component={POSPaymentStack}
-        options={{ tabBarLabel: 'Payment' }}
-      />
-      <Tab.Screen 
-        name="TransactionsTab" 
-        component={POSTransactionsStack}
-        options={{ tabBarLabel: 'Transactions' }}
-      />
-      <Tab.Screen 
-        name="SettingsTab" 
-        component={POSSettingsStack}
-        options={{ tabBarLabel: 'Settings' }}
-      />
-    </Tab.Navigator>
+    <View style={{ flex: 1 }}>
+      <FloatingAppSwitcher currentApp="pos" />
+      <Tab.Navigator
+        screenOptions={({ route }) => ({
+          tabBarIcon: ({ color, size }) => {
+            let iconName: keyof typeof Feather.glyphMap = 'grid';
+            
+            if (route.name === 'DashboardTab') {
+              iconName = 'grid';
+            } else if (route.name === 'PaymentTab') {
+              iconName = 'dollar-sign';
+            } else if (route.name === 'TransactionsTab') {
+              iconName = 'list';
+            } else if (route.name === 'SettingsTab') {
+              iconName = 'settings';
+            }
+            
+            return <Feather name={iconName} size={size} color={color} />;
+          },
+          tabBarActiveTintColor: '#0000EE',
+          tabBarInactiveTintColor: theme.textSecondary,
+          tabBarStyle: {
+            backgroundColor: theme.surface,
+            borderTopColor: theme.border,
+          },
+          headerShown: false,
+        })}
+      >
+        <Tab.Screen 
+          name="DashboardTab" 
+          component={POSDashboardStack}
+          options={{ tabBarLabel: 'Dashboard' }}
+        />
+        <Tab.Screen 
+          name="PaymentTab" 
+          component={POSPaymentStack}
+          options={{ tabBarLabel: 'Payment' }}
+        />
+        <Tab.Screen 
+          name="TransactionsTab" 
+          component={POSTransactionsStack}
+          options={{ tabBarLabel: 'Transactions' }}
+        />
+        <Tab.Screen 
+          name="SettingsTab" 
+          component={POSSettingsStack}
+          options={{ tabBarLabel: 'Settings' }}
+        />
+      </Tab.Navigator>
+    </View>
   );
 }

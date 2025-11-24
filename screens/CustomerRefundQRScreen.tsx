@@ -58,16 +58,7 @@ export default function CustomerRefundQRScreen({ route }: CustomerRefundQRScreen
         'The merchant has scanned your refund request. They are now configuring the refund amount.',
         [
           {
-            text: 'OK',
-            onPress: () => {
-              navigation.getParent()?.navigate('SettingsTab', {
-                screen: 'MerchantRefunds',
-                params: {
-                  customerToken: refundSession.customerToken,
-                  receiptId: refundSession.receiptId,
-                },
-              });
-            }
+            text: 'OK'
           }
         ]
       );

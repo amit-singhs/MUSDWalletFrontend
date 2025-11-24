@@ -63,7 +63,7 @@ export default function POSSettingsScreen() {
         {
           icon: 'shopping-bag',
           label: 'Store Name',
-          value: 'Coffee House',
+          value: 'Moria.money Store',
           onPress: () => Alert.alert('Edit Store Name', 'This is a prototype feature'),
         },
         {
@@ -143,11 +143,11 @@ export default function POSSettingsScreen() {
         {/* Store Header */}
         <Card elevation="small">
           <View style={styles.storeHeader}>
-            <View style={[styles.storeLogo, { backgroundColor: theme.success }]}>
+            <View style={[styles.storeLogo, { backgroundColor: '#0000EE' }]}>
               <Feather name="shopping-bag" size={24} color="#FFFFFF" />
             </View>
             <View style={styles.storeInfo}>
-              <ThemedText style={styles.storeName}>Coffee House POS</ThemedText>
+              <ThemedText style={styles.storeName}>Moria.money POS</ThemedText>
               <ThemedText style={[styles.storeId, { color: theme.textSecondary }]}>
                 Merchant ID: MER_001
               </ThemedText>
