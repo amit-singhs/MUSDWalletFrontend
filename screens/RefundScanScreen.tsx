@@ -122,7 +122,12 @@ export const RefundScanScreen = () => {
                 [
                   {
                     text: 'OK',
-                    onPress: () => navigation.getParent()?.navigate('HomeTab')
+                    onPress: () => {
+                      // Close the RefundScanScreen and return to home
+                      setRefundData(null);
+                      setIsScanning(false);
+                      navigation.goBack();
+                    }
                   }
                 ]
               );
@@ -136,7 +141,11 @@ export const RefundScanScreen = () => {
                 [
                   {
                     text: 'OK',
-                    onPress: () => navigation.goBack()
+                    onPress: () => {
+                      setRefundData(null);
+                      setIsScanning(false);
+                      navigation.goBack();
+                    }
                   }
                 ]
               );
