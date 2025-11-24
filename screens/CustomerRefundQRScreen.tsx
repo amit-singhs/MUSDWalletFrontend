@@ -3,10 +3,9 @@ import { View, StyleSheet, Alert, Pressable, Dimensions } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import QRCode from 'react-native-qrcode-svg';
 import { ThemedText } from '@/components/ThemedText';
-import { ThemedView } from '@/components/ThemedView';
 import { Card } from '@/components/Card';
 import { Button } from '@/components/Button';
-import { Spacing, BorderRadius, Typography } from '@/constants/theme';
+import { Spacing, BorderRadius } from '@/constants/theme';
 import { useTheme } from '@/hooks/useTheme';
 import { useApp } from '@/contexts/AppContext';
 import { Feather } from '@expo/vector-icons';
@@ -26,11 +25,9 @@ interface CustomerRefundQRScreenProps {
 export default function CustomerRefundQRScreen({ route }: CustomerRefundQRScreenProps) {
   const { theme } = useTheme();
   const navigation = useNavigation<any>();
-  const insets = useSafeAreaInsets();
   const { 
     refundSession, 
     beginCustomerRefund,
-    setMerchantScanned, 
     resetRefundSession,
     receipts,
     viewMode 
@@ -41,12 +38,10 @@ export default function CustomerRefundQRScreen({ route }: CustomerRefundQRScreen
   const receipt = receipts.find(r => r.id === route.params.receiptId);
 
   useEffect(() => {
-    // Initialize refund session when screen mounts
     if (route.params.receiptId) {
       beginCustomerRefund(route.params.receiptId);
     }
     
-    // Clean up on unmount
     return () => {
       if (refundSession.status !== 'completed') {
         resetRefundSession();
@@ -54,14 +49,10 @@ export default function CustomerRefundQRScreen({ route }: CustomerRefundQRScreen
     };
   }, [route.params.receiptId]);
 
-  // Simulate merchant scanning the QR code
   const handleSimulateMerchantScan = () => {
     setIsSimulating(true);
     
     setTimeout(() => {
-      // Properly advance the refund session status to merchant_scanned
-      setMerchantScanned();
-      
       Alert.alert(
         'Merchant Scanned QR',
         'The merchant has scanned your refund request. They are now configuring the refund amount.',
@@ -69,10 +60,12 @@ export default function CustomerRefundQRScreen({ route }: CustomerRefundQRScreen
           {
             text: 'OK',
             onPress: () => {
-              // Navigate to merchant refund configuration
-              navigation.navigate('MerchantRefunds', {
-                customerToken: refundSession.customerToken,
-                receiptId: refundSession.receiptId,
+              navigation.getParent()?.navigate('SettingsTab', {
+                screen: 'MerchantRefunds',
+                params: {
+                  customerToken: refundSession.customerToken,
+                  receiptId: refundSession.receiptId,
+                },
               });
             }
           }
@@ -83,11 +76,13 @@ export default function CustomerRefundQRScreen({ route }: CustomerRefundQRScreen
     }, 2000);
   };
 
-  // Navigate to scan merchant's QR
   const handleScanMerchantQR = () => {
-    navigation.navigate('RefundScan', {
-      mode: 'merchant_confirmation',
-      receiptId: refundSession.receiptId,
+    navigation.getParent()?.navigate('HomeTab', {
+      screen: 'RefundScan',
+      params: {
+        mode: 'merchant_confirmation',
+        receiptId: refundSession.receiptId,
+      },
     });
   };
 
@@ -111,9 +106,11 @@ export default function CustomerRefundQRScreen({ route }: CustomerRefundQRScreen
 
   if (!receipt) {
     return (
-      <View style={[styles.container, { backgroundColor: theme.background }]}>
-        <ThemedText style={styles.errorText}>Receipt not found</ThemedText>
-      </View>
+      <ScreenScrollView>
+        <View style={[styles.container, { backgroundColor: theme.background }]}>
+          <ThemedText style={styles.errorText}>Receipt not found</ThemedText>
+        </View>
+      </ScreenScrollView>
     );
   }
 
@@ -129,19 +126,17 @@ export default function CustomerRefundQRScreen({ route }: CustomerRefundQRScreen
   return (
     <ScreenScrollView>
       <View style={styles.container}>
-        {/* Header */}
         <View style={styles.header}>
           <Feather name="refresh-cw" size={32} color={theme.primary} />
           <ThemedText style={styles.title}>Refund Request</ThemedText>
           <ThemedText style={[styles.subtitle, { color: theme.textSecondary }]}>
             {viewMode === 'beginner' 
               ? 'Show this QR code to the merchant'
-              : 'Customer-initiated NFT receipt refund'}
+              : 'Customer-initiated refund'}
           </ThemedText>
         </View>
 
-        {/* Receipt Summary Card */}
-        <Card elevation="small" style={styles.receiptCard}>
+        <Card elevation="small">
           <View style={styles.receiptHeader}>
             <View style={[styles.merchantIcon, { backgroundColor: receipt.merchantColor }]}>
               <ThemedText style={styles.merchantInitial}>
@@ -156,7 +151,7 @@ export default function CustomerRefundQRScreen({ route }: CustomerRefundQRScreen
             </View>
             <View style={styles.amountContainer}>
               <ThemedText style={[styles.amountLabel, { color: theme.textSecondary }]}>
-                Original Amount
+                Amount
               </ThemedText>
               <ThemedText style={styles.amountValue}>
                 ${receipt.amount.toFixed(2)}
@@ -165,40 +160,39 @@ export default function CustomerRefundQRScreen({ route }: CustomerRefundQRScreen
           </View>
         </Card>
 
-        {/* QR Code Card */}
-        <Card elevation="medium" style={styles.qrCard}>
-          <ThemedText style={styles.qrTitle}>Customer Refund QR</ThemedText>
-          <ThemedText style={[styles.qrInstruction, { color: theme.textSecondary }]}>
-            Have the merchant scan this code
-          </ThemedText>
-          
-          <View style={styles.qrContainer}>
-            <QRCode
-              value={JSON.stringify(qrData)}
-              size={width * 0.6}
-              color={theme.text}
-              backgroundColor="white"
-            />
-          </View>
-
-          {viewMode === 'advanced' && (
-            <View style={[styles.tokenInfo, { backgroundColor: theme.surface }]}>
-              <ThemedText style={[styles.tokenLabel, { color: theme.textSecondary }]}>
-                Session Token
-              </ThemedText>
-              <ThemedText style={styles.tokenValue}>
-                {refundSession.customerToken?.slice(0, 20)}...
-              </ThemedText>
+        <Card elevation="medium">
+          <View style={styles.qrContent}>
+            <ThemedText style={styles.qrTitle}>Your Refund QR</ThemedText>
+            <ThemedText style={[styles.qrInstruction, { color: theme.textSecondary }]}>
+              Show to merchant
+            </ThemedText>
+            
+            <View style={styles.qrContainer}>
+              <QRCode
+                value={JSON.stringify(qrData)}
+                size={width * 0.6}
+                color={theme.text}
+                backgroundColor="white"
+              />
             </View>
-          )}
+
+            {viewMode === 'advanced' && (
+              <View style={[styles.tokenInfo, { backgroundColor: theme.surface }]}>
+                <ThemedText style={[styles.tokenLabel, { color: theme.textSecondary }]}>
+                  Token
+                </ThemedText>
+                <ThemedText style={styles.tokenValue}>
+                  {refundSession.customerToken?.slice(0, 20)}...
+                </ThemedText>
+              </View>
+            )}
+          </View>
         </Card>
 
-        {/* Action Buttons */}
         <View style={styles.actionButtons}>
-          {/* Scan Merchant QR Button */}
           <Button
             onPress={handleScanMerchantQR}
-            style={[styles.scanButton, { backgroundColor: theme.primary }]}
+            style={{ backgroundColor: theme.primary }}
           >
             <Feather name="camera" size={20} color="white" />
             <ThemedText style={styles.scanButtonText}>
@@ -206,46 +200,48 @@ export default function CustomerRefundQRScreen({ route }: CustomerRefundQRScreen
             </ThemedText>
           </Button>
 
-          {/* Mock Simulation Button (for testing) */}
           <Button
             onPress={handleSimulateMerchantScan}
             disabled={isSimulating}
-            style={[styles.simulateButton, { borderColor: theme.primary }]}
+            style={{ 
+              backgroundColor: 'transparent',
+              borderWidth: 2,
+              borderColor: theme.primary 
+            }}
           >
             {isSimulating ? (
               <>
                 <Feather name="loader" size={16} color={theme.primary} />
-                <ThemedText style={[styles.simulateButtonText, { color: theme.primary }]}>
+                <ThemedText style={{ color: theme.primary }}>
                   Simulating...
                 </ThemedText>
               </>
             ) : (
               <>
                 <Feather name="zap" size={16} color={theme.primary} />
-                <ThemedText style={[styles.simulateButtonText, { color: theme.primary }]}>
-                  Simulate Merchant Scan
+                <ThemedText style={{ color: theme.primary }}>
+                  Simulate Scan
                 </ThemedText>
               </>
             )}
           </Button>
 
-          {/* Cancel Button */}
           <Pressable onPress={handleCancel} style={styles.cancelButton}>
             <ThemedText style={[styles.cancelButtonText, { color: theme.error }]}>
-              Cancel Request
+              Cancel
             </ThemedText>
           </Pressable>
         </View>
 
-        {/* Status Indicator */}
-        {refundSession.status !== 'idle' && refundSession.status !== 'customer_qr_generated' && (
-          <Card elevation="small" style={[styles.statusCard, { borderColor: theme.success }]}>
-            <Feather name="check-circle" size={20} color={theme.success} />
-            <ThemedText style={[styles.statusText, { color: theme.success }]}>
-              {refundSession.status === 'merchant_scanned' && 'Merchant has scanned your QR'}
-              {refundSession.status === 'merchant_configuring' && 'Merchant is configuring refund'}
-              {refundSession.status === 'merchant_qr_generated' && 'Merchant QR ready - Please scan'}
-            </ThemedText>
+        {refundSession.status && refundSession.status !== 'customer_qr_generated' && (
+          <Card elevation="small">
+            <View style={styles.statusContent}>
+              <Feather name="check-circle" size={20} color={theme.success} />
+              <ThemedText style={[styles.statusText, { color: theme.success }]}>
+                {refundSession.status === 'merchant_scanned' && 'Merchant scanned your QR'}
+                {refundSession.status === 'merchant_qr_generated' && 'Ready to scan merchant QR'}
+              </ThemedText>
+            </View>
           </Card>
         )}
       </View>
@@ -255,30 +251,27 @@ export default function CustomerRefundQRScreen({ route }: CustomerRefundQRScreen
 
 const styles = StyleSheet.create({
   container: {
-    flex: 1,
     padding: Spacing.lg,
+    gap: Spacing.lg,
   },
   header: {
     alignItems: 'center',
-    marginBottom: Spacing.xl,
+    marginBottom: Spacing.md,
   },
   title: {
-    fontSize: Typography.sizeLarge,
+    fontSize: 20,
     fontWeight: '600',
     marginTop: Spacing.sm,
   },
   subtitle: {
-    fontSize: Typography.sizeSmall,
+    fontSize: 14,
     marginTop: Spacing.xs,
     textAlign: 'center',
-  },
-  receiptCard: {
-    marginBottom: Spacing.lg,
-    padding: Spacing.lg,
   },
   receiptHeader: {
     flexDirection: 'row',
     alignItems: 'center',
+    gap: Spacing.md,
   },
   merchantIcon: {
     width: 40,
@@ -289,113 +282,83 @@ const styles = StyleSheet.create({
   },
   merchantInitial: {
     color: 'white',
-    fontSize: Typography.sizeMedium,
+    fontSize: 16,
     fontWeight: '600',
   },
   receiptInfo: {
     flex: 1,
-    marginLeft: Spacing.md,
   },
   merchantName: {
-    fontSize: Typography.sizeMedium,
+    fontSize: 14,
     fontWeight: '600',
   },
   receiptDate: {
-    fontSize: Typography.sizeSmall,
+    fontSize: 12,
     marginTop: 2,
   },
   amountContainer: {
     alignItems: 'flex-end',
   },
   amountLabel: {
-    fontSize: Typography.sizeSmall,
+    fontSize: 12,
   },
   amountValue: {
-    fontSize: Typography.sizeLarge,
+    fontSize: 16,
     fontWeight: '600',
     marginTop: 2,
   },
-  qrCard: {
-    padding: Spacing.xl,
+  qrContent: {
     alignItems: 'center',
-    marginBottom: Spacing.xl,
+    gap: Spacing.md,
   },
   qrTitle: {
-    fontSize: Typography.sizeMedium,
+    fontSize: 16,
     fontWeight: '600',
-    marginBottom: Spacing.xs,
   },
   qrInstruction: {
-    fontSize: Typography.sizeSmall,
-    marginBottom: Spacing.lg,
+    fontSize: 13,
   },
   qrContainer: {
     padding: Spacing.lg,
     backgroundColor: 'white',
-    borderRadius: BorderRadius.medium,
+    borderRadius: BorderRadius.md,
   },
   tokenInfo: {
-    marginTop: Spacing.lg,
     padding: Spacing.md,
-    borderRadius: BorderRadius.small,
+    borderRadius: BorderRadius.sm,
     width: '100%',
   },
   tokenLabel: {
-    fontSize: Typography.sizeSmall,
+    fontSize: 12,
     marginBottom: Spacing.xs,
   },
   tokenValue: {
-    fontSize: Typography.sizeSmall,
+    fontSize: 12,
     fontFamily: 'monospace',
   },
   actionButtons: {
     gap: Spacing.md,
   },
-  scanButton: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    padding: Spacing.lg,
-    borderRadius: BorderRadius.medium,
-    gap: Spacing.sm,
-  },
   scanButtonText: {
     color: 'white',
-    fontSize: Typography.sizeMedium,
+    fontSize: 14,
     fontWeight: '600',
-  },
-  simulateButton: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    padding: Spacing.md,
-    borderRadius: BorderRadius.medium,
-    borderWidth: 2,
-    backgroundColor: 'transparent',
-    gap: Spacing.sm,
-  },
-  simulateButtonText: {
-    fontSize: Typography.sizeSmall,
-    fontWeight: '500',
   },
   cancelButton: {
     alignItems: 'center',
     padding: Spacing.md,
   },
   cancelButtonText: {
-    fontSize: Typography.sizeMedium,
+    fontSize: 14,
   },
-  statusCard: {
+  statusContent: {
     flexDirection: 'row',
     alignItems: 'center',
-    padding: Spacing.md,
-    marginTop: Spacing.lg,
-    borderWidth: 1,
     gap: Spacing.sm,
   },
   statusText: {
     flex: 1,
-    fontSize: Typography.sizeSmall,
+    fontSize: 13,
   },
   errorText: {
     textAlign: 'center',
