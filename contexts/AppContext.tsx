@@ -2,6 +2,17 @@ import React, { createContext, useContext, useState, ReactNode, useEffect } from
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Receipt, RefundRequest, RefundStatus, MOCK_RECEIPTS } from '@/constants/mockData';
 
+interface RefundSession {
+  status: 'idle' | 'customer_qr_generated' | 'merchant_scanned' | 'merchant_configuring' | 'merchant_qr_generated' | 'customer_scanning' | 'customer_confirmed' | 'completed';
+  receiptId: string | null;
+  customerToken: string | null;
+  merchantToken: string | null;
+  refundAmount: number | null;
+  originalAmount: number | null;
+  merchantName: string | null;
+  timestamp: number | null;
+}
+
 interface AppContextType {
   viewMode: "beginner" | "advanced";
   setViewMode: (mode: "beginner" | "advanced") => void;
@@ -17,6 +28,13 @@ interface AppContextType {
   rejectRefund: (receiptId: string, merchantNote?: string) => void;
   processRefund: (receiptId: string) => void;
   processRefundTransaction: (receiptId: string, refundAmount: number) => void;
+  // New refund session state and actions
+  refundSession: RefundSession;
+  beginCustomerRefund: (receiptId: string) => void;
+  setMerchantScanned: () => void;
+  merchantConfigureRefund: (amount: number) => void;
+  completeRefund: () => void;
+  resetRefundSession: () => void;
 }
 
 const AppContext = createContext<AppContextType | undefined>(undefined);
@@ -28,6 +46,18 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [autoNFTReceipts, setAutoNFTReceipts] = useState(true);
   const [showBCH, setShowBCH] = useState(false);
   const [receipts, setReceipts] = useState<Receipt[]>(MOCK_RECEIPTS);
+  
+  // Initialize refund session state
+  const [refundSession, setRefundSession] = useState<RefundSession>({
+    status: 'idle',
+    receiptId: null,
+    customerToken: null,
+    merchantToken: null,
+    refundAmount: null,
+    originalAmount: null,
+    merchantName: null,
+    timestamp: null,
+  });
 
   // Load display mode preference from AsyncStorage on mount
   useEffect(() => {
@@ -194,6 +224,86 @@ export function AppProvider({ children }: { children: ReactNode }) {
     );
   };
 
+  // Begin customer-initiated refund flow
+  const beginCustomerRefund = (receiptId: string) => {
+    const receipt = receipts.find(r => r.id === receiptId);
+    if (!receipt) return;
+
+    const customerToken = `CUST_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
+    
+    setRefundSession({
+      status: 'customer_qr_generated',
+      receiptId,
+      customerToken,
+      merchantToken: null,
+      refundAmount: null,
+      originalAmount: receipt.amount,
+      merchantName: receipt.merchantName,
+      timestamp: Date.now(),
+    });
+  };
+
+  // Set status to merchant_scanned when merchant scans customer QR
+  const setMerchantScanned = () => {
+    if (refundSession.status !== 'customer_qr_generated') {
+      return;
+    }
+    
+    setRefundSession(prev => ({
+      ...prev,
+      status: 'merchant_scanned',
+    }));
+  };
+
+  // Merchant configures refund amount after scanning customer QR
+  const merchantConfigureRefund = (amount: number) => {
+    if (refundSession.status !== 'merchant_scanned' && refundSession.status !== 'merchant_configuring' && refundSession.status !== 'customer_qr_generated') {
+      return;
+    }
+
+    const merchantToken = `MERCH_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
+    
+    setRefundSession(prev => ({
+      ...prev,
+      status: 'merchant_qr_generated',
+      merchantToken,
+      refundAmount: amount,
+    }));
+  };
+
+  // Complete the refund after customer confirms
+  const completeRefund = () => {
+    if (!refundSession.receiptId || !refundSession.refundAmount) return;
+
+    // Process the actual refund
+    processRefundTransaction(refundSession.receiptId, refundSession.refundAmount);
+
+    // Update session status
+    setRefundSession(prev => ({
+      ...prev,
+      status: 'completed',
+    }));
+
+    // Reset after a delay
+    setTimeout(() => {
+      resetRefundSession();
+    }, 3000);
+  };
+
+  // Reset refund session to initial state
+  const resetRefundSession = () => {
+    setRefundSession({
+      status: 'idle',
+      receiptId: null,
+      customerToken: null,
+      merchantToken: null,
+      refundAmount: null,
+      originalAmount: null,
+      merchantName: null,
+      timestamp: null,
+    });
+  };
+
   return (
     <AppContext.Provider
       value={{
@@ -211,6 +321,12 @@ export function AppProvider({ children }: { children: ReactNode }) {
         rejectRefund,
         processRefund,
         processRefundTransaction,
+        refundSession,
+        beginCustomerRefund,
+        setMerchantScanned,
+        merchantConfigureRefund,
+        completeRefund,
+        resetRefundSession,
       }}
     >
       {children}

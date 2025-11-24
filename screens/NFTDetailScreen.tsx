@@ -211,11 +211,10 @@ export default function NFTDetailScreen({ route, navigation }: NFTDetailScreenPr
         {!hasRefundStatus && isEligibleForRefund && (
           <Pressable
             onPress={() => {
-              Alert.alert(
-                'Return Process',
-                'To return this item and receive a refund:\n\n1. Bring the item to the store\n2. Show this receipt to the cashier\n3. They will generate a refund QR code\n4. Scan the code to transfer your receipt NFT\n5. Receive your refund instantly\n\nRefund eligible within 30 days of purchase.',
-                [{ text: 'Got it' }]
-              );
+              // Navigate to CustomerRefundQRScreen for customer-initiated refund
+              navigation.navigate('CustomerRefundQR', {
+                receiptId: receipt.id,
+              });
             }}
             style={({ pressed }) => [
               styles.refundButton,
@@ -225,9 +224,9 @@ export default function NFTDetailScreen({ route, navigation }: NFTDetailScreenPr
               }
             ]}
           >
-            <Feather name="info" size={20} color="#FFFFFF" />
+            <Feather name="rotate-ccw" size={20} color="#FFFFFF" />
             <ThemedText style={styles.refundButtonText}>
-              Return at Store
+              Request Refund
             </ThemedText>
           </Pressable>
         )}

@@ -3,6 +3,7 @@ import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import ReceiptsScreen from "@/screens/ReceiptsScreen";
 import ReceiptDetailScreen from "@/screens/ReceiptDetailScreen";
 import NFTDetailScreen from "@/screens/NFTDetailScreen";
+import CustomerRefundQRScreen from "@/screens/CustomerRefundQRScreen";
 import { useTheme } from "@/hooks/useTheme";
 import { getCommonScreenOptions } from "@/navigation/screenOptions";
 import { Receipt } from "@/constants/mockData";
@@ -14,6 +15,7 @@ export type ReceiptsStackParamList = {
     type: 'receipt' | 'membership' | 'coupon';
     data: any;
   };
+  CustomerRefundQR: { receiptId: string };
 };
 
 const Stack = createNativeStackNavigator<ReceiptsStackParamList>();
@@ -37,6 +39,11 @@ export default function ReceiptsStackNavigator() {
         name="NFTDetail"
         component={NFTDetailScreen}
         options={{ title: "NFT Details" }}
+      />
+      <Stack.Screen
+        name="CustomerRefundQR"
+        component={CustomerRefundQRScreen}
+        options={{ title: "Request Refund" }}
       />
     </Stack.Navigator>
   );

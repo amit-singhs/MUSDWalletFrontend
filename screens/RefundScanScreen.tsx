@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { View, StyleSheet, Alert, Dimensions, Pressable } from 'react-native';
-import { useNavigation } from '@react-navigation/native';
+import { useNavigation, useRoute } from '@react-navigation/native';
 import { ThemedText } from '@/components/ThemedText';
 import { ThemedView } from '@/components/ThemedView';
 import { Button } from '@/components/Button';
@@ -28,8 +28,12 @@ export const RefundScanScreen = () => {
   const [refundData, setRefundData] = useState<RefundQRData | null>(null);
   const { theme } = useTheme();
   const navigation = useNavigation();
-  const { processRefundTransaction, receipts } = useApp();
+  const route = useRoute();
+  const { processRefundTransaction, completeRefund, receipts, refundSession } = useApp();
   const insets = useSafeAreaInsets();
+  
+  // Check if we're in merchant confirmation mode
+  const isMerchantConfirmationMode = route.params?.mode === 'merchant_confirmation';
 
   // Simulate scanning after a delay
   const simulateScan = () => {
@@ -37,16 +41,31 @@ export const RefundScanScreen = () => {
     
     // Simulate scanning delay
     setTimeout(() => {
-      // Mock refund data - in a real app, this would come from the QR code
-      const mockData: RefundQRData = {
-        type: 'REFUND_TRANSACTION',
-        merchantId: 'merchant_001',
-        merchantName: receipts[0]?.merchantName || 'Coffee House',
-        receiptId: receipts[0]?.id || 'receipt_001',
-        refundAmount: receipts[0]?.amount || 12.50,
-        timestamp: Date.now(),
-        transactionId: `TXN${Date.now()}`
-      };
+      let mockData: RefundQRData;
+      
+      if (isMerchantConfirmationMode) {
+        // Scanning merchant's confirmation QR in customer-initiated flow
+        mockData = {
+          type: 'REFUND_TRANSACTION',
+          merchantId: 'merchant_001',
+          merchantName: refundSession.merchantName || 'Coffee House',
+          receiptId: refundSession.receiptId || route.params?.receiptId || 'receipt_001',
+          refundAmount: refundSession.refundAmount || 10.00,
+          timestamp: Date.now(),
+          transactionId: `TXN${Date.now()}`
+        };
+      } else {
+        // Regular merchant-initiated refund flow
+        mockData = {
+          type: 'REFUND_TRANSACTION',
+          merchantId: 'merchant_001',
+          merchantName: receipts[0]?.merchantName || 'Coffee House',
+          receiptId: receipts[0]?.id || 'receipt_001',
+          refundAmount: receipts[0]?.amount || 12.50,
+          timestamp: Date.now(),
+          transactionId: `TXN${Date.now()}`
+        };
+      }
       
       // Check if we have a valid receipt to refund
       const receipt = receipts.find(r => r.id === mockData.receiptId);
@@ -87,19 +106,35 @@ export const RefundScanScreen = () => {
           text: 'Transfer & Refund',
           style: 'default',
           onPress: () => {
-            // Process the refund transaction
-            processRefundTransaction(refundData.receiptId, refundData.refundAmount);
-            
-            Alert.alert(
-              'Refund Complete',
-              `Your receipt has been transferred and $${refundData.refundAmount.toFixed(2)} has been refunded to your wallet.`,
-              [
-                {
-                  text: 'OK',
-                  onPress: () => navigation.goBack()
-                }
-              ]
-            );
+            if (isMerchantConfirmationMode) {
+              // Customer-initiated flow - use completeRefund
+              completeRefund();
+              
+              Alert.alert(
+                'Refund Complete',
+                `Your receipt has been transferred and $${refundData.refundAmount.toFixed(2)} has been refunded to your wallet.`,
+                [
+                  {
+                    text: 'OK',
+                    onPress: () => navigation.navigate('Receipts')
+                  }
+                ]
+              );
+            } else {
+              // Regular merchant-initiated flow
+              processRefundTransaction(refundData.receiptId, refundData.refundAmount);
+              
+              Alert.alert(
+                'Refund Complete',
+                `Your receipt has been transferred and $${refundData.refundAmount.toFixed(2)} has been refunded to your wallet.`,
+                [
+                  {
+                    text: 'OK',
+                    onPress: () => navigation.goBack()
+                  }
+                ]
+              );
+            }
           }
         }
       ]
