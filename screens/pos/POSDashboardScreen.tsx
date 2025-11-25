@@ -205,7 +205,7 @@ export default function POSDashboardScreen() {
 const styles = StyleSheet.create({
   container: {
     paddingHorizontal: Spacing.lg,
-    paddingTop: 0,
+    paddingTop: Spacing.lg,
     paddingBottom: Spacing.lg,
     gap: Spacing.lg,
   },
