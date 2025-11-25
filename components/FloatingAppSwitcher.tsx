@@ -15,6 +15,8 @@ export function FloatingAppSwitcher({ currentApp }: FloatingAppSwitcherProps) {
   const { resetAppMode } = useApp();
 
   const handleSwitchApp = () => {
+    console.log('[FloatingAppSwitcher] Button pressed! Current app:', currentApp);
+    console.log('[FloatingAppSwitcher] Showing alert to switch apps');
     Alert.alert(
       'Switch App',
       `Switch to ${currentApp === 'wallet' ? 'Merchant POS' : 'Customer Wallet'}?`,
@@ -23,7 +25,9 @@ export function FloatingAppSwitcher({ currentApp }: FloatingAppSwitcherProps) {
         {
           text: 'Switch',
           onPress: async () => {
+            console.log('[FloatingAppSwitcher] User confirmed switch, calling resetAppMode');
             await resetAppMode();
+            console.log('[FloatingAppSwitcher] resetAppMode completed');
           }
         }
       ]

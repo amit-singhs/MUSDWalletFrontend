@@ -119,7 +119,7 @@ export default function POSNavigator() {
   const { theme } = useTheme();
   
   return (
-    <View style={{ flex: 1 }}>
+    <View style={{ flex: 1 }} pointerEvents="box-none">
       <FloatingAppSwitcher currentApp="pos" />
       <Tab.Navigator
         screenOptions={({ route }) => ({

@@ -23,7 +23,7 @@ export default function MainTabNavigator() {
   const { theme, isDark } = useTheme();
 
   return (
-    <View style={{ flex: 1 }}>
+    <View style={{ flex: 1 }} pointerEvents="box-none">
       <FloatingAppSwitcher currentApp="wallet" />
       <Tab.Navigator
         initialRouteName="HomeTab"
