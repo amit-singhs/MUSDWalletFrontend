@@ -10,6 +10,12 @@ The application features a mode selector on first launch, allowing users to choo
 
 ## Recent Changes (November 25, 2025)
 
+### Header Spacing Fix Across All Apps
+- **Root Cause**: POS screens used opaque headers (with `backgroundColor: theme.surface`) while wallet screens used transparent headers via `getCommonScreenOptions`. Opaque headers already reserve layout space, so adding `paddingTop: headerHeight` from `useScreenInsets` created double spacing.
+- **Solution**: Updated POSNavigator to use transparent headers via `getCommonScreenOptions` for all stack navigators, ensuring consistent behavior with the wallet app.
+- **POSTransactionsScreen Refactor**: Changed from nested View+ScreenFlatList structure to root-level ScreenScrollView with proper container View inside.
+- **Architecture Principle**: Transparent headers allow content behind them (requiring paddingTop offset), opaque headers push content down automatically (no extra padding needed).
+
 ### Wallet App Redesign to Match POS App
 - **BalanceCard**: Replaced gradient with elevated primary-colored header, added status dot indicator, optional quick action buttons
 - **QuickActions**: Card-based tile layout matching POS dashboard, 48x48 circular icon backgrounds, consistent typography (14px, weight 500)

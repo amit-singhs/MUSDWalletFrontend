@@ -6,6 +6,7 @@ import { BlurView } from 'expo-blur';
 import { Feather } from '@expo/vector-icons';
 import { useTheme } from '@/hooks/useTheme';
 import { FloatingAppSwitcher } from '@/components/FloatingAppSwitcher';
+import { getCommonScreenOptions } from '@/navigation/screenOptions';
 import POSDashboardScreen from '@/screens/pos/POSDashboardScreen';
 import POSPaymentScreen from '@/screens/pos/POSPaymentScreen';
 import POSTransactionsScreen from '@/screens/pos/POSTransactionsScreen';
@@ -16,18 +17,12 @@ const Tab = createBottomTabNavigator();
 const Stack = createNativeStackNavigator();
 
 function POSDashboardStack() {
-  const { theme } = useTheme();
+  const { theme, isDark } = useTheme();
   
   return (
     <Stack.Navigator 
       screenOptions={{
-        headerStyle: {
-          backgroundColor: theme.surface,
-        },
-        headerTintColor: theme.text,
-        headerTitleStyle: {
-          fontWeight: '600',
-        },
+        ...getCommonScreenOptions({ theme, isDark }),
       }}
     >
       <Stack.Screen 
@@ -40,18 +35,12 @@ function POSDashboardStack() {
 }
 
 function POSPaymentStack() {
-  const { theme } = useTheme();
+  const { theme, isDark } = useTheme();
   
   return (
     <Stack.Navigator 
       screenOptions={{
-        headerStyle: {
-          backgroundColor: theme.surface,
-        },
-        headerTintColor: theme.text,
-        headerTitleStyle: {
-          fontWeight: '600',
-        },
+        ...getCommonScreenOptions({ theme, isDark }),
       }}
     >
       <Stack.Screen 
@@ -69,18 +58,12 @@ function POSPaymentStack() {
 }
 
 function POSTransactionsStack() {
-  const { theme } = useTheme();
+  const { theme, isDark } = useTheme();
   
   return (
     <Stack.Navigator 
       screenOptions={{
-        headerStyle: {
-          backgroundColor: theme.surface,
-        },
-        headerTintColor: theme.text,
-        headerTitleStyle: {
-          fontWeight: '600',
-        },
+        ...getCommonScreenOptions({ theme, isDark }),
       }}
     >
       <Stack.Screen 
@@ -93,18 +76,12 @@ function POSTransactionsStack() {
 }
 
 function POSSettingsStack() {
-  const { theme } = useTheme();
+  const { theme, isDark } = useTheme();
   
   return (
     <Stack.Navigator 
       screenOptions={{
-        headerStyle: {
-          backgroundColor: theme.surface,
-        },
-        headerTintColor: theme.text,
-        headerTitleStyle: {
-          fontWeight: '600',
-        },
+        ...getCommonScreenOptions({ theme, isDark }),
       }}
     >
       <Stack.Screen 

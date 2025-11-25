@@ -1,11 +1,11 @@
 import React, { useState } from 'react';
-import { View, StyleSheet, FlatList, Pressable } from 'react-native';
+import { View, StyleSheet, Pressable } from 'react-native';
 import { ThemedText } from '@/components/ThemedText';
 import { Card } from '@/components/Card';
 import { Spacing, BorderRadius } from '@/constants/theme';
 import { useTheme } from '@/hooks/useTheme';
 import { Feather } from '@expo/vector-icons';
-import { ScreenFlatList } from '@/components/ScreenFlatList';
+import { ScreenScrollView } from '@/components/ScreenScrollView';
 
 interface Transaction {
   id: string;
@@ -83,7 +83,7 @@ export default function POSTransactionsScreen() {
       case 'bch':
         return 'cpu';
       case 'cash':
-        return 'banknote';
+        return 'credit-card';
       default:
         return 'credit-card';
     }
@@ -113,137 +113,134 @@ export default function POSTransactionsScreen() {
     return date.toLocaleDateString();
   };
 
-  const renderTransaction = ({ item }: { item: Transaction }) => (
-    <Card elevation="small">
-      <Pressable
-        style={({ pressed }) => [
-          styles.transactionCard,
-          { opacity: pressed ? 0.8 : 1 }
-        ]}
-      >
-        <View style={styles.transactionHeader}>
-          <View style={styles.customerInfo}>
-            <View style={[styles.paymentIcon, { backgroundColor: theme.surface }]}>
-              <Feather 
-                name={getPaymentIcon(item.paymentMethod) as any} 
-                size={20} 
-                color={theme.primary} 
-              />
+  return (
+    <ScreenScrollView>
+      <View style={styles.container}>
+        <View style={styles.filterContainer}>
+          {filters.map((filter) => (
+            <Pressable
+              key={filter.id}
+              onPress={() => setSelectedFilter(filter.id as any)}
+              style={({ pressed }) => [
+                styles.filterTab,
+                { borderColor: theme.border },
+                selectedFilter === filter.id && { backgroundColor: theme.primary, borderColor: theme.primary },
+                { opacity: pressed ? 0.8 : 1 }
+              ]}
+            >
+              <ThemedText style={[
+                styles.filterText,
+                { color: theme.text },
+                selectedFilter === filter.id && { color: '#FFFFFF' }
+              ]}>
+                {filter.label}
+              </ThemedText>
+            </Pressable>
+          ))}
+        </View>
+
+        <Card elevation="level1">
+          <View style={styles.statsContainer}>
+            <View style={styles.statItem}>
+              <ThemedText style={[styles.statValue, { color: theme.success }]}>
+                ${transactions
+                  .filter(t => t.status === 'completed')
+                  .reduce((sum, t) => sum + t.amount, 0)
+                  .toFixed(2)}
+              </ThemedText>
+              <ThemedText style={[styles.statLabel, { color: theme.textSecondary }]}>
+                Total Sales
+              </ThemedText>
             </View>
-            <View>
-              <ThemedText style={styles.customerName}>{item.customerName}</ThemedText>
-              <ThemedText style={[styles.description, { color: theme.textSecondary }]}>
-                {item.description}
+            <View style={[styles.statDivider, { backgroundColor: theme.border }]} />
+            <View style={styles.statItem}>
+              <ThemedText style={[styles.statValue, { color: theme.primary }]}>
+                {transactions.filter(t => t.status === 'completed').length}
+              </ThemedText>
+              <ThemedText style={[styles.statLabel, { color: theme.textSecondary }]}>
+                Completed
+              </ThemedText>
+            </View>
+            <View style={[styles.statDivider, { backgroundColor: theme.border }]} />
+            <View style={styles.statItem}>
+              <ThemedText style={[styles.statValue, { color: theme.error }]}>
+                {transactions.filter(t => t.status === 'refunded').length}
+              </ThemedText>
+              <ThemedText style={[styles.statLabel, { color: theme.textSecondary }]}>
+                Refunded
               </ThemedText>
             </View>
           </View>
-          <View style={styles.amountInfo}>
-            <ThemedText style={[
-              styles.amount,
-              { color: item.status === 'refunded' ? theme.error : theme.text }
-            ]}>
-              {item.status === 'refunded' ? '-' : '+'}${item.amount.toFixed(2)}
-            </ThemedText>
-            <ThemedText style={[styles.time, { color: theme.textSecondary }]}>
-              {formatTime(item.timestamp)}
-            </ThemedText>
-          </View>
-        </View>
-        <View style={styles.transactionFooter}>
-          <View style={[
-            styles.statusBadge,
-            { backgroundColor: `${getStatusColor(item.status)}20` }
-          ]}>
-            <ThemedText style={[styles.statusText, { color: getStatusColor(item.status) }]}>
-              {item.status.toUpperCase()}
-            </ThemedText>
-          </View>
-          <ThemedText style={[styles.transactionId, { color: theme.textSecondary }]}>
-            ID: {item.id}
-          </ThemedText>
-        </View>
-      </Pressable>
-    </Card>
-  );
+        </Card>
 
-  return (
-    <View style={[styles.container, { backgroundColor: theme.background }]}>
-      {/* Filter Tabs */}
-      <View style={styles.filterContainer}>
-        {filters.map((filter) => (
-          <Pressable
-            key={filter.id}
-            onPress={() => setSelectedFilter(filter.id as any)}
-            style={({ pressed }) => [
-              styles.filterTab,
-              selectedFilter === filter.id && { backgroundColor: theme.primary },
-              { opacity: pressed ? 0.8 : 1 }
-            ]}
-          >
-            <ThemedText style={[
-              styles.filterText,
-              selectedFilter === filter.id && { color: '#FFFFFF' }
-            ]}>
-              {filter.label}
-            </ThemedText>
-          </Pressable>
-        ))}
+        <View style={styles.transactionsList}>
+          {transactions.map((item) => (
+            <Card key={item.id} elevation="level1">
+              <Pressable
+                style={({ pressed }) => [
+                  styles.transactionCard,
+                  { opacity: pressed ? 0.8 : 1 }
+                ]}
+              >
+                <View style={styles.transactionHeader}>
+                  <View style={styles.customerInfo}>
+                    <View style={[styles.paymentIcon, { backgroundColor: theme.surface }]}>
+                      <Feather 
+                        name={getPaymentIcon(item.paymentMethod) as any} 
+                        size={20} 
+                        color={theme.primary} 
+                      />
+                    </View>
+                    <View>
+                      <ThemedText style={styles.customerName}>{item.customerName}</ThemedText>
+                      <ThemedText style={[styles.description, { color: theme.textSecondary }]}>
+                        {item.description}
+                      </ThemedText>
+                    </View>
+                  </View>
+                  <View style={styles.amountInfo}>
+                    <ThemedText style={[
+                      styles.amount,
+                      { color: item.status === 'refunded' ? theme.error : theme.text }
+                    ]}>
+                      {item.status === 'refunded' ? '-' : '+'}${item.amount.toFixed(2)}
+                    </ThemedText>
+                    <ThemedText style={[styles.time, { color: theme.textSecondary }]}>
+                      {formatTime(item.timestamp)}
+                    </ThemedText>
+                  </View>
+                </View>
+                <View style={styles.transactionFooter}>
+                  <View style={[
+                    styles.statusBadge,
+                    { backgroundColor: `${getStatusColor(item.status)}20` }
+                  ]}>
+                    <ThemedText style={[styles.statusText, { color: getStatusColor(item.status) }]}>
+                      {item.status.toUpperCase()}
+                    </ThemedText>
+                  </View>
+                  <ThemedText style={[styles.transactionId, { color: theme.textSecondary }]}>
+                    ID: {item.id}
+                  </ThemedText>
+                </View>
+              </Pressable>
+            </Card>
+          ))}
+        </View>
       </View>
-
-      {/* Stats Summary */}
-      <Card elevation="small">
-        <View style={styles.statsContainer}>
-          <View style={styles.statItem}>
-            <ThemedText style={[styles.statValue, { color: theme.success }]}>
-              ${transactions
-                .filter(t => t.status === 'completed')
-                .reduce((sum, t) => sum + t.amount, 0)
-                .toFixed(2)}
-            </ThemedText>
-            <ThemedText style={[styles.statLabel, { color: theme.textSecondary }]}>
-              Total Sales
-            </ThemedText>
-          </View>
-          <View style={[styles.statDivider, { backgroundColor: theme.border }]} />
-          <View style={styles.statItem}>
-            <ThemedText style={[styles.statValue, { color: theme.primary }]}>
-              {transactions.filter(t => t.status === 'completed').length}
-            </ThemedText>
-            <ThemedText style={[styles.statLabel, { color: theme.textSecondary }]}>
-              Completed
-            </ThemedText>
-          </View>
-          <View style={[styles.statDivider, { backgroundColor: theme.border }]} />
-          <View style={styles.statItem}>
-            <ThemedText style={[styles.statValue, { color: theme.error }]}>
-              {transactions.filter(t => t.status === 'refunded').length}
-            </ThemedText>
-            <ThemedText style={[styles.statLabel, { color: theme.textSecondary }]}>
-              Refunded
-            </ThemedText>
-          </View>
-        </View>
-      </Card>
-
-      {/* Transactions List */}
-      <ScreenFlatList
-        data={transactions}
-        renderItem={renderTransaction}
-        keyExtractor={(item) => item.id}
-        contentContainerStyle={styles.listContent}
-        ItemSeparatorComponent={() => <View style={{ height: Spacing.sm }} />}
-      />
-    </View>
+    </ScreenScrollView>
   );
 }
 
 const styles = StyleSheet.create({
   container: {
-    flex: 1,
+    paddingHorizontal: Spacing.lg,
+    paddingTop: Spacing.lg,
+    paddingBottom: Spacing.lg,
+    gap: Spacing.lg,
   },
   filterContainer: {
     flexDirection: 'row',
-    padding: Spacing.lg,
     gap: Spacing.sm,
   },
   filterTab: {
@@ -253,7 +250,6 @@ const styles = StyleSheet.create({
     borderRadius: BorderRadius.full,
     backgroundColor: 'transparent',
     borderWidth: 1,
-    borderColor: '#E5E7EB',
     alignItems: 'center',
   },
   filterText: {
@@ -278,11 +274,11 @@ const styles = StyleSheet.create({
   },
   statDivider: {
     width: 1,
-    height: '80%',
+    height: 40,
     alignSelf: 'center',
   },
-  listContent: {
-    padding: Spacing.lg,
+  transactionsList: {
+    gap: Spacing.sm,
   },
   transactionCard: {
     padding: Spacing.lg,
