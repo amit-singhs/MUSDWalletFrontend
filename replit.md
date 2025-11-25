@@ -10,6 +10,16 @@ The application features a mode selector on first launch, allowing users to choo
 
 ## Recent Changes (November 25, 2025)
 
+### Material Design 3 Button Contrast Fix
+- **Added MD3 "on" color tokens**: theme.ts now includes onPrimary, onPrimaryContainer, onSecondary, onSecondaryContainer, onSurface, onSurfaceVariant tokens for proper text-on-surface contrast
+- **ThemedText colorOverride prop**: Added colorOverride prop that supersedes all internal color logic (lightColor, darkColor, type-based colors)
+- **Button component improvements**:
+  - Uses ThemedText for all string children to maintain consistent typography
+  - Recursively processes children to apply colorOverride to nested ThemedText components
+  - Applies color prop to Feather icons
+  - Uses theme tokens (theme.onPrimary, theme.onSecondaryContainer, theme.primary) for all button variants
+- **Contrast ratios**: Light mode primary buttons use #FFFFFF on #0000EE, dark mode uses #002266 on #94B9FF for WCAG 4.5:1 compliance
+
 ### Layout and UX Fixes
 - **POS Dashboard Layout**: Fixed responsive tile grid using percentage-based widths (`width: 48%`) with `justifyContent: space-between` for proper 2-column layout on all screen sizes
 - **App Switcher Redesign**: FloatingAppSwitcher now switches directly by calling `setAppMode(targetMode)` without confirmation dialog or going through mode selector
@@ -21,6 +31,7 @@ The application features a mode selector on first launch, allowing users to choo
 - Never use `Dimensions.get('window')` at module level - causes layout failures on iOS. Use `useWindowDimensions()` hook inside component
 - FloatingAppSwitcher requires `pointerEvents="box-none"` on parent View to allow touch events through to underlying content
 - Tile grids should use percentage widths with `justifyContent: space-between` instead of `flexBasis` + `gap` which can cause overflow
+- Button component now uses ThemedText with colorOverride for text children to ensure consistent typography and contrast
 
 ## Recent Changes (November 24, 2025)
 

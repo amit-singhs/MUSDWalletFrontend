@@ -1,5 +1,5 @@
 import React from "react";
-import { StyleSheet, Pressable } from "react-native";
+import { StyleSheet, Pressable, View, Platform } from "react-native";
 import Animated, {
   useAnimatedStyle,
   useSharedValue,
@@ -9,12 +9,13 @@ import Animated, {
 
 import { ThemedText } from "@/components/ThemedText";
 import { useTheme } from "@/hooks/useTheme";
-import { Spacing, BorderRadius } from "@/constants/theme";
+import { Spacing, BorderRadius, Elevation } from "@/constants/theme";
 
 interface CardProps {
-  elevation: 'small' | 'medium' | 'large';
+  elevation?: 'level1' | 'level2' | 'level3' | 'level4' | 'small' | 'medium' | 'large';
   onPress?: () => void;
   children?: React.ReactNode;
+  style?: any;
 }
 
 const springConfig: WithSpringConfig = {
@@ -25,85 +26,114 @@ const springConfig: WithSpringConfig = {
   energyThreshold: 0.001,
 };
 
-const getBackgroundColorForElevation = (
-  elevation: 'small' | 'medium' | 'large',
-  theme: any,
-): string => {
+const getElevationStyle = (elevation: CardProps['elevation']) => {
   switch (elevation) {
+    case 'level1':
     case 'small':
-      return theme.backgroundDefault;
+      return Elevation.level1;
+    case 'level2':
     case 'medium':
-      return theme.backgroundSecondary;
+      return Elevation.level2;
+    case 'level3':
     case 'large':
-      return theme.backgroundTertiary;
+      return Elevation.level3;
+    case 'level4':
+      return Elevation.level4;
     default:
-      return theme.backgroundRoot;
+      return Elevation.level1;
   }
 };
 
 const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
 
-export function Card({ elevation, onPress, children }: CardProps) {
+export function Card({ elevation = 'level1', onPress, children, style }: CardProps) {
   const { theme } = useTheme();
   const scale = useSharedValue(1);
 
-  const cardBackgroundColor = getBackgroundColorForElevation(elevation, theme);
+  const elevationStyle = getElevationStyle(elevation);
 
   const animatedStyle = useAnimatedStyle(() => ({
     transform: [{ scale: scale.value }],
   }));
 
   const handlePressIn = () => {
-    console.log('[Card] Press started - animation triggered');
     scale.value = withSpring(0.98, springConfig);
   };
 
   const handlePressOut = () => {
-    console.log('[Card] Press ended - animation reset');
     scale.value = withSpring(1, springConfig);
   };
 
   const handlePress = () => {
-    console.log('[Card] onPress triggered - calling parent handler:', !!onPress);
     if (onPress) {
-      console.log('[Card] Executing parent onPress handler');
       onPress();
-    } else {
-      console.log('[Card] No onPress handler provided');
     }
   };
 
+  const cardContent = children || (
+    <>
+      <ThemedText type="h4" style={styles.cardTitle}>
+        Card
+      </ThemedText>
+      <ThemedText type="small" style={styles.cardDescription}>
+        Elevated card content
+      </ThemedText>
+    </>
+  );
+
+  if (onPress) {
+    return (
+      <AnimatedPressable
+        onPress={handlePress}
+        onPressIn={handlePressIn}
+        onPressOut={handlePressOut}
+        style={[
+          styles.cardOuter,
+          elevationStyle,
+          animatedStyle,
+        ]}
+      >
+        <View
+          style={[
+            styles.cardInner,
+            { backgroundColor: theme.surface },
+            style,
+          ]}
+        >
+          {cardContent}
+        </View>
+      </AnimatedPressable>
+    );
+  }
+
   return (
-    <AnimatedPressable
-      onPress={handlePress}
-      onPressIn={handlePressIn}
-      onPressOut={handlePressOut}
+    <View
       style={[
-        styles.card,
-        {
-          backgroundColor: cardBackgroundColor,
-        },
-        animatedStyle,
+        styles.cardOuter,
+        elevationStyle,
       ]}
     >
-      {children || (
-        <>
-          <ThemedText type="h4" style={styles.cardTitle}>
-            Card - Elevation {elevation}
-          </ThemedText>
-          <ThemedText type="small" style={styles.cardDescription}>
-            This card has an elevation of {elevation}
-          </ThemedText>
-        </>
-      )}
-    </AnimatedPressable>
+      <View
+        style={[
+          styles.cardInner,
+          { backgroundColor: theme.surface },
+          style,
+        ]}
+      >
+        {cardContent}
+      </View>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  card: {
-    padding: Spacing.xl,
-    borderRadius: BorderRadius["2xl"],
+  cardOuter: {
+    borderRadius: BorderRadius.sm,
+    backgroundColor: 'transparent',
+  },
+  cardInner: {
+    borderRadius: BorderRadius.sm,
+    overflow: 'hidden',
   },
   cardTitle: {
     marginBottom: Spacing.sm,

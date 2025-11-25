@@ -1,10 +1,9 @@
 import React from 'react';
 import { View, StyleSheet, Pressable } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
-import { LinearGradient } from 'expo-linear-gradient';
 import { ThemedText } from '@/components/ThemedText';
 import { Card } from '@/components/Card';
-import { Spacing, BorderRadius, Colors } from '@/constants/theme';
+import { Spacing, BorderRadius, Colors, Elevation } from '@/constants/theme';
 import { useTheme } from '@/hooks/useTheme';
 import { Feather } from '@expo/vector-icons';
 import { ScreenScrollView } from '@/components/ScreenScrollView';
@@ -22,11 +21,11 @@ export default function POSDashboardScreen() {
 
   const mainActions = [
     { id: 'orders', label: 'Orders', icon: 'clipboard', color: colors.primary },
-    { id: 'inventory', label: 'Inventory', icon: 'package', color: '#8B5CF6' },
+    { id: 'inventory', label: 'Inventory', icon: 'package', color: '#7C3AED' },
     { id: 'customers', label: 'Customers', icon: 'users', color: colors.warning },
     { id: 'reports', label: 'Reports', icon: 'bar-chart-2', color: colors.success },
     { id: 'refund', label: 'Refunds', icon: 'rotate-ccw', color: colors.error },
-    { id: 'settings', label: 'Settings', icon: 'settings', color: '#6B7280' },
+    { id: 'settings', label: 'Settings', icon: 'settings', color: colors.outline },
   ];
 
   const handleNewSale = () => {
@@ -48,7 +47,7 @@ export default function POSDashboardScreen() {
       <View style={styles.container}>
         <View style={styles.headerRow}>
           <View style={styles.storeInfo}>
-            <View style={styles.statusDot} />
+            <View style={[styles.statusDot, { backgroundColor: colors.success }]} />
             <ThemedText style={[styles.storeStatus, { color: theme.textSecondary }]}>
               Online
             </ThemedText>
@@ -58,27 +57,36 @@ export default function POSDashboardScreen() {
 
         <Pressable onPress={handleNewSale}>
           {({ pressed }) => (
-            <LinearGradient
-              colors={pressed ? [colors.primaryHover, colors.primary] : [colors.primary, colors.primaryHover]}
-              style={[styles.newSaleButton, { opacity: pressed ? 0.95 : 1 }]}
-              start={{ x: 0, y: 0 }}
-              end={{ x: 1, y: 1 }}
+            <View
+              style={[
+                styles.newSaleButton,
+                {
+                  backgroundColor: colors.primary,
+                  opacity: pressed ? 0.9 : 1,
+                  transform: [{ scale: pressed ? 0.98 : 1 }],
+                },
+                Elevation.level3,
+              ]}
             >
               <View style={styles.newSaleContent}>
                 <View style={styles.newSaleIconContainer}>
-                  <Feather name="plus" size={32} color="#FFFFFF" />
+                  <Feather name="plus" size={28} color={colors.buttonText} />
                 </View>
                 <View style={styles.newSaleTextContainer}>
-                  <ThemedText style={styles.newSaleTitle}>New Sale</ThemedText>
-                  <ThemedText style={styles.newSaleSubtitle}>Tap to start transaction</ThemedText>
+                  <ThemedText style={[styles.newSaleTitle, { color: colors.buttonText }]}>
+                    New Sale
+                  </ThemedText>
+                  <ThemedText style={[styles.newSaleSubtitle, { color: 'rgba(255,255,255,0.8)' }]}>
+                    Start a transaction
+                  </ThemedText>
                 </View>
               </View>
-              <Feather name="chevron-right" size={28} color="rgba(255,255,255,0.8)" />
-            </LinearGradient>
+              <Feather name="chevron-right" size={24} color="rgba(255,255,255,0.7)" />
+            </View>
           )}
         </Pressable>
 
-        <Card elevation="small">
+        <Card elevation="level1" style={styles.statsCard}>
           <View style={styles.statsRow}>
             <View style={styles.statItem}>
               <ThemedText style={[styles.statValue, { color: colors.success }]}>
@@ -120,13 +128,13 @@ export default function POSDashboardScreen() {
               onPress={() => handleAction(action.id)}
               style={({ pressed }) => [
                 styles.tileWrapper,
-                { opacity: pressed ? 0.8 : 1 }
+                { opacity: pressed ? 0.85 : 1, transform: [{ scale: pressed ? 0.97 : 1 }] }
               ]}
             >
-              <Card elevation="small">
+              <Card elevation="level1" style={styles.tileCard}>
                 <View style={styles.tile}>
-                  <View style={[styles.tileIcon, { backgroundColor: action.color }]}>
-                    <Feather name={action.icon as any} size={24} color="#FFFFFF" />
+                  <View style={[styles.tileIcon, { backgroundColor: action.color + '15' }]}>
+                    <Feather name={action.icon as any} size={22} color={action.color} />
                   </View>
                   <ThemedText style={[styles.tileLabel, { color: theme.text }]}>
                     {action.label}
@@ -137,59 +145,57 @@ export default function POSDashboardScreen() {
           ))}
         </View>
 
-        <Card elevation="small">
-          <View style={styles.liveActivityCard}>
-            <View style={styles.liveActivityHeader}>
-              <View style={styles.liveIndicator}>
-                <View style={styles.liveDot} />
-                <ThemedText style={styles.liveText}>LIVE</ThemedText>
-              </View>
-              <ThemedText style={[styles.liveActivityTitle, { color: theme.text }]}>
-                Recent Activity
-              </ThemedText>
+        <Card elevation="level1" style={styles.activityCard}>
+          <View style={styles.liveActivityHeader}>
+            <View style={[styles.liveIndicator, { backgroundColor: colors.successContainer }]}>
+              <View style={[styles.liveDot, { backgroundColor: colors.success }]} />
+              <ThemedText style={[styles.liveText, { color: colors.success }]}>LIVE</ThemedText>
             </View>
-            <View style={styles.activityList}>
-              <View style={styles.activityItem}>
-                <View style={[styles.activityDot, { backgroundColor: colors.success }]} />
-                <ThemedText style={[styles.activityText, { color: theme.textSecondary }]}>
-                  Sale completed - $45.50
-                </ThemedText>
-                <ThemedText style={[styles.activityTime, { color: theme.textSecondary }]}>
-                  2m ago
-                </ThemedText>
-              </View>
-              <View style={styles.activityItem}>
-                <View style={[styles.activityDot, { backgroundColor: colors.success }]} />
-                <ThemedText style={[styles.activityText, { color: theme.textSecondary }]}>
-                  NFT Receipt issued
-                </ThemedText>
-                <ThemedText style={[styles.activityTime, { color: theme.textSecondary }]}>
-                  5m ago
-                </ThemedText>
-              </View>
-              <View style={styles.activityItem}>
-                <View style={[styles.activityDot, { backgroundColor: colors.warning }]} />
-                <ThemedText style={[styles.activityText, { color: theme.textSecondary }]}>
-                  New customer registered
-                </ThemedText>
-                <ThemedText style={[styles.activityTime, { color: theme.textSecondary }]}>
-                  12m ago
-                </ThemedText>
-              </View>
-            </View>
-            <Pressable
-              onPress={() => navigation.navigate('TransactionsTab')}
-              style={({ pressed }) => [
-                styles.viewAllLink,
-                { opacity: pressed ? 0.7 : 1 }
-              ]}
-            >
-              <ThemedText style={[styles.viewAllText, { color: colors.primary }]}>
-                View all activity
-              </ThemedText>
-              <Feather name="arrow-right" size={16} color={colors.primary} />
-            </Pressable>
+            <ThemedText style={[styles.liveActivityTitle, { color: theme.text }]}>
+              Recent Activity
+            </ThemedText>
           </View>
+          <View style={styles.activityList}>
+            <View style={styles.activityItem}>
+              <View style={[styles.activityDot, { backgroundColor: colors.success }]} />
+              <ThemedText style={[styles.activityText, { color: theme.textSecondary }]}>
+                Sale completed - $45.50
+              </ThemedText>
+              <ThemedText style={[styles.activityTime, { color: theme.textSecondary }]}>
+                2m ago
+              </ThemedText>
+            </View>
+            <View style={styles.activityItem}>
+              <View style={[styles.activityDot, { backgroundColor: colors.success }]} />
+              <ThemedText style={[styles.activityText, { color: theme.textSecondary }]}>
+                NFT Receipt issued
+              </ThemedText>
+              <ThemedText style={[styles.activityTime, { color: theme.textSecondary }]}>
+                5m ago
+              </ThemedText>
+            </View>
+            <View style={styles.activityItem}>
+              <View style={[styles.activityDot, { backgroundColor: colors.warning }]} />
+              <ThemedText style={[styles.activityText, { color: theme.textSecondary }]}>
+                New customer registered
+              </ThemedText>
+              <ThemedText style={[styles.activityTime, { color: theme.textSecondary }]}>
+                12m ago
+              </ThemedText>
+            </View>
+          </View>
+          <Pressable
+            onPress={() => navigation.navigate('TransactionsTab')}
+            style={({ pressed }) => [
+              styles.viewAllLink,
+              { opacity: pressed ? 0.7 : 1 }
+            ]}
+          >
+            <ThemedText style={[styles.viewAllText, { color: colors.primary }]}>
+              View all activity
+            </ThemedText>
+            <Feather name="arrow-right" size={16} color={colors.primary} />
+          </Pressable>
         </Card>
       </View>
     </ScreenScrollView>
@@ -214,7 +220,6 @@ const styles = StyleSheet.create({
     width: 8,
     height: 8,
     borderRadius: 4,
-    backgroundColor: '#22C55E',
   },
   storeStatus: {
     fontSize: 12,
@@ -222,15 +227,15 @@ const styles = StyleSheet.create({
   },
   storeName: {
     fontSize: 22,
-    fontWeight: '700',
+    fontWeight: '600',
   },
   newSaleButton: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    padding: Spacing.xl,
-    borderRadius: BorderRadius.lg,
-    minHeight: 100,
+    paddingVertical: Spacing.xl,
+    paddingHorizontal: Spacing.xl,
+    borderRadius: BorderRadius.md,
   },
   newSaleContent: {
     flexDirection: 'row',
@@ -238,30 +243,30 @@ const styles = StyleSheet.create({
     gap: Spacing.lg,
   },
   newSaleIconContainer: {
-    width: 64,
-    height: 64,
-    borderRadius: 32,
+    width: 52,
+    height: 52,
+    borderRadius: 26,
     backgroundColor: 'rgba(255,255,255,0.2)',
     justifyContent: 'center',
     alignItems: 'center',
   },
   newSaleTextContainer: {
-    gap: Spacing.xs,
+    gap: 2,
   },
   newSaleTitle: {
-    fontSize: 24,
-    fontWeight: '700',
-    color: '#FFFFFF',
+    fontSize: 20,
+    fontWeight: '600',
   },
   newSaleSubtitle: {
     fontSize: 14,
-    color: 'rgba(255,255,255,0.8)',
+  },
+  statsCard: {
+    padding: Spacing.lg,
   },
   statsRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-around',
-    padding: Spacing.lg,
   },
   statItem: {
     flex: 1,
@@ -274,7 +279,7 @@ const styles = StyleSheet.create({
   },
   statValue: {
     fontSize: 18,
-    fontWeight: '700',
+    fontWeight: '600',
   },
   statLabel: {
     fontSize: 11,
@@ -283,8 +288,9 @@ const styles = StyleSheet.create({
     letterSpacing: 0.5,
   },
   sectionTitle: {
-    fontSize: 18,
+    fontSize: 17,
     fontWeight: '600',
+    marginTop: Spacing.sm,
   },
   tilesGrid: {
     flexDirection: 'row',
@@ -295,26 +301,30 @@ const styles = StyleSheet.create({
     width: '48%',
     marginBottom: Spacing.md,
   },
+  tileCard: {
+    padding: 0,
+  },
   tile: {
-    padding: Spacing.lg,
+    paddingVertical: Spacing.lg,
+    paddingHorizontal: Spacing.md,
     alignItems: 'center',
     justifyContent: 'center',
-    minHeight: 110,
+    minHeight: 100,
     gap: Spacing.sm,
   },
   tileIcon: {
-    width: 52,
-    height: 52,
-    borderRadius: 26,
+    width: 48,
+    height: 48,
+    borderRadius: 24,
     justifyContent: 'center',
     alignItems: 'center',
   },
   tileLabel: {
     fontSize: 14,
-    fontWeight: '600',
+    fontWeight: '500',
     textAlign: 'center',
   },
-  liveActivityCard: {
+  activityCard: {
     padding: Spacing.lg,
     gap: Spacing.md,
   },
@@ -327,7 +337,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: Spacing.xs,
-    backgroundColor: 'rgba(34, 197, 94, 0.1)',
     paddingHorizontal: Spacing.sm,
     paddingVertical: Spacing.xs,
     borderRadius: BorderRadius.xs,
@@ -336,13 +345,11 @@ const styles = StyleSheet.create({
     width: 6,
     height: 6,
     borderRadius: 3,
-    backgroundColor: '#22C55E',
   },
   liveText: {
     fontSize: 10,
     fontWeight: '700',
     letterSpacing: 1,
-    color: '#22C55E',
   },
   liveActivityTitle: {
     fontSize: 16,

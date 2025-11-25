@@ -6,19 +6,27 @@ import { Typography } from "@/constants/theme";
 export type ThemedTextProps = TextProps & {
   lightColor?: string;
   darkColor?: string;
+  colorOverride?: string;
   type?: "h1" | "h2" | "h3" | "h4" | "body" | "bodyLarge" | "small" | "link";
 };
+
+ThemedText.displayName = "ThemedText";
 
 export function ThemedText({
   style,
   lightColor,
   darkColor,
+  colorOverride,
   type = "body",
   ...rest
 }: ThemedTextProps) {
   const { theme, isDark } = useTheme();
 
   const getColor = () => {
+    if (colorOverride) {
+      return colorOverride;
+    }
+
     if (isDark && darkColor) {
       return darkColor;
     }
