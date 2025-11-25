@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, StyleSheet, Pressable, Dimensions } from 'react-native';
+import { View, StyleSheet, Pressable, useWindowDimensions } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { ThemedText } from '@/components/ThemedText';
@@ -9,14 +9,14 @@ import { useTheme } from '@/hooks/useTheme';
 import { Feather } from '@expo/vector-icons';
 import { ScreenScrollView } from '@/components/ScreenScrollView';
 
-const { width: screenWidth } = Dimensions.get('window');
-const TILE_GAP = Spacing.md;
-const CONTAINER_PADDING = Spacing.lg;
-const TILE_WIDTH = (screenWidth - CONTAINER_PADDING * 2 - TILE_GAP) / 2;
-
 export default function POSDashboardScreen() {
   const { theme } = useTheme();
   const navigation = useNavigation<any>();
+  const { width: screenWidth } = useWindowDimensions();
+  
+  const CONTAINER_PADDING = Spacing.lg;
+  const TILE_GAP = Spacing.md;
+  const tileWidth = (screenWidth - CONTAINER_PADDING * 2 - TILE_GAP) / 2;
 
   const todayStats = {
     totalSales: 2456.50,
@@ -52,12 +52,12 @@ export default function POSDashboardScreen() {
       <View style={styles.container}>
         <View style={styles.headerRow}>
           <View style={styles.storeInfo}>
-            <View style={[styles.statusDot, { backgroundColor: '#22C55E' }]} />
+            <View style={styles.statusDot} />
             <ThemedText style={[styles.storeStatus, { color: theme.textSecondary }]}>
               Online
             </ThemedText>
           </View>
-          <ThemedText style={styles.storeName}>Moria.money POS</ThemedText>
+          <ThemedText style={[styles.storeName, { color: theme.text }]}>Moria.money POS</ThemedText>
         </View>
 
         <Pressable onPress={handleNewSale}>
@@ -82,34 +82,36 @@ export default function POSDashboardScreen() {
           )}
         </Pressable>
 
-        <View style={styles.statsRow}>
-          <View style={[styles.statItem, { backgroundColor: theme.surface }]}>
-            <ThemedText style={[styles.statValue, { color: theme.success }]}>
-              ${todayStats.totalSales.toLocaleString('en-US', { minimumFractionDigits: 2 })}
-            </ThemedText>
-            <ThemedText style={[styles.statLabel, { color: theme.textSecondary }]}>
-              Today's Sales
-            </ThemedText>
+        <Card elevation="small">
+          <View style={styles.statsRow}>
+            <View style={styles.statItem}>
+              <ThemedText style={[styles.statValue, { color: theme.success }]}>
+                ${todayStats.totalSales.toLocaleString('en-US', { minimumFractionDigits: 2 })}
+              </ThemedText>
+              <ThemedText style={[styles.statLabel, { color: theme.textSecondary }]}>
+                Today's Sales
+              </ThemedText>
+            </View>
+            <View style={[styles.statDivider, { backgroundColor: theme.border }]} />
+            <View style={styles.statItem}>
+              <ThemedText style={[styles.statValue, { color: theme.text }]}>
+                {todayStats.transactions}
+              </ThemedText>
+              <ThemedText style={[styles.statLabel, { color: theme.textSecondary }]}>
+                Transactions
+              </ThemedText>
+            </View>
+            <View style={[styles.statDivider, { backgroundColor: theme.border }]} />
+            <View style={styles.statItem}>
+              <ThemedText style={[styles.statValue, { color: theme.text }]}>
+                ${todayStats.averageOrder.toFixed(0)}
+              </ThemedText>
+              <ThemedText style={[styles.statLabel, { color: theme.textSecondary }]}>
+                Avg. Order
+              </ThemedText>
+            </View>
           </View>
-          <View style={styles.statDivider} />
-          <View style={[styles.statItem, { backgroundColor: theme.surface }]}>
-            <ThemedText style={[styles.statValue, { color: theme.text }]}>
-              {todayStats.transactions}
-            </ThemedText>
-            <ThemedText style={[styles.statLabel, { color: theme.textSecondary }]}>
-              Transactions
-            </ThemedText>
-          </View>
-          <View style={styles.statDivider} />
-          <View style={[styles.statItem, { backgroundColor: theme.surface }]}>
-            <ThemedText style={[styles.statValue, { color: theme.text }]}>
-              ${todayStats.averageOrder.toFixed(0)}
-            </ThemedText>
-            <ThemedText style={[styles.statLabel, { color: theme.textSecondary }]}>
-              Avg. Order
-            </ThemedText>
-          </View>
-        </View>
+        </Card>
 
         <ThemedText style={[styles.sectionTitle, { color: theme.text }]}>
           Quick Actions
@@ -121,8 +123,7 @@ export default function POSDashboardScreen() {
               key={action.id}
               onPress={() => handleAction(action.id)}
               style={({ pressed }) => [
-                styles.tileWrapper,
-                { opacity: pressed ? 0.8 : 1, transform: [{ scale: pressed ? 0.98 : 1 }] }
+                { width: tileWidth, opacity: pressed ? 0.8 : 1 }
               ]}
             >
               <Card elevation="small">
@@ -143,11 +144,11 @@ export default function POSDashboardScreen() {
         </View>
 
         <Card elevation="small">
-          <View style={[styles.liveActivityCard, { borderLeftColor: '#0000EE' }]}>
+          <View style={styles.liveActivityCard}>
             <View style={styles.liveActivityHeader}>
               <View style={styles.liveIndicator}>
-                <View style={[styles.liveDot, { backgroundColor: '#22C55E' }]} />
-                <ThemedText style={[styles.liveText, { color: theme.success }]}>LIVE</ThemedText>
+                <View style={styles.liveDot} />
+                <ThemedText style={styles.liveText}>LIVE</ThemedText>
               </View>
               <ThemedText style={[styles.liveActivityTitle, { color: theme.text }]}>
                 Recent Activity
@@ -189,7 +190,7 @@ export default function POSDashboardScreen() {
                 { opacity: pressed ? 0.7 : 1 }
               ]}
             >
-              <ThemedText style={[styles.viewAllText, { color: '#0000EE' }]}>
+              <ThemedText style={styles.viewAllText}>
                 View all activity
               </ThemedText>
               <Feather name="arrow-right" size={16} color="#0000EE" />
@@ -203,7 +204,7 @@ export default function POSDashboardScreen() {
 
 const styles = StyleSheet.create({
   container: {
-    padding: CONTAINER_PADDING,
+    padding: Spacing.lg,
     gap: Spacing.lg,
   },
   headerRow: {
@@ -219,6 +220,7 @@ const styles = StyleSheet.create({
     width: 8,
     height: 8,
     borderRadius: 4,
+    backgroundColor: '#22C55E',
   },
   storeStatus: {
     fontSize: 12,
@@ -265,9 +267,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-around',
-    paddingVertical: Spacing.md,
-    paddingHorizontal: Spacing.sm,
-    borderRadius: BorderRadius.md,
+    padding: Spacing.lg,
   },
   statItem: {
     flex: 1,
@@ -277,10 +277,9 @@ const styles = StyleSheet.create({
   statDivider: {
     width: 1,
     height: 40,
-    backgroundColor: 'rgba(0,0,0,0.1)',
   },
   statValue: {
-    fontSize: 20,
+    fontSize: 18,
     fontWeight: '700',
   },
   statLabel: {
@@ -296,16 +295,13 @@ const styles = StyleSheet.create({
   tilesGrid: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: TILE_GAP,
-  },
-  tileWrapper: {
-    width: TILE_WIDTH,
+    gap: Spacing.md,
   },
   tile: {
     padding: Spacing.lg,
     alignItems: 'center',
     justifyContent: 'center',
-    minHeight: 120,
+    minHeight: 130,
     gap: Spacing.sm,
   },
   tileIcon: {
@@ -326,7 +322,6 @@ const styles = StyleSheet.create({
   },
   liveActivityCard: {
     padding: Spacing.lg,
-    borderLeftWidth: 4,
     gap: Spacing.md,
   },
   liveActivityHeader: {
@@ -347,11 +342,13 @@ const styles = StyleSheet.create({
     width: 6,
     height: 6,
     borderRadius: 3,
+    backgroundColor: '#22C55E',
   },
   liveText: {
     fontSize: 10,
     fontWeight: '700',
     letterSpacing: 1,
+    color: '#22C55E',
   },
   liveActivityTitle: {
     fontSize: 16,
@@ -387,5 +384,6 @@ const styles = StyleSheet.create({
   viewAllText: {
     fontSize: 13,
     fontWeight: '600',
+    color: '#0000EE',
   },
 });
