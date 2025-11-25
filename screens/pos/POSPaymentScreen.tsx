@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { View, StyleSheet, Pressable, TextInput, Alert } from 'react-native';
+import { View, StyleSheet, Pressable, TextInput } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import QRCode from 'react-native-qrcode-svg';
 import { ThemedText } from '@/components/ThemedText';
@@ -8,7 +8,7 @@ import { Button } from '@/components/Button';
 import { Spacing, BorderRadius } from '@/constants/theme';
 import { useTheme } from '@/hooks/useTheme';
 import { Feather } from '@expo/vector-icons';
-import { ScreenScrollView } from '@/components/ScreenScrollView';
+import { ScreenKeyboardAwareScrollView } from '@/components/ScreenKeyboardAwareScrollView';
 
 export default function POSPaymentScreen() {
   const { theme } = useTheme();
@@ -16,40 +16,33 @@ export default function POSPaymentScreen() {
   const [amount, setAmount] = useState('');
   const [description, setDescription] = useState('');
   const [qrGenerated, setQrGenerated] = useState(false);
+  const [paymentComplete, setPaymentComplete] = useState(false);
   const [transactionId] = useState(`TXN_${Date.now()}`);
 
   const handleGenerateQR = () => {
     if (!amount || parseFloat(amount) <= 0) {
-      Alert.alert('Invalid Amount', 'Please enter a valid amount');
       return;
     }
     setQrGenerated(true);
   };
 
   const handleCompletePayment = () => {
-    Alert.alert(
-      'Payment Successful',
-      `Payment of $${parseFloat(amount).toFixed(2)} received`,
-      [
-        {
-          text: 'Issue NFT Receipt',
-          onPress: () => {
-            // Navigate to receipt details
-            navigation.navigate('ReceiptDetails', {
-              transactionId,
-              amount: parseFloat(amount),
-              description,
-            });
-          }
-        }
-      ]
-    );
+    setPaymentComplete(true);
+  };
+
+  const handleIssueNFTReceipt = () => {
+    navigation.navigate('ReceiptDetails', {
+      transactionId,
+      amount: parseFloat(amount),
+      description,
+    });
   };
 
   const handleReset = () => {
     setAmount('');
     setDescription('');
     setQrGenerated(false);
+    setPaymentComplete(false);
   };
 
   const qrData = {
@@ -63,7 +56,7 @@ export default function POSPaymentScreen() {
   };
 
   return (
-    <ScreenScrollView>
+    <ScreenKeyboardAwareScrollView>
       <View style={styles.container}>
         {!qrGenerated ? (
           <>
@@ -143,7 +136,7 @@ export default function POSPaymentScreen() {
               </ThemedText>
             </Button>
           </>
-        ) : (
+        ) : !paymentComplete ? (
           <>
             <View style={styles.header}>
               <Feather name="check-circle" size={32} color={theme.success} />
@@ -183,15 +176,26 @@ export default function POSPaymentScreen() {
             </Card>
 
             <View style={styles.paymentActions}>
-              <Button
-                onPress={handleCompletePayment}
-                style={{ backgroundColor: theme.success }}
-              >
-                <Feather name="check" size={20} color="#FFFFFF" />
-                <ThemedText style={styles.actionButtonText}>
-                  Payment Received
+              <View style={[styles.demoBadgeContainer]}>
+                <Pressable
+                  onPress={handleCompletePayment}
+                  style={({ pressed }) => [
+                    styles.demoButton,
+                    { 
+                      backgroundColor: '#FFA500',
+                      opacity: pressed ? 0.8 : 1,
+                    }
+                  ]}
+                >
+                  <Feather name="alert-circle" size={18} color="#FFFFFF" />
+                  <ThemedText style={styles.demoButtonText}>
+                    DEMO: Mark Paid
+                  </ThemedText>
+                </Pressable>
+                <ThemedText style={[styles.demoBadgeLabel, { color: theme.textSecondary }]}>
+                  Demo only - in real app, payment comes from customer QR scan
                 </ThemedText>
-              </Button>
+              </View>
 
               <Button
                 onPress={handleReset}
@@ -208,9 +212,91 @@ export default function POSPaymentScreen() {
               </Button>
             </View>
           </>
+        ) : (
+          <>
+            <View style={styles.header}>
+              <Feather name="check-circle" size={32} color={theme.success} />
+              <ThemedText style={styles.title}>Payment Received</ThemedText>
+              <ThemedText style={[styles.subtitle, { color: theme.textSecondary }]}>
+                ${parseFloat(amount).toFixed(2)}
+              </ThemedText>
+            </View>
+
+            <Card elevation="medium">
+              <View style={styles.receiptCard}>
+                <View style={styles.receiptHeader}>
+                  <Feather name="receipt" size={28} color={theme.success} />
+                  <ThemedText style={styles.receiptTitle}>Transaction Complete</ThemedText>
+                </View>
+
+                <View style={[styles.receiptDivider, { backgroundColor: theme.border }]} />
+
+                <View style={styles.receiptDetails}>
+                  <View style={styles.receiptRow}>
+                    <ThemedText style={[styles.receiptLabel, { color: theme.textSecondary }]}>
+                      Amount
+                    </ThemedText>
+                    <ThemedText style={[styles.receiptValue, { color: theme.text }]}>
+                      ${parseFloat(amount).toFixed(2)}
+                    </ThemedText>
+                  </View>
+
+                  <View style={styles.receiptRow}>
+                    <ThemedText style={[styles.receiptLabel, { color: theme.textSecondary }]}>
+                      Transaction ID
+                    </ThemedText>
+                    <ThemedText style={[styles.receiptValue, { color: theme.text }]}>
+                      {transactionId.slice(0, 12)}...
+                    </ThemedText>
+                  </View>
+
+                  {description && (
+                    <View style={styles.receiptRow}>
+                      <ThemedText style={[styles.receiptLabel, { color: theme.textSecondary }]}>
+                        Description
+                      </ThemedText>
+                      <ThemedText style={[styles.receiptValue, { color: theme.text }]}>
+                        {description}
+                      </ThemedText>
+                    </View>
+                  )}
+                </View>
+              </View>
+            </Card>
+
+            <View style={styles.receiptActions}>
+              <ThemedText style={[styles.receiptOptionsLabel, { color: theme.textSecondary }]}>
+                Receipt Options
+              </ThemedText>
+
+              <Button
+                onPress={handleIssueNFTReceipt}
+                style={{ backgroundColor: theme.success }}
+              >
+                <Feather name="award" size={20} color="#FFFFFF" />
+                <ThemedText style={styles.actionButtonText}>
+                  Issue NFT Receipt
+                </ThemedText>
+              </Button>
+
+              <Button
+                onPress={handleReset}
+                style={{ 
+                  backgroundColor: 'transparent',
+                  borderWidth: 1,
+                  borderColor: theme.border 
+                }}
+              >
+                <Feather name="plus" size={20} color={theme.text} />
+                <ThemedText style={{ color: theme.text, fontWeight: '600' }}>
+                  New Payment
+                </ThemedText>
+              </Button>
+            </View>
+          </>
         )}
       </View>
-    </ScreenScrollView>
+    </ScreenKeyboardAwareScrollView>
   );
 }
 
@@ -327,5 +413,72 @@ const styles = StyleSheet.create({
     color: '#FFFFFF',
     fontSize: 16,
     fontWeight: '600',
+  },
+  demoBadgeContainer: {
+    gap: Spacing.sm,
+  },
+  demoButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: Spacing.sm,
+    paddingVertical: Spacing.md,
+    paddingHorizontal: Spacing.lg,
+    borderRadius: BorderRadius.md,
+    borderWidth: 2,
+    borderStyle: 'dashed',
+    borderColor: '#FFA500',
+  },
+  demoButtonText: {
+    color: '#FFFFFF',
+    fontSize: 16,
+    fontWeight: '700',
+    letterSpacing: 0.5,
+  },
+  demoBadgeLabel: {
+    fontSize: 12,
+    textAlign: 'center',
+    fontStyle: 'italic',
+    marginHorizontal: Spacing.md,
+  },
+  receiptCard: {
+    padding: Spacing.lg,
+    gap: Spacing.lg,
+  },
+  receiptHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.md,
+  },
+  receiptTitle: {
+    fontSize: 18,
+    fontWeight: '700',
+  },
+  receiptDivider: {
+    height: 1,
+  },
+  receiptDetails: {
+    gap: Spacing.md,
+  },
+  receiptRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+  receiptLabel: {
+    fontSize: 13,
+    fontWeight: '500',
+  },
+  receiptValue: {
+    fontSize: 14,
+    fontWeight: '600',
+  },
+  receiptActions: {
+    gap: Spacing.md,
+  },
+  receiptOptionsLabel: {
+    fontSize: 13,
+    fontWeight: '600',
+    marginTop: Spacing.sm,
   },
 });
