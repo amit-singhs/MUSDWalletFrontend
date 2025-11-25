@@ -27,10 +27,6 @@ export default function POSSettingsScreen() {
           onPress: async () => {
             await AsyncStorage.removeItem('@musd_app_mode');
             setAppMode('wallet');
-            navigation.reset({
-              index: 0,
-              routes: [{ name: 'WalletApp' }],
-            });
           }
         }
       ]
@@ -47,10 +43,7 @@ export default function POSSettingsScreen() {
           text: 'Reset',
           onPress: async () => {
             await AsyncStorage.removeItem('@musd_app_mode');
-            navigation.reset({
-              index: 0,
-              routes: [{ name: 'AppModeSelector' }],
-            });
+            setAppMode(null);
           }
         }
       ]
