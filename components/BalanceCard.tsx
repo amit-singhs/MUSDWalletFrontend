@@ -1,7 +1,9 @@
 import React from "react";
-import { View, StyleSheet, Text } from "react-native";
-import { LinearGradient } from "expo-linear-gradient";
-import { Spacing, BorderRadius, Shadow, Typography } from "@/constants/theme";
+import { View, StyleSheet, Pressable } from "react-native";
+import { Feather } from "@expo/vector-icons";
+import { Card } from "@/components/Card";
+import { ThemedText } from "@/components/ThemedText";
+import { Spacing, BorderRadius, Colors, Elevation } from "@/constants/theme";
 import { useTheme } from "@/hooks/useTheme";
 
 interface BalanceCardProps {
@@ -10,6 +12,8 @@ interface BalanceCardProps {
   bchBalance?: number;
   showAPY?: boolean;
   apy?: number;
+  onSend?: () => void;
+  onReceive?: () => void;
 }
 
 export function BalanceCard({
@@ -18,99 +22,152 @@ export function BalanceCard({
   bchBalance = 0,
   showAPY = false,
   apy = 0,
+  onSend,
+  onReceive,
 }: BalanceCardProps) {
-  const { theme } = useTheme();
+  const { theme, isDark } = useTheme();
+  const colors = isDark ? Colors.dark : Colors.light;
 
   return (
-    <LinearGradient
-      colors={["#4F92FD", "#0000EE"]}
-      start={{ x: 0, y: 0 }}
-      end={{ x: 1, y: 1 }}
-      style={[styles.card, {
-        shadowColor: "#0000EE",
-        shadowOffset: { width: 0, height: 6 },
-        shadowOpacity: 0.25,
-        shadowRadius: 16,
-        elevation: 10,
-      }]}
-    >
-      <Text style={styles.label}>Total Balance</Text>
-      
-      {showBCH ? (
-        <>
-          <View style={styles.dualBalanceContainer}>
-            <View style={styles.balanceColumn}>
-              <Text style={styles.balance}>${balance.toFixed(2)}</Text>
-              <Text style={styles.currencyLabel}>USD</Text>
-            </View>
-            <View style={styles.divider} />
-            <View style={styles.balanceColumn}>
-              <Text style={styles.balance}>{bchBalance.toFixed(4)}</Text>
-              <Text style={styles.currencyLabel}>BCH</Text>
-            </View>
+    <View style={styles.container}>
+      <View
+        style={[
+          styles.balanceHeader,
+          { backgroundColor: colors.primary },
+          Elevation.level3,
+        ]}
+      >
+        <View style={styles.headerContent}>
+          <View style={styles.labelRow}>
+            <View style={[styles.statusDot, { backgroundColor: colors.success }]} />
+            <ThemedText style={styles.label}>Available Balance</ThemedText>
           </View>
-          <Text style={styles.subtitle}>
-            1 BCH ≈ ${(balance / bchBalance).toFixed(2)} USD
-          </Text>
-        </>
-      ) : (
-        <>
-          <Text style={styles.balance}>${balance.toFixed(2)}</Text>
-          <Text style={styles.subtitle}>≈ ${balance.toFixed(2)} USD</Text>
-        </>
-      )}
-
-      {showAPY && (
-        <View style={styles.apyBadge}>
-          <Text style={styles.apyText}>+{apy}% APY</Text>
+          
+          {showBCH ? (
+            <View style={styles.dualBalanceContainer}>
+              <View style={styles.balanceColumn}>
+                <ThemedText style={styles.balance}>
+                  ${balance.toLocaleString('en-US', { minimumFractionDigits: 2 })}
+                </ThemedText>
+                <ThemedText style={styles.currencyLabel}>MUSD</ThemedText>
+              </View>
+              <View style={styles.divider} />
+              <View style={styles.balanceColumn}>
+                <ThemedText style={styles.balance}>
+                  {bchBalance.toFixed(4)}
+                </ThemedText>
+                <ThemedText style={styles.currencyLabel}>BCH</ThemedText>
+              </View>
+            </View>
+          ) : (
+            <View style={styles.singleBalance}>
+              <ThemedText style={styles.balance}>
+                ${balance.toLocaleString('en-US', { minimumFractionDigits: 2 })}
+              </ThemedText>
+              <ThemedText style={styles.subtitle}>MUSD Digital Dollars</ThemedText>
+            </View>
+          )}
         </View>
+
+        {showAPY && (
+          <View style={[styles.apyBadge, { backgroundColor: colors.success }]}>
+            <Feather name="trending-up" size={12} color="#FFFFFF" />
+            <ThemedText style={styles.apyText}>+{apy}% APY</ThemedText>
+          </View>
+        )}
+      </View>
+
+      {(onSend || onReceive) && (
+        <Card elevation="level1" style={styles.actionsCard}>
+          <View style={styles.quickActionsRow}>
+            {onReceive && (
+              <Pressable
+                onPress={onReceive}
+                style={({ pressed }) => [
+                  styles.actionButton,
+                  { opacity: pressed ? 0.8 : 1 }
+                ]}
+              >
+                <View style={[styles.actionIcon, { backgroundColor: colors.successContainer }]}>
+                  <Feather name="arrow-down-left" size={20} color={colors.success} />
+                </View>
+                <ThemedText style={styles.actionLabel}>Receive</ThemedText>
+              </Pressable>
+            )}
+            {onSend && (
+              <Pressable
+                onPress={onSend}
+                style={({ pressed }) => [
+                  styles.actionButton,
+                  { opacity: pressed ? 0.8 : 1 }
+                ]}
+              >
+                <View style={[styles.actionIcon, { backgroundColor: colors.primaryContainer }]}>
+                  <Feather name="arrow-up-right" size={20} color={colors.primary} />
+                </View>
+                <ThemedText style={styles.actionLabel}>Send</ThemedText>
+              </Pressable>
+            )}
+          </View>
+        </Card>
       )}
-    </LinearGradient>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  card: {
+  container: {
+    gap: Spacing.md,
+  },
+  balanceHeader: {
     padding: Spacing.xl,
     borderRadius: BorderRadius.md,
   },
+  headerContent: {
+    gap: Spacing.sm,
+  },
+  labelRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.xs,
+  },
+  statusDot: {
+    width: 8,
+    height: 8,
+    borderRadius: 4,
+  },
   label: {
-    fontSize: Typography.body.fontSize,
-    fontWeight: "400",
-    color: "#FFFFFF",
-    opacity: 0.9,
-    marginBottom: Spacing.xs,
+    fontSize: 13,
+    fontWeight: "500",
+    color: "rgba(255,255,255,0.9)",
+  },
+  singleBalance: {
+    marginTop: Spacing.sm,
   },
   balance: {
-    fontSize: Typography.displayLarge.fontSize,
-    fontWeight: Typography.displayLarge.fontWeight,
+    fontSize: 32,
+    fontWeight: "700",
     color: "#FFFFFF",
-    marginBottom: Spacing.xs,
   },
   subtitle: {
-    fontSize: Typography.body.fontSize,
+    fontSize: 14,
     fontWeight: "400",
-    color: "#FFFFFF",
-    opacity: 0.8,
-  },
-  bchBalance: {
-    fontSize: Typography.caption.fontSize,
-    fontWeight: "400",
-    color: "#FFFFFF",
-    opacity: 0.7,
-    marginTop: Spacing.sm,
+    color: "rgba(255,255,255,0.8)",
+    marginTop: Spacing.xs,
   },
   apyBadge: {
     position: "absolute",
-    top: Spacing.xl,
-    right: Spacing.xl,
-    backgroundColor: "#10B981",
-    paddingHorizontal: Spacing.md,
+    top: Spacing.lg,
+    right: Spacing.lg,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.xs,
+    paddingHorizontal: Spacing.sm,
     paddingVertical: Spacing.xs,
     borderRadius: BorderRadius.full,
   },
   apyText: {
-    fontSize: Typography.caption.fontSize,
+    fontSize: 12,
     fontWeight: "600",
     color: "#FFFFFF",
   },
@@ -118,24 +175,46 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-around",
-    marginBottom: Spacing.xs,
+    marginTop: Spacing.md,
   },
   balanceColumn: {
     flex: 1,
     alignItems: "center",
   },
   currencyLabel: {
-    fontSize: Typography.caption.fontSize,
+    fontSize: 12,
     fontWeight: "600",
-    color: "#FFFFFF",
-    opacity: 0.9,
+    color: "rgba(255,255,255,0.9)",
     marginTop: Spacing.xs,
   },
   divider: {
     width: 1,
-    height: 40,
-    backgroundColor: "#FFFFFF",
-    opacity: 0.3,
+    height: 50,
+    backgroundColor: "rgba(255,255,255,0.3)",
     marginHorizontal: Spacing.lg,
+  },
+  actionsCard: {
+    padding: Spacing.md,
+  },
+  quickActionsRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-around',
+  },
+  actionButton: {
+    alignItems: 'center',
+    gap: Spacing.xs,
+    paddingVertical: Spacing.sm,
+    paddingHorizontal: Spacing.xl,
+  },
+  actionIcon: {
+    width: 48,
+    height: 48,
+    borderRadius: 24,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  actionLabel: {
+    fontSize: 14,
+    fontWeight: '500',
   },
 });

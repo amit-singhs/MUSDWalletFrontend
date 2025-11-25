@@ -2,11 +2,11 @@ import React from "react";
 import { View, StyleSheet, Alert, Pressable } from "react-native";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { ScreenScrollView } from "@/components/ScreenScrollView";
-import { ProfileHeader } from "@/components/ProfileHeader";
 import { SettingsSection, SettingItem } from "@/components/SettingsSection";
-import { Spacing, BorderRadius } from "@/constants/theme";
-import { useApp } from "@/contexts/AppContext";
+import { Card } from "@/components/Card";
 import { ThemedText } from "@/components/ThemedText";
+import { Spacing, BorderRadius, Colors } from "@/constants/theme";
+import { useApp } from "@/contexts/AppContext";
 import { useTheme } from "@/hooks/useTheme";
 import { Feather } from "@expo/vector-icons";
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -19,7 +19,8 @@ type SettingsScreenProps = {
 };
 
 export default function SettingsScreen({ navigation }: SettingsScreenProps) {
-  const { theme } = useTheme();
+  const { theme, isDark } = useTheme();
+  const colors = isDark ? Colors.dark : Colors.light;
   const { 
     viewMode, 
     setViewMode, 
@@ -28,7 +29,8 @@ export default function SettingsScreen({ navigation }: SettingsScreenProps) {
     autoNFTReceipts, 
     setAutoNFTReceipts, 
     showBCH, 
-    setShowBCH 
+    setShowBCH,
+    setAppMode 
   } = useApp();
 
   const handleLogout = () => {
@@ -36,20 +38,14 @@ export default function SettingsScreen({ navigation }: SettingsScreenProps) {
       "Log Out",
       "This will delete your wallet data. Make sure you have your seed phrase backed up.",
       [
-        {
-          text: "Cancel",
-          style: "cancel"
-        },
+        { text: "Cancel", style: "cancel" },
         {
           text: "Log Out",
           style: "destructive",
           onPress: async () => {
             try {
-              // Clear all AsyncStorage data
               await AsyncStorage.clear();
-              // Reset onboarding status
               await resetOnboarding();
-              // Reload the app to start fresh
               await reloadAppAsync();
             } catch (error) {
               console.error('Error during logout:', error);
@@ -61,10 +57,56 @@ export default function SettingsScreen({ navigation }: SettingsScreenProps) {
     );
   };
 
+  const handleSwitchToPOS = () => {
+    Alert.alert(
+      'Switch to POS App',
+      'Are you sure you want to switch to the Merchant POS app?',
+      [
+        { text: 'Cancel', style: 'cancel' },
+        {
+          text: 'Switch',
+          onPress: async () => {
+            await AsyncStorage.removeItem('@musd_app_mode');
+            setAppMode('pos');
+          }
+        }
+      ]
+    );
+  };
+
+  const handleResetAppMode = () => {
+    Alert.alert(
+      'Reset App Mode',
+      'This will return you to the app mode selector',
+      [
+        { text: 'Cancel', style: 'cancel' },
+        {
+          text: 'Reset',
+          onPress: async () => {
+            await AsyncStorage.removeItem('@musd_app_mode');
+            setAppMode(null);
+          }
+        }
+      ]
+    );
+  };
+
   return (
     <ScreenScrollView>
       <View style={styles.container}>
-        <ProfileHeader name="MUSD User" onPress={() => {}} />
+        <Card elevation="level1" style={styles.profileCard}>
+          <View style={styles.profileContent}>
+            <View style={[styles.avatar, { backgroundColor: colors.primary }]}>
+              <Feather name="user" size={24} color={colors.onPrimary} />
+            </View>
+            <View style={styles.profileInfo}>
+              <ThemedText style={styles.profileName}>MUSD User</ThemedText>
+              <ThemedText style={[styles.profileId, { color: theme.textSecondary }]}>
+                Wallet ID: USR_001
+              </ThemedText>
+            </View>
+          </View>
+        </Card>
 
         <SettingsSection title="Display Mode">
           <SettingItem
@@ -75,11 +117,11 @@ export default function SettingsScreen({ navigation }: SettingsScreenProps) {
             icon="eye"
           />
           <SettingItem
-            label="Advanced Mode (Show BCH)"
+            label="Advanced Mode (BCH)"
             type="toggle"
             toggleValue={viewMode === "advanced"}
             onToggle={(value) => setViewMode(value ? "advanced" : "beginner")}
-            icon="eye-off"
+            icon="code"
           />
         </SettingsSection>
 
@@ -126,7 +168,7 @@ export default function SettingsScreen({ navigation }: SettingsScreenProps) {
             icon="shield"
           />
           <SettingItem
-            label="Privacy Enhancement (SRPA)"
+            label="Privacy Enhancement"
             type="info"
             value="Active"
             icon="lock"
@@ -152,27 +194,77 @@ export default function SettingsScreen({ navigation }: SettingsScreenProps) {
             icon="file"
             onPress={() => {}}
           />
-          <SettingItem
-            label="Terms of Service"
-            type="navigation"
-            icon="file-text"
-            onPress={() => {}}
-          />
         </SettingsSection>
 
-        <View style={styles.logoutSection}>
-          <Pressable
-            onPress={handleLogout}
-            style={({ pressed }) => [
-              styles.logoutButton,
-              { opacity: pressed ? 0.8 : 1 }
-            ]}
-          >
-            <Feather name="log-out" size={20} color="#FFFFFF" />
-            <ThemedText style={styles.logoutButtonText}>Log Out</ThemedText>
-          </Pressable>
-          <ThemedText style={[styles.logoutWarning, { color: theme.textSecondary }]}>
-            Make sure you have your seed phrase backed up before logging out
+        <View style={styles.appModeSection}>
+          <ThemedText style={[styles.sectionTitle, { color: theme.textSecondary }]}>
+            App Mode
+          </ThemedText>
+          <Card elevation="level1" style={styles.appModeCard}>
+            <Pressable
+              onPress={handleSwitchToPOS}
+              style={({ pressed }) => [
+                styles.modeButton,
+                { opacity: pressed ? 0.8 : 1 }
+              ]}
+            >
+              <View style={styles.modeButtonContent}>
+                <View style={[styles.modeIcon, { backgroundColor: colors.primary }]}>
+                  <Feather name="shopping-bag" size={20} color={colors.onPrimary} />
+                </View>
+                <View style={styles.modeInfo}>
+                  <ThemedText style={styles.modeTitle}>Switch to POS App</ThemedText>
+                  <ThemedText style={[styles.modeDescription, { color: theme.textSecondary }]}>
+                    Access merchant features
+                  </ThemedText>
+                </View>
+                <Feather name="arrow-right" size={20} color={colors.primary} />
+              </View>
+            </Pressable>
+
+            <View style={[styles.divider, { backgroundColor: theme.border }]} />
+
+            <Pressable
+              onPress={handleResetAppMode}
+              style={({ pressed }) => [
+                styles.modeButton,
+                { opacity: pressed ? 0.8 : 1 }
+              ]}
+            >
+              <View style={styles.modeButtonContent}>
+                <View style={[styles.modeIcon, { backgroundColor: colors.error }]}>
+                  <Feather name="refresh-cw" size={20} color="#FFFFFF" />
+                </View>
+                <View style={styles.modeInfo}>
+                  <ThemedText style={styles.modeTitle}>Reset App Mode</ThemedText>
+                  <ThemedText style={[styles.modeDescription, { color: theme.textSecondary }]}>
+                    Return to mode selector
+                  </ThemedText>
+                </View>
+                <Feather name="arrow-right" size={20} color={colors.primary} />
+              </View>
+            </Pressable>
+          </Card>
+        </View>
+
+        <Pressable
+          onPress={handleLogout}
+          style={({ pressed }) => [
+            styles.logoutButton,
+            { backgroundColor: colors.error, opacity: pressed ? 0.9 : 1 }
+          ]}
+        >
+          <Feather name="log-out" size={20} color="#FFFFFF" />
+          <ThemedText style={styles.logoutButtonText}>Log Out</ThemedText>
+        </Pressable>
+
+        <ThemedText style={[styles.logoutWarning, { color: theme.textSecondary }]}>
+          Make sure you have your seed phrase backed up
+        </ThemedText>
+
+        <View style={styles.versionInfo}>
+          <ThemedText style={[styles.versionText, { color: theme.textSecondary }]}>
+            Wallet Version 1.0.0 (Prototype)
           </ThemedText>
         </View>
       </View>
@@ -184,21 +276,86 @@ const styles = StyleSheet.create({
   container: {
     padding: Spacing.lg,
   },
-  logoutSection: {
-    marginTop: Spacing['3xl'],
+  profileCard: {
+    padding: Spacing.lg,
     marginBottom: Spacing.xl,
+  },
+  profileContent: {
+    flexDirection: 'row',
     alignItems: 'center',
+    gap: Spacing.md,
+  },
+  avatar: {
+    width: 48,
+    height: 48,
+    borderRadius: 24,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  profileInfo: {
+    flex: 1,
+  },
+  profileName: {
+    fontSize: 18,
+    fontWeight: '600',
+  },
+  profileId: {
+    fontSize: 12,
+    marginTop: 2,
+  },
+  sectionTitle: {
+    fontSize: 13,
+    fontWeight: '600',
+    textTransform: 'uppercase',
+    letterSpacing: 0.5,
+    marginBottom: Spacing.sm,
+  },
+  appModeSection: {
+    marginTop: Spacing.lg,
+  },
+  appModeCard: {
+    padding: 0,
+    overflow: 'hidden',
+  },
+  modeButton: {
+    padding: Spacing.lg,
+  },
+  modeButtonContent: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.md,
+  },
+  modeIcon: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  modeInfo: {
+    flex: 1,
+  },
+  modeTitle: {
+    fontSize: 15,
+    fontWeight: '600',
+  },
+  modeDescription: {
+    fontSize: 12,
+    marginTop: 2,
+  },
+  divider: {
+    height: 1,
+    marginHorizontal: Spacing.lg,
   },
   logoutButton: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#EF4444',
     paddingVertical: Spacing.md,
     paddingHorizontal: Spacing['2xl'],
-    borderRadius: BorderRadius.full,
+    borderRadius: BorderRadius.sm,
     gap: Spacing.sm,
-    width: '100%',
+    marginTop: Spacing['2xl'],
   },
   logoutButtonText: {
     fontSize: 16,
@@ -209,5 +366,13 @@ const styles = StyleSheet.create({
     fontSize: 12,
     textAlign: 'center',
     marginTop: Spacing.sm,
+  },
+  versionInfo: {
+    alignItems: 'center',
+    marginTop: Spacing['2xl'],
+    marginBottom: Spacing.xl,
+  },
+  versionText: {
+    fontSize: 12,
   },
 });

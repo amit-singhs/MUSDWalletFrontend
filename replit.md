@@ -10,6 +10,14 @@ The application features a mode selector on first launch, allowing users to choo
 
 ## Recent Changes (November 25, 2025)
 
+### Wallet App Redesign to Match POS App
+- **BalanceCard**: Replaced gradient with elevated primary-colored header, added status dot indicator, optional quick action buttons
+- **QuickActions**: Card-based tile layout matching POS dashboard, 48x48 circular icon backgrounds, consistent typography (14px, weight 500)
+- **TransactionItem**: Card wrapper with elevation, refined badge sizing (6x6 dots), improved typography alignment
+- **SettingsSection**: Card-wrapped sections like POS settings, 20px icons with subtle backgrounds, proper dividers
+- **HomeScreen**: Restructured with header status indicator, stats card, section headers with badges
+- **SettingsScreen**: Profile card, app mode switching section, consistent logout styling
+
 ### Material Design 3 Button Contrast Fix
 - **Added MD3 "on" color tokens**: theme.ts now includes onPrimary, onPrimaryContainer, onSecondary, onSecondaryContainer, onSurface, onSurfaceVariant tokens for proper text-on-surface contrast
 - **ThemedText colorOverride prop**: Added colorOverride prop that supersedes all internal color logic (lightColor, darkColor, type-based colors)

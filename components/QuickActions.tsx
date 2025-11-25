@@ -1,8 +1,10 @@
 import React from "react";
-import { View, StyleSheet, Pressable, Text } from "react-native";
+import { View, StyleSheet, Pressable } from "react-native";
 import { Feather } from "@expo/vector-icons";
 import { useTheme } from "@/hooks/useTheme";
-import { Spacing, BorderRadius, Typography } from "@/constants/theme";
+import { Card } from "@/components/Card";
+import { ThemedText } from "@/components/ThemedText";
+import { Spacing, BorderRadius, Colors } from "@/constants/theme";
 
 interface QuickActionsProps {
   onReceive: () => void;
@@ -11,42 +13,36 @@ interface QuickActionsProps {
 }
 
 export function QuickActions({ onReceive, onSend, onScan }: QuickActionsProps) {
-  const { theme } = useTheme();
+  const { theme, isDark } = useTheme();
+  const colors = isDark ? Colors.dark : Colors.light;
 
-  const ActionButton = ({
-    icon,
-    label,
-    onPress,
-  }: {
-    icon: string;
-    label: string;
-    onPress: () => void;
-  }) => (
-    <Pressable
-      onPress={onPress}
-      style={({ pressed }) => [
-        styles.actionButton,
-        { backgroundColor: theme.surface },
-        pressed && styles.pressed,
-      ]}
-    >
-      <View
-        style={[
-          styles.iconContainer,
-          { backgroundColor: theme.primary + "20" },
-        ]}
-      >
-        <Feather name={icon as any} size={24} color={theme.primary} />
-      </View>
-      <Text style={[styles.label, { color: theme.text }]}>{label}</Text>
-    </Pressable>
-  );
+  const actions = [
+    { id: 'receive', icon: 'arrow-down-left', label: 'Receive', onPress: onReceive, color: colors.success },
+    { id: 'send', icon: 'arrow-up-right', label: 'Send', onPress: onSend, color: colors.primary },
+    { id: 'scan', icon: 'maximize', label: 'Scan', onPress: onScan, color: colors.warning },
+  ];
 
   return (
     <View style={styles.container}>
-      <ActionButton icon="arrow-down" label="Receive" onPress={onReceive} />
-      <ActionButton icon="arrow-up" label="Send" onPress={onSend} />
-      <ActionButton icon="camera" label="Scan" onPress={onScan} />
+      {actions.map((action) => (
+        <Pressable
+          key={action.id}
+          onPress={action.onPress}
+          style={({ pressed }) => [
+            styles.actionWrapper,
+            { opacity: pressed ? 0.85 : 1, transform: [{ scale: pressed ? 0.97 : 1 }] }
+          ]}
+        >
+          <Card elevation="level1" style={styles.actionCard}>
+            <View style={styles.actionContent}>
+              <View style={[styles.iconContainer, { backgroundColor: action.color + '15' }]}>
+                <Feather name={action.icon as any} size={22} color={action.color} />
+              </View>
+              <ThemedText style={styles.label}>{action.label}</ThemedText>
+            </View>
+          </Card>
+        </Pressable>
+      ))}
     </View>
   );
 }
@@ -55,16 +51,19 @@ const styles = StyleSheet.create({
   container: {
     flexDirection: "row",
     justifyContent: "space-between",
-    gap: Spacing.md,
+    gap: Spacing.sm,
   },
-  actionButton: {
+  actionWrapper: {
     flex: 1,
-    alignItems: "center",
-    padding: Spacing.lg,
-    borderRadius: BorderRadius.sm,
   },
-  pressed: {
-    opacity: 0.7,
+  actionCard: {
+    padding: 0,
+  },
+  actionContent: {
+    alignItems: "center",
+    paddingVertical: Spacing.lg,
+    paddingHorizontal: Spacing.sm,
+    gap: Spacing.sm,
   },
   iconContainer: {
     width: 48,
@@ -72,10 +71,9 @@ const styles = StyleSheet.create({
     borderRadius: 24,
     alignItems: "center",
     justifyContent: "center",
-    marginBottom: Spacing.sm,
   },
   label: {
-    fontSize: Typography.body.fontSize,
-    fontWeight: "600",
+    fontSize: 14,
+    fontWeight: "500",
   },
 });

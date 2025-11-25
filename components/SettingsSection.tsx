@@ -1,8 +1,10 @@
 import React from "react";
-import { View, StyleSheet, Text, Switch, Pressable } from "react-native";
+import { View, StyleSheet, Switch, Pressable } from "react-native";
 import { Feather } from "@expo/vector-icons";
 import { useTheme } from "@/hooks/useTheme";
-import { Spacing, BorderRadius, Typography } from "@/constants/theme";
+import { Card } from "@/components/Card";
+import { ThemedText } from "@/components/ThemedText";
+import { Spacing, BorderRadius, Colors } from "@/constants/theme";
 
 interface SettingItemProps {
   label: string;
@@ -12,6 +14,7 @@ interface SettingItemProps {
   toggleValue?: boolean;
   onToggle?: (value: boolean) => void;
   onPress?: () => void;
+  isLast?: boolean;
 }
 
 export function SettingItem({
@@ -22,33 +25,31 @@ export function SettingItem({
   toggleValue,
   onToggle,
   onPress,
+  isLast = false,
 }: SettingItemProps) {
-  const { theme } = useTheme();
+  const { theme, isDark } = useTheme();
+  const colors = isDark ? Colors.dark : Colors.light;
 
   const content = (
-    <View
-      style={[
-        styles.item,
-        { backgroundColor: theme.surface },
-      ]}
-    >
+    <View style={styles.item}>
       <View style={styles.left}>
         {icon && (
-          <Feather
-            name={icon as any}
-            size={20}
-            color={theme.textSecondary}
-            style={{ marginRight: Spacing.md }}
-          />
+          <View style={[styles.iconWrapper, { backgroundColor: colors.primary + '15' }]}>
+            <Feather
+              name={icon as any}
+              size={20}
+              color={colors.primary}
+            />
+          </View>
         )}
-        <Text style={[styles.label, { color: theme.text }]}>{label}</Text>
+        <ThemedText style={styles.label}>{label}</ThemedText>
       </View>
 
       {type === "toggle" && onToggle && (
         <Switch
           value={toggleValue}
           onValueChange={onToggle}
-          trackColor={{ false: theme.border, true: theme.primary }}
+          trackColor={{ false: theme.border, true: colors.primary }}
           thumbColor="#FFFFFF"
         />
       )}
@@ -58,25 +59,33 @@ export function SettingItem({
       )}
 
       {type === "info" && value && (
-        <Text style={[styles.value, { color: theme.textSecondary }]}>
+        <ThemedText style={[styles.value, { color: theme.textSecondary }]}>
           {value}
-        </Text>
+        </ThemedText>
       )}
     </View>
   );
 
   if (type === "navigation" && onPress) {
     return (
-      <Pressable
-        onPress={onPress}
-        style={({ pressed }) => [pressed && styles.pressed]}
-      >
-        {content}
-      </Pressable>
+      <>
+        <Pressable
+          onPress={onPress}
+          style={({ pressed }) => [{ opacity: pressed ? 0.8 : 1 }]}
+        >
+          {content}
+        </Pressable>
+        {!isLast && <View style={[styles.divider, { backgroundColor: theme.border }]} />}
+      </>
     );
   }
 
-  return content;
+  return (
+    <>
+      {content}
+      {!isLast && <View style={[styles.divider, { backgroundColor: theme.border }]} />}
+    </>
+  );
 }
 
 interface SettingsSectionProps {
@@ -87,12 +96,24 @@ interface SettingsSectionProps {
 export function SettingsSection({ title, children }: SettingsSectionProps) {
   const { theme } = useTheme();
 
+  const childArray = React.Children.toArray(children);
+  const childrenWithProps = childArray.map((child, index) => {
+    if (React.isValidElement(child)) {
+      return React.cloneElement(child as React.ReactElement<any>, {
+        isLast: index === childArray.length - 1,
+      });
+    }
+    return child;
+  });
+
   return (
     <View style={styles.section}>
-      <Text style={[styles.sectionTitle, { color: theme.textSecondary }]}>
+      <ThemedText style={[styles.sectionTitle, { color: theme.textSecondary }]}>
         {title}
-      </Text>
-      {children}
+      </ThemedText>
+      <Card elevation="level1" style={styles.sectionCard}>
+        {childrenWithProps}
+      </Card>
     </View>
   );
 }
@@ -102,34 +123,45 @@ const styles = StyleSheet.create({
     marginBottom: Spacing.xl,
   },
   sectionTitle: {
-    fontSize: Typography.caption.fontSize,
-    fontWeight: "700",
+    fontSize: 13,
+    fontWeight: "600",
     textTransform: "uppercase",
+    letterSpacing: 0.5,
     marginBottom: Spacing.sm,
-    paddingHorizontal: Spacing.lg,
+  },
+  sectionCard: {
+    padding: 0,
+    overflow: 'hidden',
   },
   item: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
     padding: Spacing.lg,
-    borderRadius: BorderRadius.sm,
-    marginBottom: Spacing.xs,
   },
   left: {
     flexDirection: "row",
     alignItems: "center",
     flex: 1,
+    gap: Spacing.md,
+  },
+  iconWrapper: {
+    width: 32,
+    height: 32,
+    borderRadius: 8,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   label: {
-    fontSize: Typography.bodyLarge.fontSize,
-    fontWeight: "400",
+    fontSize: 14,
+    fontWeight: "500",
   },
   value: {
-    fontSize: Typography.body.fontSize,
+    fontSize: 14,
     fontWeight: "400",
   },
-  pressed: {
-    opacity: 0.7,
+  divider: {
+    height: 1,
+    marginHorizontal: Spacing.lg,
   },
 });
