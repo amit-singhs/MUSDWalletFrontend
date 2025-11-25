@@ -8,6 +8,20 @@ MUSD Wallet is a dual-mode React Native mobile application built with Expo that 
 
 The application features a mode selector on first launch, allowing users to choose their preferred experience. Both modes share the same visual design and theme system but have completely separate navigation flows and features. The application is local-first with no authentication required, storing all data on-device.
 
+## Recent Changes (November 25, 2025)
+
+### Layout and UX Fixes
+- **POS Dashboard Layout**: Fixed responsive tile grid using percentage-based widths (`width: 48%`) with `justifyContent: space-between` for proper 2-column layout on all screen sizes
+- **App Switcher Redesign**: FloatingAppSwitcher now switches directly by calling `setAppMode(targetMode)` without confirmation dialog or going through mode selector
+- **Dev Control Styling**: App switcher styled as distinct dev control with dark semi-transparent background, orange DEV badge, and dashed border
+- **Theme Standardization**: Updated POSNavigator, POSSettingsScreen, POSPaymentScreen to use shared Colors palette from theme.ts instead of hard-coded hex values
+- **Consistent Tab Bars**: Both navigators now use blur effect tab bars on iOS with theme-based colors
+
+### Technical Notes
+- Never use `Dimensions.get('window')` at module level - causes layout failures on iOS. Use `useWindowDimensions()` hook inside component
+- FloatingAppSwitcher requires `pointerEvents="box-none"` on parent View to allow touch events through to underlying content
+- Tile grids should use percentage widths with `justifyContent: space-between` instead of `flexBasis` + `gap` which can cause overflow
+
 ## Recent Changes (November 24, 2025)
 
 ### Dual-App Architecture Implementation
