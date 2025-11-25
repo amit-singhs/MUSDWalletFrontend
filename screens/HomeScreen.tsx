@@ -131,7 +131,9 @@ export default function HomeScreen({ navigation }: HomeScreenProps) {
 
 const styles = StyleSheet.create({
   container: {
-    padding: Spacing.lg,
+    paddingHorizontal: Spacing.lg,
+    paddingTop: 0,
+    paddingBottom: Spacing.lg,
     gap: Spacing.lg,
   },
   headerRow: {
