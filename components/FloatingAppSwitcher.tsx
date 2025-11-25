@@ -1,10 +1,10 @@
 import React from 'react';
-import { View, StyleSheet, Pressable, Alert } from 'react-native';
-import { Feather } from '@expo/vector-icons';
+import { View, StyleSheet, Pressable } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useApp } from '@/contexts/AppContext';
 import { Spacing, BorderRadius } from '@/constants/theme';
 import { ThemedText } from '@/components/ThemedText';
+import { Feather } from '@expo/vector-icons';
 
 interface FloatingAppSwitcherProps {
   currentApp: 'wallet' | 'pos';
@@ -12,44 +12,37 @@ interface FloatingAppSwitcherProps {
 
 export function FloatingAppSwitcher({ currentApp }: FloatingAppSwitcherProps) {
   const insets = useSafeAreaInsets();
-  const { resetAppMode } = useApp();
+  const { setAppMode } = useApp();
 
   const handleSwitchApp = () => {
-    console.log('[FloatingAppSwitcher] Button pressed! Current app:', currentApp);
-    console.log('[FloatingAppSwitcher] Showing alert to switch apps');
-    Alert.alert(
-      'Switch App',
-      `Switch to ${currentApp === 'wallet' ? 'Merchant POS' : 'Customer Wallet'}?`,
-      [
-        { text: 'Cancel', style: 'cancel' },
-        {
-          text: 'Switch',
-          onPress: async () => {
-            console.log('[FloatingAppSwitcher] User confirmed switch, calling resetAppMode');
-            await resetAppMode();
-            console.log('[FloatingAppSwitcher] resetAppMode completed');
-          }
-        }
-      ]
-    );
+    const targetMode = currentApp === 'wallet' ? 'pos' : 'wallet';
+    console.log('[FloatingAppSwitcher] Switching directly to:', targetMode);
+    setAppMode(targetMode);
   };
 
+  const targetAppName = currentApp === 'wallet' ? 'POS' : 'Wallet';
+
   return (
-    <View style={[styles.container, { top: insets.top + Spacing.md }]}>
+    <View 
+      style={[styles.container, { top: insets.top + Spacing.sm }]}
+      pointerEvents="box-none"
+    >
       <Pressable
+        onPress={handleSwitchApp}
         style={({ pressed }) => [
           styles.button,
           { 
-            opacity: pressed ? 0.8 : 1,
+            opacity: pressed ? 0.9 : 1,
             transform: [{ scale: pressed ? 0.95 : 1 }],
-            backgroundColor: currentApp === 'wallet' ? '#4F92FD' : '#0000EE',
           }
         ]}
-        onPress={handleSwitchApp}
       >
-        <Feather name="repeat" size={20} color="#FFFFFF" />
+        <View style={styles.devBadge}>
+          <ThemedText style={styles.devBadgeText}>DEV</ThemedText>
+        </View>
+        <Feather name="repeat" size={14} color="#FFFFFF" />
         <ThemedText style={styles.buttonText}>
-          {currentApp === 'wallet' ? 'POS' : 'Wallet'}
+          {targetAppName}
         </ThemedText>
       </Pressable>
     </View>
@@ -59,25 +52,38 @@ export function FloatingAppSwitcher({ currentApp }: FloatingAppSwitcherProps) {
 const styles = StyleSheet.create({
   container: {
     position: 'absolute',
-    right: Spacing.lg,
-    zIndex: 1000,
+    right: Spacing.md,
+    zIndex: 9999,
+    elevation: 9999,
   },
   button: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: Spacing.xs,
-    paddingHorizontal: Spacing.md,
-    paddingVertical: Spacing.sm,
+    paddingLeft: Spacing.xs,
+    paddingRight: Spacing.md,
+    paddingVertical: Spacing.xs,
     borderRadius: BorderRadius.full,
-    shadowColor: '#000000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 4,
-    elevation: 4,
+    backgroundColor: 'rgba(0, 0, 0, 0.7)',
+    borderWidth: 1,
+    borderColor: 'rgba(255, 165, 0, 0.6)',
+    borderStyle: 'dashed',
+  },
+  devBadge: {
+    backgroundColor: '#FFA500',
+    paddingHorizontal: Spacing.xs,
+    paddingVertical: 2,
+    borderRadius: BorderRadius.xs,
+  },
+  devBadgeText: {
+    color: '#000000',
+    fontSize: 8,
+    fontWeight: '800',
+    letterSpacing: 0.5,
   },
   buttonText: {
     color: '#FFFFFF',
-    fontSize: 12,
+    fontSize: 11,
     fontWeight: '600',
   },
 });

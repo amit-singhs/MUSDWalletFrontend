@@ -61,7 +61,7 @@ export default function POSPaymentScreen() {
         {!qrGenerated ? (
           <>
             <View style={styles.header}>
-              <Feather name="dollar-sign" size={32} color="#0000EE" />
+              <Feather name="dollar-sign" size={32} color={theme.primary} />
               <ThemedText style={styles.title}>New Payment</ThemedText>
               <ThemedText style={[styles.subtitle, { color: theme.textSecondary }]}>
                 Enter amount and generate payment QR
@@ -225,7 +225,7 @@ export default function POSPaymentScreen() {
             <Card elevation="medium">
               <View style={styles.receiptCard}>
                 <View style={styles.receiptHeader}>
-                  <Feather name="receipt" size={28} color={theme.success} />
+                  <Feather name="file-text" size={28} color={theme.success} />
                   <ThemedText style={styles.receiptTitle}>Transaction Complete</ThemedText>
                 </View>
 

@@ -1,7 +1,8 @@
 import React from 'react';
-import { View } from 'react-native';
+import { Platform, StyleSheet, View } from 'react-native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
+import { BlurView } from 'expo-blur';
 import { Feather } from '@expo/vector-icons';
 import { useTheme } from '@/hooks/useTheme';
 import { FloatingAppSwitcher } from '@/components/FloatingAppSwitcher';
@@ -116,7 +117,7 @@ function POSSettingsStack() {
 }
 
 export default function POSNavigator() {
-  const { theme } = useTheme();
+  const { theme, isDark } = useTheme();
   
   return (
     <View style={{ flex: 1 }} pointerEvents="box-none">
@@ -138,12 +139,25 @@ export default function POSNavigator() {
             
             return <Feather name={iconName} size={size} color={color} />;
           },
-          tabBarActiveTintColor: '#0000EE',
-          tabBarInactiveTintColor: theme.textSecondary,
+          tabBarActiveTintColor: theme.tabIconSelected,
+          tabBarInactiveTintColor: theme.tabIconDefault,
           tabBarStyle: {
-            backgroundColor: theme.surface,
-            borderTopColor: theme.border,
+            position: 'absolute',
+            backgroundColor: Platform.select({
+              ios: 'transparent',
+              android: theme.backgroundRoot,
+            }),
+            borderTopWidth: 0,
+            elevation: 0,
           },
+          tabBarBackground: () =>
+            Platform.OS === 'ios' ? (
+              <BlurView
+                intensity={100}
+                tint={isDark ? 'dark' : 'light'}
+                style={StyleSheet.absoluteFill}
+              />
+            ) : null,
           headerShown: false,
         })}
       >

@@ -1,22 +1,18 @@
 import React from 'react';
-import { View, StyleSheet, Pressable, useWindowDimensions } from 'react-native';
+import { View, StyleSheet, Pressable } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { ThemedText } from '@/components/ThemedText';
 import { Card } from '@/components/Card';
-import { Spacing, BorderRadius } from '@/constants/theme';
+import { Spacing, BorderRadius, Colors } from '@/constants/theme';
 import { useTheme } from '@/hooks/useTheme';
 import { Feather } from '@expo/vector-icons';
 import { ScreenScrollView } from '@/components/ScreenScrollView';
 
 export default function POSDashboardScreen() {
-  const { theme } = useTheme();
+  const { theme, isDark } = useTheme();
   const navigation = useNavigation<any>();
-  const { width: screenWidth } = useWindowDimensions();
-  
-  const CONTAINER_PADDING = Spacing.lg;
-  const TILE_GAP = Spacing.md;
-  const tileWidth = (screenWidth - CONTAINER_PADDING * 2 - TILE_GAP) / 2;
+  const colors = isDark ? Colors.dark : Colors.light;
 
   const todayStats = {
     totalSales: 2456.50,
@@ -25,12 +21,12 @@ export default function POSDashboardScreen() {
   };
 
   const mainActions = [
-    { id: 'orders', label: 'Orders', icon: 'clipboard', color: '#4F92FD', description: 'View & manage' },
-    { id: 'inventory', label: 'Inventory', icon: 'package', color: '#8B5CF6', description: 'Stock & items' },
-    { id: 'customers', label: 'Customers', icon: 'users', color: '#F59E0B', description: 'Loyalty & contacts' },
-    { id: 'reports', label: 'Reports', icon: 'bar-chart-2', color: '#10B981', description: 'Analytics' },
-    { id: 'refund', label: 'Refunds', icon: 'rotate-ccw', color: '#EF4444', description: 'Process returns' },
-    { id: 'settings', label: 'Settings', icon: 'settings', color: '#6B7280', description: 'Configuration' },
+    { id: 'orders', label: 'Orders', icon: 'clipboard', color: colors.primary },
+    { id: 'inventory', label: 'Inventory', icon: 'package', color: '#8B5CF6' },
+    { id: 'customers', label: 'Customers', icon: 'users', color: colors.warning },
+    { id: 'reports', label: 'Reports', icon: 'bar-chart-2', color: colors.success },
+    { id: 'refund', label: 'Refunds', icon: 'rotate-ccw', color: colors.error },
+    { id: 'settings', label: 'Settings', icon: 'settings', color: '#6B7280' },
   ];
 
   const handleNewSale = () => {
@@ -63,7 +59,7 @@ export default function POSDashboardScreen() {
         <Pressable onPress={handleNewSale}>
           {({ pressed }) => (
             <LinearGradient
-              colors={pressed ? ['#0000CC', '#3A7AD9'] : ['#0000EE', '#4F92FD']}
+              colors={pressed ? [colors.primaryHover, colors.primary] : [colors.primary, colors.primaryHover]}
               style={[styles.newSaleButton, { opacity: pressed ? 0.95 : 1 }]}
               start={{ x: 0, y: 0 }}
               end={{ x: 1, y: 1 }}
@@ -85,7 +81,7 @@ export default function POSDashboardScreen() {
         <Card elevation="small">
           <View style={styles.statsRow}>
             <View style={styles.statItem}>
-              <ThemedText style={[styles.statValue, { color: theme.success }]}>
+              <ThemedText style={[styles.statValue, { color: colors.success }]}>
                 ${todayStats.totalSales.toLocaleString('en-US', { minimumFractionDigits: 2 })}
               </ThemedText>
               <ThemedText style={[styles.statLabel, { color: theme.textSecondary }]}>
@@ -123,19 +119,17 @@ export default function POSDashboardScreen() {
               key={action.id}
               onPress={() => handleAction(action.id)}
               style={({ pressed }) => [
-                { width: tileWidth, opacity: pressed ? 0.8 : 1 }
+                styles.tileWrapper,
+                { opacity: pressed ? 0.8 : 1 }
               ]}
             >
               <Card elevation="small">
                 <View style={styles.tile}>
                   <View style={[styles.tileIcon, { backgroundColor: action.color }]}>
-                    <Feather name={action.icon as any} size={28} color="#FFFFFF" />
+                    <Feather name={action.icon as any} size={24} color="#FFFFFF" />
                   </View>
                   <ThemedText style={[styles.tileLabel, { color: theme.text }]}>
                     {action.label}
-                  </ThemedText>
-                  <ThemedText style={[styles.tileDescription, { color: theme.textSecondary }]}>
-                    {action.description}
                   </ThemedText>
                 </View>
               </Card>
@@ -156,7 +150,7 @@ export default function POSDashboardScreen() {
             </View>
             <View style={styles.activityList}>
               <View style={styles.activityItem}>
-                <View style={[styles.activityDot, { backgroundColor: theme.success }]} />
+                <View style={[styles.activityDot, { backgroundColor: colors.success }]} />
                 <ThemedText style={[styles.activityText, { color: theme.textSecondary }]}>
                   Sale completed - $45.50
                 </ThemedText>
@@ -165,7 +159,7 @@ export default function POSDashboardScreen() {
                 </ThemedText>
               </View>
               <View style={styles.activityItem}>
-                <View style={[styles.activityDot, { backgroundColor: theme.success }]} />
+                <View style={[styles.activityDot, { backgroundColor: colors.success }]} />
                 <ThemedText style={[styles.activityText, { color: theme.textSecondary }]}>
                   NFT Receipt issued
                 </ThemedText>
@@ -174,7 +168,7 @@ export default function POSDashboardScreen() {
                 </ThemedText>
               </View>
               <View style={styles.activityItem}>
-                <View style={[styles.activityDot, { backgroundColor: '#F59E0B' }]} />
+                <View style={[styles.activityDot, { backgroundColor: colors.warning }]} />
                 <ThemedText style={[styles.activityText, { color: theme.textSecondary }]}>
                   New customer registered
                 </ThemedText>
@@ -190,10 +184,10 @@ export default function POSDashboardScreen() {
                 { opacity: pressed ? 0.7 : 1 }
               ]}
             >
-              <ThemedText style={styles.viewAllText}>
+              <ThemedText style={[styles.viewAllText, { color: colors.primary }]}>
                 View all activity
               </ThemedText>
-              <Feather name="arrow-right" size={16} color="#0000EE" />
+              <Feather name="arrow-right" size={16} color={colors.primary} />
             </Pressable>
           </View>
         </Card>
@@ -295,29 +289,29 @@ const styles = StyleSheet.create({
   tilesGrid: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: Spacing.md,
+    justifyContent: 'space-between',
+  },
+  tileWrapper: {
+    width: '48%',
+    marginBottom: Spacing.md,
   },
   tile: {
     padding: Spacing.lg,
     alignItems: 'center',
     justifyContent: 'center',
-    minHeight: 130,
+    minHeight: 110,
     gap: Spacing.sm,
   },
   tileIcon: {
-    width: 56,
-    height: 56,
-    borderRadius: 28,
+    width: 52,
+    height: 52,
+    borderRadius: 26,
     justifyContent: 'center',
     alignItems: 'center',
   },
   tileLabel: {
-    fontSize: 15,
+    fontSize: 14,
     fontWeight: '600',
-    textAlign: 'center',
-  },
-  tileDescription: {
-    fontSize: 12,
     textAlign: 'center',
   },
   liveActivityCard: {
@@ -336,7 +330,7 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(34, 197, 94, 0.1)',
     paddingHorizontal: Spacing.sm,
     paddingVertical: Spacing.xs,
-    borderRadius: BorderRadius.sm,
+    borderRadius: BorderRadius.xs,
   },
   liveDot: {
     width: 6,
@@ -384,6 +378,5 @@ const styles = StyleSheet.create({
   viewAllText: {
     fontSize: 13,
     fontWeight: '600',
-    color: '#0000EE',
   },
 });

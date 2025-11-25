@@ -3,7 +3,7 @@ import { View, StyleSheet, Switch, Pressable, Alert } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { ThemedText } from '@/components/ThemedText';
 import { Card } from '@/components/Card';
-import { Spacing, BorderRadius } from '@/constants/theme';
+import { Spacing, BorderRadius, Colors } from '@/constants/theme';
 import { useTheme } from '@/hooks/useTheme';
 import { useApp } from '@/contexts/AppContext';
 import { Feather } from '@expo/vector-icons';
@@ -11,7 +11,8 @@ import { ScreenScrollView } from '@/components/ScreenScrollView';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
 export default function POSSettingsScreen() {
-  const { theme } = useTheme();
+  const { theme, isDark } = useTheme();
+  const colors = isDark ? Colors.dark : Colors.light;
   const navigation = useNavigation<any>();
   const { setAppMode, autoNFTReceipts, setAutoNFTReceipts } = useApp();
 
@@ -143,8 +144,8 @@ export default function POSSettingsScreen() {
         {/* Store Header */}
         <Card elevation="small">
           <View style={styles.storeHeader}>
-            <View style={[styles.storeLogo, { backgroundColor: '#0000EE' }]}>
-              <Feather name="shopping-bag" size={24} color="#FFFFFF" />
+            <View style={[styles.storeLogo, { backgroundColor: colors.primary }]}>
+              <Feather name="shopping-bag" size={24} color={colors.buttonText} />
             </View>
             <View style={styles.storeInfo}>
               <ThemedText style={styles.storeName}>Moria.money POS</ThemedText>
@@ -221,8 +222,8 @@ export default function POSSettingsScreen() {
               ]}
             >
               <View style={styles.modeButtonContent}>
-                <View style={[styles.modeIcon, { backgroundColor: '#4F92FD' }]}>
-                  <Feather name="credit-card" size={20} color="#FFFFFF" />
+                <View style={[styles.modeIcon, { backgroundColor: colors.primary }]}>
+                  <Feather name="credit-card" size={20} color={colors.buttonText} />
                 </View>
                 <View style={styles.modeInfo}>
                   <ThemedText style={styles.modeTitle}>Switch to Wallet App</ThemedText>
@@ -245,7 +246,7 @@ export default function POSSettingsScreen() {
             >
               <View style={styles.modeButtonContent}>
                 <View style={[styles.modeIcon, { backgroundColor: theme.error }]}>
-                  <Feather name="refresh-cw" size={20} color="#FFFFFF" />
+                  <Feather name="refresh-cw" size={20} color={colors.buttonText} />
                 </View>
                 <View style={styles.modeInfo}>
                   <ThemedText style={styles.modeTitle}>Reset App Mode</ThemedText>
