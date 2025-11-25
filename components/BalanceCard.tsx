@@ -122,6 +122,7 @@ const styles = StyleSheet.create({
   balanceHeader: {
     padding: Spacing.xl,
     borderRadius: BorderRadius.md,
+    overflow: 'visible',
   },
   headerContent: {
     gap: Spacing.sm,
