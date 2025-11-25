@@ -10,6 +10,13 @@ The application features a mode selector on first launch, allowing users to choo
 
 ## Recent Changes (November 25, 2025)
 
+### Theme Preference System
+- **User-Selectable Themes**: Added Light, Dark, and System theme options across both Wallet and POS apps
+- **AppContext Integration**: Added `themePreference` state ('light' | 'dark' | 'system') with persistence via AsyncStorage (`@musd_theme_preference`)
+- **useTheme Hook Update**: Modified to respect user preference - when 'system' is selected, follows device color scheme; otherwise uses the explicit preference
+- **Settings UI**: Both apps have an "Appearance" section with visual theme selector showing sun/moon/smartphone icons
+- **Immediate Switching**: Theme changes apply instantly without app restart
+
 ### Header Spacing Fix Across All Apps
 - **Root Cause**: POS screens used opaque headers (with `backgroundColor: theme.surface`) while wallet screens used transparent headers via `getCommonScreenOptions`. Opaque headers already reserve layout space, so adding `paddingTop: headerHeight` from `useScreenInsets` created double spacing.
 - **Solution**: Updated POSNavigator to use transparent headers via `getCommonScreenOptions` for all stack navigators, ensuring consistent behavior with the wallet app.

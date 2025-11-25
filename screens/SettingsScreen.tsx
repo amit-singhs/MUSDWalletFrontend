@@ -6,7 +6,7 @@ import { SettingsSection, SettingItem } from "@/components/SettingsSection";
 import { Card } from "@/components/Card";
 import { ThemedText } from "@/components/ThemedText";
 import { Spacing, BorderRadius, Colors } from "@/constants/theme";
-import { useApp } from "@/contexts/AppContext";
+import { useApp, ThemePreference } from "@/contexts/AppContext";
 import { useTheme } from "@/hooks/useTheme";
 import { Feather } from "@expo/vector-icons";
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -24,6 +24,8 @@ export default function SettingsScreen({ navigation }: SettingsScreenProps) {
   const { 
     viewMode, 
     setViewMode, 
+    themePreference,
+    setThemePreference,
     savingsMode, 
     setSavingsMode, 
     autoNFTReceipts, 
@@ -32,6 +34,12 @@ export default function SettingsScreen({ navigation }: SettingsScreenProps) {
     setShowBCH,
     setAppMode 
   } = useApp();
+
+  const themeOptions: { label: string; value: ThemePreference; icon: string }[] = [
+    { label: 'Light', value: 'light', icon: 'sun' },
+    { label: 'Dark', value: 'dark', icon: 'moon' },
+    { label: 'System', value: 'system', icon: 'smartphone' },
+  ];
 
   const handleLogout = () => {
     Alert.alert(
@@ -107,6 +115,47 @@ export default function SettingsScreen({ navigation }: SettingsScreenProps) {
             </View>
           </View>
         </Card>
+
+        <View style={styles.appearanceSection}>
+          <ThemedText style={[styles.sectionTitle, { color: theme.textSecondary }]}>
+            Appearance
+          </ThemedText>
+          <Card elevation="level1" style={styles.themeCard}>
+            <View style={styles.themeOptionsRow}>
+              {themeOptions.map((option) => (
+                <Pressable
+                  key={option.value}
+                  onPress={() => setThemePreference(option.value)}
+                  style={({ pressed }) => [
+                    styles.themeOption,
+                    themePreference === option.value && [
+                      styles.themeOptionActive,
+                      { backgroundColor: colors.primaryContainer, borderColor: colors.primary }
+                    ],
+                    { opacity: pressed ? 0.8 : 1 }
+                  ]}
+                >
+                  <View style={[
+                    styles.themeIconContainer,
+                    { backgroundColor: themePreference === option.value ? colors.primary : theme.surfaceVariant }
+                  ]}>
+                    <Feather 
+                      name={option.icon as any} 
+                      size={20} 
+                      color={themePreference === option.value ? colors.onPrimary : theme.textSecondary} 
+                    />
+                  </View>
+                  <ThemedText style={[
+                    styles.themeLabel,
+                    themePreference === option.value && { color: colors.primary, fontWeight: '600' }
+                  ]}>
+                    {option.label}
+                  </ThemedText>
+                </Pressable>
+              ))}
+            </View>
+          </Card>
+        </View>
 
         <SettingsSection title="Display Mode">
           <SettingItem
@@ -278,7 +327,7 @@ const styles = StyleSheet.create({
   },
   profileCard: {
     padding: Spacing.lg,
-    marginBottom: Spacing.xl,
+    marginBottom: Spacing.lg,
   },
   profileContent: {
     flexDirection: 'row',
@@ -302,6 +351,41 @@ const styles = StyleSheet.create({
   profileId: {
     fontSize: 12,
     marginTop: 2,
+  },
+  appearanceSection: {
+    marginBottom: Spacing.lg,
+  },
+  themeCard: {
+    padding: Spacing.md,
+  },
+  themeOptionsRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    gap: Spacing.sm,
+  },
+  themeOption: {
+    flex: 1,
+    alignItems: 'center',
+    paddingVertical: Spacing.md,
+    paddingHorizontal: Spacing.sm,
+    borderRadius: BorderRadius.sm,
+    borderWidth: 2,
+    borderColor: 'transparent',
+  },
+  themeOptionActive: {
+    borderWidth: 2,
+  },
+  themeIconContainer: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginBottom: Spacing.xs,
+  },
+  themeLabel: {
+    fontSize: 13,
+    fontWeight: '500',
   },
   sectionTitle: {
     fontSize: 13,

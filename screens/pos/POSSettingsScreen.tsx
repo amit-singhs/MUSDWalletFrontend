@@ -5,7 +5,7 @@ import { ThemedText } from '@/components/ThemedText';
 import { Card } from '@/components/Card';
 import { Spacing, BorderRadius, Colors } from '@/constants/theme';
 import { useTheme } from '@/hooks/useTheme';
-import { useApp } from '@/contexts/AppContext';
+import { useApp, ThemePreference } from '@/contexts/AppContext';
 import { Feather } from '@expo/vector-icons';
 import { ScreenScrollView } from '@/components/ScreenScrollView';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -14,7 +14,13 @@ export default function POSSettingsScreen() {
   const { theme, isDark } = useTheme();
   const colors = isDark ? Colors.dark : Colors.light;
   const navigation = useNavigation<any>();
-  const { setAppMode, autoNFTReceipts, setAutoNFTReceipts } = useApp();
+  const { setAppMode, autoNFTReceipts, setAutoNFTReceipts, themePreference, setThemePreference } = useApp();
+
+  const themeOptions: { label: string; value: ThemePreference; icon: string }[] = [
+    { label: 'Light', value: 'light', icon: 'sun' },
+    { label: 'Dark', value: 'dark', icon: 'moon' },
+    { label: 'System', value: 'system', icon: 'smartphone' },
+  ];
 
   const handleSwitchToWallet = () => {
     Alert.alert(
@@ -148,6 +154,50 @@ export default function POSSettingsScreen() {
             </View>
           </View>
         </Card>
+
+        {/* Appearance Section */}
+        <View style={styles.section}>
+          <ThemedText style={[styles.sectionTitle, { color: theme.textSecondary }]}>
+            Appearance
+          </ThemedText>
+          <Card elevation="small">
+            <View style={styles.themeOptionsContainer}>
+              <View style={styles.themeOptionsRow}>
+                {themeOptions.map((option) => (
+                  <Pressable
+                    key={option.value}
+                    onPress={() => setThemePreference(option.value)}
+                    style={({ pressed }) => [
+                      styles.themeOption,
+                      themePreference === option.value && [
+                        styles.themeOptionActive,
+                        { backgroundColor: colors.primaryContainer, borderColor: colors.primary }
+                      ],
+                      { opacity: pressed ? 0.8 : 1 }
+                    ]}
+                  >
+                    <View style={[
+                      styles.themeIconContainer,
+                      { backgroundColor: themePreference === option.value ? colors.primary : theme.surfaceVariant }
+                    ]}>
+                      <Feather 
+                        name={option.icon as any} 
+                        size={20} 
+                        color={themePreference === option.value ? colors.onPrimary : theme.textSecondary} 
+                      />
+                    </View>
+                    <ThemedText style={[
+                      styles.themeLabel,
+                      themePreference === option.value && { color: colors.primary, fontWeight: '600' }
+                    ]}>
+                      {option.label}
+                    </ThemedText>
+                  </Pressable>
+                ))}
+              </View>
+            </View>
+          </Card>
+        </View>
 
         {/* Settings Sections */}
         {settingSections.map((section, sectionIndex) => (
@@ -301,6 +351,38 @@ const styles = StyleSheet.create({
     marginBottom: Spacing.sm,
     textTransform: 'uppercase',
     letterSpacing: 0.5,
+  },
+  themeOptionsContainer: {
+    padding: Spacing.md,
+  },
+  themeOptionsRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    gap: Spacing.sm,
+  },
+  themeOption: {
+    flex: 1,
+    alignItems: 'center',
+    paddingVertical: Spacing.md,
+    paddingHorizontal: Spacing.sm,
+    borderRadius: BorderRadius.sm,
+    borderWidth: 2,
+    borderColor: 'transparent',
+  },
+  themeOptionActive: {
+    borderWidth: 2,
+  },
+  themeIconContainer: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginBottom: Spacing.xs,
+  },
+  themeLabel: {
+    fontSize: 13,
+    fontWeight: '500',
   },
   settingItem: {
     flexDirection: 'row',

@@ -2,6 +2,8 @@ import React, { createContext, useContext, useState, ReactNode, useEffect } from
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Receipt, RefundRequest, RefundStatus, MOCK_RECEIPTS } from '@/constants/mockData';
 
+export type ThemePreference = 'light' | 'dark' | 'system';
+
 interface RefundSession {
   status: 'idle' | 'customer_qr_generated' | 'merchant_scanned' | 'merchant_configuring' | 'merchant_qr_generated' | 'customer_scanning' | 'customer_confirmed' | 'completed';
   receiptId: string | null;
@@ -19,6 +21,8 @@ interface AppContextType {
   resetAppMode: () => void;
   viewMode: "beginner" | "advanced";
   setViewMode: (mode: "beginner" | "advanced") => void;
+  themePreference: ThemePreference;
+  setThemePreference: (preference: ThemePreference) => void;
   savingsMode: boolean;
   setSavingsMode: (enabled: boolean) => void;
   autoNFTReceipts: boolean;
@@ -31,7 +35,6 @@ interface AppContextType {
   rejectRefund: (receiptId: string, merchantNote?: string) => void;
   processRefund: (receiptId: string) => void;
   processRefundTransaction: (receiptId: string, refundAmount: number) => void;
-  // New refund session state and actions
   refundSession: RefundSession;
   beginCustomerRefund: (receiptId: string) => void;
   setMerchantScanned: () => void;
@@ -43,10 +46,12 @@ interface AppContextType {
 const AppContext = createContext<AppContextType | undefined>(undefined);
 const DISPLAY_MODE_KEY = '@musd_wallet_display_mode';
 const APP_MODE_KEY = '@musd_app_mode';
+const THEME_PREFERENCE_KEY = '@musd_theme_preference';
 
 export function AppProvider({ children }: { children: ReactNode }) {
   const [appMode, setAppModeState] = useState<"wallet" | "pos" | null>(null);
   const [viewMode, setViewModeState] = useState<"beginner" | "advanced">("beginner");
+  const [themePreference, setThemePreferenceState] = useState<ThemePreference>('system');
   const [savingsMode, setSavingsMode] = useState(false);
   const [autoNFTReceipts, setAutoNFTReceipts] = useState(true);
   const [showBCH, setShowBCH] = useState(false);
@@ -87,6 +92,14 @@ export function AppProvider({ children }: { children: ReactNode }) {
           console.log('[AppContext] Setting view mode from storage:', mode);
           setViewModeState(mode);
           setShowBCH(mode === 'advanced');
+        }
+
+        const storedThemePreference = await AsyncStorage.getItem(THEME_PREFERENCE_KEY);
+        console.log('[AppContext] Stored theme preference from AsyncStorage:', storedThemePreference);
+        
+        if (storedThemePreference && ['light', 'dark', 'system'].includes(storedThemePreference)) {
+          console.log('[AppContext] Setting theme preference from storage:', storedThemePreference);
+          setThemePreferenceState(storedThemePreference as ThemePreference);
         }
         
         console.log('[AppContext] === SETTINGS LOADED SUCCESSFULLY ===');
@@ -142,6 +155,18 @@ export function AppProvider({ children }: { children: ReactNode }) {
       await AsyncStorage.setItem(DISPLAY_MODE_KEY, mode === 'advanced' ? 'advanced' : 'simple');
     } catch (error) {
       console.error('Error saving display mode:', error);
+    }
+  };
+
+  // Save theme preference when it changes
+  const setThemePreference = async (preference: ThemePreference) => {
+    console.log('[AppContext] Setting theme preference to:', preference);
+    setThemePreferenceState(preference);
+    try {
+      await AsyncStorage.setItem(THEME_PREFERENCE_KEY, preference);
+      console.log('[AppContext] Theme preference saved successfully');
+    } catch (error) {
+      console.error('[AppContext] Error saving theme preference:', error);
     }
   };
 
@@ -370,6 +395,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
         resetAppMode,
         viewMode,
         setViewMode,
+        themePreference,
+        setThemePreference,
         savingsMode,
         setSavingsMode,
         autoNFTReceipts,
