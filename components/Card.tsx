@@ -14,6 +14,7 @@ import { Spacing, BorderRadius, Elevation } from "@/constants/theme";
 
 interface CardProps {
   elevation?: 'level1' | 'level2' | 'level3' | 'level4' | 'small' | 'medium' | 'large';
+  variant?: 'elevated' | 'outlined';
   onPress?: () => void;
   children?: React.ReactNode;
   style?: any;
@@ -47,11 +48,15 @@ const getElevationStyle = (elevation: CardProps['elevation']) => {
 
 const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
 
-export function Card({ elevation = 'level1', onPress, children, style }: CardProps) {
+export function Card({ elevation = 'level1', variant = 'elevated', onPress, children, style }: CardProps) {
   const { theme } = useTheme();
   const scale = useSharedValue(1);
 
-  const elevationStyle = getElevationStyle(elevation);
+  const elevationStyle = variant === 'elevated' ? getElevationStyle(elevation) : {};
+  const outlinedStyle = variant === 'outlined' ? {
+    borderWidth: 1,
+    borderColor: theme.border,
+  } : {};
 
   const animatedStyle = useAnimatedStyle(() => ({
     transform: [{ scale: scale.value }],
@@ -92,6 +97,7 @@ export function Card({ elevation = 'level1', onPress, children, style }: CardPro
         style={[
           styles.cardOuter,
           elevationStyle,
+          outlinedStyle,
           animatedStyle,
         ]}
       >
@@ -113,6 +119,7 @@ export function Card({ elevation = 'level1', onPress, children, style }: CardPro
       style={[
         styles.cardOuter,
         elevationStyle,
+        outlinedStyle,
       ]}
     >
       <View

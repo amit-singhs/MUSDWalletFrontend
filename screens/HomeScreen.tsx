@@ -57,7 +57,7 @@ export default function HomeScreen({ navigation }: HomeScreenProps) {
           onScan={() => navigation.navigate("Scan")}
         />
 
-        <Card elevation="level1" style={styles.statsCard}>
+        <Card variant="outlined" style={styles.statsCard}>
           <View style={styles.statsRow}>
             <View style={styles.statItem}>
               <ThemedText style={[styles.statValue, { color: colors.success }]}>
@@ -88,29 +88,35 @@ export default function HomeScreen({ navigation }: HomeScreenProps) {
           </View>
         </Card>
 
-        <View style={styles.sectionHeader}>
-          <ThemedText style={styles.sectionTitle}>Recent Activity</ThemedText>
-          {viewMode === "advanced" && (
-            <View style={[styles.advancedBadge, { backgroundColor: colors.primaryContainer }]}>
-              <Feather name="activity" size={12} color={colors.primary} />
-              <ThemedText style={[styles.advancedText, { color: colors.primary }]}>
-                On-Chain
-              </ThemedText>
-            </View>
-          )}
-        </View>
+        <Card variant="outlined" style={styles.activityCard}>
+          <View style={styles.sectionHeader}>
+            <ThemedText style={styles.sectionTitle}>Recent Activity</ThemedText>
+            {viewMode === "advanced" && (
+              <View style={[styles.advancedBadge, { backgroundColor: colors.primaryContainer }]}>
+                <Feather name="activity" size={12} color={colors.primary} />
+                <ThemedText style={[styles.advancedText, { color: colors.primary }]}>
+                  On-Chain
+                </ThemedText>
+              </View>
+            )}
+          </View>
 
-        <View style={styles.transactionsList}>
-          {recentTransactions.map((tx) => (
-            <TransactionItem
-              key={tx.id}
-              transaction={tx}
-              advancedMode={viewMode === "advanced"}
-            />
-          ))}
-        </View>
+          <View style={styles.transactionsList}>
+            {recentTransactions.map((tx, index) => (
+              <React.Fragment key={tx.id}>
+                <TransactionItem
+                  transaction={tx}
+                  advancedMode={viewMode === "advanced"}
+                />
+                {index < recentTransactions.length - 1 && (
+                  <View style={[styles.transactionDivider, { backgroundColor: theme.border }]} />
+                )}
+              </React.Fragment>
+            ))}
+          </View>
 
-        <Card elevation="level1" style={styles.viewAllCard}>
+          <View style={[styles.viewAllDivider, { backgroundColor: theme.border }]} />
+          
           <Pressable
             onPress={() => {}}
             style={({ pressed }) => [
@@ -209,17 +215,26 @@ const styles = StyleSheet.create({
     fontSize: 11,
     fontWeight: '600',
   },
-  transactionsList: {
-    gap: 0,
+  activityCard: {
+    padding: Spacing.lg,
   },
-  viewAllCard: {
-    padding: 0,
+  transactionsList: {
+    marginTop: Spacing.md,
+  },
+  transactionDivider: {
+    height: 1,
+    marginVertical: Spacing.sm,
+  },
+  viewAllDivider: {
+    height: 1,
+    marginTop: Spacing.md,
+    marginBottom: Spacing.sm,
   },
   viewAllButton: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    paddingVertical: Spacing.md,
+    paddingVertical: Spacing.sm,
     gap: Spacing.xs,
   },
   viewAllText: {

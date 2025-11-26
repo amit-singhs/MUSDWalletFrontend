@@ -1,6 +1,7 @@
 import React from "react";
 import { View, StyleSheet, Pressable } from "react-native";
 import { Feather } from "@expo/vector-icons";
+import { LinearGradient } from "expo-linear-gradient";
 import { Card } from "@/components/Card";
 import { ThemedText } from "@/components/ThemedText";
 import { Spacing, BorderRadius, Colors, Elevation } from "@/constants/theme";
@@ -30,16 +31,18 @@ export function BalanceCard({
 
   return (
     <View style={styles.container}>
-      <View
+      <LinearGradient
+        colors={['#1D6FFF', '#5BA9FF']}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 1, y: 1 }}
         style={[
           styles.balanceHeader,
-          { backgroundColor: colors.primary },
           Elevation.level3,
         ]}
       >
         <View style={styles.headerContent}>
           <View style={styles.labelRow}>
-            <View style={[styles.statusDot, { backgroundColor: colors.success }]} />
+            <View style={[styles.statusDot, { backgroundColor: '#4ADE80' }]} />
             <ThemedText style={styles.label}>Available Balance</ThemedText>
           </View>
           
@@ -70,12 +73,12 @@ export function BalanceCard({
         </View>
 
         {showAPY && (
-          <View style={[styles.apyBadge, { backgroundColor: colors.success }]}>
+          <View style={[styles.apyBadge, { backgroundColor: '#4ADE80' }]}>
             <Feather name="trending-up" size={12} color="#FFFFFF" />
             <ThemedText style={styles.apyText}>+{apy}% APY</ThemedText>
           </View>
         )}
-      </View>
+      </LinearGradient>
 
       {(onSend || onReceive) && (
         <Card elevation="level1" style={styles.actionsCard}>
