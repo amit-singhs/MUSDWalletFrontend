@@ -21,8 +21,9 @@ import { Spacing } from "@/constants/theme";
 import type { BottomTabBarProps } from "@react-navigation/bottom-tabs";
 
 const { width: SCREEN_WIDTH } = Dimensions.get("window");
-const SCAN_BUTTON_SIZE = 56;
-const TAB_BAR_HEIGHT = 60;
+const SCAN_BUTTON_SIZE = 64;
+const SCAN_BUTTON_BORDER = 4;
+const TAB_BAR_HEIGHT = 56;
 
 export function VenmoTabBar({
   state,
@@ -35,7 +36,7 @@ export function VenmoTabBar({
 
   const handleScanPress = () => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-    buttonScale.value = withSpring(0.9, { damping: 15 }, () => {
+    buttonScale.value = withSpring(0.92, { damping: 15 }, () => {
       buttonScale.value = withSpring(1);
     });
     navigation.navigate("HomeTab", {
@@ -49,6 +50,8 @@ export function VenmoTabBar({
 
   const tabBarHeight = TAB_BAR_HEIGHT + insets.bottom;
   const scanButtonColor = isBlueDolla ? "#3B82F6" : theme.primary;
+  const tabBarBackground = isDark ? theme.backgroundRoot : "#FFFFFF";
+  const borderColor = isDark ? theme.surfaceVariant : "#E5E5E5";
 
   const renderTab = (route: typeof state.routes[0], index: number) => {
     const { options } = descriptors[route.key];
@@ -87,7 +90,7 @@ export function VenmoTabBar({
       >
         <Feather
           name={iconName}
-          size={22}
+          size={24}
           color={isFocused ? theme.tabIconSelected : theme.tabIconDefault}
         />
         <ThemedText
@@ -97,6 +100,7 @@ export function VenmoTabBar({
               color: isFocused
                 ? theme.tabIconSelected
                 : theme.tabIconDefault,
+              fontWeight: isFocused ? "600" : "500",
             },
           ]}
         >
@@ -121,7 +125,7 @@ export function VenmoTabBar({
     >
       {Platform.OS === "ios" ? (
         <BlurView
-          intensity={80}
+          intensity={95}
           tint={isDark ? "dark" : "light"}
           style={StyleSheet.absoluteFill}
         />
@@ -129,7 +133,7 @@ export function VenmoTabBar({
         <View
           style={[
             StyleSheet.absoluteFill,
-            { backgroundColor: theme.backgroundRoot },
+            { backgroundColor: tabBarBackground },
           ]}
         />
       )}
@@ -137,33 +141,56 @@ export function VenmoTabBar({
       <View
         style={[
           styles.topBorder,
-          { backgroundColor: theme.outlineVariant },
+          { backgroundColor: borderColor },
         ]}
       />
 
       <View style={styles.tabsContainer}>
         {leftTabs.map((route, index) => renderTab(route, index))}
         
-        <View style={styles.scanButtonContainer}>
-          <Animated.View style={buttonAnimatedStyle}>
-            <Pressable
-              onPress={handleScanPress}
+        <View style={styles.centerButtonArea}>
+          <Animated.View 
+            style={[
+              styles.scanButtonWrapper,
+              buttonAnimatedStyle,
+            ]}
+          >
+            <View
               style={[
-                styles.scanButton,
+                styles.scanButtonShadow,
                 {
-                  backgroundColor: scanButtonColor,
-                  borderColor: isDark ? theme.backgroundRoot : "#FFFFFF",
+                  shadowColor: "#000",
                 },
               ]}
             >
-              <View style={styles.qrIconContainer}>
-                <View style={[styles.qrCorner, styles.qrTopLeft, { borderColor: "#FFFFFF" }]} />
-                <View style={[styles.qrCorner, styles.qrTopRight, { borderColor: "#FFFFFF" }]} />
-                <View style={[styles.qrCorner, styles.qrBottomLeft, { borderColor: "#FFFFFF" }]} />
-                <View style={[styles.qrCorner, styles.qrBottomRight, { borderColor: "#FFFFFF" }]} />
-                <View style={[styles.qrCenter, { backgroundColor: "#FFFFFF" }]} />
+              <View
+                style={[
+                  styles.scanButtonRing,
+                  {
+                    backgroundColor: isDark ? theme.surfaceVariant : "#FFFFFF",
+                    borderColor: borderColor,
+                  },
+                ]}
+              >
+                <Pressable
+                  onPress={handleScanPress}
+                  style={[
+                    styles.scanButton,
+                    {
+                      backgroundColor: scanButtonColor,
+                    },
+                  ]}
+                >
+                  <View style={styles.qrIconContainer}>
+                    <View style={[styles.qrCorner, styles.qrTopLeft, { borderColor: "#FFFFFF" }]} />
+                    <View style={[styles.qrCorner, styles.qrTopRight, { borderColor: "#FFFFFF" }]} />
+                    <View style={[styles.qrCorner, styles.qrBottomLeft, { borderColor: "#FFFFFF" }]} />
+                    <View style={[styles.qrCorner, styles.qrBottomRight, { borderColor: "#FFFFFF" }]} />
+                    <View style={[styles.qrCenter, { backgroundColor: "#FFFFFF" }]} />
+                  </View>
+                </Pressable>
               </View>
-            </Pressable>
+            </View>
           </Animated.View>
           <ThemedText
             style={[
@@ -206,18 +233,45 @@ const styles = StyleSheet.create({
     flex: 1,
     alignItems: "center",
     justifyContent: "center",
-    paddingBottom: 6,
-    gap: 3,
+    paddingBottom: 4,
+    gap: 2,
   },
   tabLabel: {
-    fontSize: 10,
-    fontWeight: "500",
+    fontSize: 11,
   },
-  scanButtonContainer: {
+  centerButtonArea: {
     alignItems: "center",
     justifyContent: "flex-end",
-    paddingBottom: 6,
-    marginHorizontal: Spacing.xs,
+    paddingBottom: 4,
+    width: 80,
+  },
+  scanButtonWrapper: {
+    position: "absolute",
+    bottom: 20,
+  },
+  scanButtonShadow: {
+    ...Platform.select({
+      ios: {
+        shadowColor: "#000",
+        shadowOffset: { width: 0, height: 4 },
+        shadowOpacity: 0.15,
+        shadowRadius: 8,
+      },
+      android: {
+        elevation: 8,
+      },
+      web: {
+        boxShadow: "0px 4px 12px rgba(0, 0, 0, 0.15)",
+      },
+    }),
+  },
+  scanButtonRing: {
+    width: SCAN_BUTTON_SIZE + SCAN_BUTTON_BORDER * 2,
+    height: SCAN_BUTTON_SIZE + SCAN_BUTTON_BORDER * 2,
+    borderRadius: (SCAN_BUTTON_SIZE + SCAN_BUTTON_BORDER * 2) / 2,
+    alignItems: "center",
+    justifyContent: "center",
+    borderWidth: StyleSheet.hairlineWidth,
   },
   scanButton: {
     width: SCAN_BUTTON_SIZE,
@@ -225,65 +279,56 @@ const styles = StyleSheet.create({
     borderRadius: SCAN_BUTTON_SIZE / 2,
     alignItems: "center",
     justifyContent: "center",
-    borderWidth: 3,
-    marginBottom: 3,
-    ...Platform.select({
-      ios: {
-        shadowColor: "#000",
-        shadowOffset: { width: 0, height: 2 },
-        shadowOpacity: 0.15,
-        shadowRadius: 4,
-      },
-      android: {
-        elevation: 4,
-      },
-    }),
   },
   scanLabel: {
-    fontSize: 10,
+    fontSize: 11,
     fontWeight: "500",
   },
   qrIconContainer: {
-    width: 24,
-    height: 24,
+    width: 26,
+    height: 26,
     position: "relative",
   },
   qrCorner: {
     position: "absolute",
-    width: 8,
-    height: 8,
-    borderWidth: 2,
+    width: 9,
+    height: 9,
+    borderWidth: 2.5,
   },
   qrTopLeft: {
     top: 0,
     left: 0,
     borderRightWidth: 0,
     borderBottomWidth: 0,
+    borderTopLeftRadius: 2,
   },
   qrTopRight: {
     top: 0,
     right: 0,
     borderLeftWidth: 0,
     borderBottomWidth: 0,
+    borderTopRightRadius: 2,
   },
   qrBottomLeft: {
     bottom: 0,
     left: 0,
     borderRightWidth: 0,
     borderTopWidth: 0,
+    borderBottomLeftRadius: 2,
   },
   qrBottomRight: {
     bottom: 0,
     right: 0,
     borderLeftWidth: 0,
     borderTopWidth: 0,
+    borderBottomRightRadius: 2,
   },
   qrCenter: {
     position: "absolute",
-    top: 8,
-    left: 8,
+    top: 9,
+    left: 9,
     width: 8,
     height: 8,
-    borderRadius: 1,
+    borderRadius: 1.5,
   },
 });
