@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from 'react';
 import { View, StyleSheet, Pressable, Alert, Dimensions, ScrollView } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Feather } from '@expo/vector-icons';
 import { ThemedText } from '@/components/ThemedText';
 import { useTheme } from '@/hooks/useTheme';
@@ -33,7 +32,6 @@ interface SeedPhraseScreenProps {
 
 export default function SeedPhraseScreen({ onContinue }: SeedPhraseScreenProps) {
   const { theme } = useTheme();
-  const insets = useSafeAreaInsets();
   const [seedPhrase, setSeedPhrase] = useState<string[]>([]);
   const [hasConfirmed, setHasConfirmed] = useState(false);
   const [isReady, setIsReady] = useState(false);
@@ -86,7 +84,7 @@ export default function SeedPhraseScreen({ onContinue }: SeedPhraseScreenProps) 
 
   if (!isReady) {
     return (
-      <View style={[styles.container, { backgroundColor: theme.background, paddingTop: insets.top + Spacing['3xl'] }]}>
+      <View style={[styles.container, { backgroundColor: theme.background }]}>
         <View style={styles.content}>
           <ThemedText style={styles.title}>Generating Seed Phrase...</ThemedText>
         </View>
@@ -97,7 +95,7 @@ export default function SeedPhraseScreen({ onContinue }: SeedPhraseScreenProps) 
   return (
     <ScrollView 
       style={[styles.scrollContainer, { backgroundColor: theme.background }]}
-      contentContainerStyle={[styles.scrollContent, { paddingTop: insets.top + Spacing['3xl'] }]}
+      contentContainerStyle={styles.scrollContent}
       showsVerticalScrollIndicator={false}
     >
       <View style={styles.iconContainer}>

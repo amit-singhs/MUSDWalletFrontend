@@ -1,6 +1,5 @@
 import React from 'react';
 import { View, StyleSheet, Dimensions } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ThemedText } from '@/components/ThemedText';
 import { useTheme } from '@/hooks/useTheme';
 import { Spacing, BorderRadius } from '@/constants/theme';
@@ -12,7 +11,6 @@ type FeatherIconName = 'shield' | 'zap' | 'lock' | 'trending-up';
 
 export default function DigitalDollarsScreen() {
   const { theme } = useTheme();
-  const insets = useSafeAreaInsets();
 
   const features: { icon: FeatherIconName; text: string }[] = [
     { icon: 'shield', text: 'USD-pegged stablecoin' },
@@ -22,7 +20,7 @@ export default function DigitalDollarsScreen() {
   ];
 
   return (
-    <View style={[styles.container, { backgroundColor: theme.background, paddingTop: insets.top + Spacing['3xl'] }]}>
+    <View style={[styles.container, { backgroundColor: theme.background }]}>
       <View style={styles.content}>
         <View style={styles.imageContainer}>
           <View style={[styles.iconCircle, { backgroundColor: '#22C55E' }]}>

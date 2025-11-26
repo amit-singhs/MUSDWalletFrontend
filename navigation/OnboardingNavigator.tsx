@@ -24,6 +24,8 @@ interface OnboardingNavigatorProps {
   onComplete: () => void;
 }
 
+const HEADER_OVERLAY_HEIGHT = 60;
+
 export default function OnboardingNavigator({ onComplete }: OnboardingNavigatorProps) {
   const { theme } = useTheme();
   const insets = useSafeAreaInsets();
@@ -31,6 +33,8 @@ export default function OnboardingNavigator({ onComplete }: OnboardingNavigatorP
   const [currentPage, setCurrentPage] = useState(0);
   const [displayMode, setDisplayMode] = useState<'simple' | 'advanced' | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+  
+  const pageTopPadding = insets.top + HEADER_OVERLAY_HEIGHT;
   
   // Build the actual slides array based on display mode
   const slides = React.useMemo(() => {
@@ -174,12 +178,12 @@ export default function OnboardingNavigator({ onComplete }: OnboardingNavigatorP
         style={styles.scrollView}
       >
         {/* First screen is always PreferenceScreen */}
-        <View style={[styles.page, { width }]}>
+        <View style={[styles.page, { width, paddingTop: pageTopPadding }]}>
           <PreferenceScreen />
         </View>
         
         {/* Second screen is always WelcomeScreen */}
-        <View style={[styles.page, { width }]}>
+        <View style={[styles.page, { width, paddingTop: pageTopPadding }]}>
           <WelcomeScreen />
         </View>
         
@@ -187,41 +191,41 @@ export default function OnboardingNavigator({ onComplete }: OnboardingNavigatorP
         {displayMode === 'simple' ? (
           <>
             {/* Simplified flow: Purchase & Receipt Management */}
-            <View style={[styles.page, { width }]}>
+            <View style={[styles.page, { width, paddingTop: pageTopPadding }]}>
               <PurchaseFlowScreen />
             </View>
             
             {/* Simplified flow: Coupons & Rewards */}
-            <View style={[styles.page, { width }]}>
+            <View style={[styles.page, { width, paddingTop: pageTopPadding }]}>
               <CouponRewardsScreen />
             </View>
           </>
         ) : (
           <>
             {/* Crypto flow: Seed Phrase */}
-            <View style={[styles.page, { width }]}>
+            <View style={[styles.page, { width, paddingTop: pageTopPadding }]}>
               <SeedPhraseScreen onContinue={handleSeedPhraseContinue} />
             </View>
             
             {/* Crypto flow: Seed Phrase Verification */}
-            <View style={[styles.page, { width }]}>
+            <View style={[styles.page, { width, paddingTop: pageTopPadding }]}>
               <SeedPhraseVerifyScreen onVerified={handleSeedPhraseVerified} />
             </View>
             
             {/* Crypto flow: Digital Dollars Education */}
-            <View style={[styles.page, { width }]}>
+            <View style={[styles.page, { width, paddingTop: pageTopPadding }]}>
               <DigitalDollarsScreen />
             </View>
             
             {/* Crypto flow: NFT Receipts */}
-            <View style={[styles.page, { width }]}>
+            <View style={[styles.page, { width, paddingTop: pageTopPadding }]}>
               <NFTReceiptsScreen />
             </View>
           </>
         )}
         
         {/* Last screen is always GetStartedScreen */}
-        <View style={[styles.page, { width }]}>
+        <View style={[styles.page, { width, paddingTop: pageTopPadding }]}>
           <GetStartedScreen onGetStarted={handleGetStarted} />
         </View>
       </ScrollView>

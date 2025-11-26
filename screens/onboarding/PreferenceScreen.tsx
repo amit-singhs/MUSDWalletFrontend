@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
 import { View, StyleSheet, Pressable, Dimensions } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Feather } from '@expo/vector-icons';
 import { ThemedText } from '@/components/ThemedText';
 import { useTheme } from '@/hooks/useTheme';
@@ -17,7 +16,6 @@ interface PreferenceScreenProps {
 
 export default function PreferenceScreen({ onContinue }: PreferenceScreenProps) {
   const { theme } = useTheme();
-  const insets = useSafeAreaInsets();
   const [selectedMode, setSelectedMode] = useState<'simple' | 'advanced'>('simple');
 
   const handleModeSelect = async (mode: 'simple' | 'advanced') => {
@@ -81,7 +79,7 @@ export default function PreferenceScreen({ onContinue }: PreferenceScreenProps) 
   };
 
   return (
-    <View style={[styles.container, { backgroundColor: theme.background, paddingTop: insets.top + Spacing['3xl'] }]}>
+    <View style={[styles.container, { backgroundColor: theme.background }]}>
       <View style={styles.content}>
         <ThemedText style={styles.title}>How would you like to use MUSD?</ThemedText>
 

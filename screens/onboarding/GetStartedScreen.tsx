@@ -1,6 +1,5 @@
 import React from 'react';
 import { View, StyleSheet, Dimensions, Pressable } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ThemedText } from '@/components/ThemedText';
 import { useTheme } from '@/hooks/useTheme';
 import { Spacing, BorderRadius } from '@/constants/theme';
@@ -14,10 +13,9 @@ interface GetStartedScreenProps {
 
 export default function GetStartedScreen({ onGetStarted }: GetStartedScreenProps) {
   const { theme } = useTheme();
-  const insets = useSafeAreaInsets();
 
   return (
-    <View style={[styles.container, { backgroundColor: theme.background, paddingTop: insets.top + Spacing['3xl'] }]}>
+    <View style={[styles.container, { backgroundColor: theme.background }]}>
       <View style={styles.content}>
         <View style={styles.imageContainer}>
           <View style={[styles.iconCircle, { backgroundColor: '#10B981' }]}>

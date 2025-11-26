@@ -1,6 +1,5 @@
 import React from 'react';
 import { View, StyleSheet, ScrollView } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ThemedText } from '@/components/ThemedText';
 import { useTheme } from '@/hooks/useTheme';
 import { Spacing, BorderRadius } from '@/constants/theme';
@@ -9,7 +8,6 @@ import { Card } from '@/components/Card';
 
 export default function PurchaseFlowScreen() {
   const { theme } = useTheme();
-  const insets = useSafeAreaInsets();
 
   const steps = [
     {
@@ -41,7 +39,7 @@ export default function PurchaseFlowScreen() {
   return (
     <ScrollView 
       style={[styles.container, { backgroundColor: theme.background }]}
-      contentContainerStyle={[styles.content, { paddingTop: insets.top + Spacing['3xl'] }]}
+      contentContainerStyle={styles.content}
       showsVerticalScrollIndicator={false}
     >
       <View style={styles.headerSection}>
