@@ -79,6 +79,8 @@ interface AppContextType {
   resetAppMode: () => void;
   viewMode: "beginner" | "advanced";
   setViewMode: (mode: "beginner" | "advanced") => void;
+  posViewMode: "beginner" | "advanced";
+  setPosViewMode: (mode: "beginner" | "advanced") => void;
   themePreference: ThemePreference;
   setThemePreference: (preference: ThemePreference) => void;
   savingsMode: boolean;
@@ -116,6 +118,7 @@ interface AppContextType {
 
 const AppContext = createContext<AppContextType | undefined>(undefined);
 const DISPLAY_MODE_KEY = '@musd_wallet_display_mode';
+const POS_VIEW_MODE_KEY = '@musd_pos_view_mode';
 const APP_MODE_KEY = '@musd_app_mode';
 const THEME_PREFERENCE_KEY = '@musd_theme_preference';
 const BADGE_TYPE_KEY = '@musd_badge_type';
@@ -135,6 +138,7 @@ const INITIAL_VAULT_STATE: VaultState = {
 export function AppProvider({ children }: { children: ReactNode }) {
   const [appMode, setAppModeState] = useState<"wallet" | "pos" | null>(null);
   const [viewMode, setViewModeState] = useState<"beginner" | "advanced">("beginner");
+  const [posViewMode, setPosViewModeState] = useState<"beginner" | "advanced">("beginner");
   const [themePreference, setThemePreferenceState] = useState<ThemePreference>('system');
   const [savingsMode, setSavingsMode] = useState(false);
   const [autoNFTReceipts, setAutoNFTReceipts] = useState(true);
@@ -246,6 +250,14 @@ export function AppProvider({ children }: { children: ReactNode }) {
           setStaffRoleState(storedBadgeType as StaffRole);
         }
         
+        const storedPosViewMode = await AsyncStorage.getItem(POS_VIEW_MODE_KEY);
+        console.log('[AppContext] Stored POS view mode from AsyncStorage:', storedPosViewMode);
+        
+        if (storedPosViewMode && ['beginner', 'advanced'].includes(storedPosViewMode)) {
+          console.log('[AppContext] Setting POS view mode from storage:', storedPosViewMode);
+          setPosViewModeState(storedPosViewMode as 'beginner' | 'advanced');
+        }
+        
         console.log('[AppContext] === SETTINGS LOADED SUCCESSFULLY ===');
       } catch (error) {
         console.error('[AppContext] Error loading settings from AsyncStorage:', error);
@@ -299,6 +311,18 @@ export function AppProvider({ children }: { children: ReactNode }) {
       await AsyncStorage.setItem(DISPLAY_MODE_KEY, mode === 'advanced' ? 'advanced' : 'simple');
     } catch (error) {
       console.error('Error saving display mode:', error);
+    }
+  };
+
+  // Save POS display mode preference when it changes
+  const setPosViewMode = async (mode: "beginner" | "advanced") => {
+    console.log('[AppContext] Setting POS view mode to:', mode);
+    setPosViewModeState(mode);
+    try {
+      await AsyncStorage.setItem(POS_VIEW_MODE_KEY, mode);
+      console.log('[AppContext] POS view mode saved successfully');
+    } catch (error) {
+      console.error('[AppContext] Error saving POS view mode:', error);
     }
   };
 
@@ -555,6 +579,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
         resetAppMode,
         viewMode,
         setViewMode,
+        posViewMode,
+        setPosViewMode,
         themePreference,
         setThemePreference,
         savingsMode,
