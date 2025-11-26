@@ -460,12 +460,12 @@ export default function POSSettingsScreen() {
             >
               <View style={styles.modeButtonContent}>
                 <View style={[styles.modeIcon, { backgroundColor: theme.error }]}>
-                  <Feather name="refresh-cw" size={20} color={colors.buttonText} />
+                  <Feather name="log-out" size={20} color={colors.buttonText} />
                 </View>
                 <View style={styles.modeInfo}>
-                  <ThemedText style={styles.modeTitle}>Reset App Mode</ThemedText>
+                  <ThemedText style={styles.modeTitle}>Logout</ThemedText>
                   <ThemedText style={[styles.modeDescription, { color: theme.textSecondary }]}>
-                    Return to mode selector
+                    Exit POS app and return to mode selector
                   </ThemedText>
                 </View>
                 <Feather name="arrow-right" size={20} color={theme.primary} />
