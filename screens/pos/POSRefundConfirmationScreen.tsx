@@ -104,7 +104,7 @@ export default function POSRefundConfirmationScreen() {
 
           <Card elevation="level1" style={[styles.statusCard, { backgroundColor: colors.successContainer }]}>
             <View style={styles.statusContent}>
-              <Feather name="shield-check" size={20} color={colors.success} />
+              <Feather name="check-circle" size={20} color={colors.success} />
               <ThemedText style={[styles.statusText, { color: colors.success }]}>
                 Customer wallet has been credited
               </ThemedText>

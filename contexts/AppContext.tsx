@@ -21,7 +21,7 @@ export const BADGE_CONFIG: Record<BadgeType, {
   velocityBlocks: number;
 }> = {
   employee: { 
-    label: 'Employee Badge', 
+    label: 'Employee', 
     icon: 'user', 
     color: '#F59E0B',
     tokenCategory: 'employee_badge_category',
@@ -30,7 +30,7 @@ export const BADGE_CONFIG: Record<BadgeType, {
     velocityBlocks: 10,
   },
   manager: { 
-    label: 'Manager Badge', 
+    label: 'Manager', 
     icon: 'shield', 
     color: '#3B82F6',
     tokenCategory: 'manager_badge_category',
@@ -39,7 +39,7 @@ export const BADGE_CONFIG: Record<BadgeType, {
     velocityBlocks: 0,
   },
   owner: { 
-    label: 'Owner Badge', 
+    label: 'Owner', 
     icon: 'key', 
     color: '#8B5CF6',
     tokenCategory: 'owner_badge_category',
