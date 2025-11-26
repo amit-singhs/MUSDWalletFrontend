@@ -547,15 +547,18 @@ const styles = StyleSheet.create({
     alignItems: 'flex-start',
   },
   allowanceInfo: {
+    flex: 1,
     gap: Spacing.xs,
+    marginRight: Spacing.md,
   },
   allowanceLabel: {
     fontSize: 13,
     fontWeight: '500',
   },
   allowanceValue: {
-    fontSize: 28,
+    fontSize: 26,
     fontWeight: '700',
+    includeFontPadding: false,
   },
   allowanceIndicator: {
     flexDirection: 'row',
@@ -598,20 +601,27 @@ const styles = StyleSheet.create({
   amountContainer: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingHorizontal: Spacing.lg,
-    paddingVertical: Spacing.md,
+    paddingLeft: Spacing.lg,
+    paddingRight: Spacing.lg,
+    paddingVertical: Spacing.lg,
     borderRadius: BorderRadius.sm,
     borderWidth: 2,
+    minHeight: 72,
   },
   currencySymbol: {
-    fontSize: 32,
+    fontSize: 28,
     fontWeight: '700',
     marginRight: Spacing.sm,
+    includeFontPadding: false,
+    lineHeight: 36,
   },
   amountInput: {
     flex: 1,
-    fontSize: 32,
+    fontSize: 28,
     fontWeight: '700',
+    includeFontPadding: false,
+    lineHeight: 36,
+    paddingVertical: 0,
   },
   errorBanner: {
     flexDirection: 'row',
