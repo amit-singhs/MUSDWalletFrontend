@@ -29,7 +29,7 @@ export default function POSDashboardScreen() {
     { id: 'customers', label: 'Customers', icon: 'users', color: colors.warning },
     { id: 'reports', label: 'Reports', icon: 'bar-chart-2', color: colors.success },
     { id: 'refund', label: 'Refunds', icon: 'rotate-ccw', color: colors.error },
-    { id: 'vault', label: 'Vault', icon: 'shield', color: colors.primary },
+    { id: 'vault', label: 'Cash Register', icon: 'shield', color: colors.primary },
   ];
 
   const handleNewSale = () => {
@@ -147,7 +147,7 @@ export default function POSDashboardScreen() {
             </View>
             <View style={styles.vaultInfo}>
               <ThemedText style={[styles.vaultTitle, { color: theme.text }]}>
-                Refund Vault
+                Cash Register
               </ThemedText>
               <ThemedText style={[styles.vaultSubtitle, { color: theme.textSecondary }]}>
                 {posViewMode === 'beginner' ? 'Secure Funds' : 'P2SH Protected Balance'}

@@ -355,7 +355,7 @@ export default function POSRefundScreen() {
             <View style={[styles.errorBanner, { backgroundColor: colors.errorContainer }]}>
               <Feather name="alert-triangle" size={16} color={colors.error} />
               <ThemedText style={[styles.errorText, { color: colors.error }]}>
-                Amount exceeds total funds in the refund vault (${remainingAllowance.toFixed(2)} available)
+                Amount exceeds total funds in the cash register (${remainingAllowance.toFixed(2)} available)
               </ThemedText>
             </View>
           ) : null}

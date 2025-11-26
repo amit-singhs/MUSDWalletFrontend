@@ -47,7 +47,7 @@ export default function POSOwnerDashboardScreen() {
 
   const handleSweep = () => {
     if (vault.hotWalletBalance <= 0) {
-      Alert.alert('No Funds', 'There are no funds in the refund vault to sweep.');
+      Alert.alert('No Funds', 'There are no funds in the cash register to sweep.');
       return;
     }
     
@@ -206,7 +206,7 @@ export default function POSOwnerDashboardScreen() {
         ) : null}
 
         <ThemedText style={[styles.sectionTitle, { color: theme.text }]}>
-          Vault Distribution
+          Cash Register Distribution
         </ThemedText>
 
         <View style={styles.vaultCards}>
@@ -215,7 +215,7 @@ export default function POSOwnerDashboardScreen() {
               <Feather name="zap" size={24} color={colors.warning} />
             </View>
             <ThemedText style={[styles.vaultLabel, { color: theme.textSecondary }]}>
-              Refund Vault
+              Cash Register
             </ThemedText>
             <ThemedText style={[styles.vaultSubLabel, { color: theme.textSecondary }]}>
               (Hot Wallet)
@@ -263,7 +263,7 @@ export default function POSOwnerDashboardScreen() {
           <View style={styles.legendItem}>
             <View style={[styles.legendDot, { backgroundColor: colors.warning }]} />
             <ThemedText style={[styles.legendText, { color: theme.textSecondary }]}>
-              Refund Vault
+              Cash Register
             </ThemedText>
           </View>
           <View style={styles.legendItem}>

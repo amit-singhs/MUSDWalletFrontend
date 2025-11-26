@@ -49,7 +49,7 @@ Preferred communication style: Simple, everyday language.
 
 ### POS Refund Flow
 
-**Rolling Refund Vault (P2SH Smart Contract)**:
+**Rolling Cash Register (P2SH Smart Contract)**:
 The refund system uses a Token-Based Access Control (TBAC) architecture where authority flows from holding Badge NFTs (CashTokens) rather than just private key signatures.
 
 **QR-Based Refund System**:

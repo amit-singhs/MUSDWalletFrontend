@@ -52,7 +52,7 @@ export const BADGE_CONFIG: Record<BadgeType, {
 // Legacy alias for backward compatibility
 export const STAFF_ROLE_CONFIG = BADGE_CONFIG;
 
-// Vault State - The Rolling Refund Vault (P2SH Smart Contract)
+// Cash Register State - The Rolling Cash Register (P2SH Smart Contract)
 export interface VaultState {
   balance: number;
   lastRefundBlockHeight: number;
@@ -98,7 +98,7 @@ interface AppContextType {
   setStaffRole: (role: StaffRole) => void;
   isManagerOrAbove: boolean;
   isOwner: boolean;
-  // Vault State (Rolling Refund Vault)
+  // Cash Register State (Rolling Cash Register)
   vaultState: VaultState;
   canProcessRefund: (amount: number) => boolean;
   getVelocityCooldown: () => { isLocked: boolean; blocksRemaining: number; estimatedMinutes: number };
@@ -125,7 +125,7 @@ const BADGE_TYPE_KEY = '@musd_badge_type';
 // Legacy key alias
 const STAFF_ROLE_KEY = BADGE_TYPE_KEY;
 
-// Initial vault state - simulated P2SH smart contract
+// Initial cash register state - simulated P2SH smart contract
 const INITIAL_VAULT_STATE: VaultState = {
   balance: 2500.00,
   lastRefundBlockHeight: 875420,
