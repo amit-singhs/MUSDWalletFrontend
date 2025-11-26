@@ -23,7 +23,7 @@ export const BADGE_CONFIG: Record<BadgeType, {
   employee: { 
     label: 'Employee Badge', 
     icon: 'user', 
-    color: '#3B82F6',
+    color: '#F59E0B',
     tokenCategory: 'employee_badge_category',
     description: 'Standard refund authority',
     refundLimit: 50,
@@ -32,7 +32,7 @@ export const BADGE_CONFIG: Record<BadgeType, {
   manager: { 
     label: 'Manager Badge', 
     icon: 'shield', 
-    color: '#F59E0B',
+    color: '#3B82F6',
     tokenCategory: 'manager_badge_category',
     description: 'Elevated refund authority',
     refundLimit: 500,
@@ -238,12 +238,12 @@ export function AppProvider({ children }: { children: ReactNode }) {
           setThemePreferenceState(storedThemePreference as ThemePreference);
         }
 
-        const storedStaffRole = await AsyncStorage.getItem(STAFF_ROLE_KEY);
-        console.log('[AppContext] Stored staff role from AsyncStorage:', storedStaffRole);
+        const storedBadgeType = await AsyncStorage.getItem(STAFF_ROLE_KEY);
+        console.log('[AppContext] Stored badge type from AsyncStorage:', storedBadgeType);
         
-        if (storedStaffRole && ['employee', 'manager', 'owner'].includes(storedStaffRole)) {
-          console.log('[AppContext] Setting staff role from storage:', storedStaffRole);
-          setStaffRoleState(storedStaffRole as StaffRole);
+        if (storedBadgeType && ['employee', 'manager', 'owner'].includes(storedBadgeType)) {
+          console.log('[AppContext] Setting badge type from storage:', storedBadgeType);
+          setStaffRoleState(storedBadgeType as StaffRole);
         }
         
         console.log('[AppContext] === SETTINGS LOADED SUCCESSFULLY ===');
