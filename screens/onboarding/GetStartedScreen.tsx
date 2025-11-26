@@ -1,10 +1,10 @@
 import React from 'react';
-import { View, StyleSheet, Image, Dimensions, Pressable } from 'react-native';
+import { View, StyleSheet, Dimensions, Pressable } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ThemedText } from '@/components/ThemedText';
 import { useTheme } from '@/hooks/useTheme';
 import { Spacing, BorderRadius } from '@/constants/theme';
 import { Feather } from '@expo/vector-icons';
-import getStartedIllustration from '@/assets/images/getting_started_illustration.png';
 
 const { width } = Dimensions.get('window');
 
@@ -14,12 +14,15 @@ interface GetStartedScreenProps {
 
 export default function GetStartedScreen({ onGetStarted }: GetStartedScreenProps) {
   const { theme } = useTheme();
+  const insets = useSafeAreaInsets();
 
   return (
-    <View style={[styles.container, { backgroundColor: theme.background }]}>
+    <View style={[styles.container, { backgroundColor: theme.background, paddingTop: insets.top + Spacing['3xl'] }]}>
       <View style={styles.content}>
         <View style={styles.imageContainer}>
-          <Image source={getStartedIllustration} style={styles.illustration} resizeMode="contain" />
+          <View style={[styles.iconCircle, { backgroundColor: '#10B981' }]}>
+            <Feather name="check-circle" size={48} color="#FFFFFF" />
+          </View>
         </View>
         
         <ThemedText style={styles.title}>Ready to Start!</ThemedText>
@@ -103,13 +106,16 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   imageContainer: {
-    width: width * 0.5,
-    height: width * 0.5,
     marginBottom: Spacing['2xl'],
+    alignItems: 'center',
+    justifyContent: 'center',
   },
-  illustration: {
-    width: '100%',
-    height: '100%',
+  iconCircle: {
+    width: 120,
+    height: 120,
+    borderRadius: 60,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   title: {
     fontSize: 32,

@@ -1,17 +1,20 @@
 import React from 'react';
-import { View, StyleSheet, Image, Dimensions } from 'react-native';
+import { View, StyleSheet, Dimensions } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ThemedText } from '@/components/ThemedText';
 import { useTheme } from '@/hooks/useTheme';
 import { Spacing, BorderRadius } from '@/constants/theme';
 import { Feather } from '@expo/vector-icons';
-import receiptIllustration from '@/assets/images/nft_receipt_illustration.png';
 
 const { width } = Dimensions.get('window');
 
+type FeatherIconName = 'check-circle' | 'clock' | 'gift' | 'shield' | 'check';
+
 export default function NFTReceiptsScreen() {
   const { theme } = useTheme();
+  const insets = useSafeAreaInsets();
 
-  const benefits = [
+  const benefits: { icon: FeatherIconName; text: string }[] = [
     { icon: 'check-circle', text: 'Digital proof of purchase' },
     { icon: 'clock', text: 'Permanent transaction history' },
     { icon: 'gift', text: 'Unlock loyalty rewards' },
@@ -19,10 +22,12 @@ export default function NFTReceiptsScreen() {
   ];
 
   return (
-    <View style={[styles.container, { backgroundColor: theme.background }]}>
+    <View style={[styles.container, { backgroundColor: theme.background, paddingTop: insets.top + Spacing['3xl'] }]}>
       <View style={styles.content}>
         <View style={styles.imageContainer}>
-          <Image source={receiptIllustration} style={styles.illustration} resizeMode="contain" />
+          <View style={[styles.iconCircle, { backgroundColor: '#8B5CF6' }]}>
+            <Feather name="file-text" size={48} color="#FFFFFF" />
+          </View>
         </View>
         
         <ThemedText style={styles.title}>NFT Receipts</ThemedText>
@@ -86,13 +91,16 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   imageContainer: {
-    width: width * 0.6,
-    height: width * 0.6,
     marginBottom: Spacing['2xl'],
+    alignItems: 'center',
+    justifyContent: 'center',
   },
-  illustration: {
-    width: '100%',
-    height: '100%',
+  iconCircle: {
+    width: 120,
+    height: 120,
+    borderRadius: 60,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   title: {
     fontSize: 28,

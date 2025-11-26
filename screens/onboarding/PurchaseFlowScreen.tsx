@@ -41,7 +41,7 @@ export default function PurchaseFlowScreen() {
   return (
     <ScrollView 
       style={[styles.container, { backgroundColor: theme.background }]}
-      contentContainerStyle={[styles.content, { paddingTop: insets.top + Spacing['4xl'] }]}
+      contentContainerStyle={[styles.content, { paddingTop: insets.top + Spacing['3xl'] }]}
       showsVerticalScrollIndicator={false}
     >
       <View style={styles.headerSection}>
