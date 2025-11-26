@@ -42,15 +42,12 @@ export default function POSDashboardScreen() {
     } else if (actionId === 'refund') {
       navigation.navigate('POSScanReceipt');
     } else if (actionId === 'vault') {
-      // Only owner badge can access cash register management
-      if (badgeType !== 'owner') {
-        Alert.alert(
-          'Owner Access Required',
-          `Only the owner can manage the cash register. Your current badge: ${badgeConfig.label}`
-        );
-        return;
+      // Route to appropriate cash register view based on badge type
+      if (badgeType === 'owner') {
+        navigation.navigate('OwnerDashboard');
+      } else {
+        navigation.navigate('POSEmployeeCashRegister');
       }
-      navigation.navigate('OwnerDashboard');
     } else if (actionId === 'settings') {
       navigation.navigate('SettingsTab');
     } else if (actionId === 'reports') {
