@@ -2,7 +2,7 @@ import React, { createContext, useContext, useState, ReactNode, useEffect } from
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Receipt, RefundRequest, RefundStatus, MOCK_RECEIPTS } from '@/constants/mockData';
 
-export type ThemePreference = 'light' | 'dark' | 'system' | 'blueDolla' | 'blueDolaLight';
+export type ThemePreference = 'light' | 'dark' | 'system' | 'blueDolla' | 'blueprint';
 
 // Badge NFT Types - Authority comes from holding specific CashToken NFT categories
 export type BadgeType = 'employee' | 'manager' | 'owner';

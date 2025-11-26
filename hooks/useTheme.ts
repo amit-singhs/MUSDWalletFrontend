@@ -6,21 +6,21 @@ export function useTheme() {
   const systemColorScheme = useColorScheme();
   const { themePreference } = useApp();
 
-  const isBlueDolla = themePreference === 'blueDolla' || themePreference === 'blueDolaLight';
+  const isBlueDolla = themePreference === 'blueDolla' || themePreference === 'blueprint';
   
-  let effectiveColorScheme: 'light' | 'dark' | 'blueDolla' | 'blueDolaLight';
+  let effectiveColorScheme: 'light' | 'dark' | 'blueDolla' | 'blueprint';
   
   if (themePreference === 'system') {
     effectiveColorScheme = systemColorScheme ?? 'light';
   } else if (themePreference === 'blueDolla') {
     effectiveColorScheme = 'blueDolla';
-  } else if (themePreference === 'blueDolaLight') {
-    effectiveColorScheme = 'blueDolaLight';
+  } else if (themePreference === 'blueprint') {
+    effectiveColorScheme = 'blueprint';
   } else {
     effectiveColorScheme = themePreference;
   }
 
-  const isDark = effectiveColorScheme === 'dark' || effectiveColorScheme === 'blueDolla';
+  const isDark = effectiveColorScheme === 'dark' || effectiveColorScheme === 'blueDolla' || effectiveColorScheme === 'blueprint';
   const theme = Colors[effectiveColorScheme];
 
   return {

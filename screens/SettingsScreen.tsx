@@ -40,7 +40,7 @@ export default function SettingsScreen({ navigation }: SettingsScreenProps) {
     { label: 'Dark', value: 'dark', icon: 'moon' },
     { label: 'System', value: 'system', icon: 'smartphone' },
     { label: 'BlueDolla', value: 'blueDolla', icon: 'droplet' },
-    { label: 'BlueDolla Light', value: 'blueDolaLight', icon: 'heart' },
+    { label: 'Blueprint', value: 'blueprint', icon: 'edit-3' },
   ];
 
   const handleLogout = () => {
