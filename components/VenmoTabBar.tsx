@@ -167,8 +167,8 @@ export function VenmoTabBar({
                 style={[
                   styles.scanButtonRing,
                   {
-                    backgroundColor: isDark ? theme.surfaceVariant : "#FFFFFF",
-                    borderColor: borderColor,
+                    backgroundColor: "#FFFFFF",
+                    borderColor: isDark ? "rgba(255,255,255,0.2)" : "#E5E5E5",
                   },
                 ]}
               >
