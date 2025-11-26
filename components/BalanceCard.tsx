@@ -149,6 +149,7 @@ const styles = StyleSheet.create({
     fontSize: 32,
     fontWeight: "700",
     color: "#FFFFFF",
+    lineHeight: 42,
   },
   subtitle: {
     fontSize: 14,

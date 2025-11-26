@@ -157,6 +157,7 @@ const styles = StyleSheet.create({
   walletTitle: {
     fontSize: 22,
     fontWeight: '600',
+    lineHeight: 30,
   },
   statsCard: {
     padding: Spacing.lg,
@@ -178,6 +179,7 @@ const styles = StyleSheet.create({
   statValue: {
     fontSize: 18,
     fontWeight: '600',
+    lineHeight: 26,
   },
   statLabel: {
     fontSize: 11,

@@ -249,6 +249,7 @@ const styles = StyleSheet.create({
     fontSize: 24,
     fontWeight: '700',
     marginTop: Spacing.sm,
+    lineHeight: 32,
   },
   subtitle: {
     fontSize: 14,
@@ -272,12 +273,14 @@ const styles = StyleSheet.create({
     fontSize: 32,
     fontWeight: '600',
     color: '#22C55E',
+    lineHeight: 42,
   },
   amountInput: {
     flex: 1,
     fontSize: 32,
     fontWeight: '700',
     padding: 0,
+    lineHeight: 42,
   },
   descriptionInput: {
     borderWidth: 1,
@@ -329,6 +332,7 @@ const styles = StyleSheet.create({
   amountValue: {
     fontSize: 36,
     fontWeight: '700',
+    lineHeight: 48,
   },
   descriptionDisplay: {
     fontSize: 14,

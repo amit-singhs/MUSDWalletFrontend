@@ -454,10 +454,12 @@ const styles = StyleSheet.create({
   successTitle: {
     fontSize: 24,
     fontWeight: '700',
+    lineHeight: 32,
   },
   successAmount: {
     fontSize: 36,
     fontWeight: '800',
+    lineHeight: 48,
   },
   successDescription: {
     fontSize: 14,
@@ -525,6 +527,7 @@ const styles = StyleSheet.create({
   receiptAmount: {
     fontSize: 28,
     fontWeight: '700',
+    lineHeight: 36,
   },
   receiptRow: {
     flexDirection: 'row',

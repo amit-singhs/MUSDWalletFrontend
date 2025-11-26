@@ -230,6 +230,7 @@ const styles = StyleSheet.create({
   storeName: {
     fontSize: 22,
     fontWeight: '600',
+    lineHeight: 30,
   },
   newSaleButton: {
     flexDirection: 'row',
@@ -258,6 +259,7 @@ const styles = StyleSheet.create({
   newSaleTitle: {
     fontSize: 20,
     fontWeight: '600',
+    lineHeight: 28,
   },
   newSaleSubtitle: {
     fontSize: 14,
@@ -282,6 +284,7 @@ const styles = StyleSheet.create({
   statValue: {
     fontSize: 18,
     fontWeight: '600',
+    lineHeight: 26,
   },
   statLabel: {
     fontSize: 11,

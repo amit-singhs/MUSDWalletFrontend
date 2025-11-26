@@ -1,5 +1,5 @@
 import React from 'react';
-import { Platform, StyleSheet, View } from 'react-native';
+import { Platform, StyleSheet, View, Pressable } from 'react-native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { BlurView } from 'expo-blur';
@@ -34,6 +34,19 @@ function POSDashboardStack() {
   );
 }
 
+function PaymentBackButton({ navigation }: { navigation: any }) {
+  const { theme } = useTheme();
+  return (
+    <Pressable 
+      onPress={() => navigation.getParent()?.navigate('DashboardTab')}
+      style={{ paddingHorizontal: 8, paddingVertical: 4 }}
+      hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+    >
+      <Feather name="arrow-left" size={24} color={theme.text} />
+    </Pressable>
+  );
+}
+
 function POSPaymentStack() {
   const { theme, isDark } = useTheme();
   
@@ -46,7 +59,10 @@ function POSPaymentStack() {
       <Stack.Screen 
         name="Payment" 
         component={POSPaymentScreen}
-        options={{ title: 'New Payment' }}
+        options={({ navigation }) => ({ 
+          title: 'New Payment',
+          headerLeft: () => <PaymentBackButton navigation={navigation} />,
+        })}
       />
       <Stack.Screen 
         name="ReceiptDetails" 

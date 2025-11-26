@@ -21,13 +21,15 @@ interface AnimatedQRCodeProps {
   size?: number;
   label?: string;
   showScanPulse?: boolean;
+  showScanLine?: boolean;
 }
 
 export function AnimatedQRCode({ 
   value, 
   size = 200, 
   label,
-  showScanPulse = true 
+  showScanPulse = true,
+  showScanLine = false,
 }: AnimatedQRCodeProps) {
   const { theme } = useTheme();
   
@@ -79,6 +81,9 @@ export function AnimatedQRCode({
         )
       );
 
+    }
+    
+    if (showScanLine) {
       scanLineY.value = withDelay(
         800,
         withRepeat(
@@ -90,7 +95,7 @@ export function AnimatedQRCode({
         )
       );
     }
-  }, [size, showScanPulse]);
+  }, [size, showScanPulse, showScanLine]);
 
   const containerStyle = useAnimatedStyle(() => ({
     transform: [{ scale: scale.value }],
@@ -158,7 +163,7 @@ export function AnimatedQRCode({
               backgroundColor="white"
             />
             
-            {showScanPulse ? (
+            {showScanLine ? (
               <Animated.View 
                 style={[
                   styles.scanLine, 

@@ -252,6 +252,7 @@ const styles = StyleSheet.create({
     fontSize: 20,
     fontWeight: '600',
     marginTop: Spacing.sm,
+    lineHeight: 28,
   },
   divider: {
     borderTopWidth: 1,
@@ -320,6 +321,7 @@ const styles = StyleSheet.create({
   grandTotalValue: {
     fontSize: 20,
     fontWeight: '700',
+    lineHeight: 28,
   },
   paymentSection: {
     alignItems: 'center',
