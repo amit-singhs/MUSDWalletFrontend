@@ -185,18 +185,6 @@ export default function POSReceiptDetailsScreen() {
 
         {/* Action Buttons */}
         <View style={styles.actions}>
-          {!nftIssued && (
-            <Button
-              onPress={handleIssueNFT}
-              style={{ backgroundColor: theme.primary }}
-            >
-              <Feather name="award" size={20} color="#FFFFFF" />
-              <ThemedText style={styles.actionButtonText}>
-                Issue NFT Receipt
-              </ThemedText>
-            </Button>
-          )}
-
           <View style={styles.secondaryActions}>
             <Pressable
               onPress={handlePrintReceipt}
@@ -264,15 +252,15 @@ const styles = StyleSheet.create({
     marginBottom: Spacing.md,
   },
   merchantName: {
-    fontSize: 18,
+    fontSize: 24,
     fontWeight: '600',
   },
   receiptDate: {
-    fontSize: 12,
+    fontSize: 16,
     marginTop: Spacing.xs,
   },
   receiptId: {
-    fontSize: 11,
+    fontSize: 14,
     marginTop: Spacing.xs,
     fontFamily: 'monospace',
   },
@@ -288,15 +276,15 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   itemName: {
-    fontSize: 14,
+    fontSize: 18,
     fontWeight: '500',
   },
   itemQuantity: {
-    fontSize: 12,
+    fontSize: 16,
     marginTop: 2,
   },
   itemPrice: {
-    fontSize: 14,
+    fontSize: 18,
     fontWeight: '600',
   },
   totalsSection: {
@@ -308,27 +296,27 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   totalLabel: {
-    fontSize: 13,
+    fontSize: 16,
   },
   totalValue: {
-    fontSize: 13,
+    fontSize: 16,
     fontWeight: '500',
   },
   grandTotalLabel: {
-    fontSize: 16,
+    fontSize: 20,
     fontWeight: '600',
   },
   grandTotalValue: {
-    fontSize: 20,
+    fontSize: 28,
     fontWeight: '700',
-    lineHeight: 28,
+    lineHeight: 36,
   },
   paymentSection: {
     alignItems: 'center',
     gap: Spacing.sm,
   },
   paymentLabel: {
-    fontSize: 12,
+    fontSize: 16,
   },
   paymentMethod: {
     flexDirection: 'row',
@@ -336,7 +324,7 @@ const styles = StyleSheet.create({
     gap: Spacing.xs,
   },
   paymentText: {
-    fontSize: 14,
+    fontSize: 18,
     fontWeight: '500',
   },
   qrSection: {
@@ -345,13 +333,13 @@ const styles = StyleSheet.create({
     gap: Spacing.sm,
   },
   qrLabel: {
-    fontSize: 11,
+    fontSize: 14,
   },
   thankYouSection: {
     alignItems: 'center',
   },
   thankYouText: {
-    fontSize: 14,
+    fontSize: 18,
     fontWeight: '500',
   },
   actions: {
