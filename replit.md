@@ -44,33 +44,52 @@ Preferred communication style: Simple, everyday language.
 
 ### POS Refund Flow
 
+**Rolling Refund Vault (P2SH Smart Contract)**:
+The refund system uses a Token-Based Access Control (TBAC) architecture where authority flows from holding Badge NFTs (CashTokens) rather than just private key signatures.
+
 **QR-Based Refund System**:
 1. **Receipt Scanning**: Employee taps "Refunds" on POS dashboard to open QR scanner screen
 2. **NFT Receipt Scan**: Employee scans customer's NFT receipt QR code from their wallet app
 3. **Refund Details**: Receipt data auto-populates (amount, items, customer address)
 4. **Authorization Path**:
-   - Within employee limit ($50): Process immediately
-   - Over limit: Generate QR code for manager to scan on their phone
-   - Manager scans with their wallet app using private key to authorize
+   - Within badge limit: Process with Auth UTXO (wallet containing Badge NFT)
+   - Over limit: Generate QR code for manager to contribute their Manager Badge NFT
 
-**Three-Tier Access Control** (centralized in AppContext):
-- **Employee**: Can process refunds up to $50 without authorization
-- **Manager**: Can authorize refunds $50-$500 via QR scan with private key
-- **Owner**: Full vault access including sweep and allowance reset
-- Staff role persists via AsyncStorage with key `@musd_staff_role`
-- Role switcher available in POS Settings for demo/testing
+**Badge NFT Access Control** (BADGE_CONFIG in AppContext):
+- **Employee Badge** (orange #F59E0B): $50 refund limit, 10-block velocity constraint
+- **Manager Badge** (blue #3B82F6): $500 refund limit, no velocity limit
+- **Owner Badge** (purple #8B5CF6): Unlimited refunds, full vault access
+- Badge type persists via AsyncStorage with key `@musd_badge_type`
+- Badge selector available in POS Settings for demo/testing
+
+**UTXO Transaction Model**:
+Refund transactions require two inputs:
+1. **Vault UTXO**: P2SH smart contract containing stablecoin
+2. **Auth UTXO**: Staff wallet containing their Badge NFT
+
+**Vault State Tracking**:
+- `balance`: Covenant-protected vault balance
+- `lastRefundBlockHeight`: Block height of last refund (for velocity tracking)
+- `currentBlockHeight`: Current block height
+- `isVelocityLocked`: Whether employee is in velocity cooldown
+- `blocksUntilUnlock`: Blocks remaining until next refund available
 
 **QR Manager Approval Flow**:
 - Employee initiates over-limit refund → QR code generated with approval request
 - QR contains: approval ID, receipt ID, amount, customer address, timestamp, expiry
-- Manager scans QR on their device → signs with private key → broadcasts authorization
+- Manager scans QR → contributes their Auth UTXO (Manager Badge) → authorizes transaction
 - 5-minute expiry on approval requests
 - Cryptographic approval ID generated using expo-crypto
 
 **Key Screens**:
 - `POSScanReceiptScreen`: Camera-style QR scanner with animated scan line
-- `POSRefundDetailsScreen`: Shows receipt details, allows partial refunds
-- `POSManagerApprovalScreen`: Generates approval QR, shows countdown, processes after approval
+- `POSRefundDetailsScreen`: Shows receipt details, velocity cooldown timer, badge limits
+- `POSManagerApprovalScreen`: Generates approval QR, shows UTXO contribution flow, countdown
+
+**Vault Status Card**:
+- Dashboard shows vault balance and covenant protection status
+- Displays employee velocity limits and cooldown timer
+- Shows badge-specific refund capacity
 
 **Vault Management**:
 - **Hot Wallet**: Active refund funds with daily allowance limits
