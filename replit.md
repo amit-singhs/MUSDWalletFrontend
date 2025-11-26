@@ -42,26 +42,41 @@ Preferred communication style: Simple, everyday language.
 **Onboarding Flow**: Two distinct flows based on user preference ("Digital Dollar" vs. "I know what crypto is"), with the latter including seed phrase generation and blockchain education.
 **Synchronous Refund System**: POS-based system where merchants generate a QR for customer scanning, enabling immediate, physical-store refunds and NFT transfers.
 
-### POS Refund Security Architecture
+### POS Refund Flow
 
-**Three-Tier Access Control**:
+**QR-Based Refund System**:
+1. **Receipt Scanning**: Employee taps "Refunds" on POS dashboard to open QR scanner screen
+2. **NFT Receipt Scan**: Employee scans customer's NFT receipt QR code from their wallet app
+3. **Refund Details**: Receipt data auto-populates (amount, items, customer address)
+4. **Authorization Path**:
+   - Within employee limit ($50): Process immediately
+   - Over limit: Generate QR code for manager to scan on their phone
+   - Manager scans with their wallet app using private key to authorize
+
+**Three-Tier Access Control** (centralized in AppContext):
 - **Employee**: Can process refunds up to $50 without authorization
-- **Manager**: Can authorize refunds $50-$500 via PIN verification
+- **Manager**: Can authorize refunds $50-$500 via QR scan with private key
 - **Owner**: Full vault access including sweep and allowance reset
+- Staff role persists via AsyncStorage with key `@musd_staff_role`
+- Role switcher available in POS Settings for demo/testing
 
-**Security Features**:
-- **Mandatory PIN Setup**: No default PINs - owner must set a secure PIN (4-6 digits) before any manager operations are available
-- **PIN Strength Validation**: Rejects weak PINs (0000, 1234, repeated digits)
-- **SHA-256 PIN Hashing**: PINs are hashed with salt using expo-crypto before storage
-- **Rate Limiting**: 5 failed attempts trigger 5-minute lockout
-- **Authorization Tokens**: All privileged operations require cryptographically-generated tokens bound to specific amounts and action types
-- **Token Consumption**: Tokens are single-use and expire after 5 minutes
+**QR Manager Approval Flow**:
+- Employee initiates over-limit refund → QR code generated with approval request
+- QR contains: approval ID, receipt ID, amount, customer address, timestamp, expiry
+- Manager scans QR on their device → signs with private key → broadcasts authorization
+- 5-minute expiry on approval requests
+- Cryptographic approval ID generated using expo-crypto
+
+**Key Screens**:
+- `POSScanReceiptScreen`: Camera-style QR scanner with animated scan line
+- `POSRefundDetailsScreen`: Shows receipt details, allows partial refunds
+- `POSManagerApprovalScreen`: Generates approval QR, shows countdown, processes after approval
 
 **Vault Management**:
 - **Hot Wallet**: Active refund funds with daily allowance limits
 - **Cold Wallet**: Secure storage for swept funds
-- **Sweep Function**: Moves hot wallet balance to cold storage (requires owner PIN)
-- **Daily Allowance Reset**: Restores daily refund capacity (requires owner PIN)
+- **Sweep Function**: Moves hot wallet balance to cold storage
+- **Daily Allowance Reset**: Restores daily refund capacity
 
 ### System Design Choices
 
