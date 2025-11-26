@@ -2,7 +2,7 @@ import React, { createContext, useContext, useState, ReactNode, useEffect } from
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Receipt, RefundRequest, RefundStatus, MOCK_RECEIPTS } from '@/constants/mockData';
 
-export type ThemePreference = 'light' | 'dark' | 'system';
+export type ThemePreference = 'light' | 'dark' | 'system' | 'blueDolla';
 
 interface RefundSession {
   status: 'idle' | 'customer_qr_generated' | 'merchant_scanned' | 'merchant_configuring' | 'merchant_qr_generated' | 'customer_scanning' | 'customer_confirmed' | 'completed';
@@ -97,7 +97,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
         const storedThemePreference = await AsyncStorage.getItem(THEME_PREFERENCE_KEY);
         console.log('[AppContext] Stored theme preference from AsyncStorage:', storedThemePreference);
         
-        if (storedThemePreference && ['light', 'dark', 'system'].includes(storedThemePreference)) {
+        if (storedThemePreference && ['light', 'dark', 'system', 'blueDolla'].includes(storedThemePreference)) {
           console.log('[AppContext] Setting theme preference from storage:', storedThemePreference);
           setThemePreferenceState(storedThemePreference as ThemePreference);
         }
