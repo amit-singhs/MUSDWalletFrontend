@@ -5,6 +5,7 @@ import { ThemedText } from '@/components/ThemedText';
 import { Card } from '@/components/Card';
 import { Spacing, BorderRadius, Colors, Elevation } from '@/constants/theme';
 import { useTheme } from '@/hooks/useTheme';
+import { useRefund } from '@/contexts/RefundContext';
 import { Feather } from '@expo/vector-icons';
 import { ScreenScrollView } from '@/components/ScreenScrollView';
 
@@ -12,6 +13,11 @@ export default function POSDashboardScreen() {
   const { theme, isDark } = useTheme();
   const navigation = useNavigation<any>();
   const colors = isDark ? Colors.dark : Colors.light;
+  const { vault } = useRefund();
+
+  const remainingAllowance = vault.dailyRefundAllowance - vault.todaysRefundsTotal;
+  const isAllowanceLow = remainingAllowance > 0 && remainingAllowance <= 100;
+  const isAllowanceDepleted = remainingAllowance <= 0;
 
   const todayStats = {
     totalSales: 2456.50,
@@ -25,7 +31,7 @@ export default function POSDashboardScreen() {
     { id: 'customers', label: 'Customers', icon: 'users', color: colors.warning },
     { id: 'reports', label: 'Reports', icon: 'bar-chart-2', color: colors.success },
     { id: 'refund', label: 'Refunds', icon: 'rotate-ccw', color: colors.error },
-    { id: 'settings', label: 'Settings', icon: 'settings', color: colors.outline },
+    { id: 'vault', label: 'Vault', icon: 'shield', color: colors.primary },
   ];
 
   const handleNewSale = () => {
@@ -33,13 +39,21 @@ export default function POSDashboardScreen() {
   };
 
   const handleAction = (actionId: string) => {
-    if (actionId === 'orders' || actionId === 'refund') {
+    if (actionId === 'orders') {
       navigation.navigate('TransactionsTab');
+    } else if (actionId === 'refund') {
+      navigation.navigate('Refund');
+    } else if (actionId === 'vault') {
+      navigation.navigate('OwnerDashboard');
     } else if (actionId === 'settings') {
       navigation.navigate('SettingsTab');
     } else if (actionId === 'reports') {
       navigation.navigate('TransactionsTab');
     }
+  };
+
+  const handleRefundPress = () => {
+    navigation.navigate('Refund');
   };
 
   return (
@@ -83,6 +97,98 @@ export default function POSDashboardScreen() {
               </View>
               <Feather name="chevron-right" size={24} color="rgba(255,255,255,0.7)" />
             </View>
+          )}
+        </Pressable>
+
+        <Pressable onPress={handleRefundPress}>
+          {({ pressed }) => (
+            <Card 
+              elevation="level1" 
+              style={[
+                styles.refundAllowanceCard,
+                { opacity: pressed ? 0.9 : 1, transform: [{ scale: pressed ? 0.99 : 1 }] }
+              ]}
+            >
+              <View style={styles.refundAllowanceContent}>
+                <View style={styles.refundAllowanceLeft}>
+                  <View style={styles.refundAllowanceHeader}>
+                    <ThemedText style={[styles.refundAllowanceLabel, { color: theme.textSecondary }]}>
+                      Daily Refund Allowance
+                    </ThemedText>
+                    <View style={[
+                      styles.allowanceStatusBadge,
+                      { 
+                        backgroundColor: isAllowanceDepleted 
+                          ? colors.errorContainer 
+                          : isAllowanceLow 
+                            ? colors.warningContainer 
+                            : colors.successContainer 
+                      }
+                    ]}>
+                      <View style={[
+                        styles.statusIndicatorDot,
+                        { 
+                          backgroundColor: isAllowanceDepleted 
+                            ? colors.error 
+                            : isAllowanceLow 
+                              ? colors.warning 
+                              : colors.success 
+                        }
+                      ]} />
+                      <ThemedText style={[
+                        styles.statusText,
+                        { 
+                          color: isAllowanceDepleted 
+                            ? colors.error 
+                            : isAllowanceLow 
+                              ? colors.warning 
+                              : colors.success 
+                        }
+                      ]}>
+                        {isAllowanceDepleted ? 'Depleted' : isAllowanceLow ? 'Low' : 'Available'}
+                      </ThemedText>
+                    </View>
+                  </View>
+                  <ThemedText style={[
+                    styles.refundAllowanceValue,
+                    { 
+                      color: isAllowanceDepleted 
+                        ? colors.error 
+                        : isAllowanceLow 
+                          ? colors.warning 
+                          : colors.success 
+                    }
+                  ]}>
+                    ${remainingAllowance.toFixed(2)}
+                  </ThemedText>
+                  <ThemedText style={[styles.employeeLimitText, { color: theme.textSecondary }]}>
+                    Employee limit: ${vault.employeeLimit.toFixed(2)} per transaction
+                  </ThemedText>
+                </View>
+                <View style={[styles.refundAllowanceIcon, { backgroundColor: isAllowanceDepleted ? colors.errorContainer : colors.primaryContainer }]}>
+                  <Feather 
+                    name="rotate-ccw" 
+                    size={24} 
+                    color={isAllowanceDepleted ? colors.error : colors.primary} 
+                  />
+                </View>
+              </View>
+              <View style={[styles.allowanceProgressBar, { backgroundColor: theme.surfaceVariant }]}>
+                <View 
+                  style={[
+                    styles.allowanceProgressFill,
+                    { 
+                      backgroundColor: isAllowanceDepleted 
+                        ? colors.error 
+                        : isAllowanceLow 
+                          ? colors.warning 
+                          : colors.success,
+                      width: `${Math.max(0, (remainingAllowance / vault.dailyRefundAllowance) * 100)}%`
+                    }
+                  ]} 
+                />
+              </View>
+            </Card>
           )}
         </Pressable>
 
@@ -263,6 +369,68 @@ const styles = StyleSheet.create({
   },
   newSaleSubtitle: {
     fontSize: 14,
+  },
+  refundAllowanceCard: {
+    padding: Spacing.lg,
+  },
+  refundAllowanceContent: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'flex-start',
+  },
+  refundAllowanceLeft: {
+    flex: 1,
+    gap: Spacing.xs,
+  },
+  refundAllowanceHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.sm,
+  },
+  refundAllowanceLabel: {
+    fontSize: 13,
+    fontWeight: '500',
+  },
+  allowanceStatusBadge: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    paddingHorizontal: Spacing.sm,
+    paddingVertical: 2,
+    borderRadius: BorderRadius.xs,
+  },
+  statusIndicatorDot: {
+    width: 6,
+    height: 6,
+    borderRadius: 3,
+  },
+  statusText: {
+    fontSize: 11,
+    fontWeight: '600',
+  },
+  refundAllowanceValue: {
+    fontSize: 28,
+    fontWeight: '700',
+  },
+  employeeLimitText: {
+    fontSize: 12,
+  },
+  refundAllowanceIcon: {
+    width: 48,
+    height: 48,
+    borderRadius: 24,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  allowanceProgressBar: {
+    height: 4,
+    borderRadius: 2,
+    marginTop: Spacing.md,
+    overflow: 'hidden',
+  },
+  allowanceProgressFill: {
+    height: '100%',
+    borderRadius: 2,
   },
   statsCard: {
     padding: Spacing.lg,

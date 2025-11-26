@@ -12,6 +12,8 @@ import POSPaymentScreen from '@/screens/pos/POSPaymentScreen';
 import POSTransactionsScreen from '@/screens/pos/POSTransactionsScreen';
 import POSSettingsScreen from '@/screens/pos/POSSettingsScreen';
 import POSReceiptDetailsScreen from '@/screens/pos/POSReceiptDetailsScreen';
+import POSRefundScreen from '@/screens/pos/POSRefundScreen';
+import POSOwnerDashboardScreen from '@/screens/pos/POSOwnerDashboardScreen';
 
 const Tab = createBottomTabNavigator();
 const Stack = createNativeStackNavigator();
@@ -29,6 +31,16 @@ function POSDashboardStack() {
         name="Dashboard" 
         component={POSDashboardScreen}
         options={{ title: 'POS Dashboard' }}
+      />
+      <Stack.Screen 
+        name="Refund" 
+        component={POSRefundScreen}
+        options={{ title: 'Process Refund' }}
+      />
+      <Stack.Screen 
+        name="OwnerDashboard" 
+        component={POSOwnerDashboardScreen}
+        options={{ title: 'Owner Dashboard' }}
       />
     </Stack.Navigator>
   );

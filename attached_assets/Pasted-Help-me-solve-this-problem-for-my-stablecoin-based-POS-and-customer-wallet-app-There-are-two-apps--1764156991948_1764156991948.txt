@@ -1,0 +1,21 @@
+Help me solve this problem for my stablecoin based POS and customer wallet app.  There are two apps, a POS app and a customer wallet app.  The problem is that a store has employees and a store owner.  When customers make the payment, that money comes to the store owner.  But what if the employee has to issue a refund? 
+
+ The employee's app is merely supposed to have a read only access to the wallet.  He generates new receiving addresses for the store owner who has the private key so he cannot spend this money.  
+
+But we want to allow an ability for refund that if a user comes to the employee he should be able to issue a refund without the store owners direct involvement. This whole thing is supposed to work on BCH chain. How do we solve this problem?
+
+If we allow the employee to have some sort of private key and ability to receive the funds, then at the end of the day, once there has been enough sales, he can just walk out of the store.
+
+Not to mention, just like regular liquor store robberies, he can also get robbed or fake a robbery.
+
+I'm thinking perhaps one way to solve this problem is to have three roles. One is the store owner who has the complete access to the funds, but the second one is a manager-level access which can be given to other trustworthy individuals who might be available to issue a refund and the third one is the employee-level access which does not have an ability to move the funds. A manager can issue refunds. A certain amount of money can be kept in the manager's pot.  For the refund.
+
+If the store owner trusts his only employee because he's an old-term employee, he can simply be given a manager-level access.  Maybe we can determine a percentage of money which will be 
+
+available for the employee to be able to use as refund, a percentage of daily sales. If it is going to be a large sale and then a large refund, then the employee must get 
+
+authorization from the manager or the owner.
+
+All these things can and should be facilitated using smart contracts.
+
+Your aim is to design a coherent solution, which allows us to deal with this problem

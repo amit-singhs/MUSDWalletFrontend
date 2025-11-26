@@ -42,6 +42,27 @@ Preferred communication style: Simple, everyday language.
 **Onboarding Flow**: Two distinct flows based on user preference ("Digital Dollar" vs. "I know what crypto is"), with the latter including seed phrase generation and blockchain education.
 **Synchronous Refund System**: POS-based system where merchants generate a QR for customer scanning, enabling immediate, physical-store refunds and NFT transfers.
 
+### POS Refund Security Architecture
+
+**Three-Tier Access Control**:
+- **Employee**: Can process refunds up to $50 without authorization
+- **Manager**: Can authorize refunds $50-$500 via PIN verification
+- **Owner**: Full vault access including sweep and allowance reset
+
+**Security Features**:
+- **Mandatory PIN Setup**: No default PINs - owner must set a secure PIN (4-6 digits) before any manager operations are available
+- **PIN Strength Validation**: Rejects weak PINs (0000, 1234, repeated digits)
+- **SHA-256 PIN Hashing**: PINs are hashed with salt using expo-crypto before storage
+- **Rate Limiting**: 5 failed attempts trigger 5-minute lockout
+- **Authorization Tokens**: All privileged operations require cryptographically-generated tokens bound to specific amounts and action types
+- **Token Consumption**: Tokens are single-use and expire after 5 minutes
+
+**Vault Management**:
+- **Hot Wallet**: Active refund funds with daily allowance limits
+- **Cold Wallet**: Secure storage for swept funds
+- **Sweep Function**: Moves hot wallet balance to cold storage (requires owner PIN)
+- **Daily Allowance Reset**: Restores daily refund capacity (requires owner PIN)
+
 ### System Design Choices
 
 **Error Handling**: Top-level `ErrorBoundary` for graceful fallback UI and detailed error reporting in development.
@@ -81,6 +102,7 @@ Preferred communication style: Simple, everyday language.
 - `expo-system-ui`
 - `expo-web-browser`
 - `expo-linking`
+- `expo-crypto`
 
 ### Keyboard & Safe Areas
 - `react-native-keyboard-controller 1.18`

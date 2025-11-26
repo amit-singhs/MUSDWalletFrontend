@@ -8,6 +8,7 @@ import { StatusBar } from "expo-status-bar";
 import RootNavigator from "@/navigation/RootNavigator";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { AppProvider } from "@/contexts/AppContext";
+import { RefundProvider } from "@/contexts/RefundContext";
 import { hasCompletedOnboarding } from "@/utils/onboarding";
 
 export default function App() {
@@ -53,15 +54,17 @@ export default function App() {
   <ErrorBoundary>
     <SafeAreaProvider>
       <AppProvider>
-        <GestureHandlerRootView style={styles.root}>
-          <KeyboardProvider>
-            <RootNavigator 
-              showOnboarding={showOnboarding}
-              onOnboardingComplete={handleOnboardingComplete}
-            />
-            <StatusBar style="auto" />
-          </KeyboardProvider>
-        </GestureHandlerRootView>
+        <RefundProvider>
+          <GestureHandlerRootView style={styles.root}>
+            <KeyboardProvider>
+              <RootNavigator 
+                showOnboarding={showOnboarding}
+                onOnboardingComplete={handleOnboardingComplete}
+              />
+              <StatusBar style="auto" />
+            </KeyboardProvider>
+          </GestureHandlerRootView>
+        </RefundProvider>
       </AppProvider>
     </SafeAreaProvider>
   </ErrorBoundary>

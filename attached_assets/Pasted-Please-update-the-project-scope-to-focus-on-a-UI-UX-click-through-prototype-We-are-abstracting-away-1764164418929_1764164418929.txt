@@ -1,0 +1,59 @@
+Please update the project scope to focus on a UI/UX click-through prototype. We are abstracting away the backend. Use the existing app theme and design system.
+
+Please implement the following functional requirements and interaction flows:
+
+1. POS App: Refund Allowance Display
+
+    Requirement: The interface must display the "Daily Refund Allowance" (the funds currently available in the smart contract for employees to spend).
+
+    States:
+
+        Available: Display current balance.
+
+        Depleted: Visual indication that the allowance is empty or insufficient for typical refunds.
+
+2. POS App: Refund Interaction Flows
+
+The "Refund Amount" input must handle three distinct logic paths based on the entered value:
+
+    Path A: Standard Refund (Under Employee Limit)
+
+        Condition: Input Amount ≤ Employee Limit.
+
+        Behavior: The confirmation action becomes active/enabled.
+
+        Post-Action: Update the "Refund Allowance" display to reflect the deducted amount.
+
+    Path B: Manager Override (Over Employee Limit)
+
+        Condition: Input Amount > Employee Limit.
+
+        Behavior: The standard confirmation action changes to a "Request Authorization" state.
+
+        Interaction: Triggering this action opens a secondary authentication view (e.g., PIN entry or Scan) for a Manager credential.
+
+        Success: Upon successful Manager auth, the refund proceeds.
+
+    Path C: Hard Block (Insufficient Vault Funds)
+
+        Condition: Input Amount > Total "Refund Allowance" Balance.
+
+        Behavior: The confirmation action remains disabled.
+
+        Feedback: Display a specific error stating the amount exceeds the total funds currently in the vault.
+
+3. Owner Dashboard: Vault Management
+
+    Requirement: Display the current financial split between the "Refund Vault" (Hot Wallet) and "Secure Storage" (Cold Wallet).
+
+    Interaction: Provide a "Sweep" function.
+
+        Action: Simulates moving the entire balance of the "Refund Vault" into "Secure Storage."
+
+        Result: "Refund Vault" balance updates to 0.
+
+4. Customer Wallet: Receiving State
+
+    Requirement: Provide a view to display the customer's receiving address (e.g., QR) for the POS to target.
+
+    Interaction: Simulate a "Payment Received" state change triggered immediately after the POS completes Path A or Path B.
