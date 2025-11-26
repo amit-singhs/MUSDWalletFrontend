@@ -5,7 +5,7 @@ import { ThemedText } from '@/components/ThemedText';
 import { Card } from '@/components/Card';
 import { Spacing, BorderRadius, Colors } from '@/constants/theme';
 import { useTheme } from '@/hooks/useTheme';
-import { useApp, ThemePreference } from '@/contexts/AppContext';
+import { useApp, ThemePreference, StaffRole, STAFF_ROLE_CONFIG } from '@/contexts/AppContext';
 import { Feather } from '@expo/vector-icons';
 import { ScreenScrollView } from '@/components/ScreenScrollView';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -14,12 +14,18 @@ export default function POSSettingsScreen() {
   const { theme, isDark } = useTheme();
   const colors = isDark ? Colors.dark : Colors.light;
   const navigation = useNavigation<any>();
-  const { setAppMode, autoNFTReceipts, setAutoNFTReceipts, themePreference, setThemePreference } = useApp();
+  const { setAppMode, autoNFTReceipts, setAutoNFTReceipts, themePreference, setThemePreference, staffRole, setStaffRole } = useApp();
 
   const themeOptions: { label: string; value: ThemePreference; icon: string }[] = [
     { label: 'Light', value: 'light', icon: 'sun' },
     { label: 'Dark', value: 'dark', icon: 'moon' },
     { label: 'System', value: 'system', icon: 'smartphone' },
+  ];
+
+  const staffRoleOptions: { label: string; value: StaffRole; icon: string; color: string }[] = [
+    { label: 'Employee', value: 'employee', icon: 'user', color: '#3B82F6' },
+    { label: 'Manager', value: 'manager', icon: 'shield', color: '#F59E0B' },
+    { label: 'Owner', value: 'owner', icon: 'key', color: '#8B5CF6' },
   ];
 
   const handleSwitchToWallet = () => {
@@ -199,6 +205,53 @@ export default function POSSettingsScreen() {
           </Card>
         </View>
 
+        {/* Demo Access Level Section */}
+        <View style={styles.section}>
+          <ThemedText style={[styles.sectionTitle, { color: theme.textSecondary }]}>
+            Demo Access Level
+          </ThemedText>
+          <Card elevation="small">
+            <View style={styles.themeOptionsContainer}>
+              <ThemedText style={[styles.accessLevelNote, { color: theme.textSecondary }]}>
+                Switch between roles to test different access levels
+              </ThemedText>
+              <View style={styles.themeOptionsRow}>
+                {staffRoleOptions.map((option) => (
+                  <Pressable
+                    key={option.value}
+                    onPress={() => setStaffRole(option.value)}
+                    style={({ pressed }) => [
+                      styles.themeOption,
+                      staffRole === option.value && [
+                        styles.themeOptionActive,
+                        { backgroundColor: option.color + '20', borderColor: option.color }
+                      ],
+                      { opacity: pressed ? 0.8 : 1 }
+                    ]}
+                  >
+                    <View style={[
+                      styles.themeIconContainer,
+                      { backgroundColor: staffRole === option.value ? option.color : theme.surfaceVariant }
+                    ]}>
+                      <Feather 
+                        name={option.icon as any} 
+                        size={20} 
+                        color={staffRole === option.value ? '#FFFFFF' : theme.textSecondary} 
+                      />
+                    </View>
+                    <ThemedText style={[
+                      styles.themeLabel,
+                      staffRole === option.value && { color: option.color, fontWeight: '600' }
+                    ]}>
+                      {option.label}
+                    </ThemedText>
+                  </Pressable>
+                ))}
+              </View>
+            </View>
+          </Card>
+        </View>
+
         {/* Settings Sections */}
         {settingSections.map((section, sectionIndex) => (
           <View key={sectionIndex} style={styles.section}>
@@ -354,6 +407,11 @@ const styles = StyleSheet.create({
   },
   themeOptionsContainer: {
     padding: Spacing.md,
+  },
+  accessLevelNote: {
+    fontSize: 12,
+    textAlign: 'center',
+    marginBottom: Spacing.md,
   },
   themeOptionsRow: {
     flexDirection: 'row',

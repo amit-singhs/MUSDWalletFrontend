@@ -4,6 +4,14 @@ import { Receipt, RefundRequest, RefundStatus, MOCK_RECEIPTS } from '@/constants
 
 export type ThemePreference = 'light' | 'dark' | 'system' | 'blueDolla';
 
+export type StaffRole = 'employee' | 'manager' | 'owner';
+
+export const STAFF_ROLE_CONFIG: Record<StaffRole, { label: string; icon: string; color: string }> = {
+  employee: { label: 'Employee', icon: 'user', color: '#3B82F6' },
+  manager: { label: 'Manager', icon: 'shield', color: '#F59E0B' },
+  owner: { label: 'Owner', icon: 'key', color: '#8B5CF6' },
+};
+
 interface RefundSession {
   status: 'idle' | 'customer_qr_generated' | 'merchant_scanned' | 'merchant_configuring' | 'merchant_qr_generated' | 'customer_scanning' | 'customer_confirmed' | 'completed';
   receiptId: string | null;
@@ -29,6 +37,10 @@ interface AppContextType {
   setAutoNFTReceipts: (enabled: boolean) => void;
   showBCH: boolean;
   setShowBCH: (show: boolean) => void;
+  staffRole: StaffRole;
+  setStaffRole: (role: StaffRole) => void;
+  isManagerOrAbove: boolean;
+  isOwner: boolean;
   receipts: Receipt[];
   submitRefundRequest: (receiptId: string, reason: string, amount: number) => void;
   approveRefund: (receiptId: string, merchantNote?: string) => void;
@@ -47,6 +59,7 @@ const AppContext = createContext<AppContextType | undefined>(undefined);
 const DISPLAY_MODE_KEY = '@musd_wallet_display_mode';
 const APP_MODE_KEY = '@musd_app_mode';
 const THEME_PREFERENCE_KEY = '@musd_theme_preference';
+const STAFF_ROLE_KEY = '@musd_staff_role';
 
 export function AppProvider({ children }: { children: ReactNode }) {
   const [appMode, setAppModeState] = useState<"wallet" | "pos" | null>(null);
@@ -55,7 +68,11 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [savingsMode, setSavingsMode] = useState(false);
   const [autoNFTReceipts, setAutoNFTReceipts] = useState(true);
   const [showBCH, setShowBCH] = useState(false);
+  const [staffRole, setStaffRoleState] = useState<StaffRole>('employee');
   const [receipts, setReceipts] = useState<Receipt[]>(MOCK_RECEIPTS);
+
+  const isManagerOrAbove = staffRole === 'manager' || staffRole === 'owner';
+  const isOwner = staffRole === 'owner';
   
   // Initialize refund session state
   const [refundSession, setRefundSession] = useState<RefundSession>({
@@ -100,6 +117,14 @@ export function AppProvider({ children }: { children: ReactNode }) {
         if (storedThemePreference && ['light', 'dark', 'system', 'blueDolla'].includes(storedThemePreference)) {
           console.log('[AppContext] Setting theme preference from storage:', storedThemePreference);
           setThemePreferenceState(storedThemePreference as ThemePreference);
+        }
+
+        const storedStaffRole = await AsyncStorage.getItem(STAFF_ROLE_KEY);
+        console.log('[AppContext] Stored staff role from AsyncStorage:', storedStaffRole);
+        
+        if (storedStaffRole && ['employee', 'manager', 'owner'].includes(storedStaffRole)) {
+          console.log('[AppContext] Setting staff role from storage:', storedStaffRole);
+          setStaffRoleState(storedStaffRole as StaffRole);
         }
         
         console.log('[AppContext] === SETTINGS LOADED SUCCESSFULLY ===');
@@ -167,6 +192,18 @@ export function AppProvider({ children }: { children: ReactNode }) {
       console.log('[AppContext] Theme preference saved successfully');
     } catch (error) {
       console.error('[AppContext] Error saving theme preference:', error);
+    }
+  };
+
+  // Save staff role when it changes
+  const setStaffRole = async (role: StaffRole) => {
+    console.log('[AppContext] Setting staff role to:', role);
+    setStaffRoleState(role);
+    try {
+      await AsyncStorage.setItem(STAFF_ROLE_KEY, role);
+      console.log('[AppContext] Staff role saved successfully');
+    } catch (error) {
+      console.error('[AppContext] Error saving staff role:', error);
     }
   };
 
@@ -403,6 +440,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
         setAutoNFTReceipts,
         showBCH,
         setShowBCH,
+        staffRole,
+        setStaffRole,
+        isManagerOrAbove,
+        isOwner,
         receipts,
         submitRefundRequest,
         approveRefund,

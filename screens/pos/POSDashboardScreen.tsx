@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { View, StyleSheet, Pressable } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { ThemedText } from '@/components/ThemedText';
@@ -7,22 +7,15 @@ import { Spacing, BorderRadius, Colors, Elevation } from '@/constants/theme';
 import { useTheme } from '@/hooks/useTheme';
 import { Feather } from '@expo/vector-icons';
 import { ScreenScrollView } from '@/components/ScreenScrollView';
-
-type AccessLevel = 'employee' | 'manager' | 'owner';
-
-const ACCESS_LEVEL_CONFIG: Record<AccessLevel, { label: string; icon: string; color: string }> = {
-  employee: { label: 'Employee', icon: 'user', color: '#3B82F6' },
-  manager: { label: 'Manager', icon: 'shield', color: '#F59E0B' },
-  owner: { label: 'Owner', icon: 'key', color: '#8B5CF6' },
-};
+import { useApp, STAFF_ROLE_CONFIG } from '@/contexts/AppContext';
 
 export default function POSDashboardScreen() {
   const { theme, isDark } = useTheme();
   const navigation = useNavigation<any>();
   const colors = isDark ? Colors.dark : Colors.light;
-  const [accessLevel] = useState<AccessLevel>('employee');
+  const { staffRole } = useApp();
 
-  const accessConfig = ACCESS_LEVEL_CONFIG[accessLevel];
+  const accessConfig = STAFF_ROLE_CONFIG[staffRole];
 
   const todayStats = {
     totalSales: 2456.50,
