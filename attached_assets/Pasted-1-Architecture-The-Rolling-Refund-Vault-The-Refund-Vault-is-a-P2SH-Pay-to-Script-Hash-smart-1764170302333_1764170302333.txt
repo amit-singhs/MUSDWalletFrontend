@@ -1,0 +1,78 @@
+1. Architecture: The "Rolling Refund Vault"
+
+The "Refund Vault" is a P2SH (Pay-to-Script-Hash) smart contract. It functions as a restrictive "Hot Wallet."
+
+    Contract Type: Introspection Covenant (utilizing BCH CHIP-2021-01).
+
+    Authentication Model: Token-based Access Control (TBAC). Authority is granted by holding a specific CashToken NFT (Badge) in the transaction inputs, not just by private key signature.
+
+2. UTXO Model & Transaction Structure
+
+To execute a refund, the POS constructs a transaction with the following specific inputs/outputs:
+
+    Inputs:
+
+        Input[0]: The Vault UTXO (Smart Contract + Stablecoin Balance).
+
+        Input[1]: The Auth UTXO (Employee or Manager Wallet containing their "Badge" NFT).
+
+    Outputs:
+
+        Output[0]: Customer Refund (P2PKH address of the customer).
+
+        Output[1]: Vault Change (Must return remaining balance to the same Contract Script).
+
+3. Smart Contract Logic (CashScript Pseudo-code)
+
+The contract must verify who is signing and enforce limits based on that identity.
+Solidity
+
+contract RefundVault(
+    bytes32 managerTokenCategory,  // Category ID for Manager Badges
+    bytes32 employeeTokenCategory, // Category ID for Employee Badges
+    int employeeHardLimit          // e.g., 5000 units (satoshis/tokens)
+) {
+    function issueRefund(pubkey signer, sig s) {
+        // 1. Signature Check
+        require(checkSig(s, signer));
+
+        // 2. Role Identification via Introspection
+        // Check if the secondary input contains a valid Badge Token
+        bool isManager = tx.inputs[1].tokenCategory == managerTokenCategory;
+        bool isEmployee = tx.inputs[1].tokenCategory == employeeTokenCategory;
+        
+        // Use verify() to ensure at least one role is present
+        require(isManager || isEmployee);
+
+        // 3. Logic Branching
+        int refundAmount = tx.outputs[0].value;
+
+        if (isEmployee) {
+            // CONSTRAINT A: Hard Limit
+            require(refundAmount <= employeeHardLimit);
+            
+            // CONSTRAINT B: Velocity (Relative Timelock)
+            // Enforce that this UTXO is at least 10 blocks old before spending
+            // Prevents rapid-fire draining by an employee.
+            require(tx.age >= 10); 
+        } 
+        
+        // (Managers bypass the above constraints)
+
+        // 4. Covenant Persistence (The "Leak" Check)
+        // Ensure the change output goes back to THIS contract's bytecode.
+        // This prevents the employee from sending the 'change' to themselves.
+        require(tx.outputs[1].lockingBytecode == tx.inputs[0].lockingBytecode);
+        
+        // Ensure the Token Category of the stablecoin is preserved in the change
+        require(tx.outputs[1].tokenCategory == tx.inputs[0].tokenCategory);
+    }
+}
+
+4. Safety Mechanisms
+
+    Introspection (OP_INPUTINDEX, OP_UTXOTOKENCATEGORY): The contract explicitly looks at Input[1] to validate the user's authority without needing their private key.
+
+    Relative Timelock (OP_CHECKSEQUENCEVERIFY): Mapped to tx.age in CashScript. This enforces the velocity limit for employees at the protocol level.
+
+    Bytecode Enforcement: The contract guarantees that any funds not sent to the customer are returned to the contract, making theft of the principal impossible.
