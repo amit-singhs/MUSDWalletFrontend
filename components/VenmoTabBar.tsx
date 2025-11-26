@@ -1,10 +1,9 @@
-import React, { useState } from "react";
+import React from "react";
 import {
   View,
   Pressable,
   StyleSheet,
   Platform,
-  Modal,
   Dimensions,
 } from "react-native";
 import { BlurView } from "expo-blur";
@@ -14,24 +13,16 @@ import Animated, {
   useAnimatedStyle,
   useSharedValue,
   withSpring,
-  withTiming,
-  interpolate,
 } from "react-native-reanimated";
 import * as Haptics from "expo-haptics";
 import { useTheme } from "@/hooks/useTheme";
 import { ThemedText } from "@/components/ThemedText";
-import { Spacing, BorderRadius } from "@/constants/theme";
+import { Spacing } from "@/constants/theme";
 import type { BottomTabBarProps } from "@react-navigation/bottom-tabs";
 
 const { width: SCREEN_WIDTH } = Dimensions.get("window");
-const FAB_SIZE = 60;
-
-interface ActionItem {
-  icon: keyof typeof Feather.glyphMap;
-  label: string;
-  onPress: () => void;
-  color?: string;
-}
+const SCAN_BUTTON_SIZE = 56;
+const TAB_BAR_HEIGHT = 60;
 
 export function VenmoTabBar({
   state,
@@ -40,77 +31,24 @@ export function VenmoTabBar({
 }: BottomTabBarProps) {
   const { theme, isDark, isBlueDolla } = useTheme();
   const insets = useSafeAreaInsets();
-  const [showActions, setShowActions] = useState(false);
-  const fabScale = useSharedValue(1);
-  const modalProgress = useSharedValue(0);
+  const buttonScale = useSharedValue(1);
 
-  const handleFabPress = () => {
+  const handleScanPress = () => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-    fabScale.value = withSpring(0.9, { damping: 15 }, () => {
-      fabScale.value = withSpring(1);
+    buttonScale.value = withSpring(0.9, { damping: 15 }, () => {
+      buttonScale.value = withSpring(1);
     });
-    setShowActions(true);
-    modalProgress.value = withSpring(1, { damping: 20 });
-  };
-
-  const closeActions = () => {
-    modalProgress.value = withTiming(0, { duration: 200 });
-    setTimeout(() => setShowActions(false), 200);
-  };
-
-  const handleAction = (action: () => void) => {
-    closeActions();
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    setTimeout(action, 250);
-  };
-
-  const navigateToScreen = (screenName: string) => {
     navigation.navigate("HomeTab", {
-      screen: screenName,
+      screen: "Scan",
     });
   };
 
-  const actionItems: ActionItem[] = [
-    {
-      icon: "send",
-      label: "Pay",
-      onPress: () => navigateToScreen("Send"),
-      color: theme.primary,
-    },
-    {
-      icon: "download",
-      label: "Receive",
-      onPress: () => navigateToScreen("Receive"),
-      color: theme.success,
-    },
-    {
-      icon: "camera",
-      label: "Scan",
-      onPress: () => navigateToScreen("Scan"),
-      color: theme.accent,
-    },
-  ];
-
-  const fabAnimatedStyle = useAnimatedStyle(() => ({
-    transform: [{ scale: fabScale.value }],
+  const buttonAnimatedStyle = useAnimatedStyle(() => ({
+    transform: [{ scale: buttonScale.value }],
   }));
 
-  const overlayStyle = useAnimatedStyle(() => ({
-    opacity: modalProgress.value * 0.6,
-  }));
-
-  const actionSheetStyle = useAnimatedStyle(() => ({
-    transform: [
-      {
-        translateY: interpolate(modalProgress.value, [0, 1], [300, 0]),
-      },
-    ],
-    opacity: modalProgress.value,
-  }));
-
-  const tabBarHeight = 56 + insets.bottom;
-
-  const fabBackgroundColor = isBlueDolla ? "#3B82F6" : theme.primary;
+  const tabBarHeight = TAB_BAR_HEIGHT + insets.bottom;
+  const scanButtonColor = isBlueDolla ? "#3B82F6" : theme.primary;
 
   const renderTab = (route: typeof state.routes[0], index: number) => {
     const { options } = descriptors[route.key];
@@ -172,142 +110,74 @@ export function VenmoTabBar({
   const rightTabs = state.routes.slice(2);
 
   return (
-    <>
+    <View
+      style={[
+        styles.container,
+        {
+          height: tabBarHeight,
+          paddingBottom: insets.bottom,
+        },
+      ]}
+    >
+      {Platform.OS === "ios" ? (
+        <BlurView
+          intensity={80}
+          tint={isDark ? "dark" : "light"}
+          style={StyleSheet.absoluteFill}
+        />
+      ) : (
+        <View
+          style={[
+            StyleSheet.absoluteFill,
+            { backgroundColor: theme.backgroundRoot },
+          ]}
+        />
+      )}
+
       <View
         style={[
-          styles.container,
-          {
-            height: tabBarHeight,
-            paddingBottom: insets.bottom,
-          },
+          styles.topBorder,
+          { backgroundColor: theme.outlineVariant },
         ]}
-      >
-        {Platform.OS === "ios" ? (
-          <BlurView
-            intensity={100}
-            tint={isDark ? "dark" : "light"}
-            style={StyleSheet.absoluteFill}
-          />
-        ) : (
-          <View
-            style={[
-              StyleSheet.absoluteFill,
-              { backgroundColor: theme.backgroundRoot },
-            ]}
-          />
-        )}
+      />
 
-        <View style={styles.tabsContainer}>
-          {leftTabs.map((route, index) => renderTab(route, index))}
-          <View style={styles.fabSpacer} />
-          {rightTabs.map((route, index) => renderTab(route, index + 2))}
-        </View>
-
-        <Animated.View
-          style={[
-            styles.fabContainer,
-            {
-              bottom: insets.bottom + 16,
-            },
-            fabAnimatedStyle,
-          ]}
-        >
-          <Pressable
-            onPress={handleFabPress}
-            style={[
-              styles.fab,
-              {
-                backgroundColor: fabBackgroundColor,
-                shadowColor: fabBackgroundColor,
-              },
-            ]}
-          >
-            <Feather name="dollar-sign" size={28} color="#FFFFFF" />
-          </Pressable>
-        </Animated.View>
-      </View>
-
-      <Modal
-        visible={showActions}
-        transparent
-        animationType="none"
-        statusBarTranslucent
-        onRequestClose={closeActions}
-      >
-        <View style={styles.modalContainer}>
-          <Pressable style={StyleSheet.absoluteFill} onPress={closeActions}>
-            <Animated.View
-              style={[
-                StyleSheet.absoluteFill,
-                { backgroundColor: "#000" },
-                overlayStyle,
-              ]}
-            />
-          </Pressable>
-
-          <Animated.View
-            style={[
-              styles.actionSheet,
-              {
-                backgroundColor: theme.surface,
-                paddingBottom: insets.bottom + Spacing.lg,
-              },
-              actionSheetStyle,
-            ]}
-          >
-            <View style={styles.actionSheetHandle}>
-              <View
-                style={[
-                  styles.handle,
-                  { backgroundColor: theme.outlineVariant },
-                ]}
-              />
-            </View>
-
-            <ThemedText style={styles.actionSheetTitle}>
-              What would you like to do?
-            </ThemedText>
-
-            <View style={styles.actionsGrid}>
-              {actionItems.map((item, index) => (
-                <Pressable
-                  key={index}
-                  onPress={() => handleAction(item.onPress)}
-                  style={({ pressed }) => [
-                    styles.actionItem,
-                    {
-                      backgroundColor: pressed
-                        ? theme.surfaceVariant
-                        : theme.backgroundSecondary,
-                    },
-                  ]}
-                >
-                  <View
-                    style={[
-                      styles.actionIconContainer,
-                      { backgroundColor: item.color || theme.primary },
-                    ]}
-                  >
-                    <Feather name={item.icon} size={24} color="#FFFFFF" />
-                  </View>
-                  <ThemedText style={styles.actionLabel}>{item.label}</ThemedText>
-                </Pressable>
-              ))}
-            </View>
-
+      <View style={styles.tabsContainer}>
+        {leftTabs.map((route, index) => renderTab(route, index))}
+        
+        <View style={styles.scanButtonContainer}>
+          <Animated.View style={buttonAnimatedStyle}>
             <Pressable
-              onPress={closeActions}
+              onPress={handleScanPress}
               style={[
-                styles.cancelButton,
-                { backgroundColor: theme.surfaceVariant },
+                styles.scanButton,
+                {
+                  backgroundColor: scanButtonColor,
+                  borderColor: isDark ? theme.backgroundRoot : "#FFFFFF",
+                },
               ]}
             >
-              <ThemedText style={styles.cancelText}>Cancel</ThemedText>
+              <View style={styles.qrIconContainer}>
+                <View style={[styles.qrCorner, styles.qrTopLeft, { borderColor: "#FFFFFF" }]} />
+                <View style={[styles.qrCorner, styles.qrTopRight, { borderColor: "#FFFFFF" }]} />
+                <View style={[styles.qrCorner, styles.qrBottomLeft, { borderColor: "#FFFFFF" }]} />
+                <View style={[styles.qrCorner, styles.qrBottomRight, { borderColor: "#FFFFFF" }]} />
+                <View style={[styles.qrCenter, { backgroundColor: "#FFFFFF" }]} />
+              </View>
             </Pressable>
           </Animated.View>
+          <ThemedText
+            style={[
+              styles.scanLabel,
+              { color: theme.tabIconDefault },
+            ]}
+          >
+            Scan
+          </ThemedText>
         </View>
-      </Modal>
-    </>
+
+        {rightTabs.map((route, index) => renderTab(route, index + 2))}
+      </View>
+    </View>
   );
 }
 
@@ -318,97 +188,102 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
   },
+  topBorder: {
+    position: "absolute",
+    top: 0,
+    left: 0,
+    right: 0,
+    height: StyleSheet.hairlineWidth,
+  },
   tabsContainer: {
     flexDirection: "row",
-    alignItems: "center",
+    alignItems: "flex-end",
     justifyContent: "space-around",
-    height: 56,
-    paddingHorizontal: Spacing.sm,
+    height: TAB_BAR_HEIGHT,
+    paddingHorizontal: Spacing.xs,
   },
   tabItem: {
     flex: 1,
     alignItems: "center",
     justifyContent: "center",
-    gap: 2,
+    paddingBottom: 6,
+    gap: 3,
   },
   tabLabel: {
     fontSize: 10,
     fontWeight: "500",
   },
-  fabSpacer: {
-    width: FAB_SIZE + 16,
-  },
-  fabContainer: {
-    position: "absolute",
-    left: (SCREEN_WIDTH - FAB_SIZE) / 2,
-  },
-  fab: {
-    width: FAB_SIZE,
-    height: FAB_SIZE,
-    borderRadius: FAB_SIZE / 2,
+  scanButtonContainer: {
     alignItems: "center",
-    justifyContent: "center",
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.3,
-    shadowRadius: 8,
-    elevation: 8,
-  },
-  modalContainer: {
-    flex: 1,
     justifyContent: "flex-end",
+    paddingBottom: 6,
+    marginHorizontal: Spacing.xs,
   },
-  actionSheet: {
-    borderTopLeftRadius: BorderRadius.xl,
-    borderTopRightRadius: BorderRadius.xl,
-    paddingHorizontal: Spacing.lg,
-  },
-  actionSheetHandle: {
-    alignItems: "center",
-    paddingVertical: Spacing.md,
-  },
-  handle: {
-    width: 36,
-    height: 4,
-    borderRadius: 2,
-  },
-  actionSheetTitle: {
-    fontSize: 18,
-    fontWeight: "600",
-    textAlign: "center",
-    marginBottom: Spacing.xl,
-    lineHeight: 26,
-  },
-  actionsGrid: {
-    flexDirection: "row",
-    justifyContent: "space-around",
-    marginBottom: Spacing.xl,
-  },
-  actionItem: {
-    alignItems: "center",
-    padding: Spacing.lg,
-    borderRadius: BorderRadius.md,
-    minWidth: 90,
-  },
-  actionIconContainer: {
-    width: 56,
-    height: 56,
-    borderRadius: 28,
+  scanButton: {
+    width: SCAN_BUTTON_SIZE,
+    height: SCAN_BUTTON_SIZE,
+    borderRadius: SCAN_BUTTON_SIZE / 2,
     alignItems: "center",
     justifyContent: "center",
-    marginBottom: Spacing.sm,
+    borderWidth: 3,
+    marginBottom: 3,
+    ...Platform.select({
+      ios: {
+        shadowColor: "#000",
+        shadowOffset: { width: 0, height: 2 },
+        shadowOpacity: 0.15,
+        shadowRadius: 4,
+      },
+      android: {
+        elevation: 4,
+      },
+    }),
   },
-  actionLabel: {
-    fontSize: 14,
+  scanLabel: {
+    fontSize: 10,
     fontWeight: "500",
   },
-  cancelButton: {
-    alignItems: "center",
-    paddingVertical: Spacing.lg,
-    borderRadius: BorderRadius.md,
-    marginTop: Spacing.sm,
+  qrIconContainer: {
+    width: 24,
+    height: 24,
+    position: "relative",
   },
-  cancelText: {
-    fontSize: 16,
-    fontWeight: "600",
+  qrCorner: {
+    position: "absolute",
+    width: 8,
+    height: 8,
+    borderWidth: 2,
+  },
+  qrTopLeft: {
+    top: 0,
+    left: 0,
+    borderRightWidth: 0,
+    borderBottomWidth: 0,
+  },
+  qrTopRight: {
+    top: 0,
+    right: 0,
+    borderLeftWidth: 0,
+    borderBottomWidth: 0,
+  },
+  qrBottomLeft: {
+    bottom: 0,
+    left: 0,
+    borderRightWidth: 0,
+    borderTopWidth: 0,
+  },
+  qrBottomRight: {
+    bottom: 0,
+    right: 0,
+    borderLeftWidth: 0,
+    borderTopWidth: 0,
+  },
+  qrCenter: {
+    position: "absolute",
+    top: 8,
+    left: 8,
+    width: 8,
+    height: 8,
+    borderRadius: 1,
   },
 });
