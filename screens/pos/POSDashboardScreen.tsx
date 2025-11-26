@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, StyleSheet, Pressable } from 'react-native';
+import { View, StyleSheet, Pressable, Alert } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { ThemedText } from '@/components/ThemedText';
 import { Card } from '@/components/Card';
@@ -42,6 +42,14 @@ export default function POSDashboardScreen() {
     } else if (actionId === 'refund') {
       navigation.navigate('POSScanReceipt');
     } else if (actionId === 'vault') {
+      // Only owner badge can access cash register management
+      if (badgeType !== 'owner') {
+        Alert.alert(
+          'Owner Access Required',
+          `Only the owner can manage the cash register. Your current badge: ${badgeConfig.label}`
+        );
+        return;
+      }
       navigation.navigate('OwnerDashboard');
     } else if (actionId === 'settings') {
       navigation.navigate('SettingsTab');
