@@ -34,16 +34,19 @@ export function VenmoTabBar({
   const insets = useSafeAreaInsets();
   const buttonScale = useSharedValue(1);
 
-  const handleScanPress = () => {
+  // Detect if this is POS or Wallet based on available routes
+  const isPOS = state.routes.some(r => r.name === "DashboardTab");
+
+  const handleCenterButtonPress = () => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
     buttonScale.value = withSpring(0.92, { damping: 15 }, () => {
       buttonScale.value = withSpring(1);
     });
-    // Detect if this is POS or Wallet based on available routes
-    const isPOS = state.routes.some(r => r.name === "DashboardTab");
     if (isPOS) {
+      // Navigate to new transaction/payment screen
       navigation.navigate("PaymentTab");
     } else {
+      // Navigate to scan screen for wallet
       navigation.navigate("HomeTab", {
         screen: "Scan",
       });
@@ -185,7 +188,7 @@ export function VenmoTabBar({
                 ]}
               >
                 <Pressable
-                  onPress={handleScanPress}
+                  onPress={handleCenterButtonPress}
                   style={[
                     styles.scanButton,
                     {
@@ -193,13 +196,17 @@ export function VenmoTabBar({
                     },
                   ]}
                 >
-                  <View style={styles.qrIconContainer}>
-                    <View style={[styles.qrCorner, styles.qrTopLeft, { borderColor: "#FFFFFF" }]} />
-                    <View style={[styles.qrCorner, styles.qrTopRight, { borderColor: "#FFFFFF" }]} />
-                    <View style={[styles.qrCorner, styles.qrBottomLeft, { borderColor: "#FFFFFF" }]} />
-                    <View style={[styles.qrCorner, styles.qrBottomRight, { borderColor: "#FFFFFF" }]} />
-                    <View style={[styles.qrCenter, { backgroundColor: "#FFFFFF" }]} />
-                  </View>
+                  {isPOS ? (
+                    <Feather name="plus" size={28} color="#FFFFFF" />
+                  ) : (
+                    <View style={styles.qrIconContainer}>
+                      <View style={[styles.qrCorner, styles.qrTopLeft, { borderColor: "#FFFFFF" }]} />
+                      <View style={[styles.qrCorner, styles.qrTopRight, { borderColor: "#FFFFFF" }]} />
+                      <View style={[styles.qrCorner, styles.qrBottomLeft, { borderColor: "#FFFFFF" }]} />
+                      <View style={[styles.qrCorner, styles.qrBottomRight, { borderColor: "#FFFFFF" }]} />
+                      <View style={[styles.qrCenter, { backgroundColor: "#FFFFFF" }]} />
+                    </View>
+                  )}
                 </Pressable>
               </View>
             </View>
@@ -210,7 +217,7 @@ export function VenmoTabBar({
               { color: theme.tabIconDefault },
             ]}
           >
-            Scan
+            {isPOS ? "New" : "Scan"}
           </ThemedText>
         </View>
 
