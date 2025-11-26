@@ -1,6 +1,5 @@
 import React from 'react';
 import { View, StyleSheet, Image, Dimensions } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ThemedText } from '@/components/ThemedText';
 import { useTheme } from '@/hooks/useTheme';
 import { Spacing, BorderRadius } from '@/constants/theme';
@@ -10,11 +9,10 @@ const { width } = Dimensions.get('window');
 
 export default function WelcomeScreen() {
   const { theme } = useTheme();
-  const insets = useSafeAreaInsets();
 
   return (
     <View style={[styles.container, { backgroundColor: theme.background }]}>
-      <View style={[styles.content, { paddingTop: insets.top + Spacing.lg }]}>
+      <View style={styles.content}>
         <View style={styles.imageContainer}>
           <Image source={walletIllustration} style={styles.illustration} resizeMode="contain" />
         </View>
@@ -49,9 +47,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   content: {
-    flex: 1,
     width: '100%',
     paddingHorizontal: Spacing.xl,
+    paddingVertical: Spacing.xl,
     alignItems: 'center',
     justifyContent: 'center',
   },
