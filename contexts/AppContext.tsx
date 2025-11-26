@@ -4,13 +4,63 @@ import { Receipt, RefundRequest, RefundStatus, MOCK_RECEIPTS } from '@/constants
 
 export type ThemePreference = 'light' | 'dark' | 'system' | 'blueDolla';
 
-export type StaffRole = 'employee' | 'manager' | 'owner';
+// Badge NFT Types - Authority comes from holding specific CashToken NFT categories
+export type BadgeType = 'employee' | 'manager' | 'owner';
 
-export const STAFF_ROLE_CONFIG: Record<StaffRole, { label: string; icon: string; color: string }> = {
-  employee: { label: 'Employee', icon: 'user', color: '#3B82F6' },
-  manager: { label: 'Manager', icon: 'shield', color: '#F59E0B' },
-  owner: { label: 'Owner', icon: 'key', color: '#8B5CF6' },
+// Legacy alias for backward compatibility
+export type StaffRole = BadgeType;
+
+// Badge NFT Configuration - Each badge type has a distinct token category
+export const BADGE_CONFIG: Record<BadgeType, { 
+  label: string; 
+  icon: string; 
+  color: string;
+  tokenCategory: string;
+  description: string;
+  refundLimit: number;
+  velocityBlocks: number;
+}> = {
+  employee: { 
+    label: 'Employee Badge', 
+    icon: 'user', 
+    color: '#3B82F6',
+    tokenCategory: 'employee_badge_category',
+    description: 'Standard refund authority',
+    refundLimit: 50,
+    velocityBlocks: 10,
+  },
+  manager: { 
+    label: 'Manager Badge', 
+    icon: 'shield', 
+    color: '#F59E0B',
+    tokenCategory: 'manager_badge_category',
+    description: 'Elevated refund authority',
+    refundLimit: 500,
+    velocityBlocks: 0,
+  },
+  owner: { 
+    label: 'Owner Badge', 
+    icon: 'key', 
+    color: '#8B5CF6',
+    tokenCategory: 'owner_badge_category',
+    description: 'Full vault access',
+    refundLimit: Infinity,
+    velocityBlocks: 0,
+  },
 };
+
+// Legacy alias for backward compatibility
+export const STAFF_ROLE_CONFIG = BADGE_CONFIG;
+
+// Vault State - The Rolling Refund Vault (P2SH Smart Contract)
+export interface VaultState {
+  balance: number;
+  lastRefundBlockHeight: number;
+  currentBlockHeight: number;
+  dailyRefundsProcessed: number;
+  isVelocityLocked: boolean;
+  blocksUntilUnlock: number;
+}
 
 interface RefundSession {
   status: 'idle' | 'customer_qr_generated' | 'merchant_scanned' | 'merchant_configuring' | 'merchant_qr_generated' | 'customer_scanning' | 'customer_confirmed' | 'completed';
@@ -37,10 +87,19 @@ interface AppContextType {
   setAutoNFTReceipts: (enabled: boolean) => void;
   showBCH: boolean;
   setShowBCH: (show: boolean) => void;
+  // Badge NFT (Token-Based Access Control)
+  badgeType: BadgeType;
+  setBadgeType: (badge: BadgeType) => void;
+  badgeConfig: typeof BADGE_CONFIG[BadgeType];
+  // Legacy aliases
   staffRole: StaffRole;
   setStaffRole: (role: StaffRole) => void;
   isManagerOrAbove: boolean;
   isOwner: boolean;
+  // Vault State (Rolling Refund Vault)
+  vaultState: VaultState;
+  canProcessRefund: (amount: number) => boolean;
+  getVelocityCooldown: () => { isLocked: boolean; blocksRemaining: number; estimatedMinutes: number };
   receipts: Receipt[];
   submitRefundRequest: (receiptId: string, reason: string, amount: number) => void;
   approveRefund: (receiptId: string, merchantNote?: string) => void;
@@ -59,7 +118,19 @@ const AppContext = createContext<AppContextType | undefined>(undefined);
 const DISPLAY_MODE_KEY = '@musd_wallet_display_mode';
 const APP_MODE_KEY = '@musd_app_mode';
 const THEME_PREFERENCE_KEY = '@musd_theme_preference';
-const STAFF_ROLE_KEY = '@musd_staff_role';
+const BADGE_TYPE_KEY = '@musd_badge_type';
+// Legacy key alias
+const STAFF_ROLE_KEY = BADGE_TYPE_KEY;
+
+// Initial vault state - simulated P2SH smart contract
+const INITIAL_VAULT_STATE: VaultState = {
+  balance: 2500.00,
+  lastRefundBlockHeight: 875420,
+  currentBlockHeight: 875432,
+  dailyRefundsProcessed: 3,
+  isVelocityLocked: false,
+  blocksUntilUnlock: 0,
+};
 
 export function AppProvider({ children }: { children: ReactNode }) {
   const [appMode, setAppModeState] = useState<"wallet" | "pos" | null>(null);
@@ -68,11 +139,59 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [savingsMode, setSavingsMode] = useState(false);
   const [autoNFTReceipts, setAutoNFTReceipts] = useState(true);
   const [showBCH, setShowBCH] = useState(false);
-  const [staffRole, setStaffRoleState] = useState<StaffRole>('employee');
+  const [badgeType, setBadgeTypeState] = useState<BadgeType>('employee');
+  const [vaultState, setVaultState] = useState<VaultState>(INITIAL_VAULT_STATE);
   const [receipts, setReceipts] = useState<Receipt[]>(MOCK_RECEIPTS);
 
-  const isManagerOrAbove = staffRole === 'manager' || staffRole === 'owner';
-  const isOwner = staffRole === 'owner';
+  // Legacy alias
+  const staffRole = badgeType;
+  const setStaffRoleState = setBadgeTypeState;
+
+  // Derived values from badge type
+  const badgeConfig = BADGE_CONFIG[badgeType];
+  const isManagerOrAbove = badgeType === 'manager' || badgeType === 'owner';
+  const isOwner = badgeType === 'owner';
+
+  // Check if a refund can be processed based on badge limits and vault state
+  const canProcessRefund = (amount: number): boolean => {
+    const config = BADGE_CONFIG[badgeType];
+    
+    // Check badge limit
+    if (amount > config.refundLimit) {
+      return false;
+    }
+    
+    // Check vault balance
+    if (amount > vaultState.balance) {
+      return false;
+    }
+    
+    // Check velocity lock for employees
+    if (badgeType === 'employee' && vaultState.isVelocityLocked) {
+      return false;
+    }
+    
+    return true;
+  };
+
+  // Get velocity cooldown information
+  const getVelocityCooldown = () => {
+    const config = BADGE_CONFIG[badgeType];
+    
+    // Managers and owners bypass velocity limits
+    if (config.velocityBlocks === 0) {
+      return { isLocked: false, blocksRemaining: 0, estimatedMinutes: 0 };
+    }
+    
+    const blocksSinceLastRefund = vaultState.currentBlockHeight - vaultState.lastRefundBlockHeight;
+    const blocksRemaining = Math.max(0, config.velocityBlocks - blocksSinceLastRefund);
+    const isLocked = blocksRemaining > 0;
+    
+    // BCH averages ~10 minutes per block
+    const estimatedMinutes = blocksRemaining * 10;
+    
+    return { isLocked, blocksRemaining, estimatedMinutes };
+  };
   
   // Initialize refund session state
   const [refundSession, setRefundSession] = useState<RefundSession>({
@@ -195,17 +314,20 @@ export function AppProvider({ children }: { children: ReactNode }) {
     }
   };
 
-  // Save staff role when it changes
-  const setStaffRole = async (role: StaffRole) => {
-    console.log('[AppContext] Setting staff role to:', role);
-    setStaffRoleState(role);
+  // Save badge type when it changes
+  const setBadgeType = async (badge: BadgeType) => {
+    console.log('[AppContext] Setting badge type to:', badge);
+    setBadgeTypeState(badge);
     try {
-      await AsyncStorage.setItem(STAFF_ROLE_KEY, role);
-      console.log('[AppContext] Staff role saved successfully');
+      await AsyncStorage.setItem(BADGE_TYPE_KEY, badge);
+      console.log('[AppContext] Badge type saved successfully');
     } catch (error) {
-      console.error('[AppContext] Error saving staff role:', error);
+      console.error('[AppContext] Error saving badge type:', error);
     }
   };
+
+  // Legacy alias for backward compatibility
+  const setStaffRole = setBadgeType;
 
   // Submit a refund request for a receipt
   const submitRefundRequest = (receiptId: string, reason: string, amount: number) => {
@@ -329,6 +451,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
             refundStatus: "refunded",
             refundRequest: {
               id: `refund-${Date.now()}`,
+              receiptId: receiptId,
               requestDate: new Date(),
               reason: "POS Return",
               amount: refundAmount,
@@ -440,10 +563,19 @@ export function AppProvider({ children }: { children: ReactNode }) {
         setAutoNFTReceipts,
         showBCH,
         setShowBCH,
+        // Badge NFT (Token-Based Access Control)
+        badgeType,
+        setBadgeType,
+        badgeConfig,
+        // Legacy aliases
         staffRole,
         setStaffRole,
         isManagerOrAbove,
         isOwner,
+        // Vault State
+        vaultState,
+        canProcessRefund,
+        getVelocityCooldown,
         receipts,
         submitRefundRequest,
         approveRefund,
