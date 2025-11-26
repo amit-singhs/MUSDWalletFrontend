@@ -157,69 +157,35 @@ function POSSettingsStack() {
 }
 
 export default function POSNavigator() {
-  const { theme, isDark } = useTheme();
-  
   return (
     <View style={{ flex: 1 }} pointerEvents="box-none">
       <FloatingAppSwitcher currentApp="pos" />
       <Tab.Navigator
-        screenOptions={({ route }) => ({
-          tabBarIcon: ({ color, size }) => {
-            let iconName: keyof typeof Feather.glyphMap = 'grid';
-            
-            if (route.name === 'DashboardTab') {
-              iconName = 'grid';
-            } else if (route.name === 'PaymentTab') {
-              iconName = 'dollar-sign';
-            } else if (route.name === 'TransactionsTab') {
-              iconName = 'list';
-            } else if (route.name === 'SettingsTab') {
-              iconName = 'settings';
-            }
-            
-            return <Feather name={iconName} size={size} color={color} />;
-          },
-          tabBarActiveTintColor: theme.tabIconSelected,
-          tabBarInactiveTintColor: theme.tabIconDefault,
-          tabBarStyle: {
-            position: 'absolute',
-            backgroundColor: Platform.select({
-              ios: 'transparent',
-              android: theme.backgroundRoot,
-            }),
-            borderTopWidth: 0,
-            elevation: 0,
-          },
-          tabBarBackground: () =>
-            Platform.OS === 'ios' ? (
-              <BlurView
-                intensity={100}
-                tint={isDark ? 'dark' : 'light'}
-                style={StyleSheet.absoluteFill}
-              />
-            ) : null,
+        initialRouteName="DashboardTab"
+        tabBar={(props) => <VenmoTabBar {...props} />}
+        screenOptions={{
           headerShown: false,
-        })}
+        }}
       >
-        <Tab.Screen 
-          name="DashboardTab" 
+        <Tab.Screen
+          name="DashboardTab"
           component={POSDashboardStack}
-          options={{ tabBarLabel: 'Dashboard' }}
+          options={{ title: "Dashboard" }}
         />
-        <Tab.Screen 
-          name="PaymentTab" 
+        <Tab.Screen
+          name="PaymentTab"
           component={POSPaymentStack}
-          options={{ tabBarLabel: 'Payment' }}
+          options={{ title: "Payment" }}
         />
-        <Tab.Screen 
-          name="TransactionsTab" 
+        <Tab.Screen
+          name="TransactionsTab"
           component={POSTransactionsStack}
-          options={{ tabBarLabel: 'Transactions' }}
+          options={{ title: "Transactions" }}
         />
-        <Tab.Screen 
-          name="SettingsTab" 
+        <Tab.Screen
+          name="SettingsTab"
           component={POSSettingsStack}
-          options={{ tabBarLabel: 'Settings' }}
+          options={{ title: "Settings" }}
         />
       </Tab.Navigator>
     </View>
