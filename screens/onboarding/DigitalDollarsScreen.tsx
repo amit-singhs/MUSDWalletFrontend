@@ -31,6 +31,8 @@ export default function DigitalDollarsScreen() {
         <ThemedText style={styles.title}>Digital Dollars (MUSD)</ThemedText>
         
         <ThemedText style={[styles.description, { color: theme.textSecondary }]}>
+          TESTING RELOAD - Changes applied successfully! 
+          
           MUSD is a USD-pegged stablecoin that brings the stability of dollars to the speed and efficiency of blockchain
         </ThemedText>
         
