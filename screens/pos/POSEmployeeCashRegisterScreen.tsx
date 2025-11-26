@@ -90,11 +90,11 @@ export default function POSEmployeeCashRegisterScreen() {
             <View style={styles.limitHeader}>
               <Feather name="clock" size={18} color={colors.warning} />
               <ThemedText style={[styles.limitTitle, { color: theme.text }]}>
-                Velocity Protection
+                {posViewMode === 'beginner' ? 'Time Between Refunds' : 'Velocity Protection'}
               </ThemedText>
             </View>
             <ThemedText style={[styles.limitValue, { color: colors.warning }]}>
-              {posViewMode === 'beginner' ? '10 minute blocks' : '10 block minimum'}
+              {posViewMode === 'beginner' ? '~10 minutes' : '10 block minimum'}
             </ThemedText>
           </View>
         </Card>
