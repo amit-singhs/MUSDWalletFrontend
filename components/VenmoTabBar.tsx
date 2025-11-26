@@ -39,9 +39,15 @@ export function VenmoTabBar({
     buttonScale.value = withSpring(0.92, { damping: 15 }, () => {
       buttonScale.value = withSpring(1);
     });
-    navigation.navigate("HomeTab", {
-      screen: "Scan",
-    });
+    // Detect if this is POS or Wallet based on available routes
+    const isPOS = state.routes.some(r => r.name === "DashboardTab");
+    if (isPOS) {
+      navigation.navigate("PaymentTab");
+    } else {
+      navigation.navigate("HomeTab", {
+        screen: "Scan",
+      });
+    }
   };
 
   const buttonAnimatedStyle = useAnimatedStyle(() => ({
@@ -70,9 +76,15 @@ export function VenmoTabBar({
     };
 
     let iconName: keyof typeof Feather.glyphMap = "circle";
+    // Wallet routes
     if (route.name === "HomeTab") iconName = "home";
     else if (route.name === "ReceiptsTab") iconName = "file-text";
     else if (route.name === "LoyaltyTab") iconName = "award";
+    // POS routes
+    else if (route.name === "DashboardTab") iconName = "grid";
+    else if (route.name === "PaymentTab") iconName = "dollar-sign";
+    else if (route.name === "TransactionsTab") iconName = "list";
+    // Settings for both
     else if (route.name === "SettingsTab") iconName = "settings";
 
     const label =
