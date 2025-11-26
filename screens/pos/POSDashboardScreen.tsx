@@ -40,7 +40,7 @@ export default function POSDashboardScreen() {
     if (actionId === 'orders') {
       navigation.navigate('TransactionsTab');
     } else if (actionId === 'refund') {
-      navigation.navigate('Refund');
+      navigation.navigate('POSScanReceipt');
     } else if (actionId === 'vault') {
       navigation.navigate('OwnerDashboard');
     } else if (actionId === 'settings') {

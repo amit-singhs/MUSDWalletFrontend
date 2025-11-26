@@ -14,6 +14,9 @@ import POSSettingsScreen from '@/screens/pos/POSSettingsScreen';
 import POSReceiptDetailsScreen from '@/screens/pos/POSReceiptDetailsScreen';
 import POSRefundScreen from '@/screens/pos/POSRefundScreen';
 import POSOwnerDashboardScreen from '@/screens/pos/POSOwnerDashboardScreen';
+import POSScanReceiptScreen from '@/screens/pos/POSScanReceiptScreen';
+import POSRefundDetailsScreen from '@/screens/pos/POSRefundDetailsScreen';
+import POSManagerApprovalScreen from '@/screens/pos/POSManagerApprovalScreen';
 
 const Tab = createBottomTabNavigator();
 const Stack = createNativeStackNavigator();
@@ -33,9 +36,29 @@ function POSDashboardStack() {
         options={{ title: 'POS Dashboard' }}
       />
       <Stack.Screen 
-        name="Refund" 
+        name="POSScanReceipt" 
+        component={POSScanReceiptScreen}
+        options={{ 
+          title: 'Scan Receipt',
+          headerTransparent: false,
+          headerStyle: { backgroundColor: '#000000' },
+          headerTintColor: '#FFFFFF',
+        }}
+      />
+      <Stack.Screen 
+        name="POSRefundDetails" 
+        component={POSRefundDetailsScreen}
+        options={{ title: 'Refund Details' }}
+      />
+      <Stack.Screen 
+        name="POSManagerApproval" 
+        component={POSManagerApprovalScreen}
+        options={{ title: 'Manager Approval' }}
+      />
+      <Stack.Screen 
+        name="POSRefund" 
         component={POSRefundScreen}
-        options={{ title: 'Process Refund' }}
+        options={{ title: 'Manual Refund' }}
       />
       <Stack.Screen 
         name="OwnerDashboard" 
