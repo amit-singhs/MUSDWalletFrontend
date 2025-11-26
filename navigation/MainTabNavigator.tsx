@@ -1,14 +1,12 @@
 import React from "react";
 import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
-import { Feather } from "@expo/vector-icons";
-import { BlurView } from "expo-blur";
-import { Platform, StyleSheet, View } from "react-native";
+import { View } from "react-native";
 import HomeStackNavigator from "@/navigation/HomeStackNavigator";
 import ReceiptsStackNavigator from "@/navigation/ReceiptsStackNavigator";
 import LoyaltyStackNavigator from "@/navigation/LoyaltyStackNavigator";
 import SettingsStackNavigator from "@/navigation/SettingsStackNavigator";
-import { useTheme } from "@/hooks/useTheme";
 import { FloatingAppSwitcher } from "@/components/FloatingAppSwitcher";
+import { VenmoTabBar } from "@/components/VenmoTabBar";
 
 export type MainTabParamList = {
   HomeTab: undefined;
@@ -20,75 +18,35 @@ export type MainTabParamList = {
 const Tab = createBottomTabNavigator<MainTabParamList>();
 
 export default function MainTabNavigator() {
-  const { theme, isDark } = useTheme();
-
   return (
     <View style={{ flex: 1 }} pointerEvents="box-none">
       <FloatingAppSwitcher currentApp="wallet" />
       <Tab.Navigator
         initialRouteName="HomeTab"
+        tabBar={(props) => <VenmoTabBar {...props} />}
         screenOptions={{
-          tabBarActiveTintColor: theme.tabIconSelected,
-          tabBarInactiveTintColor: theme.tabIconDefault,
-          tabBarStyle: {
-            position: "absolute",
-            backgroundColor: Platform.select({
-              ios: "transparent",
-              android: theme.backgroundRoot,
-            }),
-            borderTopWidth: 0,
-            elevation: 0,
-          },
-          tabBarBackground: () =>
-            Platform.OS === "ios" ? (
-              <BlurView
-                intensity={100}
-                tint={isDark ? "dark" : "light"}
-                style={StyleSheet.absoluteFill}
-              />
-            ) : null,
           headerShown: false,
         }}
       >
         <Tab.Screen
           name="HomeTab"
           component={HomeStackNavigator}
-          options={{
-            title: "Home",
-            tabBarIcon: ({ color, size }) => (
-              <Feather name="home" size={size} color={color} />
-            ),
-          }}
+          options={{ title: "Home" }}
         />
         <Tab.Screen
           name="ReceiptsTab"
           component={ReceiptsStackNavigator}
-          options={{
-            title: "Receipts",
-            tabBarIcon: ({ color, size }) => (
-              <Feather name="file-text" size={size} color={color} />
-            ),
-          }}
+          options={{ title: "Receipts" }}
         />
         <Tab.Screen
           name="LoyaltyTab"
           component={LoyaltyStackNavigator}
-          options={{
-            title: "Loyalty",
-            tabBarIcon: ({ color, size }) => (
-              <Feather name="award" size={size} color={color} />
-            ),
-          }}
+          options={{ title: "Loyalty" }}
         />
         <Tab.Screen
           name="SettingsTab"
           component={SettingsStackNavigator}
-          options={{
-            title: "Settings",
-            tabBarIcon: ({ color, size }) => (
-              <Feather name="settings" size={size} color={color} />
-            ),
-          }}
+          options={{ title: "Settings" }}
         />
       </Tab.Navigator>
     </View>

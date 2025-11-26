@@ -39,6 +39,7 @@ export default function SettingsScreen({ navigation }: SettingsScreenProps) {
     { label: 'Light', value: 'light', icon: 'sun' },
     { label: 'Dark', value: 'dark', icon: 'moon' },
     { label: 'System', value: 'system', icon: 'smartphone' },
+    { label: 'BlueDolla', value: 'blueDolla', icon: 'droplet' },
   ];
 
   const handleLogout = () => {
@@ -360,17 +361,19 @@ const styles = StyleSheet.create({
   },
   themeOptionsRow: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     justifyContent: 'space-between',
     gap: Spacing.sm,
   },
   themeOption: {
-    flex: 1,
+    width: '48%',
     alignItems: 'center',
     paddingVertical: Spacing.md,
     paddingHorizontal: Spacing.sm,
     borderRadius: BorderRadius.sm,
     borderWidth: 2,
     borderColor: 'transparent',
+    marginBottom: Spacing.xs,
   },
   themeOptionActive: {
     borderWidth: 2,
