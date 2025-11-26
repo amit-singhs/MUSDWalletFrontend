@@ -25,18 +25,10 @@ const Tab = createBottomTabNavigator();
 const Stack = createNativeStackNavigator();
 
 function POSDashboardStack() {
+  const { theme, isDark } = useTheme();
   return (
     <Stack.Navigator 
-      screenOptions={({ navigation }) => {
-        // Get theme when needed, not during navigator creation
-        try {
-          const { theme, isDark } = useTheme();
-          return getCommonScreenOptions({ theme, isDark });
-        } catch {
-          // Fallback if theme not available yet
-          return getCommonScreenOptions({ theme: {} as any, isDark: false });
-        }
-      }}
+      screenOptions={getCommonScreenOptions({ theme, isDark })}
     >
       <Stack.Screen 
         name="Dashboard" 
@@ -101,16 +93,10 @@ function PaymentBackButton({ navigation }: { navigation: any }) {
 }
 
 function POSPaymentStack() {
+  const { theme, isDark } = useTheme();
   return (
     <Stack.Navigator 
-      screenOptions={({ navigation }) => {
-        try {
-          const { theme, isDark } = useTheme();
-          return getCommonScreenOptions({ theme, isDark });
-        } catch {
-          return getCommonScreenOptions({ theme: {} as any, isDark: false });
-        }
-      }}
+      screenOptions={getCommonScreenOptions({ theme, isDark })}
     >
       <Stack.Screen 
         name="Payment" 
@@ -130,16 +116,10 @@ function POSPaymentStack() {
 }
 
 function POSTransactionsStack() {
+  const { theme, isDark } = useTheme();
   return (
     <Stack.Navigator 
-      screenOptions={({ navigation }) => {
-        try {
-          const { theme, isDark } = useTheme();
-          return getCommonScreenOptions({ theme, isDark });
-        } catch {
-          return getCommonScreenOptions({ theme: {} as any, isDark: false });
-        }
-      }}
+      screenOptions={getCommonScreenOptions({ theme, isDark })}
     >
       <Stack.Screen 
         name="Transactions" 
@@ -151,16 +131,10 @@ function POSTransactionsStack() {
 }
 
 function POSSettingsStack() {
+  const { theme, isDark } = useTheme();
   return (
     <Stack.Navigator 
-      screenOptions={({ navigation }) => {
-        try {
-          const { theme, isDark } = useTheme();
-          return getCommonScreenOptions({ theme, isDark });
-        } catch {
-          return getCommonScreenOptions({ theme: {} as any, isDark: false });
-        }
-      }}
+      screenOptions={getCommonScreenOptions({ theme, isDark })}
     >
       <Stack.Screen 
         name="Settings" 
