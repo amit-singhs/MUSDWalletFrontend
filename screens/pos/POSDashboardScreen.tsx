@@ -23,13 +23,16 @@ export default function POSDashboardScreen() {
     averageOrder: 106.80,
   };
 
-  const mainActions = [
+  const quickActions = [
+    { id: 'refund', label: 'Refunds', icon: 'rotate-ccw', color: colors.error },
+    { id: 'vault', label: 'Register', icon: 'lock', color: colors.primary },
+    { id: 'reports', label: 'Reports', icon: 'bar-chart-2', color: colors.success },
+  ];
+
+  const secondaryActions = [
     { id: 'orders', label: 'Orders', icon: 'clipboard', color: colors.primary },
     { id: 'inventory', label: 'Inventory', icon: 'package', color: '#7C3AED' },
     { id: 'customers', label: 'Customers', icon: 'users', color: colors.warning },
-    { id: 'reports', label: 'Reports', icon: 'bar-chart-2', color: colors.success },
-    { id: 'refund', label: 'Refunds', icon: 'rotate-ccw', color: colors.error },
-    { id: 'vault', label: 'Cash Register', icon: 'shield', color: colors.primary },
   ];
 
   const handleNewSale = () => {
@@ -83,36 +86,48 @@ export default function POSDashboardScreen() {
           <ThemedText style={[styles.storeName, { color: theme.text }]}>Moria.money POS</ThemedText>
         </View>
 
-        <Pressable onPress={handleNewSale}>
-          {({ pressed }) => (
-            <View
-              style={[
-                styles.newSaleButton,
-                {
-                  backgroundColor: colors.primary,
-                  opacity: pressed ? 0.9 : 1,
-                  transform: [{ scale: pressed ? 0.98 : 1 }],
-                },
-                Elevation.level3,
+        {/* Primary Action - New Sale Circular Button */}
+        <View style={styles.primaryActionContainer}>
+          <Pressable
+            onPress={handleNewSale}
+            style={({ pressed }) => [
+              styles.primaryActionWrapper,
+              { opacity: pressed ? 0.9 : 1, transform: [{ scale: pressed ? 0.95 : 1 }] }
+            ]}
+          >
+            <View style={[styles.primaryActionCircle, { backgroundColor: colors.primary }, Elevation.level4]}>
+              <Feather name="plus" size={36} color="#FFFFFF" />
+            </View>
+            <ThemedText style={[styles.primaryActionLabel, { color: theme.text }]}>
+              New Sale
+            </ThemedText>
+          </Pressable>
+        </View>
+
+        {/* Quick Actions Row */}
+        <View style={styles.quickActionsRow}>
+          {quickActions.map((action) => (
+            <Pressable
+              key={action.id}
+              onPress={() => handleAction(action.id)}
+              style={({ pressed }) => [
+                styles.quickActionWrapper,
+                { opacity: pressed ? 0.85 : 1, transform: [{ scale: pressed ? 0.97 : 1 }] }
               ]}
             >
-              <View style={styles.newSaleContent}>
-                <View style={styles.newSaleIconContainer}>
-                  <Feather name="plus" size={28} color={colors.buttonText} />
-                </View>
-                <View style={styles.newSaleTextContainer}>
-                  <ThemedText style={[styles.newSaleTitle, { color: colors.buttonText }]}>
-                    New Sale
-                  </ThemedText>
-                  <ThemedText style={[styles.newSaleSubtitle, { color: 'rgba(255,255,255,0.8)' }]}>
-                    Start a transaction
+              <Card elevation="level1" style={styles.quickActionCard}>
+                <View style={styles.quickActionContent}>
+                  <View style={[styles.quickActionIcon, { backgroundColor: action.color + '15' }]}>
+                    <Feather name={action.icon as any} size={22} color={action.color} />
+                  </View>
+                  <ThemedText style={[styles.quickActionLabel, { color: theme.text }]}>
+                    {action.label}
                   </ThemedText>
                 </View>
-              </View>
-              <Feather name="chevron-right" size={24} color="rgba(255,255,255,0.7)" />
-            </View>
-          )}
-        </Pressable>
+              </Card>
+            </Pressable>
+          ))}
+        </View>
 
         <Card elevation="level1" style={styles.statsCard}>
           <View style={styles.statsRow}>
@@ -222,11 +237,11 @@ export default function POSDashboardScreen() {
         </Card>
 
         <ThemedText style={[styles.sectionTitle, { color: theme.text }]}>
-          Quick Actions
+          More Actions
         </ThemedText>
 
         <View style={styles.tilesGrid}>
-          {mainActions.map((action) => (
+          {secondaryActions.map((action) => (
             <Pressable
               key={action.id}
               onPress={() => handleAction(action.id)}
@@ -370,37 +385,52 @@ const styles = StyleSheet.create({
     fontWeight: '600',
     lineHeight: 30,
   },
-  newSaleButton: {
-    flexDirection: 'row',
+  primaryActionContainer: {
     alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingVertical: Spacing.xl,
-    paddingHorizontal: Spacing.xl,
-    borderRadius: BorderRadius.md,
+    marginVertical: Spacing.md,
   },
-  newSaleContent: {
-    flexDirection: 'row',
+  primaryActionWrapper: {
     alignItems: 'center',
-    gap: Spacing.lg,
+    gap: Spacing.md,
   },
-  newSaleIconContainer: {
-    width: 52,
-    height: 52,
-    borderRadius: 26,
-    backgroundColor: 'rgba(255,255,255,0.2)',
+  primaryActionCircle: {
+    width: 72,
+    height: 72,
+    borderRadius: 36,
+    alignItems: 'center',
     justifyContent: 'center',
-    alignItems: 'center',
   },
-  newSaleTextContainer: {
-    gap: 2,
-  },
-  newSaleTitle: {
-    fontSize: 20,
+  primaryActionLabel: {
+    fontSize: 16,
     fontWeight: '600',
-    lineHeight: 28,
   },
-  newSaleSubtitle: {
+  quickActionsRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    gap: Spacing.sm,
+  },
+  quickActionWrapper: {
+    flex: 1,
+  },
+  quickActionCard: {
+    padding: 0,
+  },
+  quickActionContent: {
+    alignItems: 'center',
+    paddingVertical: Spacing.lg,
+    paddingHorizontal: Spacing.sm,
+    gap: Spacing.sm,
+  },
+  quickActionIcon: {
+    width: 48,
+    height: 48,
+    borderRadius: 24,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  quickActionLabel: {
     fontSize: 14,
+    fontWeight: '500',
   },
   statsCard: {
     padding: Spacing.lg,
