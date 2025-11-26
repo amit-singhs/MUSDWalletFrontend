@@ -6,14 +6,16 @@ export function useTheme() {
   const systemColorScheme = useColorScheme();
   const { themePreference } = useApp();
 
-  const isBlueDolla = themePreference === 'blueDolla';
+  const isBlueDolla = themePreference === 'blueDolla' || themePreference === 'blueDolaLight';
   
-  let effectiveColorScheme: 'light' | 'dark' | 'blueDolla';
+  let effectiveColorScheme: 'light' | 'dark' | 'blueDolla' | 'blueDolaLight';
   
   if (themePreference === 'system') {
     effectiveColorScheme = systemColorScheme ?? 'light';
   } else if (themePreference === 'blueDolla') {
     effectiveColorScheme = 'blueDolla';
+  } else if (themePreference === 'blueDolaLight') {
+    effectiveColorScheme = 'blueDolaLight';
   } else {
     effectiveColorScheme = themePreference;
   }
