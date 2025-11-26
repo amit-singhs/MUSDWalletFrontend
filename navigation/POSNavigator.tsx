@@ -17,6 +17,7 @@ import POSOwnerDashboardScreen from '@/screens/pos/POSOwnerDashboardScreen';
 import POSScanReceiptScreen from '@/screens/pos/POSScanReceiptScreen';
 import POSRefundDetailsScreen from '@/screens/pos/POSRefundDetailsScreen';
 import POSManagerApprovalScreen from '@/screens/pos/POSManagerApprovalScreen';
+import POSRefundConfirmationScreen from '@/screens/pos/POSRefundConfirmationScreen';
 
 const Tab = createBottomTabNavigator();
 const Stack = createNativeStackNavigator();
@@ -54,6 +55,11 @@ function POSDashboardStack() {
         name="POSManagerApproval" 
         component={POSManagerApprovalScreen}
         options={{ title: 'Manager Approval' }}
+      />
+      <Stack.Screen 
+        name="POSRefundConfirmation" 
+        component={POSRefundConfirmationScreen}
+        options={{ title: 'Refund Confirmed' }}
       />
       <Stack.Screen 
         name="POSRefund" 

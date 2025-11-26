@@ -146,11 +146,15 @@ export default function POSRefundDetailsScreen() {
           status: 'completed',
         });
 
-        Alert.alert(
-          'Refund Processed',
-          `$${parsedAmount.toFixed(2)} has been refunded to customer's wallet.`,
-          [{ text: 'Done', onPress: () => navigation.popToTop() }]
-        );
+        navigation.replace('POSRefundConfirmation', {
+          refundData: {
+            receiptId: receiptData.receiptId,
+            amount: parsedAmount,
+            customerAddress: receiptData.customerAddress,
+            merchantName: receiptData.merchantName,
+            timestamp: Date.now(),
+          },
+        });
       } else {
         setPendingRefund(null);
         Alert.alert('Refund Failed', 'Unable to process refund. Please try again.');
