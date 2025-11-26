@@ -13,7 +13,7 @@ export default function POSDashboardScreen() {
   const { theme, isDark } = useTheme();
   const navigation = useNavigation<any>();
   const colors = isDark ? Colors.dark : Colors.light;
-  const { badgeType, badgeConfig, vaultState, getVelocityCooldown } = useApp();
+  const { badgeType, badgeConfig, vaultState, getVelocityCooldown, posViewMode } = useApp();
 
   const velocityCooldown = getVelocityCooldown();
 
@@ -150,7 +150,7 @@ export default function POSDashboardScreen() {
                 Refund Vault
               </ThemedText>
               <ThemedText style={[styles.vaultSubtitle, { color: theme.textSecondary }]}>
-                P2SH Protected Balance
+                {posViewMode === 'beginner' ? 'Secure Funds' : 'P2SH Protected Balance'}
               </ThemedText>
             </View>
             <View style={styles.vaultBalanceContainer}>
@@ -165,26 +165,45 @@ export default function POSDashboardScreen() {
           
           <View style={[styles.vaultDivider, { backgroundColor: theme.border }]} />
           
-          <View style={styles.vaultDetailsRow}>
-            <View style={styles.vaultDetailItem}>
-              <Feather name="shield" size={14} color={colors.primary} />
-              <ThemedText style={[styles.vaultDetailText, { color: theme.textSecondary }]}>
-                Covenant Protected
-              </ThemedText>
+          {posViewMode === 'advanced' ? (
+            <View style={styles.vaultDetailsRow}>
+              <View style={styles.vaultDetailItem}>
+                <Feather name="shield" size={14} color={colors.primary} />
+                <ThemedText style={[styles.vaultDetailText, { color: theme.textSecondary }]}>
+                  Covenant Protected
+                </ThemedText>
+              </View>
+              <View style={styles.vaultDetailItem}>
+                <Feather name="box" size={14} color={colors.primary} />
+                <ThemedText style={[styles.vaultDetailText, { color: theme.textSecondary }]}>
+                  Block #{vaultState.currentBlockHeight.toLocaleString()}
+                </ThemedText>
+              </View>
             </View>
-            <View style={styles.vaultDetailItem}>
-              <Feather name="box" size={14} color={colors.primary} />
-              <ThemedText style={[styles.vaultDetailText, { color: theme.textSecondary }]}>
-                Block #{vaultState.currentBlockHeight.toLocaleString()}
-              </ThemedText>
+          ) : (
+            <View style={styles.vaultDetailsRow}>
+              <View style={styles.vaultDetailItem}>
+                <Feather name="shield" size={14} color={colors.primary} />
+                <ThemedText style={[styles.vaultDetailText, { color: theme.textSecondary }]}>
+                  Protected
+                </ThemedText>
+              </View>
+              <View style={styles.vaultDetailItem}>
+                <Feather name="check-circle" size={14} color={colors.success} />
+                <ThemedText style={[styles.vaultDetailText, { color: theme.textSecondary }]}>
+                  Verified
+                </ThemedText>
+              </View>
             </View>
-          </View>
+          )}
           
           {badgeType === 'employee' && velocityCooldown.blocksRemaining > 0 ? (
             <View style={[styles.velocityWarning, { backgroundColor: colors.warningContainer }]}>
               <Feather name="clock" size={14} color={colors.warning} />
               <ThemedText style={[styles.velocityText, { color: colors.warning }]}>
-                Velocity Lock: {velocityCooldown.blocksRemaining} blocks (~{velocityCooldown.estimatedMinutes}min)
+                {posViewMode === 'beginner' 
+                  ? `Cooldown: ~${velocityCooldown.estimatedMinutes} minutes remaining`
+                  : `Velocity Lock: ${velocityCooldown.blocksRemaining} blocks (~${velocityCooldown.estimatedMinutes}min)`}
               </ThemedText>
             </View>
           ) : badgeType === 'employee' ? (
@@ -248,7 +267,7 @@ export default function POSDashboardScreen() {
             <View style={styles.activityItem}>
               <View style={[styles.activityDot, { backgroundColor: colors.success }]} />
               <ThemedText style={[styles.activityText, { color: theme.textSecondary }]}>
-                NFT Receipt issued
+                {posViewMode === 'beginner' ? 'Digital Receipt issued' : 'NFT Receipt issued'}
               </ThemedText>
               <ThemedText style={[styles.activityTime, { color: theme.textSecondary }]}>
                 5m ago

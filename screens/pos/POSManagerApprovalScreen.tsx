@@ -35,7 +35,7 @@ export default function POSManagerApprovalScreen() {
   
   const { refundData } = route.params;
   const { processRefund, setPendingRefund } = useRefund();
-  const { badgeType, badgeConfig } = useApp();
+  const { badgeType, badgeConfig, posViewMode } = useApp();
   
   const managerBadgeConfig = BADGE_CONFIG['manager'];
 
@@ -161,35 +161,48 @@ export default function POSManagerApprovalScreen() {
             </View>
             <View style={styles.instructionText}>
               <ThemedText style={[styles.instructionTitle, { color: theme.text }]}>
-                Manager Badge Required
+                {posViewMode === 'beginner' ? 'Manager Approval Required' : 'Manager Badge Required'}
               </ThemedText>
               <ThemedText style={[styles.instructionSubtitle, { color: theme.textSecondary }]}>
-                Manager must contribute their Auth UTXO to authorize
+                {posViewMode === 'beginner' 
+                  ? 'A manager must approve this refund request' 
+                  : 'Manager must contribute their Auth UTXO to authorize'}
               </ThemedText>
             </View>
           </View>
           
-          <View style={[styles.utxoExplainer, { backgroundColor: theme.surfaceVariant }]}>
-            <View style={styles.utxoRow}>
-              <View style={[styles.utxoBadge, { backgroundColor: badgeConfig.color }]}>
-                <Feather name={badgeConfig.icon as any} size={12} color="#FFFFFF" />
+          {posViewMode === 'advanced' ? (
+            <View style={[styles.utxoExplainer, { backgroundColor: theme.surfaceVariant }]}>
+              <View style={styles.utxoRow}>
+                <View style={[styles.utxoBadge, { backgroundColor: badgeConfig.color }]}>
+                  <Feather name={badgeConfig.icon as any} size={12} color="#FFFFFF" />
+                </View>
+                <ThemedText style={[styles.utxoLabel, { color: theme.textSecondary }]}>
+                  Your Badge: {badgeConfig.label}
+                </ThemedText>
               </View>
-              <ThemedText style={[styles.utxoLabel, { color: theme.textSecondary }]}>
-                Your Badge: {badgeConfig.label}
+              <View style={styles.utxoArrow}>
+                <Feather name="plus" size={16} color={theme.textSecondary} />
+              </View>
+              <View style={styles.utxoRow}>
+                <View style={[styles.utxoBadge, { backgroundColor: managerBadgeConfig.color }]}>
+                  <Feather name={managerBadgeConfig.icon as any} size={12} color="#FFFFFF" />
+                </View>
+                <ThemedText style={[styles.utxoLabel, { color: theme.textSecondary }]}>
+                  Required: {managerBadgeConfig.label}
+                </ThemedText>
+              </View>
+            </View>
+          ) : (
+            <View style={[styles.simpleExplainer, { backgroundColor: theme.surfaceVariant }]}>
+              <View style={[styles.pendingIcon, { backgroundColor: colors.warning + '20' }]}>
+                <Feather name="clock" size={16} color={colors.warning} />
+              </View>
+              <ThemedText style={[styles.pendingText, { color: theme.textSecondary }]}>
+                Waiting for manager to scan the QR code below
               </ThemedText>
             </View>
-            <View style={styles.utxoArrow}>
-              <Feather name="plus" size={16} color={theme.textSecondary} />
-            </View>
-            <View style={styles.utxoRow}>
-              <View style={[styles.utxoBadge, { backgroundColor: managerBadgeConfig.color }]}>
-                <Feather name={managerBadgeConfig.icon as any} size={12} color="#FFFFFF" />
-              </View>
-              <ThemedText style={[styles.utxoLabel, { color: theme.textSecondary }]}>
-                Required: {managerBadgeConfig.label}
-              </ThemedText>
-            </View>
-          </View>
+          )}
         </Card>
 
         <Card elevation="level2" style={styles.qrCard}>
@@ -271,7 +284,7 @@ export default function POSManagerApprovalScreen() {
                 <ThemedText style={[styles.stepNumberText, { color: colors.onPrimary }]}>1</ThemedText>
               </View>
               <ThemedText style={[styles.stepText, { color: theme.textSecondary }]}>
-                Manager opens their wallet app
+                {posViewMode === 'beginner' ? 'Show the QR code to a manager' : 'Manager opens their wallet app'}
               </ThemedText>
             </View>
             <View style={styles.step}>
@@ -279,7 +292,7 @@ export default function POSManagerApprovalScreen() {
                 <ThemedText style={[styles.stepNumberText, { color: colors.onPrimary }]}>2</ThemedText>
               </View>
               <ThemedText style={[styles.stepText, { color: theme.textSecondary }]}>
-                Scans this QR with their private key
+                {posViewMode === 'beginner' ? 'Manager scans to approve' : 'Scans this QR with their private key'}
               </ThemedText>
             </View>
             <View style={styles.step}>
@@ -287,7 +300,7 @@ export default function POSManagerApprovalScreen() {
                 <ThemedText style={[styles.stepNumberText, { color: colors.onPrimary }]}>3</ThemedText>
               </View>
               <ThemedText style={[styles.stepText, { color: theme.textSecondary }]}>
-                Authorization signature is broadcast
+                {posViewMode === 'beginner' ? 'Refund is processed automatically' : 'Authorization signature is broadcast'}
               </ThemedText>
             </View>
           </View>
@@ -404,6 +417,26 @@ const styles = StyleSheet.create({
   },
   utxoArrow: {
     marginHorizontal: Spacing.xs,
+  },
+  simpleExplainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.sm,
+    padding: Spacing.md,
+    borderRadius: BorderRadius.sm,
+    marginTop: Spacing.md,
+  },
+  pendingIcon: {
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  pendingText: {
+    flex: 1,
+    fontSize: 13,
+    fontWeight: '500',
   },
   qrCard: {
     padding: Spacing.lg,

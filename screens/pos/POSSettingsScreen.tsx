@@ -14,7 +14,7 @@ export default function POSSettingsScreen() {
   const { theme, isDark } = useTheme();
   const colors = isDark ? Colors.dark : Colors.light;
   const navigation = useNavigation<any>();
-  const { setAppMode, autoNFTReceipts, setAutoNFTReceipts, themePreference, setThemePreference, badgeType, setBadgeType } = useApp();
+  const { setAppMode, autoNFTReceipts, setAutoNFTReceipts, themePreference, setThemePreference, badgeType, setBadgeType, posViewMode, setPosViewMode } = useApp();
 
   const themeOptions: { label: string; value: ThemePreference; icon: string }[] = [
     { label: 'Light', value: 'light', icon: 'sun' },
@@ -26,6 +26,11 @@ export default function POSSettingsScreen() {
     { label: 'Employee', value: 'employee', icon: 'user', color: '#3B82F6', limit: 'Up to $50' },
     { label: 'Manager', value: 'manager', icon: 'shield', color: '#F59E0B', limit: 'Up to $500' },
     { label: 'Owner', value: 'owner', icon: 'key', color: '#8B5CF6', limit: 'Full Access' },
+  ];
+
+  const displayModeOptions: { label: string; value: "beginner" | "advanced"; icon: string; description: string }[] = [
+    { label: 'Stablecoin', value: 'beginner', icon: 'dollar-sign', description: 'Simple view' },
+    { label: 'Full Details', value: 'advanced', icon: 'code', description: 'Show blockchain' },
   ];
 
   const handleSwitchToWallet = () => {
@@ -197,6 +202,59 @@ export default function POSSettingsScreen() {
                       themePreference === option.value && { color: colors.primary, fontWeight: '600' }
                     ]}>
                       {option.label}
+                    </ThemedText>
+                  </Pressable>
+                ))}
+              </View>
+            </View>
+          </Card>
+        </View>
+
+        {/* Display Mode Section */}
+        <View style={styles.section}>
+          <ThemedText style={[styles.sectionTitle, { color: theme.textSecondary }]}>
+            Display Mode
+          </ThemedText>
+          <Card elevation="small">
+            <View style={styles.themeOptionsContainer}>
+              <ThemedText style={[styles.accessLevelNote, { color: theme.textSecondary }]}>
+                Choose how much detail to show in the POS interface
+              </ThemedText>
+              <View style={styles.displayModeRow}>
+                {displayModeOptions.map((option) => (
+                  <Pressable
+                    key={option.value}
+                    onPress={() => setPosViewMode(option.value)}
+                    style={({ pressed }) => [
+                      styles.displayModeOption,
+                      posViewMode === option.value && [
+                        styles.displayModeOptionActive,
+                        { backgroundColor: colors.primaryContainer, borderColor: colors.primary }
+                      ],
+                      { opacity: pressed ? 0.8 : 1 }
+                    ]}
+                  >
+                    <View style={[
+                      styles.displayModeIconContainer,
+                      { backgroundColor: posViewMode === option.value ? colors.primary : theme.surfaceVariant }
+                    ]}>
+                      <Feather 
+                        name={option.icon as any} 
+                        size={20} 
+                        color={posViewMode === option.value ? colors.onPrimary : theme.textSecondary} 
+                      />
+                    </View>
+                    <ThemedText style={[
+                      styles.displayModeLabel,
+                      posViewMode === option.value && { color: colors.primary, fontWeight: '600' }
+                    ]}>
+                      {option.label}
+                    </ThemedText>
+                    <ThemedText style={[
+                      styles.displayModeDescription,
+                      { color: posViewMode === option.value ? colors.primary : theme.textSecondary }
+                    ]}>
+                      {option.description}
                     </ThemedText>
                   </Pressable>
                 ))}
@@ -480,6 +538,40 @@ const styles = StyleSheet.create({
   badgeLimitText: {
     fontSize: 9,
     fontWeight: '500',
+  },
+  displayModeRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    gap: Spacing.md,
+  },
+  displayModeOption: {
+    flex: 1,
+    alignItems: 'center',
+    paddingVertical: Spacing.lg,
+    paddingHorizontal: Spacing.sm,
+    borderRadius: BorderRadius.sm,
+    borderWidth: 2,
+    borderColor: 'transparent',
+    gap: Spacing.xs,
+  },
+  displayModeOptionActive: {
+    borderWidth: 2,
+  },
+  displayModeIconContainer: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginBottom: Spacing.xs,
+  },
+  displayModeLabel: {
+    fontSize: 14,
+    fontWeight: '500',
+  },
+  displayModeDescription: {
+    fontSize: 11,
+    textAlign: 'center',
   },
   settingItem: {
     flexDirection: 'row',

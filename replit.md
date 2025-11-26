@@ -30,8 +30,13 @@ Preferred communication style: Simple, everyday language.
 - Users can switch modes from settings, with a dedicated floating dev control for quick access.
 
 **Display Modes**:
-- **Beginner Mode** ("Digital Dollars"): Simplified USD-centric view, hiding blockchain complexity.
-- **Advanced Mode** ("BCH View"): Shows BCH balances and blockchain transaction details.
+- **Wallet App**:
+  - **Beginner Mode** ("Digital Dollars"): Simplified USD-centric view, hiding blockchain complexity.
+  - **Advanced Mode** ("BCH View"): Shows BCH balances and blockchain transaction details.
+- **POS App** (separate `posViewMode` state):
+  - **Stablecoin Mode** (Beginner): Hides blockchain terminology (P2SH, UTXO, blocks, covenant, wallet addresses). Shows time-based cooldowns, "Digital Receipt" instead of "NFT Receipt", simplified approval steps.
+  - **Full Details Mode** (Advanced): Shows all blockchain details including block numbers, UTXO explainers, covenant references, and wallet addresses.
+  - Display mode toggle available in POS Settings with persistence via AsyncStorage (`@musd_pos_view_mode`).
 
 ### Feature Specifications
 

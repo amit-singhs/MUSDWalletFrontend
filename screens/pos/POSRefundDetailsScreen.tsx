@@ -42,7 +42,7 @@ export default function POSRefundDetailsScreen() {
     processRefund,
     setPendingRefund,
   } = useRefund();
-  const { badgeType, badgeConfig, isManagerOrAbove, getVelocityCooldown } = useApp();
+  const { badgeType, badgeConfig, isManagerOrAbove, getVelocityCooldown, posViewMode } = useApp();
   
   const velocityCooldown = getVelocityCooldown();
 
@@ -201,7 +201,7 @@ export default function POSRefundDetailsScreen() {
             <View style={[styles.nftBadge, { backgroundColor: colors.primaryContainer }]}>
               <Feather name="award" size={16} color={colors.primary} />
               <ThemedText style={[styles.nftBadgeText, { color: colors.primary }]}>
-                NFT Receipt
+                {posViewMode === 'beginner' ? 'Digital Receipt' : 'NFT Receipt'}
               </ThemedText>
             </View>
             <ThemedText style={[styles.receiptId, { color: theme.textSecondary }]}>
@@ -242,9 +242,15 @@ export default function POSRefundDetailsScreen() {
               <ThemedText style={[styles.customerLabel, { color: theme.textSecondary }]}>
                 Refund To
               </ThemedText>
-              <ThemedText style={[styles.customerAddress, { color: theme.text }]} numberOfLines={1}>
-                {receiptData.customerAddress.slice(0, 24)}...
-              </ThemedText>
+              {posViewMode === 'advanced' ? (
+                <ThemedText style={[styles.customerAddress, { color: theme.text }]} numberOfLines={1}>
+                  {receiptData.customerAddress.slice(0, 24)}...
+                </ThemedText>
+              ) : (
+                <ThemedText style={[styles.customerName, { color: theme.text }]}>
+                  Customer Wallet
+                </ThemedText>
+              )}
             </View>
           </View>
         </Card>
@@ -294,7 +300,9 @@ export default function POSRefundDetailsScreen() {
             <View style={[styles.warningBanner, { backgroundColor: colors.warningContainer }]}>
               <Feather name="shield" size={16} color={colors.warning} />
               <ThemedText style={[styles.warningText, { color: colors.warning }]}>
-                Exceeds {badgeConfig.label} limit (${badgeConfig.refundLimit}). Manager Badge required.
+                {posViewMode === 'beginner' 
+                  ? `Exceeds your $${badgeConfig.refundLimit} limit. Manager approval required.`
+                  : `Exceeds ${badgeConfig.label} limit ($${badgeConfig.refundLimit}). Manager Badge required.`}
               </ThemedText>
             </View>
           ) : null}
@@ -312,7 +320,9 @@ export default function POSRefundDetailsScreen() {
             <View style={[styles.velocityBanner, { backgroundColor: colors.warningContainer }]}>
               <Feather name="clock" size={16} color={colors.warning} />
               <ThemedText style={[styles.velocityText, { color: colors.warning }]}>
-                Velocity lock: {velocityCooldown.blocksRemaining} blocks (~{velocityCooldown.estimatedMinutes}min) until next refund
+                {posViewMode === 'beginner' 
+                  ? `Please wait ~${velocityCooldown.estimatedMinutes} minutes before next refund`
+                  : `Velocity lock: ${velocityCooldown.blocksRemaining} blocks (~${velocityCooldown.estimatedMinutes}min) until next refund`}
               </ThemedText>
             </View>
           ) : null}
@@ -402,6 +412,10 @@ const styles = StyleSheet.create({
   customerAddress: {
     fontSize: 13,
     fontFamily: 'monospace',
+  },
+  customerName: {
+    fontSize: 14,
+    fontWeight: '500',
   },
   inputSection: {
     gap: Spacing.sm,
