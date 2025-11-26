@@ -6,7 +6,7 @@ import { Card } from '@/components/Card';
 import { Spacing, BorderRadius, Colors } from '@/constants/theme';
 import { useTheme } from '@/hooks/useTheme';
 import { useRefund } from '@/contexts/RefundContext';
-import { useApp } from '@/contexts/AppContext';
+import { useApp, BADGE_CONFIG } from '@/contexts/AppContext';
 import { Feather } from '@expo/vector-icons';
 import { ScreenKeyboardAwareScrollView } from '@/components/ScreenKeyboardAwareScrollView';
 
@@ -42,7 +42,9 @@ export default function POSRefundDetailsScreen() {
     processRefund,
     setPendingRefund,
   } = useRefund();
-  const { staffRole, isManagerOrAbove } = useApp();
+  const { badgeType, badgeConfig, isManagerOrAbove, getVelocityCooldown } = useApp();
+  
+  const velocityCooldown = getVelocityCooldown();
 
   const [amount, setAmount] = useState(receiptData.transactionAmount.toFixed(2));
   const [refundPath, setRefundPath] = useState<RefundPath>(null);
@@ -292,7 +294,7 @@ export default function POSRefundDetailsScreen() {
             <View style={[styles.warningBanner, { backgroundColor: colors.warningContainer }]}>
               <Feather name="shield" size={16} color={colors.warning} />
               <ThemedText style={[styles.warningText, { color: colors.warning }]}>
-                Amount exceeds your ${vault.employeeLimit.toFixed(2)} limit. Manager scan required.
+                Exceeds {badgeConfig.label} limit (${badgeConfig.refundLimit}). Manager Badge required.
               </ThemedText>
             </View>
           ) : null}
@@ -301,7 +303,16 @@ export default function POSRefundDetailsScreen() {
             <View style={[styles.successBanner, { backgroundColor: colors.successContainer }]}>
               <Feather name="check-circle" size={16} color={colors.success} />
               <ThemedText style={[styles.successText, { color: colors.success }]}>
-                Within your refund limit. Ready to process.
+                Within {badgeConfig.label} limit. Ready to process.
+              </ThemedText>
+            </View>
+          ) : null}
+
+          {badgeType === 'employee' && velocityCooldown.isLocked ? (
+            <View style={[styles.velocityBanner, { backgroundColor: colors.warningContainer }]}>
+              <Feather name="clock" size={16} color={colors.warning} />
+              <ThemedText style={[styles.velocityText, { color: colors.warning }]}>
+                Velocity lock: {velocityCooldown.blocksRemaining} blocks (~{velocityCooldown.estimatedMinutes}min) until next refund
               </ThemedText>
             </View>
           ) : null}
@@ -477,6 +488,18 @@ const styles = StyleSheet.create({
     gap: Spacing.sm,
   },
   successText: {
+    flex: 1,
+    fontSize: 13,
+    fontWeight: '500',
+  },
+  velocityBanner: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    padding: Spacing.md,
+    borderRadius: BorderRadius.sm,
+    gap: Spacing.sm,
+  },
+  velocityText: {
     flex: 1,
     fontSize: 13,
     fontWeight: '500',

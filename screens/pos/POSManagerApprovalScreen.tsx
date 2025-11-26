@@ -6,6 +6,7 @@ import { Card } from '@/components/Card';
 import { Spacing, BorderRadius, Colors } from '@/constants/theme';
 import { useTheme } from '@/hooks/useTheme';
 import { useRefund } from '@/contexts/RefundContext';
+import { useApp, BADGE_CONFIG } from '@/contexts/AppContext';
 import { Feather } from '@expo/vector-icons';
 import { ScreenScrollView } from '@/components/ScreenScrollView';
 import QRCode from 'react-native-qrcode-svg';
@@ -34,6 +35,9 @@ export default function POSManagerApprovalScreen() {
   
   const { refundData } = route.params;
   const { processRefund, setPendingRefund } = useRefund();
+  const { badgeType, badgeConfig } = useApp();
+  
+  const managerBadgeConfig = BADGE_CONFIG['manager'];
 
   const [approvalId, setApprovalId] = useState('');
   const [isWaiting, setIsWaiting] = useState(true);
@@ -152,15 +156,37 @@ export default function POSManagerApprovalScreen() {
       <View style={styles.container}>
         <Card elevation="level1" style={styles.instructionCard}>
           <View style={styles.instructionHeader}>
-            <View style={[styles.instructionIcon, { backgroundColor: colors.warningContainer }]}>
-              <Feather name="smartphone" size={24} color={colors.warning} />
+            <View style={[styles.instructionIcon, { backgroundColor: managerBadgeConfig.color + '20' }]}>
+              <Feather name="shield" size={24} color={managerBadgeConfig.color} />
             </View>
             <View style={styles.instructionText}>
               <ThemedText style={[styles.instructionTitle, { color: theme.text }]}>
-                Manager Approval Required
+                Manager Badge Required
               </ThemedText>
               <ThemedText style={[styles.instructionSubtitle, { color: theme.textSecondary }]}>
-                Have your manager scan this QR code with their device
+                Manager must contribute their Auth UTXO to authorize
+              </ThemedText>
+            </View>
+          </View>
+          
+          <View style={[styles.utxoExplainer, { backgroundColor: theme.surfaceVariant }]}>
+            <View style={styles.utxoRow}>
+              <View style={[styles.utxoBadge, { backgroundColor: badgeConfig.color }]}>
+                <Feather name={badgeConfig.icon as any} size={12} color="#FFFFFF" />
+              </View>
+              <ThemedText style={[styles.utxoLabel, { color: theme.textSecondary }]}>
+                Your Badge: {badgeConfig.label}
+              </ThemedText>
+            </View>
+            <View style={styles.utxoArrow}>
+              <Feather name="plus" size={16} color={theme.textSecondary} />
+            </View>
+            <View style={styles.utxoRow}>
+              <View style={[styles.utxoBadge, { backgroundColor: managerBadgeConfig.color }]}>
+                <Feather name={managerBadgeConfig.icon as any} size={12} color="#FFFFFF" />
+              </View>
+              <ThemedText style={[styles.utxoLabel, { color: theme.textSecondary }]}>
+                Required: {managerBadgeConfig.label}
               </ThemedText>
             </View>
           </View>
@@ -350,6 +376,34 @@ const styles = StyleSheet.create({
   },
   instructionSubtitle: {
     fontSize: 14,
+  },
+  utxoExplainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: Spacing.sm,
+    padding: Spacing.md,
+    borderRadius: BorderRadius.sm,
+    marginTop: Spacing.md,
+  },
+  utxoRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.xs,
+  },
+  utxoBadge: {
+    width: 24,
+    height: 24,
+    borderRadius: 12,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  utxoLabel: {
+    fontSize: 12,
+    fontWeight: '500',
+  },
+  utxoArrow: {
+    marginHorizontal: Spacing.xs,
   },
   qrCard: {
     padding: Spacing.lg,

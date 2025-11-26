@@ -7,15 +7,15 @@ import { Spacing, BorderRadius, Colors, Elevation } from '@/constants/theme';
 import { useTheme } from '@/hooks/useTheme';
 import { Feather } from '@expo/vector-icons';
 import { ScreenScrollView } from '@/components/ScreenScrollView';
-import { useApp, STAFF_ROLE_CONFIG } from '@/contexts/AppContext';
+import { useApp, BADGE_CONFIG } from '@/contexts/AppContext';
 
 export default function POSDashboardScreen() {
   const { theme, isDark } = useTheme();
   const navigation = useNavigation<any>();
   const colors = isDark ? Colors.dark : Colors.light;
-  const { staffRole } = useApp();
+  const { badgeType, badgeConfig, vaultState, getVelocityCooldown } = useApp();
 
-  const accessConfig = STAFF_ROLE_CONFIG[staffRole];
+  const velocityCooldown = getVelocityCooldown();
 
   const todayStats = {
     totalSales: 2456.50,
@@ -61,11 +61,18 @@ export default function POSDashboardScreen() {
                 Online
               </ThemedText>
             </View>
-            <View style={[styles.accessLevelBadge, { backgroundColor: accessConfig.color + '20' }]}>
-              <Feather name={accessConfig.icon as any} size={14} color={accessConfig.color} />
-              <ThemedText style={[styles.accessLevelText, { color: accessConfig.color }]}>
-                {accessConfig.label}
-              </ThemedText>
+            <View style={[styles.badgeContainer, { backgroundColor: badgeConfig.color + '15' }]}>
+              <View style={[styles.badgeNFTIcon, { backgroundColor: badgeConfig.color }]}>
+                <Feather name={badgeConfig.icon as any} size={12} color="#FFFFFF" />
+              </View>
+              <View style={styles.badgeTextContainer}>
+                <ThemedText style={[styles.badgeLabel, { color: badgeConfig.color }]}>
+                  {badgeConfig.label}
+                </ThemedText>
+                <ThemedText style={[styles.badgeLimit, { color: theme.textSecondary }]}>
+                  {badgeType === 'owner' ? 'Full Access' : `Up to $${badgeConfig.refundLimit}`}
+                </ThemedText>
+              </View>
             </View>
           </View>
           <ThemedText style={[styles.storeName, { color: theme.text }]}>Moria.money POS</ThemedText>
@@ -131,6 +138,63 @@ export default function POSDashboardScreen() {
               </ThemedText>
             </View>
           </View>
+        </Card>
+
+        <Card elevation="level1" style={styles.vaultCard}>
+          <View style={styles.vaultHeader}>
+            <View style={[styles.vaultIcon, { backgroundColor: colors.primaryContainer }]}>
+              <Feather name="lock" size={18} color={colors.primary} />
+            </View>
+            <View style={styles.vaultInfo}>
+              <ThemedText style={[styles.vaultTitle, { color: theme.text }]}>
+                Refund Vault
+              </ThemedText>
+              <ThemedText style={[styles.vaultSubtitle, { color: theme.textSecondary }]}>
+                P2SH Protected Balance
+              </ThemedText>
+            </View>
+            <View style={styles.vaultBalanceContainer}>
+              <ThemedText style={[styles.vaultBalance, { color: colors.success }]}>
+                ${vaultState.balance.toLocaleString('en-US', { minimumFractionDigits: 2 })}
+              </ThemedText>
+              <ThemedText style={[styles.vaultBalanceLabel, { color: theme.textSecondary }]}>
+                Available
+              </ThemedText>
+            </View>
+          </View>
+          
+          <View style={[styles.vaultDivider, { backgroundColor: theme.border }]} />
+          
+          <View style={styles.vaultDetailsRow}>
+            <View style={styles.vaultDetailItem}>
+              <Feather name="shield" size={14} color={colors.primary} />
+              <ThemedText style={[styles.vaultDetailText, { color: theme.textSecondary }]}>
+                Covenant Protected
+              </ThemedText>
+            </View>
+            <View style={styles.vaultDetailItem}>
+              <Feather name="box" size={14} color={colors.primary} />
+              <ThemedText style={[styles.vaultDetailText, { color: theme.textSecondary }]}>
+                Block #{vaultState.currentBlockHeight.toLocaleString()}
+              </ThemedText>
+            </View>
+          </View>
+          
+          {badgeType === 'employee' && velocityCooldown.blocksRemaining > 0 ? (
+            <View style={[styles.velocityWarning, { backgroundColor: colors.warningContainer }]}>
+              <Feather name="clock" size={14} color={colors.warning} />
+              <ThemedText style={[styles.velocityText, { color: colors.warning }]}>
+                Velocity Lock: {velocityCooldown.blocksRemaining} blocks (~{velocityCooldown.estimatedMinutes}min)
+              </ThemedText>
+            </View>
+          ) : badgeType === 'employee' ? (
+            <View style={[styles.velocityReady, { backgroundColor: colors.successContainer }]}>
+              <Feather name="check-circle" size={14} color={colors.success} />
+              <ThemedText style={[styles.velocityText, { color: colors.success }]}>
+                Ready to process refunds
+              </ThemedText>
+            </View>
+          ) : null}
         </Card>
 
         <ThemedText style={[styles.sectionTitle, { color: theme.text }]}>
@@ -240,17 +304,33 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: Spacing.xs,
   },
-  accessLevelBadge: {
+  badgeContainer: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: Spacing.xs,
+    gap: Spacing.sm,
     paddingHorizontal: Spacing.sm,
     paddingVertical: Spacing.xs,
     borderRadius: BorderRadius.sm,
   },
-  accessLevelText: {
-    fontSize: 12,
+  badgeNFTIcon: {
+    width: 24,
+    height: 24,
+    borderRadius: 12,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  badgeTextContainer: {
+    gap: 1,
+  },
+  badgeLabel: {
+    fontSize: 11,
     fontWeight: '600',
+    lineHeight: 14,
+  },
+  badgeLimit: {
+    fontSize: 9,
+    fontWeight: '500',
+    lineHeight: 11,
   },
   statusDot: {
     width: 8,
@@ -300,6 +380,82 @@ const styles = StyleSheet.create({
   },
   statsCard: {
     padding: Spacing.lg,
+  },
+  vaultCard: {
+    padding: Spacing.lg,
+  },
+  vaultHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.md,
+  },
+  vaultIcon: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  vaultInfo: {
+    flex: 1,
+  },
+  vaultTitle: {
+    fontSize: 15,
+    fontWeight: '600',
+  },
+  vaultSubtitle: {
+    fontSize: 11,
+    fontWeight: '500',
+  },
+  vaultBalanceContainer: {
+    alignItems: 'flex-end',
+  },
+  vaultBalance: {
+    fontSize: 18,
+    fontWeight: '700',
+  },
+  vaultBalanceLabel: {
+    fontSize: 10,
+    fontWeight: '500',
+    textTransform: 'uppercase',
+    letterSpacing: 0.5,
+  },
+  vaultDivider: {
+    height: 1,
+    marginVertical: Spacing.md,
+  },
+  vaultDetailsRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+  },
+  vaultDetailItem: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.xs,
+  },
+  vaultDetailText: {
+    fontSize: 12,
+    fontWeight: '500',
+  },
+  velocityWarning: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.sm,
+    padding: Spacing.sm,
+    borderRadius: BorderRadius.sm,
+    marginTop: Spacing.md,
+  },
+  velocityReady: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.sm,
+    padding: Spacing.sm,
+    borderRadius: BorderRadius.sm,
+    marginTop: Spacing.md,
+  },
+  velocityText: {
+    fontSize: 12,
+    fontWeight: '500',
   },
   statsRow: {
     flexDirection: 'row',

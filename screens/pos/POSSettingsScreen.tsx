@@ -5,7 +5,7 @@ import { ThemedText } from '@/components/ThemedText';
 import { Card } from '@/components/Card';
 import { Spacing, BorderRadius, Colors } from '@/constants/theme';
 import { useTheme } from '@/hooks/useTheme';
-import { useApp, ThemePreference, StaffRole, STAFF_ROLE_CONFIG } from '@/contexts/AppContext';
+import { useApp, ThemePreference, BadgeType, BADGE_CONFIG } from '@/contexts/AppContext';
 import { Feather } from '@expo/vector-icons';
 import { ScreenScrollView } from '@/components/ScreenScrollView';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -14,7 +14,7 @@ export default function POSSettingsScreen() {
   const { theme, isDark } = useTheme();
   const colors = isDark ? Colors.dark : Colors.light;
   const navigation = useNavigation<any>();
-  const { setAppMode, autoNFTReceipts, setAutoNFTReceipts, themePreference, setThemePreference, staffRole, setStaffRole } = useApp();
+  const { setAppMode, autoNFTReceipts, setAutoNFTReceipts, themePreference, setThemePreference, badgeType, setBadgeType } = useApp();
 
   const themeOptions: { label: string; value: ThemePreference; icon: string }[] = [
     { label: 'Light', value: 'light', icon: 'sun' },
@@ -22,10 +22,10 @@ export default function POSSettingsScreen() {
     { label: 'System', value: 'system', icon: 'smartphone' },
   ];
 
-  const staffRoleOptions: { label: string; value: StaffRole; icon: string; color: string }[] = [
-    { label: 'Employee', value: 'employee', icon: 'user', color: '#3B82F6' },
-    { label: 'Manager', value: 'manager', icon: 'shield', color: '#F59E0B' },
-    { label: 'Owner', value: 'owner', icon: 'key', color: '#8B5CF6' },
+  const badgeOptions: { label: string; value: BadgeType; icon: string; color: string; limit: string }[] = [
+    { label: 'Employee', value: 'employee', icon: 'user', color: '#3B82F6', limit: 'Up to $50' },
+    { label: 'Manager', value: 'manager', icon: 'shield', color: '#F59E0B', limit: 'Up to $500' },
+    { label: 'Owner', value: 'owner', icon: 'key', color: '#8B5CF6', limit: 'Full Access' },
   ];
 
   const handleSwitchToWallet = () => {
@@ -205,45 +205,51 @@ export default function POSSettingsScreen() {
           </Card>
         </View>
 
-        {/* Demo Access Level Section */}
+        {/* Badge NFT Selection */}
         <View style={styles.section}>
           <ThemedText style={[styles.sectionTitle, { color: theme.textSecondary }]}>
-            Demo Access Level
+            Badge NFT (Demo)
           </ThemedText>
           <Card elevation="small">
             <View style={styles.themeOptionsContainer}>
               <ThemedText style={[styles.accessLevelNote, { color: theme.textSecondary }]}>
-                Switch between roles to test different access levels
+                Badge NFTs grant authority via CashToken categories
               </ThemedText>
-              <View style={styles.themeOptionsRow}>
-                {staffRoleOptions.map((option) => (
+              <View style={styles.badgeOptionsRow}>
+                {badgeOptions.map((option) => (
                   <Pressable
                     key={option.value}
-                    onPress={() => setStaffRole(option.value)}
+                    onPress={() => setBadgeType(option.value)}
                     style={({ pressed }) => [
-                      styles.themeOption,
-                      staffRole === option.value && [
-                        styles.themeOptionActive,
-                        { backgroundColor: option.color + '20', borderColor: option.color }
+                      styles.badgeOption,
+                      badgeType === option.value && [
+                        styles.badgeOptionActive,
+                        { backgroundColor: option.color + '15', borderColor: option.color }
                       ],
                       { opacity: pressed ? 0.8 : 1 }
                     ]}
                   >
                     <View style={[
-                      styles.themeIconContainer,
-                      { backgroundColor: staffRole === option.value ? option.color : theme.surfaceVariant }
+                      styles.badgeIconContainer,
+                      { backgroundColor: badgeType === option.value ? option.color : theme.surfaceVariant }
                     ]}>
                       <Feather 
                         name={option.icon as any} 
-                        size={20} 
-                        color={staffRole === option.value ? '#FFFFFF' : theme.textSecondary} 
+                        size={18} 
+                        color={badgeType === option.value ? '#FFFFFF' : theme.textSecondary} 
                       />
                     </View>
                     <ThemedText style={[
-                      styles.themeLabel,
-                      staffRole === option.value && { color: option.color, fontWeight: '600' }
+                      styles.badgeOptionLabel,
+                      badgeType === option.value && { color: option.color, fontWeight: '600' }
                     ]}>
                       {option.label}
+                    </ThemedText>
+                    <ThemedText style={[
+                      styles.badgeLimitText,
+                      { color: badgeType === option.value ? option.color : theme.textSecondary }
+                    ]}>
+                      {option.limit}
                     </ThemedText>
                   </Pressable>
                 ))}
@@ -440,6 +446,39 @@ const styles = StyleSheet.create({
   },
   themeLabel: {
     fontSize: 13,
+    fontWeight: '500',
+  },
+  badgeOptionsRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    gap: Spacing.sm,
+  },
+  badgeOption: {
+    flex: 1,
+    alignItems: 'center',
+    paddingVertical: Spacing.md,
+    paddingHorizontal: Spacing.xs,
+    borderRadius: BorderRadius.sm,
+    borderWidth: 2,
+    borderColor: 'transparent',
+    gap: Spacing.xs,
+  },
+  badgeOptionActive: {
+    borderWidth: 2,
+  },
+  badgeIconContainer: {
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  badgeOptionLabel: {
+    fontSize: 12,
+    fontWeight: '500',
+  },
+  badgeLimitText: {
+    fontSize: 9,
     fontWeight: '500',
   },
   settingItem: {
