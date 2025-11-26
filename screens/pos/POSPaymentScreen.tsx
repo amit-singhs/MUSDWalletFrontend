@@ -1,14 +1,17 @@
 import React, { useState } from 'react';
 import { View, StyleSheet, Pressable, TextInput } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
-import QRCode from 'react-native-qrcode-svg';
+import * as Haptics from 'expo-haptics';
 import { ThemedText } from '@/components/ThemedText';
 import { Card } from '@/components/Card';
 import { Button } from '@/components/Button';
+import { PaymentSuccess } from '@/components/PaymentSuccess';
+import { AnimatedQRCode } from '@/components/AnimatedQRCode';
 import { Spacing, BorderRadius } from '@/constants/theme';
 import { useTheme } from '@/hooks/useTheme';
 import { Feather } from '@expo/vector-icons';
 import { ScreenKeyboardAwareScrollView } from '@/components/ScreenKeyboardAwareScrollView';
+import { ScreenScrollView } from '@/components/ScreenScrollView';
 
 export default function POSPaymentScreen() {
   const { theme } = useTheme();
@@ -23,10 +26,12 @@ export default function POSPaymentScreen() {
     if (!amount || parseFloat(amount) <= 0) {
       return;
     }
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
     setQrGenerated(true);
   };
 
   const handleCompletePayment = () => {
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy);
     setPaymentComplete(true);
   };
 
@@ -54,6 +59,22 @@ export default function POSPaymentScreen() {
     transactionId,
     timestamp: Date.now(),
   };
+
+  if (paymentComplete) {
+    return (
+      <ScreenScrollView>
+        <PaymentSuccess
+          amount={parseFloat(amount)}
+          merchantName="Coffee House"
+          transactionId={transactionId}
+          description={description}
+          variant="merchant"
+          onViewReceipt={handleIssueNFTReceipt}
+          onNewPayment={handleReset}
+        />
+      </ScreenScrollView>
+    );
+  }
 
   return (
     <ScreenKeyboardAwareScrollView>
@@ -160,14 +181,12 @@ export default function POSPaymentScreen() {
                   )}
                 </View>
 
-                <View style={styles.qrContainer}>
-                  <QRCode
-                    value={JSON.stringify(qrData)}
-                    size={200}
-                    color={theme.text}
-                    backgroundColor="white"
-                  />
-                </View>
+                <AnimatedQRCode
+                  value={JSON.stringify(qrData)}
+                  size={200}
+                  label="Scan to Pay"
+                  showScanPulse={true}
+                />
 
                 <ThemedText style={[styles.transactionIdText, { color: theme.textSecondary }]}>
                   Transaction ID: {transactionId.slice(0, 16)}...
@@ -212,89 +231,7 @@ export default function POSPaymentScreen() {
               </Button>
             </View>
           </>
-        ) : (
-          <>
-            <View style={styles.header}>
-              <Feather name="check-circle" size={32} color={theme.success} />
-              <ThemedText style={styles.title}>Payment Received</ThemedText>
-              <ThemedText style={[styles.subtitle, { color: theme.textSecondary }]}>
-                ${parseFloat(amount).toFixed(2)}
-              </ThemedText>
-            </View>
-
-            <Card elevation="medium">
-              <View style={styles.receiptCard}>
-                <View style={styles.receiptHeader}>
-                  <Feather name="file-text" size={28} color={theme.success} />
-                  <ThemedText style={styles.receiptTitle}>Transaction Complete</ThemedText>
-                </View>
-
-                <View style={[styles.receiptDivider, { backgroundColor: theme.border }]} />
-
-                <View style={styles.receiptDetails}>
-                  <View style={styles.receiptRow}>
-                    <ThemedText style={[styles.receiptLabel, { color: theme.textSecondary }]}>
-                      Amount
-                    </ThemedText>
-                    <ThemedText style={[styles.receiptValue, { color: theme.text }]}>
-                      ${parseFloat(amount).toFixed(2)}
-                    </ThemedText>
-                  </View>
-
-                  <View style={styles.receiptRow}>
-                    <ThemedText style={[styles.receiptLabel, { color: theme.textSecondary }]}>
-                      Transaction ID
-                    </ThemedText>
-                    <ThemedText style={[styles.receiptValue, { color: theme.text }]}>
-                      {transactionId.slice(0, 12)}...
-                    </ThemedText>
-                  </View>
-
-                  {description && (
-                    <View style={styles.receiptRow}>
-                      <ThemedText style={[styles.receiptLabel, { color: theme.textSecondary }]}>
-                        Description
-                      </ThemedText>
-                      <ThemedText style={[styles.receiptValue, { color: theme.text }]}>
-                        {description}
-                      </ThemedText>
-                    </View>
-                  )}
-                </View>
-              </View>
-            </Card>
-
-            <View style={styles.receiptActions}>
-              <ThemedText style={[styles.receiptOptionsLabel, { color: theme.textSecondary }]}>
-                Receipt Options
-              </ThemedText>
-
-              <Button
-                onPress={handleIssueNFTReceipt}
-                style={{ backgroundColor: theme.success }}
-              >
-                <Feather name="award" size={20} color="#FFFFFF" />
-                <ThemedText style={styles.actionButtonText}>
-                  Issue NFT Receipt
-                </ThemedText>
-              </Button>
-
-              <Button
-                onPress={handleReset}
-                style={{ 
-                  backgroundColor: 'transparent',
-                  borderWidth: 1,
-                  borderColor: theme.border 
-                }}
-              >
-                <Feather name="plus" size={20} color={theme.text} />
-                <ThemedText style={{ color: theme.text, fontWeight: '600' }}>
-                  New Payment
-                </ThemedText>
-              </Button>
-            </View>
-          </>
-        )}
+        ) : null}
       </View>
     </ScreenKeyboardAwareScrollView>
   );

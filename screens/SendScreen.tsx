@@ -1,7 +1,10 @@
 import React, { useState } from "react";
 import { View, StyleSheet, TextInput, Text, Pressable, Switch } from "react-native";
 import { Feather } from "@expo/vector-icons";
+import * as Haptics from 'expo-haptics';
 import { ScreenKeyboardAwareScrollView } from "@/components/ScreenKeyboardAwareScrollView";
+import { ScreenScrollView } from "@/components/ScreenScrollView";
+import { PaymentSuccess } from "@/components/PaymentSuccess";
 import { Spacing, BorderRadius, Typography } from "@/constants/theme";
 import { useTheme } from "@/hooks/useTheme";
 import { useApp } from "@/contexts/AppContext";
@@ -21,10 +24,31 @@ export default function SendScreen({ navigation }: SendScreenProps) {
   const [issueNFT, setIssueNFT] = useState(true);
   const [useBCH, setUseBCH] = useState(false);
   const [selectedFee, setSelectedFee] = useState<"slow" | "normal" | "fast">("normal");
+  const [paymentSent, setPaymentSent] = useState(false);
+  const [transactionId] = useState(`TXN_${Date.now()}`);
 
   const handleSend = () => {
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+    setPaymentSent(true);
+  };
+
+  const handleDone = () => {
     navigation.goBack();
   };
+
+  if (paymentSent) {
+    return (
+      <ScreenScrollView>
+        <PaymentSuccess
+          amount={parseFloat(amount) || 0}
+          transactionId={transactionId}
+          description={memo || undefined}
+          variant="customer"
+          onDone={handleDone}
+        />
+      </ScreenScrollView>
+    );
+  }
 
   return (
     <ScreenKeyboardAwareScrollView>

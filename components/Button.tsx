@@ -7,6 +7,7 @@ import Animated, {
   WithSpringConfig,
 } from "react-native-reanimated";
 import { Feather } from "@expo/vector-icons";
+import * as Haptics from 'expo-haptics';
 
 import { ThemedText } from "@/components/ThemedText";
 import { useTheme } from "@/hooks/useTheme";
@@ -53,6 +54,13 @@ export function Button({
   const handlePressOut = () => {
     if (!disabled) {
       scale.value = withSpring(1, springConfig);
+    }
+  };
+
+  const handlePress = () => {
+    if (!disabled && onPress) {
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+      onPress();
     }
   };
 
@@ -147,7 +155,7 @@ export function Button({
 
   return (
     <AnimatedPressable
-      onPress={disabled ? undefined : onPress}
+      onPress={handlePress}
       onPressIn={handlePressIn}
       onPressOut={handlePressOut}
       disabled={disabled}
