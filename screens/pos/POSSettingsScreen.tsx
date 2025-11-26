@@ -1,5 +1,5 @@
-import React from 'react';
-import { View, StyleSheet, Switch, Pressable, Alert } from 'react-native';
+import React, { useState } from 'react';
+import { View, StyleSheet, Switch, Pressable, Alert, Modal } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { ThemedText } from '@/components/ThemedText';
 import { Card } from '@/components/Card';
@@ -9,12 +9,14 @@ import { useApp, ThemePreference, BadgeType, BADGE_CONFIG } from '@/contexts/App
 import { Feather } from '@expo/vector-icons';
 import { ScreenScrollView } from '@/components/ScreenScrollView';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import POSOnboardingNavigator from '@/navigation/POSOnboardingNavigator';
 
 export default function POSSettingsScreen() {
   const { theme, isDark } = useTheme();
   const colors = isDark ? Colors.dark : Colors.light;
   const navigation = useNavigation<any>();
   const { setAppMode, autoNFTReceipts, setAutoNFTReceipts, themePreference, setThemePreference, badgeType, setBadgeType, posViewMode, setPosViewMode } = useApp();
+  const [showOnboarding, setShowOnboarding] = useState(false);
 
   const themeOptions: { label: string; value: ThemePreference; icon: string }[] = [
     { label: 'Light', value: 'light', icon: 'sun' },
@@ -368,6 +370,58 @@ export default function POSSettingsScreen() {
           </View>
         ))}
 
+        {/* Help & Tutorial */}
+        <View style={styles.section}>
+          <ThemedText style={[styles.sectionTitle, { color: theme.textSecondary }]}>
+            Help & Tutorial
+          </ThemedText>
+          <Card elevation="small">
+            <Pressable
+              onPress={() => setShowOnboarding(true)}
+              style={({ pressed }) => [
+                styles.modeButton,
+                { opacity: pressed ? 0.8 : 1 }
+              ]}
+            >
+              <View style={styles.modeButtonContent}>
+                <View style={[styles.modeIcon, { backgroundColor: colors.success }]}>
+                  <Feather name="book-open" size={20} color={colors.buttonText} />
+                </View>
+                <View style={styles.modeInfo}>
+                  <ThemedText style={styles.modeTitle}>POS Tutorial</ThemedText>
+                  <ThemedText style={[styles.modeDescription, { color: theme.textSecondary }]}>
+                    Learn how to use the POS system
+                  </ThemedText>
+                </View>
+                <Feather name="arrow-right" size={20} color={theme.primary} />
+              </View>
+            </Pressable>
+
+            <View style={[styles.divider, { backgroundColor: theme.border }]} />
+
+            <Pressable
+              onPress={() => Alert.alert('Help Center', 'Contact support@moria.money for assistance')}
+              style={({ pressed }) => [
+                styles.modeButton,
+                { opacity: pressed ? 0.8 : 1 }
+              ]}
+            >
+              <View style={styles.modeButtonContent}>
+                <View style={[styles.modeIcon, { backgroundColor: colors.primary }]}>
+                  <Feather name="help-circle" size={20} color={colors.buttonText} />
+                </View>
+                <View style={styles.modeInfo}>
+                  <ThemedText style={styles.modeTitle}>Help Center</ThemedText>
+                  <ThemedText style={[styles.modeDescription, { color: theme.textSecondary }]}>
+                    Get support and answers
+                  </ThemedText>
+                </View>
+                <Feather name="arrow-right" size={20} color={theme.primary} />
+              </View>
+            </Pressable>
+          </Card>
+        </View>
+
         {/* App Mode Switcher */}
         <View style={styles.section}>
           <ThemedText style={[styles.sectionTitle, { color: theme.textSecondary }]}>
@@ -427,6 +481,16 @@ export default function POSSettingsScreen() {
           </ThemedText>
         </View>
       </View>
+
+      {/* Onboarding Modal */}
+      <Modal
+        visible={showOnboarding}
+        animationType="slide"
+        presentationStyle="fullScreen"
+        onRequestClose={() => setShowOnboarding(false)}
+      >
+        <POSOnboardingNavigator onComplete={() => setShowOnboarding(false)} />
+      </Modal>
     </ScreenScrollView>
   );
 }
