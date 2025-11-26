@@ -45,6 +45,7 @@ Preferred communication style: Simple, everyday language.
 **Loyalty & Rewards**: Tiered loyalty system, progress tracking, merchant-specific coupons, and points-based programs.
 **Settings & Preferences**: Profile customization, mode switching, feature toggles, and display preferences.
 **Onboarding Flow**: Two distinct flows based on user preference ("Digital Dollar" vs. "I know what crypto is"), with the latter including seed phrase generation and blockchain education.
+**POS Onboarding**: Comprehensive tutorial system for POS users with role-based paths (Owner/Employee) and mode-specific content (Stablecoin/BCH). Accessible from POS Settings under "Help & Tutorial" section via modal. Owner path covers payment acceptance, settlement, records, refunds, campaigns, and loyalty programs. Employee path covers payment processing and refund procedures.
 **Synchronous Refund System**: POS-based system where merchants generate a QR for customer scanning, enabling immediate, physical-store refunds and NFT transfers.
 
 ### POS Refund Flow
