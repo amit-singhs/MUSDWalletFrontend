@@ -28,6 +28,7 @@ Preferred communication style: Simple, everyday language.
 - Features an App Mode Selector on first launch.
 - Separate navigation flows (`MainTabNavigator` for Wallet, `POSNavigator` for POS) persist across sessions.
 - Users can switch modes from settings, with a dedicated floating dev control for quick access.
+- **Shared VenmoTabBar**: Both apps use the same "vent bulb interface" bottom navigation bar with a circular center button. The component auto-detects wallet vs POS routes and adapts icon mappings and center button navigation accordingly.
 
 **Display Modes**:
 - **Wallet App**:

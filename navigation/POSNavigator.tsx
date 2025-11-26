@@ -6,6 +6,7 @@ import { BlurView } from 'expo-blur';
 import { Feather } from '@expo/vector-icons';
 import { useTheme } from '@/hooks/useTheme';
 import { FloatingAppSwitcher } from '@/components/FloatingAppSwitcher';
+import { VenmoTabBar } from '@/components/VenmoTabBar';
 import { getCommonScreenOptions } from '@/navigation/screenOptions';
 import POSDashboardScreen from '@/screens/pos/POSDashboardScreen';
 import POSPaymentScreen from '@/screens/pos/POSPaymentScreen';
@@ -129,12 +130,15 @@ function POSPaymentStack() {
 }
 
 function POSTransactionsStack() {
-  const { theme, isDark } = useTheme();
-  
   return (
     <Stack.Navigator 
-      screenOptions={{
-        ...getCommonScreenOptions({ theme, isDark }),
+      screenOptions={({ navigation }) => {
+        try {
+          const { theme, isDark } = useTheme();
+          return getCommonScreenOptions({ theme, isDark });
+        } catch {
+          return getCommonScreenOptions({ theme: {} as any, isDark: false });
+        }
       }}
     >
       <Stack.Screen 
@@ -147,12 +151,15 @@ function POSTransactionsStack() {
 }
 
 function POSSettingsStack() {
-  const { theme, isDark } = useTheme();
-  
   return (
     <Stack.Navigator 
-      screenOptions={{
-        ...getCommonScreenOptions({ theme, isDark }),
+      screenOptions={({ navigation }) => {
+        try {
+          const { theme, isDark } = useTheme();
+          return getCommonScreenOptions({ theme, isDark });
+        } catch {
+          return getCommonScreenOptions({ theme: {} as any, isDark: false });
+        }
       }}
     >
       <Stack.Screen 

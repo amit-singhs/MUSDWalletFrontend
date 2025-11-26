@@ -51,23 +51,23 @@ export default function App() {
   }
 
   return (
-  <ErrorBoundary>
     <SafeAreaProvider>
       <AppProvider>
-        <RefundProvider>
-          <GestureHandlerRootView style={styles.root}>
-            <KeyboardProvider>
-              <RootNavigator 
-                showOnboarding={showOnboarding}
-                onOnboardingComplete={handleOnboardingComplete}
-              />
-              <StatusBar style="auto" />
-            </KeyboardProvider>
-          </GestureHandlerRootView>
-        </RefundProvider>
+        <ErrorBoundary>
+          <RefundProvider>
+            <GestureHandlerRootView style={styles.root}>
+              <KeyboardProvider>
+                <RootNavigator 
+                  showOnboarding={showOnboarding}
+                  onOnboardingComplete={handleOnboardingComplete}
+                />
+                <StatusBar style="auto" />
+              </KeyboardProvider>
+            </GestureHandlerRootView>
+          </RefundProvider>
+        </ErrorBoundary>
       </AppProvider>
     </SafeAreaProvider>
-  </ErrorBoundary>
   );
 }
 
