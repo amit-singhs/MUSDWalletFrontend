@@ -139,7 +139,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [appMode, setAppModeState] = useState<"wallet" | "pos" | null>(null);
   const [viewMode, setViewModeState] = useState<"beginner" | "advanced">("beginner");
   const [posViewMode, setPosViewModeState] = useState<"beginner" | "advanced">("beginner");
-  const [themePreference, setThemePreferenceState] = useState<ThemePreference>('system');
+  const [themePreference, setThemePreferenceState] = useState<ThemePreference>('blueprint');
   const [savingsMode, setSavingsMode] = useState(false);
   const [autoNFTReceipts, setAutoNFTReceipts] = useState(true);
   const [showBCH, setShowBCH] = useState(false);
