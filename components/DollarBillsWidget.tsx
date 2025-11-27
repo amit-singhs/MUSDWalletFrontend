@@ -1,6 +1,7 @@
-import React, { useMemo, useEffect } from 'react';
+import React, { useMemo, useEffect, useRef } from 'react';
 import { View, StyleSheet } from 'react-native';
 import { useIsFocused } from '@react-navigation/native';
+import { useAudioPlayer } from 'expo-audio';
 import Animated, { 
   useSharedValue, 
   useAnimatedStyle, 
@@ -16,6 +17,8 @@ import { Card } from '@/components/Card';
 import { useTheme } from '@/hooks/useTheme';
 import { useApp } from '@/contexts/AppContext';
 import { Spacing, Colors } from '@/constants/theme';
+
+const MERGE_SOUND_URL = 'https://assets.mixkit.co/active_storage/sfx/2058/2058-preview.mp3';
 
 interface DollarBillsWidgetProps {
   balance: number;
@@ -51,6 +54,8 @@ export function DollarBillsWidget({ balance }: DollarBillsWidgetProps) {
   const { incomingFunds, mergeIncomingFunds } = useApp();
   const isFocused = useIsFocused();
   const colors = isDark ? Colors.dark : Colors.light;
+  const mergePlayer = useAudioPlayer(MERGE_SOUND_URL);
+  const hasPlayedMergeSoundRef = useRef(false);
 
   const existingBills = useMemo(() => calculateBills(balance), [balance]);
   const incomingBills = useMemo(() => 
@@ -63,12 +68,18 @@ export function DollarBillsWidget({ balance }: DollarBillsWidgetProps) {
   useEffect(() => {
     if (isFocused && incomingFunds && hasAnimatedRef.current !== incomingFunds.timestamp) {
       hasAnimatedRef.current = incomingFunds.timestamp;
+      hasPlayedMergeSoundRef.current = false;
       const timer = setTimeout(() => {
+        if (mergePlayer && !hasPlayedMergeSoundRef.current) {
+          hasPlayedMergeSoundRef.current = true;
+          mergePlayer.seekTo(0);
+          mergePlayer.play();
+        }
         mergeIncomingFunds();
       }, 4000);
       return () => clearTimeout(timer);
     }
-  }, [isFocused, incomingFunds, mergeIncomingFunds]);
+  }, [isFocused, incomingFunds, mergeIncomingFunds, mergePlayer]);
 
   const renderBill = (denomination: number, stackIndex: number, isIncoming: boolean = false) => {
     const serial = `${denomination > 50 ? 'K' : 'F'}B ${denomination * 461234 + stackIndex}`;
