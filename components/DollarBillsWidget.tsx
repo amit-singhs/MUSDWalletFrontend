@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { View, StyleSheet } from 'react-native';
 import { ThemedText } from '@/components/ThemedText';
 import { Card } from '@/components/Card';
@@ -14,93 +14,86 @@ interface BillDenomination {
   count: number;
 }
 
-const BILL_WIDTH = 200;
-const BILL_HEIGHT = 85;
+const BILL_WIDTH = 140;
+const BILL_HEIGHT = 58;
+const STACK_OFFSET = 2;
 
 export function DollarBillsWidget({ balance }: DollarBillsWidgetProps) {
   const { theme } = useTheme();
 
-  const calculateBills = (amount: number): BillDenomination[] => {
+  const bills = useMemo(() => {
     const denominations = [100, 20, 5, 1];
-    const bills: BillDenomination[] = [];
-    let remaining = Math.floor(amount);
+    const result: BillDenomination[] = [];
+    let remaining = Math.floor(balance);
 
     for (const denom of denominations) {
       const count = Math.floor(remaining / denom);
       if (count > 0) {
-        bills.push({ value: denom, count });
+        result.push({ value: denom, count });
         remaining = remaining % denom;
       }
     }
 
-    return bills;
-  };
+    return result;
+  }, [balance]);
 
-  const bills = calculateBills(balance);
-
-  const generateSerial = (denom: number) => {
-    const letters = ['K', 'B', 'F', 'L'];
-    const prefix = letters[Math.floor(denom / 30) % 4];
-    return `${prefix}B ${Math.floor(10000000 + Math.random() * 90000000)} ${letters[(denom * 7) % 4]}`;
-  };
-
-  const renderBill = (denomination: number, index: number, isTop: boolean) => {
-    const serial = generateSerial(denomination + index);
+  const renderBill = (denomination: number, stackIndex: number) => {
+    const serial = `${denomination > 50 ? 'K' : 'F'}B ${denomination * 461234 + stackIndex}`;
     
     return (
       <View
-        key={index}
+        key={stackIndex}
         style={[
           styles.bill,
           {
-            position: index === 0 ? 'relative' : 'absolute',
-            top: index * 2.5,
-            left: index * 1,
-            zIndex: 10 - index,
+            position: stackIndex === 0 ? 'relative' : 'absolute',
+            top: stackIndex * STACK_OFFSET,
+            left: stackIndex * 0.5,
+            zIndex: 10 - stackIndex,
           },
         ]}
       >
-        <View style={styles.billInner}>
-          <View style={styles.borderOuter}>
-            <View style={styles.borderInner}>
-              <View style={styles.billContent}>
-                <View style={styles.leftSection}>
-                  <ThemedText style={styles.federalText}>FEDERAL RESERVE NOTE</ThemedText>
-                  <ThemedText style={styles.serialText}>{serial}</ThemedText>
-                  <View style={styles.sealContainer}>
-                    <View style={styles.seal}>
-                      <View style={styles.sealInner} />
-                    </View>
-                  </View>
-                  <ThemedText style={styles.legalText}>THIS NOTE IS LEGAL TENDER</ThemedText>
-                  <ThemedText style={styles.legalText}>FOR ALL DEBTS, PUBLIC AND PRIVATE</ThemedText>
-                  <View style={styles.cornerValue}>
-                    <ThemedText style={styles.cornerValueText}>{denomination}</ThemedText>
+        <View style={styles.billPaper}>
+          <View style={styles.borderFrame}>
+            <View style={styles.billLayout}>
+              <View style={styles.leftCol}>
+                <ThemedText style={styles.headerText} numberOfLines={1}>
+                  FEDERAL RESERVE NOTE
+                </ThemedText>
+                <ThemedText style={styles.serialNum} numberOfLines={1}>
+                  {serial}
+                </ThemedText>
+                <View style={styles.fedSeal}>
+                  <View style={styles.fedSealInner} />
+                </View>
+                <ThemedText style={styles.denomCorner}>{denomination}</ThemedText>
+              </View>
+
+              <View style={styles.centerCol}>
+                <View style={styles.portrait}>
+                  <View style={styles.portraitInner}>
+                    {[0, 1, 2, 3, 4].map((i) => (
+                      <View key={i} style={styles.portraitStripe} />
+                    ))}
                   </View>
                 </View>
-                
-                <View style={styles.centerSection}>
-                  <View style={styles.portraitFrame}>
-                    <View style={styles.portraitOval}>
-                      <View style={styles.portraitLines}>
-                        {[...Array(8)].map((_, i) => (
-                          <View key={i} style={styles.portraitLine} />
-                        ))}
-                      </View>
-                    </View>
-                  </View>
+              </View>
+
+              <View style={styles.rightCol}>
+                <ThemedText style={styles.usaTitle} numberOfLines={1}>
+                  THE UNITED STATES
+                </ThemedText>
+                <ThemedText style={styles.usaTitle} numberOfLines={1}>
+                  OF AMERICA
+                </ThemedText>
+                <View style={styles.treasurySeal}>
+                  <ThemedText style={styles.treasuryNum}>{denomination}</ThemedText>
                 </View>
-                
-                <View style={styles.rightSection}>
-                  <ThemedText style={styles.usaText}>THE UNITED STATES</ThemedText>
-                  <ThemedText style={styles.usaText}>OF AMERICA</ThemedText>
-                  <View style={styles.treasurySeal}>
-                    <ThemedText style={styles.treasuryText}>{denomination}</ThemedText>
-                  </View>
-                  <ThemedText style={styles.serialTextRight}>{serial}</ThemedText>
-                  <View style={styles.denominationBadge}>
-                    <ThemedText style={styles.denominationText}>{denomination}</ThemedText>
-                  </View>
+                <ThemedText style={styles.serialNum} numberOfLines={1}>
+                  {serial}
+                </ThemedText>
+                <View style={styles.denomBadge}>
+                  <ThemedText style={styles.denomBadgeText}>{denomination}</ThemedText>
                 </View>
               </View>
             </View>
@@ -110,25 +103,21 @@ export function DollarBillsWidget({ balance }: DollarBillsWidgetProps) {
     );
   };
 
-  const renderBillStack = (bill: BillDenomination) => {
-    const stackCount = Math.min(bill.count, 6);
-    const stackItems = [];
-
-    for (let i = stackCount - 1; i >= 0; i--) {
-      stackItems.push(renderBill(bill.value, i, i === 0));
-    }
+  const renderStack = (bill: BillDenomination) => {
+    const stackCount = Math.min(bill.count, 5);
+    const stackHeight = BILL_HEIGHT + (stackCount - 1) * STACK_OFFSET;
 
     return (
-      <View style={[styles.stackContainer, { height: BILL_HEIGHT + (stackCount - 1) * 2.5 }]}>
-        {stackItems}
+      <View style={[styles.stackWrap, { height: stackHeight }]}>
+        {[...Array(stackCount)].map((_, i) => renderBill(bill.value, stackCount - 1 - i))}
       </View>
     );
   };
 
   if (bills.length === 0) {
     return (
-      <Card elevation="level1" style={styles.container}>
-        <ThemedText style={[styles.emptyText, { color: theme.textSecondary }]}>
+      <Card elevation="level1" style={styles.card}>
+        <ThemedText style={[styles.emptyMsg, { color: theme.textSecondary }]}>
           No bills to display
         </ThemedText>
       </Card>
@@ -136,19 +125,19 @@ export function DollarBillsWidget({ balance }: DollarBillsWidgetProps) {
   }
 
   return (
-    <Card elevation="level1" style={styles.container}>
-      <ThemedText style={[styles.title, { color: theme.textSecondary }]}>
+    <Card elevation="level1" style={styles.card}>
+      <ThemedText style={[styles.heading, { color: theme.textSecondary }]}>
         Your Cash
       </ThemedText>
-      <View style={styles.billsGrid}>
+      <View style={styles.grid}>
         {bills.map((bill) => (
-          <View key={bill.value} style={styles.billRow}>
-            {renderBillStack(bill)}
-            <View style={styles.countContainer}>
+          <View key={bill.value} style={styles.row}>
+            {renderStack(bill)}
+            <View style={styles.countBox}>
               <ThemedText style={[styles.countLabel, { color: theme.textSecondary }]}>
-                ${bill.value} bills
+                ${bill.value}
               </ThemedText>
-              <ThemedText style={[styles.countText, { color: theme.text }]}>
+              <ThemedText style={[styles.countValue, { color: theme.text }]}>
                 x{bill.count}
               </ThemedText>
             </View>
@@ -160,210 +149,173 @@ export function DollarBillsWidget({ balance }: DollarBillsWidgetProps) {
 }
 
 const styles = StyleSheet.create({
-  container: {
+  card: {
     padding: Spacing.lg,
   },
-  title: {
+  heading: {
     fontSize: 13,
     fontWeight: '600',
     textTransform: 'uppercase',
     letterSpacing: 1,
-    marginBottom: Spacing.lg,
+    marginBottom: Spacing.md,
   },
-  emptyText: {
+  emptyMsg: {
     fontSize: 14,
     textAlign: 'center',
     paddingVertical: Spacing.xl,
   },
-  billsGrid: {
-    gap: Spacing.xl,
+  grid: {
+    gap: Spacing.md,
   },
-  billRow: {
+  row: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: Spacing.lg,
   },
-  stackContainer: {
-    width: BILL_WIDTH,
+  stackWrap: {
+    width: BILL_WIDTH + 5,
     position: 'relative',
   },
   bill: {
     width: BILL_WIDTH,
     height: BILL_HEIGHT,
-    backgroundColor: '#F8F6F0',
-    borderRadius: 3,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.25,
-    shadowRadius: 3,
-    elevation: 4,
-  },
-  billInner: {
-    flex: 1,
-    margin: 2,
-    backgroundColor: '#F5F3ED',
+    backgroundColor: '#F4F2EC',
     borderRadius: 2,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.2,
+    shadowRadius: 2,
+    elevation: 3,
+    overflow: 'hidden',
   },
-  borderOuter: {
+  billPaper: {
+    flex: 1,
+    backgroundColor: '#EBE9E3',
+    margin: 1,
+  },
+  borderFrame: {
     flex: 1,
     margin: 2,
     borderWidth: 1,
     borderColor: '#4A7C59',
-    borderRadius: 1,
+    backgroundColor: '#F5F3ED',
   },
-  borderInner: {
-    flex: 1,
-    margin: 1,
-    borderWidth: 0.5,
-    borderColor: '#6B9B7A',
-  },
-  billContent: {
+  billLayout: {
     flex: 1,
     flexDirection: 'row',
-    padding: 3,
+    padding: 4,
   },
-  leftSection: {
-    flex: 1,
+  leftCol: {
+    width: 42,
     justifyContent: 'space-between',
   },
-  federalText: {
-    fontSize: 4,
-    fontWeight: '600',
-    color: '#2D5A3D',
-    letterSpacing: 0.3,
-  },
-  serialText: {
+  headerText: {
     fontSize: 5,
     fontWeight: '700',
+    color: '#2D5A3D',
+    letterSpacing: 0.2,
+  },
+  serialNum: {
+    fontSize: 5,
+    fontWeight: '600',
     color: '#1B4332',
-    fontFamily: 'monospace',
-    letterSpacing: 0.5,
   },
-  sealContainer: {
-    alignItems: 'flex-start',
-  },
-  seal: {
-    width: 18,
-    height: 18,
-    borderRadius: 9,
-    borderWidth: 1.5,
+  fedSeal: {
+    width: 14,
+    height: 14,
+    borderRadius: 7,
+    borderWidth: 1,
     borderColor: '#2D5A3D',
     justifyContent: 'center',
     alignItems: 'center',
-    backgroundColor: 'rgba(45, 90, 61, 0.1)',
+    backgroundColor: 'rgba(45, 90, 61, 0.08)',
   },
-  sealInner: {
-    width: 10,
-    height: 10,
-    borderRadius: 5,
-    borderWidth: 1,
+  fedSealInner: {
+    width: 8,
+    height: 8,
+    borderRadius: 4,
+    borderWidth: 0.5,
     borderColor: '#2D5A3D',
   },
-  legalText: {
-    fontSize: 3,
-    color: '#3D6B4E',
-    letterSpacing: 0.2,
-  },
-  cornerValue: {
-    position: 'absolute',
-    bottom: 0,
-    left: 0,
-  },
-  cornerValueText: {
-    fontSize: 14,
+  denomCorner: {
+    fontSize: 12,
     fontWeight: '800',
     color: '#1B4332',
     fontStyle: 'italic',
   },
-  centerSection: {
-    flex: 1.2,
+  centerCol: {
+    flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
   },
-  portraitFrame: {
-    width: 40,
-    height: 50,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  portraitOval: {
-    width: 36,
-    height: 46,
-    borderRadius: 18,
-    borderWidth: 1.5,
+  portrait: {
+    width: 28,
+    height: 36,
+    borderRadius: 14,
+    borderWidth: 1,
     borderColor: '#4A7C59',
-    backgroundColor: 'rgba(74, 124, 89, 0.08)',
+    backgroundColor: 'rgba(74, 124, 89, 0.06)',
     justifyContent: 'center',
     alignItems: 'center',
     overflow: 'hidden',
   },
-  portraitLines: {
-    width: '80%',
-    height: '70%',
+  portraitInner: {
+    width: '70%',
+    height: '60%',
     justifyContent: 'space-evenly',
   },
-  portraitLine: {
-    height: 2,
-    backgroundColor: 'rgba(74, 124, 89, 0.15)',
+  portraitStripe: {
+    height: 3,
+    backgroundColor: 'rgba(74, 124, 89, 0.12)',
     borderRadius: 1,
   },
-  rightSection: {
-    flex: 1,
+  rightCol: {
+    width: 42,
     alignItems: 'flex-end',
     justifyContent: 'space-between',
   },
-  usaText: {
+  usaTitle: {
     fontSize: 4,
     fontWeight: '700',
     color: '#2D5A3D',
     textAlign: 'right',
-    letterSpacing: 0.3,
   },
   treasurySeal: {
-    width: 20,
-    height: 20,
-    borderRadius: 10,
-    borderWidth: 1.5,
+    width: 14,
+    height: 14,
+    borderRadius: 7,
+    borderWidth: 1,
     borderColor: '#4A7C59',
     justifyContent: 'center',
     alignItems: 'center',
-    backgroundColor: 'rgba(74, 124, 89, 0.15)',
+    backgroundColor: 'rgba(74, 124, 89, 0.1)',
   },
-  treasuryText: {
-    fontSize: 6,
+  treasuryNum: {
+    fontSize: 5,
     fontWeight: '800',
     color: '#2D5A3D',
   },
-  serialTextRight: {
-    fontSize: 5,
-    fontWeight: '700',
-    color: '#1B4332',
-    fontFamily: 'monospace',
-    letterSpacing: 0.5,
-  },
-  denominationBadge: {
-    backgroundColor: 'rgba(74, 124, 89, 0.2)',
-    paddingHorizontal: 4,
+  denomBadge: {
+    backgroundColor: 'rgba(74, 124, 89, 0.15)',
+    paddingHorizontal: 3,
     paddingVertical: 1,
     borderRadius: 2,
   },
-  denominationText: {
-    fontSize: 12,
+  denomBadgeText: {
+    fontSize: 10,
     fontWeight: '800',
     color: '#1B4332',
   },
-  countContainer: {
+  countBox: {
     flex: 1,
-    alignItems: 'flex-start',
+    paddingLeft: Spacing.md,
   },
   countLabel: {
     fontSize: 12,
     fontWeight: '500',
-    marginBottom: 2,
   },
-  countText: {
-    fontSize: 28,
+  countValue: {
+    fontSize: 24,
     fontWeight: '800',
-    letterSpacing: -1,
+    letterSpacing: -0.5,
   },
 });
