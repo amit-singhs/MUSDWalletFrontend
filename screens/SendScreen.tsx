@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { View, StyleSheet, TextInput, Text, Pressable, Switch } from "react-native";
+import { View, StyleSheet, TextInput, Text, Pressable } from "react-native";
 import { Feather } from "@expo/vector-icons";
 import * as Haptics from 'expo-haptics';
 import { ScreenKeyboardAwareScrollView } from "@/components/ScreenKeyboardAwareScrollView";
@@ -21,7 +21,6 @@ export default function SendScreen({ navigation }: SendScreenProps) {
   const [address, setAddress] = useState("");
   const [amount, setAmount] = useState("");
   const [memo, setMemo] = useState("");
-  const [issueNFT, setIssueNFT] = useState(true);
   const [useBCH, setUseBCH] = useState(false);
   const [selectedFee, setSelectedFee] = useState<"slow" | "normal" | "fast">("normal");
   const [paymentSent, setPaymentSent] = useState(false);
@@ -186,26 +185,6 @@ export default function SendScreen({ navigation }: SendScreenProps) {
               />
             </View>
           </View>
-
-          <View
-            style={[
-              styles.toggleContainer,
-              { backgroundColor: theme.surface },
-            ]}
-          >
-            <View style={styles.toggleLeft}>
-              <Feather name="file-text" size={20} color={theme.primary} />
-              <Text style={[styles.toggleLabel, { color: theme.text }]}>
-                Issue NFT Receipt
-              </Text>
-            </View>
-            <Switch
-              value={issueNFT}
-              onValueChange={setIssueNFT}
-              trackColor={{ false: theme.border, true: theme.primary }}
-              thumbColor="#FFFFFF"
-            />
-          </View>
         </View>
 
         <Pressable
@@ -275,22 +254,6 @@ const styles = StyleSheet.create({
   },
   subtitle: {
     fontSize: Typography.body.fontSize,
-    fontWeight: "400",
-  },
-  toggleContainer: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    padding: Spacing.lg,
-    borderRadius: BorderRadius.sm,
-  },
-  toggleLeft: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: Spacing.md,
-  },
-  toggleLabel: {
-    fontSize: Typography.bodyLarge.fontSize,
     fontWeight: "400",
   },
   sendButton: {
