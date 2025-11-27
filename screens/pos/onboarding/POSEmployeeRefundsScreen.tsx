@@ -136,8 +136,9 @@ const styles = StyleSheet.create({
     flex: 1,
     width: '100%',
     paddingHorizontal: Spacing.xl,
-    paddingTop: Spacing['3xl'],
+    paddingVertical: Spacing['3xl'],
     alignItems: 'center',
+    justifyContent: 'center',
   },
   headerIcon: {
     width: 72,
