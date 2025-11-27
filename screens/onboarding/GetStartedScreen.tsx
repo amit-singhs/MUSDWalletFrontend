@@ -16,7 +16,8 @@ export default function GetStartedScreen({ onGetStarted, topPadding = 0 }: GetSt
   const { theme } = useTheme();
 
   return (
-    <View style={[styles.container, { backgroundColor: theme.background, paddingTop: topPadding }]}>
+    <View style={[styles.container, { backgroundColor: theme.background }]}>
+      <View style={{ height: topPadding }} />
       <View style={styles.content}>
         <View style={styles.imageContainer}>
           <View style={[styles.iconCircle, { backgroundColor: '#10B981' }]}>
@@ -94,8 +95,6 @@ export default function GetStartedScreen({ onGetStarted, topPadding = 0 }: GetSt
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
   },
   content: {
     width: '100%',

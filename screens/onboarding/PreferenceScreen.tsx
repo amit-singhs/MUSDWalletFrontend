@@ -80,7 +80,8 @@ export default function PreferenceScreen({ onContinue, topPadding = 0 }: Prefere
   };
 
   return (
-    <View style={[styles.container, { backgroundColor: theme.background, paddingTop: topPadding }]}>
+    <View style={[styles.container, { backgroundColor: theme.background }]}>
+      <View style={{ height: topPadding }} />
       <View style={styles.content}>
         <ThemedText style={styles.title}>How would you like to use MUSD?</ThemedText>
 
@@ -111,8 +112,6 @@ export default function PreferenceScreen({ onContinue, topPadding = 0 }: Prefere
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
   },
   content: {
     flex: 1,

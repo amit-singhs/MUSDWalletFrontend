@@ -24,7 +24,8 @@ export default function NFTReceiptsScreen({ topPadding = 0 }: NFTReceiptsScreenP
   ];
 
   return (
-    <View style={[styles.container, { backgroundColor: theme.background, paddingTop: topPadding }]}>
+    <View style={[styles.container, { backgroundColor: theme.background }]}>
+      <View style={{ height: topPadding }} />
       <View style={styles.content}>
         <View style={styles.imageContainer}>
           <View style={[styles.iconCircle, { backgroundColor: '#8B5CF6' }]}>
@@ -82,8 +83,6 @@ export default function NFTReceiptsScreen({ topPadding = 0 }: NFTReceiptsScreenP
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
   },
   content: {
     flex: 1,

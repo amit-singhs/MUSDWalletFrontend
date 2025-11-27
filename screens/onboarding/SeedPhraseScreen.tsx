@@ -86,6 +86,7 @@ export default function SeedPhraseScreen({ onContinue, topPadding = 0 }: SeedPhr
   if (!isReady) {
     return (
       <View style={[styles.container, { backgroundColor: theme.background }]}>
+        <View style={{ height: topPadding }} />
         <View style={styles.content}>
           <ThemedText style={styles.title}>Generating Seed Phrase...</ThemedText>
         </View>
@@ -188,15 +189,12 @@ export default function SeedPhraseScreen({ onContinue, topPadding = 0 }: SeedPhr
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
   },
   content: {
     flex: 1,
     width: '100%',
     paddingHorizontal: Spacing.xl,
     alignItems: 'center',
-    justifyContent: 'center',
   },
   scrollContainer: {
     flex: 1,

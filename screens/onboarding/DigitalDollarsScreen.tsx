@@ -24,7 +24,8 @@ export default function DigitalDollarsScreen({ topPadding = 0 }: DigitalDollarsS
   ];
 
   return (
-    <View style={[styles.container, { backgroundColor: theme.background, paddingTop: topPadding }]}>
+    <View style={[styles.container, { backgroundColor: theme.background }]}>
+      <View style={{ height: topPadding }} />
       <View style={styles.content}>
         <View style={styles.imageContainer}>
           <View style={[styles.iconCircle, { backgroundColor: '#22C55E' }]}>
@@ -65,8 +66,6 @@ export default function DigitalDollarsScreen({ topPadding = 0 }: DigitalDollarsS
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
   },
   content: {
     width: '100%',

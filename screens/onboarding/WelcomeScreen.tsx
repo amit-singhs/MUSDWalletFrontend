@@ -15,7 +15,8 @@ export default function WelcomeScreen({ topPadding = 0 }: WelcomeScreenProps) {
   const { theme } = useTheme();
 
   return (
-    <View style={[styles.container, { backgroundColor: theme.background, paddingTop: topPadding }]}>
+    <View style={[styles.container, { backgroundColor: theme.background }]}>
+      <View style={{ height: topPadding }} />
       <View style={styles.content}>
         <View style={styles.imageContainer}>
           <View style={[styles.iconCircle, { backgroundColor: '#4F92FD' }]}>
@@ -49,8 +50,6 @@ export default function WelcomeScreen({ topPadding = 0 }: WelcomeScreenProps) {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
   },
   content: {
     width: '100%',
