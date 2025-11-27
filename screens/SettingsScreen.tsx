@@ -57,7 +57,9 @@ export default function SettingsScreen({ navigation }: SettingsScreenProps) {
               await AsyncStorage.clear();
               await resetOnboarding();
               if (Platform.OS === 'web') {
-                window.location.reload();
+                if (typeof window !== 'undefined') {
+                  window.location.href = window.location.origin;
+                }
               } else {
                 await reloadAppAsync();
               }
