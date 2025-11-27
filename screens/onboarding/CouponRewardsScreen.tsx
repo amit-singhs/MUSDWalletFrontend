@@ -129,8 +129,6 @@ export default function CouponRewardsScreen({ topPadding = 0 }: CouponRewardsScr
           All rewards are sent directly to your wallet. No need to sign up for separate loyalty programs!
         </ThemedText>
       </View>
-      
-      <View style={{ height: 160 }} />
     </ScrollView>
   );
 }

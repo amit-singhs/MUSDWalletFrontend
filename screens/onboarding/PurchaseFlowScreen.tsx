@@ -92,8 +92,6 @@ export default function PurchaseFlowScreen({ topPadding = 0 }: PurchaseFlowScree
           </ThemedText>
         </View>
       </View>
-      
-      <View style={{ height: 160 }} />
     </ScrollView>
   );
 }

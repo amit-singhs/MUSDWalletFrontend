@@ -207,92 +207,94 @@ export default function OnboardingNavigator({ onComplete }: OnboardingNavigatorP
         )}
       </View>
 
-      <ScrollView
-        key={displayMode || 'loading'} // Force re-render when display mode changes
-        ref={scrollRef}
-        horizontal
-        pagingEnabled
-        showsHorizontalScrollIndicator={false}
-        onScroll={handleScroll}
-        scrollEventThrottle={16}
-        bounces={false}
-        style={styles.scrollView}
-      >
-        {/* First screen is always PreferenceScreen */}
-        <View style={[styles.page, { width }]}>
-          <PreferenceScreen topPadding={pageTopPadding} />
-        </View>
-        
-        {/* Second screen is always WelcomeScreen */}
-        <View style={[styles.page, { width }]}>
-          <WelcomeScreen topPadding={pageTopPadding} />
-        </View>
-        
-        {/* Dynamic screens based on display mode */}
-        {displayMode === 'simple' ? (
-          <>
-            {/* Simplified flow: Purchase & Receipt Management */}
-            <View style={[styles.page, { width }]}>
-              <PurchaseFlowScreen topPadding={pageTopPadding} />
-            </View>
-            
-            {/* Simplified flow: Coupons & Rewards */}
-            <View style={[styles.page, { width }]}>
-              <CouponRewardsScreen topPadding={pageTopPadding} />
-            </View>
-          </>
-        ) : (
-          <>
-            {/* Crypto flow: Seed Phrase */}
-            <View style={[styles.page, { width }]}>
-              <SeedPhraseScreen onContinue={handleSeedPhraseContinue} topPadding={pageTopPadding} />
-            </View>
-            
-            {/* Crypto flow: Seed Phrase Verification */}
-            <View style={[styles.page, { width }]}>
-              <SeedPhraseVerifyScreen onVerified={handleSeedPhraseVerified} topPadding={pageTopPadding} />
-            </View>
-            
-            {/* Crypto flow: Digital Dollars Education */}
-            <View style={[styles.page, { width }]}>
-              <DigitalDollarsScreen topPadding={pageTopPadding} />
-            </View>
-            
-            {/* Crypto flow: NFT Receipts */}
-            <View style={[styles.page, { width }]}>
-              <NFTReceiptsScreen topPadding={pageTopPadding} />
-            </View>
-          </>
-        )}
-        
-        {/* Last screen is always GetStartedScreen */}
-        <View style={[styles.page, { width }]}>
-          <GetStartedScreen onGetStarted={handleGetStarted} topPadding={pageTopPadding} />
-        </View>
-      </ScrollView>
-
-      {!isLastScreen && (
-        <View style={[styles.footer, { paddingBottom: insets.bottom + Spacing.xl }]}>
-          {renderProgressDots()}
-          <Pressable
-            onPress={handleNext}
-            style={({ pressed }) => [
-              styles.nextButton,
-              { backgroundColor: '#4F92FD', opacity: pressed ? 0.8 : 1 },
-            ]}
-          >
-            <ThemedText style={styles.nextText}>Next</ThemedText>
-          </Pressable>
-        </View>
-      )}
-      {isLastScreen && (
-        <View 
-          style={[styles.footer, { paddingBottom: insets.bottom + Spacing.xl }]}
-          pointerEvents="none"
+      <View style={styles.contentWrapper}>
+        <ScrollView
+          key={displayMode || 'loading'} // Force re-render when display mode changes
+          ref={scrollRef}
+          horizontal
+          pagingEnabled
+          showsHorizontalScrollIndicator={false}
+          onScroll={handleScroll}
+          scrollEventThrottle={16}
+          bounces={false}
+          style={styles.scrollView}
         >
-          {renderProgressDots()}
-        </View>
-      )}
+          {/* First screen is always PreferenceScreen */}
+          <View style={[styles.page, { width }]}>
+            <PreferenceScreen topPadding={pageTopPadding} />
+          </View>
+          
+          {/* Second screen is always WelcomeScreen */}
+          <View style={[styles.page, { width }]}>
+            <WelcomeScreen topPadding={pageTopPadding} />
+          </View>
+          
+          {/* Dynamic screens based on display mode */}
+          {displayMode === 'simple' ? (
+            <>
+              {/* Simplified flow: Purchase & Receipt Management */}
+              <View style={[styles.page, { width }]}>
+                <PurchaseFlowScreen topPadding={pageTopPadding} />
+              </View>
+              
+              {/* Simplified flow: Coupons & Rewards */}
+              <View style={[styles.page, { width }]}>
+                <CouponRewardsScreen topPadding={pageTopPadding} />
+              </View>
+            </>
+          ) : (
+            <>
+              {/* Crypto flow: Seed Phrase */}
+              <View style={[styles.page, { width }]}>
+                <SeedPhraseScreen onContinue={handleSeedPhraseContinue} topPadding={pageTopPadding} />
+              </View>
+              
+              {/* Crypto flow: Seed Phrase Verification */}
+              <View style={[styles.page, { width }]}>
+                <SeedPhraseVerifyScreen onVerified={handleSeedPhraseVerified} topPadding={pageTopPadding} />
+              </View>
+              
+              {/* Crypto flow: Digital Dollars Education */}
+              <View style={[styles.page, { width }]}>
+                <DigitalDollarsScreen topPadding={pageTopPadding} />
+              </View>
+              
+              {/* Crypto flow: NFT Receipts */}
+              <View style={[styles.page, { width }]}>
+                <NFTReceiptsScreen topPadding={pageTopPadding} />
+              </View>
+            </>
+          )}
+          
+          {/* Last screen is always GetStartedScreen */}
+          <View style={[styles.page, { width }]}>
+            <GetStartedScreen onGetStarted={handleGetStarted} topPadding={pageTopPadding} />
+          </View>
+        </ScrollView>
+
+        {!isLastScreen && (
+          <View style={[styles.footer, { paddingBottom: insets.bottom + Spacing.xl }]}>
+            {renderProgressDots()}
+            <Pressable
+              onPress={handleNext}
+              style={({ pressed }) => [
+                styles.nextButton,
+                { backgroundColor: '#4F92FD', opacity: pressed ? 0.8 : 1 },
+              ]}
+            >
+              <ThemedText style={styles.nextText}>Next</ThemedText>
+            </Pressable>
+          </View>
+        )}
+        {isLastScreen && (
+          <View 
+            style={[styles.footer, { paddingBottom: insets.bottom + Spacing.xl }]}
+            pointerEvents="none"
+          >
+            {renderProgressDots()}
+          </View>
+        )}
+      </View>
     </View>
   );
 }
@@ -348,6 +350,10 @@ const styles = StyleSheet.create({
     fontSize: 16,
     fontWeight: '500',
   },
+  contentWrapper: {
+    flex: 1,
+    flexDirection: 'column',
+  },
   scrollView: {
     flex: 1,
   },
@@ -355,10 +361,6 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   footer: {
-    position: 'absolute',
-    bottom: 0,
-    left: 0,
-    right: 0,
     alignItems: 'center',
   },
   progressContainer: {
