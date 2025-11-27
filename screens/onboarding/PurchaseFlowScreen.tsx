@@ -5,12 +5,14 @@ import { useTheme } from '@/hooks/useTheme';
 import { Spacing, BorderRadius } from '@/constants/theme';
 import { Feather } from '@expo/vector-icons';
 import { Card } from '@/components/Card';
+import type { FooterProps } from '@/navigation/OnboardingNavigator';
 
 interface PurchaseFlowScreenProps {
   topPadding?: number;
+  footerProps?: FooterProps;
 }
 
-export default function PurchaseFlowScreen({ topPadding = 0 }: PurchaseFlowScreenProps) {
+export default function PurchaseFlowScreen({ topPadding = 0, footerProps }: PurchaseFlowScreenProps) {
   const { theme } = useTheme();
 
   const steps = [
@@ -92,6 +94,13 @@ export default function PurchaseFlowScreen({ topPadding = 0 }: PurchaseFlowScree
           </ThemedText>
         </View>
       </View>
+
+      {footerProps && (
+        <View style={[styles.footer, { paddingBottom: footerProps.bottomPadding }]}>
+          {footerProps.renderProgressDots()}
+          {footerProps.renderNextButton && footerProps.renderNextButton()}
+        </View>
+      )}
     </ScrollView>
   );
 }
@@ -102,7 +111,12 @@ const styles = StyleSheet.create({
   },
   content: {
     paddingHorizontal: Spacing.lg,
-    paddingBottom: Spacing['3xl'],
+    paddingBottom: 0,
+  },
+  footer: {
+    alignItems: 'center',
+    paddingHorizontal: Spacing.lg,
+    marginTop: Spacing.xl,
   },
   headerSection: {
     alignItems: 'center',

@@ -1,23 +1,26 @@
 import React from 'react';
-import { View, StyleSheet, Dimensions, Pressable } from 'react-native';
+import { View, StyleSheet, ScrollView, Pressable } from 'react-native';
 import { ThemedText } from '@/components/ThemedText';
 import { useTheme } from '@/hooks/useTheme';
 import { Spacing, BorderRadius } from '@/constants/theme';
 import { Feather } from '@expo/vector-icons';
-
-const { width } = Dimensions.get('window');
+import type { FooterProps } from '@/navigation/OnboardingNavigator';
 
 interface GetStartedScreenProps {
   onGetStarted: () => void;
   topPadding?: number;
+  footerProps?: FooterProps;
 }
 
-export default function GetStartedScreen({ onGetStarted, topPadding = 0 }: GetStartedScreenProps) {
+export default function GetStartedScreen({ onGetStarted, topPadding = 0, footerProps }: GetStartedScreenProps) {
   const { theme } = useTheme();
 
   return (
-    <View style={[styles.container, { backgroundColor: theme.background }]}>
-      <View style={{ height: topPadding }} />
+    <ScrollView 
+      style={[styles.container, { backgroundColor: theme.background }]}
+      contentContainerStyle={[styles.scrollContent, { paddingTop: topPadding }]}
+      showsVerticalScrollIndicator={false}
+    >
       <View style={styles.content}>
         <View style={styles.imageContainer}>
           <View style={[styles.iconCircle, { backgroundColor: '#10B981' }]}>
@@ -88,7 +91,14 @@ export default function GetStartedScreen({ onGetStarted, topPadding = 0 }: GetSt
           No account required • Start using immediately
         </ThemedText>
       </View>
-    </View>
+
+      {footerProps && (
+        <View style={[styles.footer, { paddingBottom: footerProps.bottomPadding }]}>
+          {footerProps.renderProgressDots()}
+          {footerProps.renderNextButton && footerProps.renderNextButton()}
+        </View>
+      )}
+    </ScrollView>
   );
 }
 
@@ -96,11 +106,20 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
   },
+  scrollContent: {
+    paddingHorizontal: Spacing.xl,
+    paddingBottom: Spacing['3xl'],
+  },
   content: {
     width: '100%',
-    paddingHorizontal: Spacing.xl,
+    paddingHorizontal: 0,
     paddingVertical: Spacing.xl,
     alignItems: 'center',
+  },
+  footer: {
+    alignItems: 'center',
+    paddingHorizontal: Spacing.xl,
+    marginTop: Spacing.xl,
   },
   imageContainer: {
     marginBottom: Spacing['2xl'],

@@ -5,6 +5,7 @@ import { ThemedText } from '@/components/ThemedText';
 import { useTheme } from '@/hooks/useTheme';
 import { Spacing, BorderRadius } from '@/constants/theme';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import type { FooterProps } from '@/navigation/OnboardingNavigator';
 
 const { width } = Dimensions.get('window');
 
@@ -29,9 +30,10 @@ const SEED_PHRASE_KEY = '@musd_wallet_seed_phrase';
 interface SeedPhraseScreenProps {
   onContinue?: () => void;
   topPadding?: number;
+  footerProps?: FooterProps;
 }
 
-export default function SeedPhraseScreen({ onContinue, topPadding = 0 }: SeedPhraseScreenProps) {
+export default function SeedPhraseScreen({ onContinue, topPadding = 0, footerProps }: SeedPhraseScreenProps) {
   const { theme } = useTheme();
   const [seedPhrase, setSeedPhrase] = useState<string[]>([]);
   const [hasConfirmed, setHasConfirmed] = useState(false);
@@ -182,6 +184,13 @@ export default function SeedPhraseScreen({ onContinue, topPadding = 0 }: SeedPhr
           </ThemedText>
         </Pressable>
       </View>
+
+      {footerProps && (
+        <View style={[styles.footer, { paddingBottom: footerProps.bottomPadding }]}>
+          {footerProps.renderProgressDots()}
+          {footerProps.renderNextButton && footerProps.renderNextButton()}
+        </View>
+      )}
     </ScrollView>
   );
 }
@@ -201,8 +210,13 @@ const styles = StyleSheet.create({
   },
   scrollContent: {
     paddingHorizontal: Spacing.xl,
-    paddingBottom: Spacing['3xl'],
+    paddingBottom: 0,
     alignItems: 'center',
+  },
+  footer: {
+    alignItems: 'center',
+    paddingHorizontal: Spacing.xl,
+    marginTop: Spacing.xl,
   },
   iconContainer: {
     marginBottom: Spacing.xl,

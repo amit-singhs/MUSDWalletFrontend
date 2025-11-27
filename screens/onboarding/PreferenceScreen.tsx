@@ -1,21 +1,21 @@
 import React, { useState } from 'react';
-import { View, StyleSheet, Pressable, Dimensions } from 'react-native';
+import { View, StyleSheet, Pressable, ScrollView } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import { ThemedText } from '@/components/ThemedText';
 import { useTheme } from '@/hooks/useTheme';
 import { Spacing, BorderRadius } from '@/constants/theme';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-
-const { width } = Dimensions.get('window');
+import type { FooterProps } from '@/navigation/OnboardingNavigator';
 
 const DISPLAY_MODE_KEY = 'display_mode';
 
 interface PreferenceScreenProps {
   onContinue?: () => void;
   topPadding?: number;
+  footerProps?: FooterProps;
 }
 
-export default function PreferenceScreen({ onContinue, topPadding = 0 }: PreferenceScreenProps) {
+export default function PreferenceScreen({ onContinue, topPadding = 0, footerProps }: PreferenceScreenProps) {
   const { theme } = useTheme();
   const [selectedMode, setSelectedMode] = useState<'simple' | 'advanced'>('simple');
 
@@ -80,8 +80,11 @@ export default function PreferenceScreen({ onContinue, topPadding = 0 }: Prefere
   };
 
   return (
-    <View style={[styles.container, { backgroundColor: theme.background }]}>
-      <View style={{ height: topPadding }} />
+    <ScrollView 
+      style={[styles.container, { backgroundColor: theme.background }]}
+      contentContainerStyle={[styles.scrollContent, { paddingTop: topPadding }]}
+      showsVerticalScrollIndicator={false}
+    >
       <View style={styles.content}>
         <ThemedText style={styles.title}>How would you like to use MUSD?</ThemedText>
 
@@ -105,7 +108,14 @@ export default function PreferenceScreen({ onContinue, topPadding = 0 }: Prefere
           </ThemedText>
         </View>
       </View>
-    </View>
+
+      {footerProps && (
+        <View style={[styles.footer, { paddingBottom: footerProps.bottomPadding }]}>
+          {footerProps.renderProgressDots()}
+          {footerProps.renderNextButton && footerProps.renderNextButton()}
+        </View>
+      )}
+    </ScrollView>
   );
 }
 
@@ -113,12 +123,19 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
   },
-  content: {
-    flex: 1,
-    width: '100%',
+  scrollContent: {
     paddingHorizontal: Spacing.lg,
+    paddingBottom: Spacing['3xl'],
+  },
+  content: {
+    width: '100%',
+    paddingHorizontal: 0,
     alignItems: 'center',
     paddingTop: Spacing.xl,
+  },
+  footer: {
+    alignItems: 'center',
+    marginTop: Spacing.xl,
   },
   title: {
     fontSize: 28,

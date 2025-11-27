@@ -1,19 +1,19 @@
 import React from 'react';
-import { View, StyleSheet, Dimensions } from 'react-native';
+import { View, StyleSheet, ScrollView } from 'react-native';
 import { ThemedText } from '@/components/ThemedText';
 import { useTheme } from '@/hooks/useTheme';
 import { Spacing, BorderRadius } from '@/constants/theme';
 import { Feather } from '@expo/vector-icons';
-
-const { width } = Dimensions.get('window');
+import type { FooterProps } from '@/navigation/OnboardingNavigator';
 
 type FeatherIconName = 'check-circle' | 'clock' | 'gift' | 'shield' | 'check';
 
 interface NFTReceiptsScreenProps {
   topPadding?: number;
+  footerProps?: FooterProps;
 }
 
-export default function NFTReceiptsScreen({ topPadding = 0 }: NFTReceiptsScreenProps) {
+export default function NFTReceiptsScreen({ topPadding = 0, footerProps }: NFTReceiptsScreenProps) {
   const { theme } = useTheme();
 
   const benefits: { icon: FeatherIconName; text: string }[] = [
@@ -24,8 +24,11 @@ export default function NFTReceiptsScreen({ topPadding = 0 }: NFTReceiptsScreenP
   ];
 
   return (
-    <View style={[styles.container, { backgroundColor: theme.background }]}>
-      <View style={{ height: topPadding }} />
+    <ScrollView 
+      style={[styles.container, { backgroundColor: theme.background }]}
+      contentContainerStyle={[styles.scrollContent, { paddingTop: topPadding }]}
+      showsVerticalScrollIndicator={false}
+    >
       <View style={styles.content}>
         <View style={styles.imageContainer}>
           <View style={[styles.iconCircle, { backgroundColor: '#8B5CF6' }]}>
@@ -76,7 +79,14 @@ export default function NFTReceiptsScreen({ topPadding = 0 }: NFTReceiptsScreenP
           Merchants love it - customers trust it
         </ThemedText>
       </View>
-    </View>
+
+      {footerProps && (
+        <View style={[styles.footer, { paddingBottom: footerProps.bottomPadding }]}>
+          {footerProps.renderProgressDots()}
+          {footerProps.renderNextButton && footerProps.renderNextButton()}
+        </View>
+      )}
+    </ScrollView>
   );
 }
 
@@ -84,12 +94,20 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
   },
-  content: {
-    flex: 1,
-    width: '100%',
+  scrollContent: {
     paddingHorizontal: Spacing.xl,
+    paddingBottom: Spacing['3xl'],
+  },
+  content: {
+    width: '100%',
+    paddingHorizontal: 0,
     alignItems: 'center',
     paddingTop: Spacing.xl,
+  },
+  footer: {
+    alignItems: 'center',
+    paddingHorizontal: Spacing.xl,
+    marginTop: Spacing.xl,
   },
   imageContainer: {
     marginBottom: Spacing['2xl'],

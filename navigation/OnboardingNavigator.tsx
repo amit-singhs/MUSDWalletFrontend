@@ -26,6 +26,13 @@ interface OnboardingNavigatorProps {
   onComplete: () => void;
 }
 
+export interface FooterProps {
+  renderProgressDots: () => React.ReactNode;
+  renderNextButton?: () => React.ReactNode;
+  isLastScreen: boolean;
+  bottomPadding: number;
+}
+
 const HEADER_OVERLAY_HEIGHT = 60;
 
 export default function OnboardingNavigator({ onComplete }: OnboardingNavigatorProps) {
@@ -38,6 +45,7 @@ export default function OnboardingNavigator({ onComplete }: OnboardingNavigatorP
   
   // Add Spacing.xl (24px) for breathing room between header and content
   const pageTopPadding = insets.top + HEADER_OVERLAY_HEIGHT + Spacing.xl;
+  const footerBottomPadding = insets.bottom + Spacing.xl;
   
   // Calculate header dimensions for debug overlay
   const headerPaddingTop = insets.top + Spacing.lg;
@@ -156,6 +164,29 @@ export default function OnboardingNavigator({ onComplete }: OnboardingNavigatorP
     );
   };
 
+  const renderNextButton = () => {
+    return (
+      <Pressable
+        onPress={handleNext}
+        style={({ pressed }) => [
+          styles.nextButton,
+          { backgroundColor: '#4F92FD', opacity: pressed ? 0.8 : 1 },
+        ]}
+      >
+        <ThemedText style={styles.nextText}>Next</ThemedText>
+      </Pressable>
+    );
+  };
+
+  const renderFooterContent = (): FooterProps => {
+    return {
+      renderProgressDots,
+      renderNextButton: isLastScreen ? undefined : renderNextButton,
+      isLastScreen,
+      bottomPadding: footerBottomPadding,
+    };
+  };
+
   return (
     <View style={[styles.container, { backgroundColor: theme.background }]}>
       {/* DEBUG OVERLAY - Shows layout values visually */}
@@ -221,12 +252,12 @@ export default function OnboardingNavigator({ onComplete }: OnboardingNavigatorP
         >
           {/* First screen is always PreferenceScreen */}
           <View style={[styles.page, { width }]}>
-            <PreferenceScreen topPadding={pageTopPadding} />
+            <PreferenceScreen topPadding={pageTopPadding} footerProps={renderFooterContent()} />
           </View>
           
           {/* Second screen is always WelcomeScreen */}
           <View style={[styles.page, { width }]}>
-            <WelcomeScreen topPadding={pageTopPadding} />
+            <WelcomeScreen topPadding={pageTopPadding} footerProps={renderFooterContent()} />
           </View>
           
           {/* Dynamic screens based on display mode */}
@@ -234,66 +265,44 @@ export default function OnboardingNavigator({ onComplete }: OnboardingNavigatorP
             <>
               {/* Simplified flow: Purchase & Receipt Management */}
               <View style={[styles.page, { width }]}>
-                <PurchaseFlowScreen topPadding={pageTopPadding} />
+                <PurchaseFlowScreen topPadding={pageTopPadding} footerProps={renderFooterContent()} />
               </View>
               
               {/* Simplified flow: Coupons & Rewards */}
               <View style={[styles.page, { width }]}>
-                <CouponRewardsScreen topPadding={pageTopPadding} />
+                <CouponRewardsScreen topPadding={pageTopPadding} footerProps={renderFooterContent()} />
               </View>
             </>
           ) : (
             <>
               {/* Crypto flow: Seed Phrase */}
               <View style={[styles.page, { width }]}>
-                <SeedPhraseScreen onContinue={handleSeedPhraseContinue} topPadding={pageTopPadding} />
+                <SeedPhraseScreen onContinue={handleSeedPhraseContinue} topPadding={pageTopPadding} footerProps={renderFooterContent()} />
               </View>
               
               {/* Crypto flow: Seed Phrase Verification */}
               <View style={[styles.page, { width }]}>
-                <SeedPhraseVerifyScreen onVerified={handleSeedPhraseVerified} topPadding={pageTopPadding} />
+                <SeedPhraseVerifyScreen onVerified={handleSeedPhraseVerified} topPadding={pageTopPadding} footerProps={renderFooterContent()} />
               </View>
               
               {/* Crypto flow: Digital Dollars Education */}
               <View style={[styles.page, { width }]}>
-                <DigitalDollarsScreen topPadding={pageTopPadding} />
+                <DigitalDollarsScreen topPadding={pageTopPadding} footerProps={renderFooterContent()} />
               </View>
               
               {/* Crypto flow: NFT Receipts */}
               <View style={[styles.page, { width }]}>
-                <NFTReceiptsScreen topPadding={pageTopPadding} />
+                <NFTReceiptsScreen topPadding={pageTopPadding} footerProps={renderFooterContent()} />
               </View>
             </>
           )}
           
           {/* Last screen is always GetStartedScreen */}
           <View style={[styles.page, { width }]}>
-            <GetStartedScreen onGetStarted={handleGetStarted} topPadding={pageTopPadding} />
+            <GetStartedScreen onGetStarted={handleGetStarted} topPadding={pageTopPadding} footerProps={renderFooterContent()} />
           </View>
         </ScrollView>
 
-        {!isLastScreen && (
-          <View style={[styles.footer, { paddingBottom: insets.bottom + Spacing.xl }]}>
-            {renderProgressDots()}
-            <Pressable
-              onPress={handleNext}
-              style={({ pressed }) => [
-                styles.nextButton,
-                { backgroundColor: '#4F92FD', opacity: pressed ? 0.8 : 1 },
-              ]}
-            >
-              <ThemedText style={styles.nextText}>Next</ThemedText>
-            </Pressable>
-          </View>
-        )}
-        {isLastScreen && (
-          <View 
-            style={[styles.footer, { paddingBottom: insets.bottom + Spacing.xl }]}
-            pointerEvents="none"
-          >
-            {renderProgressDots()}
-          </View>
-        )}
       </View>
     </View>
   );

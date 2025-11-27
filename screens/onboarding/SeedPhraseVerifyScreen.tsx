@@ -7,6 +7,7 @@ import { Spacing, BorderRadius, Typography } from '@/constants/theme';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
+import type { FooterProps } from '@/navigation/OnboardingNavigator';
 
 const { width } = Dimensions.get('window');
 const SEED_PHRASE_KEY = '@musd_wallet_seed_phrase';
@@ -14,9 +15,10 @@ const SEED_PHRASE_KEY = '@musd_wallet_seed_phrase';
 interface SeedPhraseVerifyScreenProps {
   onVerified?: () => void;
   topPadding?: number;
+  footerProps?: FooterProps;
 }
 
-export default function SeedPhraseVerifyScreen({ onVerified, topPadding = 0 }: SeedPhraseVerifyScreenProps) {
+export default function SeedPhraseVerifyScreen({ onVerified, topPadding = 0, footerProps }: SeedPhraseVerifyScreenProps) {
   const { theme } = useTheme();
   const insets = useSafeAreaInsets();
   const [seedPhrase, setSeedPhrase] = useState<string[]>([]);
@@ -190,6 +192,13 @@ export default function SeedPhraseVerifyScreen({ onVerified, topPadding = 0 }: S
             Your seed phrase is the only way to recover your wallet. Make sure you have it written down and stored securely.
           </ThemedText>
         </View>
+
+        {footerProps && (
+          <View style={[styles.footer, { paddingBottom: footerProps.bottomPadding }]}>
+            {footerProps.renderProgressDots()}
+            {footerProps.renderNextButton && footerProps.renderNextButton()}
+          </View>
+        )}
       </View>
     </KeyboardAwareScrollView>
   );
@@ -197,8 +206,12 @@ export default function SeedPhraseVerifyScreen({ onVerified, topPadding = 0 }: S
 
 const styles = StyleSheet.create({
   container: {
-    padding: Spacing.xl,
+    paddingHorizontal: Spacing.xl,
     alignItems: 'center',
+  },
+  footer: {
+    alignItems: 'center',
+    marginTop: Spacing.xl,
   },
   iconContainer: {
     marginBottom: Spacing.xl,

@@ -5,12 +5,14 @@ import { useTheme } from '@/hooks/useTheme';
 import { Spacing, BorderRadius } from '@/constants/theme';
 import { Feather } from '@expo/vector-icons';
 import { Card } from '@/components/Card';
+import type { FooterProps } from '@/navigation/OnboardingNavigator';
 
 interface CouponRewardsScreenProps {
   topPadding?: number;
+  footerProps?: FooterProps;
 }
 
-export default function CouponRewardsScreen({ topPadding = 0 }: CouponRewardsScreenProps) {
+export default function CouponRewardsScreen({ topPadding = 0, footerProps }: CouponRewardsScreenProps) {
   const { theme } = useTheme();
 
   const rewards = [
@@ -129,6 +131,13 @@ export default function CouponRewardsScreen({ topPadding = 0 }: CouponRewardsScr
           All rewards are sent directly to your wallet. No need to sign up for separate loyalty programs!
         </ThemedText>
       </View>
+
+      {footerProps && (
+        <View style={[styles.footer, { paddingBottom: footerProps.bottomPadding }]}>
+          {footerProps.renderProgressDots()}
+          {footerProps.renderNextButton && footerProps.renderNextButton()}
+        </View>
+      )}
     </ScrollView>
   );
 }
@@ -139,7 +148,12 @@ const styles = StyleSheet.create({
   },
   content: {
     paddingHorizontal: Spacing.lg,
-    paddingBottom: Spacing['3xl'],
+    paddingBottom: 0,
+  },
+  footer: {
+    alignItems: 'center',
+    paddingHorizontal: Spacing.lg,
+    marginTop: Spacing.xl,
   },
   headerSection: {
     alignItems: 'center',
