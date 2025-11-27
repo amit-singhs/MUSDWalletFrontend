@@ -56,7 +56,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: Spacing.xl,
     paddingVertical: Spacing.xl,
     alignItems: 'center',
-    justifyContent: 'center',
   },
   imageContainer: {
     marginBottom: Spacing['2xl'],

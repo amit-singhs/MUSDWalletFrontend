@@ -118,7 +118,7 @@ const styles = StyleSheet.create({
     width: '100%',
     paddingHorizontal: Spacing.lg,
     alignItems: 'center',
-    justifyContent: 'center',
+    paddingTop: Spacing.xl,
   },
   title: {
     fontSize: 28,
