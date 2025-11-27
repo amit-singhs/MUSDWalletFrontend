@@ -52,6 +52,8 @@ export default function PurchaseFlowScreen() {
         </ThemedText>
         
         <ThemedText style={[styles.subtitle, { color: theme.textSecondary }]}>
+          TESTING RELOAD - CHANGE DETECTED!
+          
           Pay at stores and keep all your receipts organized in one place
         </ThemedText>
       </View>
