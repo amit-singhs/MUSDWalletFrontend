@@ -12,9 +12,10 @@ const DISPLAY_MODE_KEY = 'display_mode';
 
 interface PreferenceScreenProps {
   onContinue?: () => void;
+  topPadding?: number;
 }
 
-export default function PreferenceScreen({ onContinue }: PreferenceScreenProps) {
+export default function PreferenceScreen({ onContinue, topPadding = 0 }: PreferenceScreenProps) {
   const { theme } = useTheme();
   const [selectedMode, setSelectedMode] = useState<'simple' | 'advanced'>('simple');
 
@@ -79,7 +80,7 @@ export default function PreferenceScreen({ onContinue }: PreferenceScreenProps) 
   };
 
   return (
-    <View style={[styles.container, { backgroundColor: theme.background }]}>
+    <View style={[styles.container, { backgroundColor: theme.background, paddingTop: topPadding }]}>
       <View style={styles.content}>
         <ThemedText style={styles.title}>How would you like to use MUSD?</ThemedText>
 

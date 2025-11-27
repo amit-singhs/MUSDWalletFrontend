@@ -178,55 +178,55 @@ export default function OnboardingNavigator({ onComplete }: OnboardingNavigatorP
         style={styles.scrollView}
       >
         {/* First screen is always PreferenceScreen */}
-        <View style={[styles.page, { width, paddingTop: pageTopPadding }]}>
-          <PreferenceScreen />
+        <View style={[styles.page, { width }]}>
+          <PreferenceScreen topPadding={pageTopPadding} />
         </View>
         
         {/* Second screen is always WelcomeScreen */}
-        <View style={[styles.page, { width, paddingTop: pageTopPadding }]}>
-          <WelcomeScreen />
+        <View style={[styles.page, { width }]}>
+          <WelcomeScreen topPadding={pageTopPadding} />
         </View>
         
         {/* Dynamic screens based on display mode */}
         {displayMode === 'simple' ? (
           <>
             {/* Simplified flow: Purchase & Receipt Management */}
-            <View style={[styles.page, { width, paddingTop: pageTopPadding }]}>
-              <PurchaseFlowScreen />
+            <View style={[styles.page, { width }]}>
+              <PurchaseFlowScreen topPadding={pageTopPadding} />
             </View>
             
             {/* Simplified flow: Coupons & Rewards */}
-            <View style={[styles.page, { width, paddingTop: pageTopPadding }]}>
-              <CouponRewardsScreen />
+            <View style={[styles.page, { width }]}>
+              <CouponRewardsScreen topPadding={pageTopPadding} />
             </View>
           </>
         ) : (
           <>
             {/* Crypto flow: Seed Phrase */}
-            <View style={[styles.page, { width, paddingTop: pageTopPadding }]}>
-              <SeedPhraseScreen onContinue={handleSeedPhraseContinue} />
+            <View style={[styles.page, { width }]}>
+              <SeedPhraseScreen onContinue={handleSeedPhraseContinue} topPadding={pageTopPadding} />
             </View>
             
             {/* Crypto flow: Seed Phrase Verification */}
-            <View style={[styles.page, { width, paddingTop: pageTopPadding }]}>
-              <SeedPhraseVerifyScreen onVerified={handleSeedPhraseVerified} />
+            <View style={[styles.page, { width }]}>
+              <SeedPhraseVerifyScreen onVerified={handleSeedPhraseVerified} topPadding={pageTopPadding} />
             </View>
             
             {/* Crypto flow: Digital Dollars Education */}
-            <View style={[styles.page, { width, paddingTop: pageTopPadding }]}>
-              <DigitalDollarsScreen />
+            <View style={[styles.page, { width }]}>
+              <DigitalDollarsScreen topPadding={pageTopPadding} />
             </View>
             
             {/* Crypto flow: NFT Receipts */}
-            <View style={[styles.page, { width, paddingTop: pageTopPadding }]}>
-              <NFTReceiptsScreen />
+            <View style={[styles.page, { width }]}>
+              <NFTReceiptsScreen topPadding={pageTopPadding} />
             </View>
           </>
         )}
         
         {/* Last screen is always GetStartedScreen */}
-        <View style={[styles.page, { width, paddingTop: pageTopPadding }]}>
-          <GetStartedScreen onGetStarted={handleGetStarted} />
+        <View style={[styles.page, { width }]}>
+          <GetStartedScreen onGetStarted={handleGetStarted} topPadding={pageTopPadding} />
         </View>
       </ScrollView>
 

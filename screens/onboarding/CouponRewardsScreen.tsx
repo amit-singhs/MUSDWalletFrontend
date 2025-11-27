@@ -6,7 +6,11 @@ import { Spacing, BorderRadius } from '@/constants/theme';
 import { Feather } from '@expo/vector-icons';
 import { Card } from '@/components/Card';
 
-export default function CouponRewardsScreen() {
+interface CouponRewardsScreenProps {
+  topPadding?: number;
+}
+
+export default function CouponRewardsScreen({ topPadding = 0 }: CouponRewardsScreenProps) {
   const { theme } = useTheme();
 
   const rewards = [
@@ -51,7 +55,7 @@ export default function CouponRewardsScreen() {
   return (
     <ScrollView 
       style={[styles.container, { backgroundColor: theme.background }]}
-      contentContainerStyle={styles.content}
+      contentContainerStyle={[styles.content, { paddingTop: topPadding }]}
       showsVerticalScrollIndicator={false}
     >
       <View style={styles.headerSection}>

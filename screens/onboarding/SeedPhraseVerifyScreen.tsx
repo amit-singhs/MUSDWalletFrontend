@@ -13,9 +13,10 @@ const SEED_PHRASE_KEY = '@musd_wallet_seed_phrase';
 
 interface SeedPhraseVerifyScreenProps {
   onVerified?: () => void;
+  topPadding?: number;
 }
 
-export default function SeedPhraseVerifyScreen({ onVerified }: SeedPhraseVerifyScreenProps) {
+export default function SeedPhraseVerifyScreen({ onVerified, topPadding = 0 }: SeedPhraseVerifyScreenProps) {
   const { theme } = useTheme();
   const insets = useSafeAreaInsets();
   const [seedPhrase, setSeedPhrase] = useState<string[]>([]);
@@ -105,7 +106,7 @@ export default function SeedPhraseVerifyScreen({ onVerified }: SeedPhraseVerifyS
     <KeyboardAwareScrollView 
       style={{ flex: 1 }}
       contentContainerStyle={{ 
-        paddingTop: insets.top + Spacing.lg,
+        paddingTop: topPadding || (insets.top + Spacing.lg),
         paddingBottom: insets.bottom + Spacing.lg 
       }}
     >

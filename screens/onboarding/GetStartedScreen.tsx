@@ -9,13 +9,14 @@ const { width } = Dimensions.get('window');
 
 interface GetStartedScreenProps {
   onGetStarted: () => void;
+  topPadding?: number;
 }
 
-export default function GetStartedScreen({ onGetStarted }: GetStartedScreenProps) {
+export default function GetStartedScreen({ onGetStarted, topPadding = 0 }: GetStartedScreenProps) {
   const { theme } = useTheme();
 
   return (
-    <View style={[styles.container, { backgroundColor: theme.background }]}>
+    <View style={[styles.container, { backgroundColor: theme.background, paddingTop: topPadding }]}>
       <View style={styles.content}>
         <View style={styles.imageContainer}>
           <View style={[styles.iconCircle, { backgroundColor: '#10B981' }]}>

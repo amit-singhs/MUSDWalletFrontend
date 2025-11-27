@@ -9,7 +9,11 @@ const { width } = Dimensions.get('window');
 
 type FeatherIconName = 'check-circle' | 'clock' | 'gift' | 'shield' | 'check';
 
-export default function NFTReceiptsScreen() {
+interface NFTReceiptsScreenProps {
+  topPadding?: number;
+}
+
+export default function NFTReceiptsScreen({ topPadding = 0 }: NFTReceiptsScreenProps) {
   const { theme } = useTheme();
 
   const benefits: { icon: FeatherIconName; text: string }[] = [
@@ -20,7 +24,7 @@ export default function NFTReceiptsScreen() {
   ];
 
   return (
-    <View style={[styles.container, { backgroundColor: theme.background }]}>
+    <View style={[styles.container, { backgroundColor: theme.background, paddingTop: topPadding }]}>
       <View style={styles.content}>
         <View style={styles.imageContainer}>
           <View style={[styles.iconCircle, { backgroundColor: '#8B5CF6' }]}>

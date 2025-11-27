@@ -9,7 +9,11 @@ const { width } = Dimensions.get('window');
 
 type FeatherIconName = 'shield' | 'zap' | 'lock' | 'trending-up';
 
-export default function DigitalDollarsScreen() {
+interface DigitalDollarsScreenProps {
+  topPadding?: number;
+}
+
+export default function DigitalDollarsScreen({ topPadding = 0 }: DigitalDollarsScreenProps) {
   const { theme } = useTheme();
 
   const features: { icon: FeatherIconName; text: string }[] = [
@@ -20,7 +24,7 @@ export default function DigitalDollarsScreen() {
   ];
 
   return (
-    <View style={[styles.container, { backgroundColor: theme.background }]}>
+    <View style={[styles.container, { backgroundColor: theme.background, paddingTop: topPadding }]}>
       <View style={styles.content}>
         <View style={styles.imageContainer}>
           <View style={[styles.iconCircle, { backgroundColor: '#22C55E' }]}>
@@ -31,8 +35,6 @@ export default function DigitalDollarsScreen() {
         <ThemedText style={styles.title}>Digital Dollars (MUSD)</ThemedText>
         
         <ThemedText style={[styles.description, { color: theme.textSecondary }]}>
-          TESTING RELOAD - Changes applied successfully! 
-          
           MUSD is a USD-pegged stablecoin that brings the stability of dollars to the speed and efficiency of blockchain
         </ThemedText>
         

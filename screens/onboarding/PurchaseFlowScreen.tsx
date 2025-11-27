@@ -6,7 +6,11 @@ import { Spacing, BorderRadius } from '@/constants/theme';
 import { Feather } from '@expo/vector-icons';
 import { Card } from '@/components/Card';
 
-export default function PurchaseFlowScreen() {
+interface PurchaseFlowScreenProps {
+  topPadding?: number;
+}
+
+export default function PurchaseFlowScreen({ topPadding = 0 }: PurchaseFlowScreenProps) {
   const { theme } = useTheme();
 
   const steps = [
@@ -39,7 +43,7 @@ export default function PurchaseFlowScreen() {
   return (
     <ScrollView 
       style={[styles.container, { backgroundColor: theme.background }]}
-      contentContainerStyle={styles.content}
+      contentContainerStyle={[styles.content, { paddingTop: topPadding }]}
       showsVerticalScrollIndicator={false}
     >
       <View style={styles.headerSection}>
@@ -52,8 +56,6 @@ export default function PurchaseFlowScreen() {
         </ThemedText>
         
         <ThemedText style={[styles.subtitle, { color: theme.textSecondary }]}>
-          TESTING RELOAD - CHANGE DETECTED!
-          
           Pay at stores and keep all your receipts organized in one place
         </ThemedText>
       </View>

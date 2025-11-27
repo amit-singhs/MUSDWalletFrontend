@@ -28,9 +28,10 @@ const SEED_PHRASE_KEY = '@musd_wallet_seed_phrase';
 
 interface SeedPhraseScreenProps {
   onContinue?: () => void;
+  topPadding?: number;
 }
 
-export default function SeedPhraseScreen({ onContinue }: SeedPhraseScreenProps) {
+export default function SeedPhraseScreen({ onContinue, topPadding = 0 }: SeedPhraseScreenProps) {
   const { theme } = useTheme();
   const [seedPhrase, setSeedPhrase] = useState<string[]>([]);
   const [hasConfirmed, setHasConfirmed] = useState(false);
@@ -95,7 +96,7 @@ export default function SeedPhraseScreen({ onContinue }: SeedPhraseScreenProps) 
   return (
     <ScrollView 
       style={[styles.scrollContainer, { backgroundColor: theme.background }]}
-      contentContainerStyle={styles.scrollContent}
+      contentContainerStyle={[styles.scrollContent, { paddingTop: topPadding }]}
       showsVerticalScrollIndicator={false}
     >
       <View style={styles.iconContainer}>

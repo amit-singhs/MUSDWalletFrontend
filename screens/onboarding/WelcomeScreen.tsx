@@ -7,11 +7,15 @@ import { Feather } from '@expo/vector-icons';
 
 const { width } = Dimensions.get('window');
 
-export default function WelcomeScreen() {
+interface WelcomeScreenProps {
+  topPadding?: number;
+}
+
+export default function WelcomeScreen({ topPadding = 0 }: WelcomeScreenProps) {
   const { theme } = useTheme();
 
   return (
-    <View style={[styles.container, { backgroundColor: theme.background }]}>
+    <View style={[styles.container, { backgroundColor: theme.background, paddingTop: topPadding }]}>
       <View style={styles.content}>
         <View style={styles.imageContainer}>
           <View style={[styles.iconCircle, { backgroundColor: '#4F92FD' }]}>
