@@ -247,17 +247,7 @@ export default function SettingsScreen({ navigation }: SettingsScreenProps) {
             label="Back Up Seed Phrase"
             type="navigation"
             icon="key"
-            onPress={() => {
-              if (Platform.OS === 'web') {
-                alert('Seed Phrase Backup\n\nSeed phrase: abandon ability able about above absent absorb abstract abuse access accident account accuse achieve acid acoustic acquire across act action actress actual acts add adds\n\nKeep this safe and never share it with anyone.');
-              } else {
-                Alert.alert(
-                  'Seed Phrase Backup',
-                  'Seed phrase: abandon ability able about above absent absorb abstract abuse access accident account accuse achieve acid acoustic acquire across act action actress actual acts add adds\n\nKeep this safe and never share it with anyone.',
-                  [{ text: 'OK', style: 'default' }]
-                );
-              }
-            }}
+            onPress={() => navigation.navigate('SeedPhraseBackup')}
           />
         </SettingsSection>
 
