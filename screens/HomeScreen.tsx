@@ -22,7 +22,7 @@ type HomeScreenProps = {
 
 export default function HomeScreen({ navigation }: HomeScreenProps) {
   const { theme } = useTheme();
-  const { viewMode, savingsMode } = useApp();
+  const { viewMode, savingsMode, walletBalance } = useApp();
 
   return (
     <ScreenScrollView>
@@ -32,7 +32,7 @@ export default function HomeScreen({ navigation }: HomeScreenProps) {
         </View>
 
         <BalanceCard
-          balance={MOCK_BALANCE}
+          balance={walletBalance}
           showBCH={viewMode === "advanced"}
           bchBalance={MOCK_BCH_BALANCE}
           showAPY={savingsMode}
@@ -44,7 +44,7 @@ export default function HomeScreen({ navigation }: HomeScreenProps) {
           onSend={() => navigation.navigate("Send")}
         />
 
-        <DollarBillsWidget balance={MOCK_BALANCE} />
+        <DollarBillsWidget balance={walletBalance} />
       </View>
     </ScreenScrollView>
   );

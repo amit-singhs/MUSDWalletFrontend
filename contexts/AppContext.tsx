@@ -89,6 +89,9 @@ interface AppContextType {
   setAutoNFTReceipts: (enabled: boolean) => void;
   showBCH: boolean;
   setShowBCH: (show: boolean) => void;
+  // Wallet Balance
+  walletBalance: number;
+  addFunds: (amount: number) => void;
   // Badge NFT (Token-Based Access Control)
   badgeType: BadgeType;
   setBadgeType: (badge: BadgeType) => void;
@@ -143,9 +146,15 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [savingsMode, setSavingsMode] = useState(false);
   const [autoNFTReceipts, setAutoNFTReceipts] = useState(true);
   const [showBCH, setShowBCH] = useState(false);
+  const [walletBalance, setWalletBalance] = useState(1234.56);
   const [badgeType, setBadgeTypeState] = useState<BadgeType>('employee');
   const [vaultState, setVaultState] = useState<VaultState>(INITIAL_VAULT_STATE);
   const [receipts, setReceipts] = useState<Receipt[]>(MOCK_RECEIPTS);
+
+  // Add funds to wallet
+  const addFunds = (amount: number) => {
+    setWalletBalance(prev => prev + amount);
+  };
 
   // Legacy alias
   const staffRole = badgeType;
@@ -589,6 +598,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
         setAutoNFTReceipts,
         showBCH,
         setShowBCH,
+        // Wallet Balance
+        walletBalance,
+        addFunds,
         // Badge NFT (Token-Based Access Control)
         badgeType,
         setBadgeType,

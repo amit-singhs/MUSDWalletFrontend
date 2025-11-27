@@ -12,6 +12,7 @@ import Animated, {
 } from "react-native-reanimated";
 import { ScreenScrollView } from "@/components/ScreenScrollView";
 import { Card } from "@/components/Card";
+import { DollarBillsWidget } from "@/components/DollarBillsWidget";
 import { Spacing, BorderRadius, Typography, Shadow, Colors } from "@/constants/theme";
 import { useTheme } from "@/hooks/useTheme";
 import { useApp } from "@/contexts/AppContext";
@@ -21,7 +22,7 @@ type ReceiveState = 'waiting' | 'receiving' | 'received';
 
 export default function ReceiveScreen() {
   const { theme, isDark } = useTheme();
-  const { viewMode } = useApp();
+  const { viewMode, walletBalance, addFunds } = useApp();
   const { pendingRefund, setPendingRefund } = useRefund();
   const colors = isDark ? Colors.dark : Colors.light;
   
@@ -354,6 +355,35 @@ export default function ReceiveScreen() {
           </View>
         </View>
 
+        <View style={styles.divider} />
+
+        <View style={styles.simulateSection}>
+          <Text style={[styles.simulateLabel, { color: theme.textSecondary }]}>
+            Demo: Simulate Receiving Money
+          </Text>
+          <Pressable
+            style={({ pressed }) => [
+              styles.receiveMoneyButton,
+              { backgroundColor: colors.success },
+              pressed && styles.pressed,
+            ]}
+            onPress={() => {
+              const amount = 50;
+              addFunds(amount);
+              setReceivedAmount(amount);
+              setReceiveState('receiving');
+              setTimeout(() => {
+                setReceiveState('received');
+              }, 2000);
+            }}
+          >
+            <Feather name="arrow-down" size={20} color="#FFFFFF" />
+            <Text style={styles.receiveMoneyButtonText}>Receive $50</Text>
+          </Pressable>
+        </View>
+
+        <DollarBillsWidget balance={walletBalance} />
+
         <Pressable
           style={({ pressed }) => [
             styles.shareButton,
@@ -612,5 +642,33 @@ const styles = StyleSheet.create({
     fontFamily: "monospace",
     flex: 1,
     textAlign: "right",
+  },
+  divider: {
+    height: 1,
+    backgroundColor: "rgba(0,0,0,0.1)",
+    marginVertical: Spacing.xl,
+  },
+  simulateSection: {
+    gap: Spacing.md,
+    marginBottom: Spacing.lg,
+  },
+  simulateLabel: {
+    fontSize: Typography.caption.fontSize,
+    fontWeight: "600",
+    textTransform: "uppercase",
+    letterSpacing: 0.5,
+  },
+  receiveMoneyButton: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    padding: Spacing.lg,
+    borderRadius: BorderRadius.sm,
+    gap: Spacing.sm,
+  },
+  receiveMoneyButtonText: {
+    fontSize: Typography.button.fontSize,
+    fontWeight: Typography.button.fontWeight,
+    color: "#FFFFFF",
   },
 });

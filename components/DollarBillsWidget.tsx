@@ -1,5 +1,6 @@
-import React, { useMemo } from 'react';
+import React, { useMemo, useEffect } from 'react';
 import { View, StyleSheet } from 'react-native';
+import Animated, { useSharedValue, useAnimatedStyle, withSpring, withSequence } from 'react-native-reanimated';
 import { ThemedText } from '@/components/ThemedText';
 import { Card } from '@/components/Card';
 import { useTheme } from '@/hooks/useTheme';
@@ -20,6 +21,8 @@ const STACK_OFFSET = 2;
 
 export function DollarBillsWidget({ balance }: DollarBillsWidgetProps) {
   const { theme } = useTheme();
+  const scaleValue = useSharedValue(1);
+  const prevBalanceRef = React.useRef(balance);
 
   const bills = useMemo(() => {
     const denominations = [100, 20, 5, 1];
@@ -36,6 +39,20 @@ export function DollarBillsWidget({ balance }: DollarBillsWidgetProps) {
 
     return result;
   }, [balance]);
+
+  useEffect(() => {
+    if (balance > prevBalanceRef.current) {
+      scaleValue.value = withSequence(
+        withSpring(1.05, { damping: 10 }),
+        withSpring(1, { damping: 8 })
+      );
+    }
+    prevBalanceRef.current = balance;
+  }, [balance, scaleValue]);
+
+  const scaleStyle = useAnimatedStyle(() => ({
+    transform: [{ scale: scaleValue.value }],
+  }));
 
   const renderBill = (denomination: number, stackIndex: number) => {
     const serial = `${denomination > 50 ? 'K' : 'F'}B ${denomination * 461234 + stackIndex}`;
@@ -125,26 +142,28 @@ export function DollarBillsWidget({ balance }: DollarBillsWidgetProps) {
   }
 
   return (
-    <Card elevation="level1" style={styles.card}>
-      <ThemedText style={[styles.heading, { color: theme.textSecondary }]}>
-        Your Cash
-      </ThemedText>
-      <View style={styles.grid}>
-        {bills.map((bill) => (
-          <View key={bill.value} style={styles.row}>
-            {renderStack(bill)}
-            <View style={styles.countBox}>
-              <ThemedText style={[styles.countLabel, { color: theme.textSecondary }]}>
-                ${bill.value}
-              </ThemedText>
-              <ThemedText style={[styles.countValue, { color: theme.text }]}>
-                x{bill.count}
-              </ThemedText>
+    <Animated.View style={scaleStyle}>
+      <Card elevation="level1" style={styles.card}>
+        <ThemedText style={[styles.heading, { color: theme.textSecondary }]}>
+          Your Cash
+        </ThemedText>
+        <View style={styles.grid}>
+          {bills.map((bill) => (
+            <View key={bill.value} style={styles.row}>
+              {renderStack(bill)}
+              <View style={styles.countBox}>
+                <ThemedText style={[styles.countLabel, { color: theme.textSecondary }]}>
+                  ${bill.value}
+                </ThemedText>
+                <ThemedText style={[styles.countValue, { color: theme.text }]}>
+                  x{bill.count}
+                </ThemedText>
+              </View>
             </View>
-          </View>
-        ))}
-      </View>
-    </Card>
+          ))}
+        </View>
+      </Card>
+    </Animated.View>
   );
 }
 
