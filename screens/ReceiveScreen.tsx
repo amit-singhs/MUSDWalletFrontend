@@ -13,8 +13,10 @@ import Animated, {
 } from "react-native-reanimated";
 import { ScreenScrollView } from "@/components/ScreenScrollView";
 import { Card } from "@/components/Card";
+import { Confetti } from "@/components/Confetti";
 import { Spacing, BorderRadius, Typography, Shadow, Colors } from "@/constants/theme";
 import { useTheme } from "@/hooks/useTheme";
+import { useCelebration } from "@/hooks/useCelebration";
 import { useApp } from "@/contexts/AppContext";
 import { useRefund } from "@/contexts/RefundContext";
 
@@ -25,6 +27,7 @@ export default function ReceiveScreen() {
   const { viewMode, addFunds } = useApp();
   const { pendingRefund, setPendingRefund } = useRefund();
   const navigation = useNavigation();
+  const { showConfetti, celebrate, hideConfetti, reset: resetCelebration } = useCelebration();
   const colors = isDark ? Colors.dark : Colors.light;
   
   const [requestAmount, setRequestAmount] = useState("");
@@ -73,6 +76,7 @@ export default function ReceiveScreen() {
       checkScale.value = withSpring(1, { damping: 12 });
       pulseScale.value = 1;
       pulseOpacity.value = 0.5;
+      celebrate();
       
       setTimeout(() => {
         setPendingRefund(null);
@@ -83,6 +87,7 @@ export default function ReceiveScreen() {
       setReceivedAmount(pendingRefund.amount);
       setReceiveState('received');
       checkScale.value = withSpring(1, { damping: 12 });
+      celebrate();
       
       setTimeout(() => {
         setPendingRefund(null);
@@ -111,6 +116,7 @@ export default function ReceiveScreen() {
     setReceivedAmount(null);
     checkScale.value = 0;
     lastProcessedRefundRef.current = null;
+    resetCelebration();
     navigation.navigate('Home' as never);
   };
 
@@ -153,6 +159,7 @@ export default function ReceiveScreen() {
   if (receiveState === 'received') {
     return (
       <ScreenScrollView>
+        <Confetti visible={showConfetti} onComplete={hideConfetti} />
         <View style={styles.stateContainer}>
           <Animated.View 
             entering={FadeIn.duration(300)}
@@ -376,6 +383,7 @@ export default function ReceiveScreen() {
               setReceiveState('receiving');
               setTimeout(() => {
                 setReceiveState('received');
+                celebrate();
               }, 2000);
             }}
           >
