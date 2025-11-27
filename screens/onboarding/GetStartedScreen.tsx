@@ -28,7 +28,7 @@ export default function GetStartedScreen({ onGetStarted, topPadding = 0 }: GetSt
         <ThemedText style={styles.title}>Ready to Start!</ThemedText>
         
         <ThemedText style={[styles.description, { color: theme.textSecondary }]}>
-          Join thousands of users already enjoying seamless digital dollar transactions
+          Join thousands of users already enjoying seamless BlueDolla transactions
         </ThemedText>
         
         <View style={styles.featuresGrid}>

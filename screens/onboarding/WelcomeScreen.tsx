@@ -24,14 +24,14 @@ export default function WelcomeScreen({ topPadding = 0 }: WelcomeScreenProps) {
           </View>
         </View>
         
-        <ThemedText style={styles.title}>Welcome to MUSD Wallet</ThemedText>
+        <ThemedText style={styles.title}>Welcome to BlueDolla</ThemedText>
         
         <ThemedText style={styles.subtitle}>
           Your gateway to digital dollars on Bitcoin Cash
         </ThemedText>
         
         <ThemedText style={[styles.description, { color: theme.textSecondary }]}>
-          Experience the future of payments with MUSD - secure and seamless transactions powered by Moria.money
+          Experience the future of payments with BlueDolla and MUSD - secure and seamless transactions
         </ThemedText>
         
         <View style={[styles.brandContainer]}>

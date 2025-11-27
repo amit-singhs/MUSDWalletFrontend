@@ -60,10 +60,10 @@ export default function AppModeSelector() {
         <View style={styles.header}>
           <View style={styles.logoContainer}>
             <View style={[styles.logo, { backgroundColor: 'rgba(255, 255, 255, 0.2)' }]}>
-              <ThemedText style={styles.logoText}>M</ThemedText>
+              <ThemedText style={styles.logoText}>B</ThemedText>
             </View>
           </View>
-          <ThemedText style={styles.title}>MUSD Digital Dollar</ThemedText>
+          <ThemedText style={styles.title}>BlueDolla</ThemedText>
           <ThemedText style={styles.subtitle}>Choose Your Experience</ThemedText>
         </View>
 
