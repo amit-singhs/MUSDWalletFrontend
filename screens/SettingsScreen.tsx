@@ -1,5 +1,5 @@
 import React from "react";
-import { View, StyleSheet, Alert, Pressable } from "react-native";
+import { View, StyleSheet, Alert, Pressable, Platform } from "react-native";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { ScreenScrollView } from "@/components/ScreenScrollView";
 import { SettingsSection, SettingItem } from "@/components/SettingsSection";
@@ -56,7 +56,11 @@ export default function SettingsScreen({ navigation }: SettingsScreenProps) {
             try {
               await AsyncStorage.clear();
               await resetOnboarding();
-              await reloadAppAsync();
+              if (Platform.OS === 'web') {
+                window.location.reload();
+              } else {
+                await reloadAppAsync();
+              }
             } catch (error) {
               console.error('Error during logout:', error);
               Alert.alert('Error', 'Failed to log out. Please try again.');
