@@ -44,33 +44,52 @@ export default function SettingsScreen({ navigation }: SettingsScreenProps) {
   ];
 
   const handleLogout = () => {
+    console.log('[Logout] === LOGOUT BUTTON PRESSED ===');
+    console.log('[Logout] Platform.OS:', Platform.OS);
+    console.log('[Logout] About to call Alert.alert...');
+    
     Alert.alert(
       "Log Out",
       "This will delete your wallet data. Make sure you have your seed phrase backed up.",
       [
-        { text: "Cancel", style: "cancel" },
+        { text: "Cancel", style: "cancel", onPress: () => console.log('[Logout] Cancel pressed') },
         {
           text: "Log Out",
           style: "destructive",
           onPress: async () => {
+            console.log('[Logout] Confirm pressed - starting logout process');
             try {
+              console.log('[Logout] Clearing AsyncStorage...');
               await AsyncStorage.clear();
+              console.log('[Logout] AsyncStorage cleared successfully');
+              
+              console.log('[Logout] Calling resetOnboarding...');
               await resetOnboarding();
+              console.log('[Logout] resetOnboarding completed');
+              
+              console.log('[Logout] Platform check - Platform.OS:', Platform.OS);
               if (Platform.OS === 'web') {
+                console.log('[Logout] Web platform detected');
                 if (typeof window !== 'undefined') {
+                  console.log('[Logout] window exists, redirecting to:', window.location.origin);
                   window.location.href = window.location.origin;
+                } else {
+                  console.log('[Logout] ERROR: window is undefined on web!');
                 }
               } else {
+                console.log('[Logout] Native platform - calling reloadAppAsync');
                 await reloadAppAsync();
               }
             } catch (error) {
-              console.error('Error during logout:', error);
+              console.error('[Logout] Error during logout:', error);
               Alert.alert('Error', 'Failed to log out. Please try again.');
             }
           }
         }
       ]
     );
+    
+    console.log('[Logout] Alert.alert call completed (control returned)');
   };
 
   const handleSwitchToPOS = () => {
