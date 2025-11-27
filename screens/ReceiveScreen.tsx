@@ -117,7 +117,7 @@ export default function ReceiveScreen() {
     checkScale.value = 0;
     lastProcessedRefundRef.current = null;
     resetCelebration();
-    navigation.navigate('Home' as never);
+    navigation.goBack();
   };
 
   if (receiveState === 'receiving') {
