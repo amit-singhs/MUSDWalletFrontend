@@ -43,87 +43,95 @@ export default function SettingsScreen({ navigation }: SettingsScreenProps) {
     { label: 'Blueprint', value: 'blueprint', icon: 'edit-3' },
   ];
 
-  const handleLogout = () => {
-    console.log('[Logout] === LOGOUT BUTTON PRESSED ===');
-    console.log('[Logout] Platform.OS:', Platform.OS);
-    console.log('[Logout] About to call Alert.alert...');
-    
-    Alert.alert(
-      "Log Out",
-      "This will delete your wallet data. Make sure you have your seed phrase backed up.",
-      [
-        { text: "Cancel", style: "cancel", onPress: () => console.log('[Logout] Cancel pressed') },
-        {
-          text: "Log Out",
-          style: "destructive",
-          onPress: async () => {
-            console.log('[Logout] Confirm pressed - starting logout process');
-            try {
-              console.log('[Logout] Clearing AsyncStorage...');
-              await AsyncStorage.clear();
-              console.log('[Logout] AsyncStorage cleared successfully');
-              
-              console.log('[Logout] Calling resetOnboarding...');
-              await resetOnboarding();
-              console.log('[Logout] resetOnboarding completed');
-              
-              console.log('[Logout] Platform check - Platform.OS:', Platform.OS);
-              if (Platform.OS === 'web') {
-                console.log('[Logout] Web platform detected');
-                if (typeof window !== 'undefined') {
-                  console.log('[Logout] window exists, redirecting to:', window.location.origin);
-                  window.location.href = window.location.origin;
-                } else {
-                  console.log('[Logout] ERROR: window is undefined on web!');
-                }
-              } else {
-                console.log('[Logout] Native platform - calling reloadAppAsync');
-                await reloadAppAsync();
-              }
-            } catch (error) {
-              console.error('[Logout] Error during logout:', error);
-              Alert.alert('Error', 'Failed to log out. Please try again.');
-            }
+  const handleLogout = async () => {
+    const performLogout = async () => {
+      try {
+        await AsyncStorage.clear();
+        await resetOnboarding();
+        if (Platform.OS === 'web') {
+          if (typeof window !== 'undefined') {
+            window.location.href = window.location.origin;
           }
+        } else {
+          await reloadAppAsync();
         }
-      ]
-    );
-    
-    console.log('[Logout] Alert.alert call completed (control returned)');
+      } catch (error) {
+        console.error('Error during logout:', error);
+        if (Platform.OS === 'web') {
+          alert('Failed to log out. Please try again.');
+        } else {
+          Alert.alert('Error', 'Failed to log out. Please try again.');
+        }
+      }
+    };
+
+    if (Platform.OS === 'web') {
+      const confirmed = window.confirm(
+        'Log Out\n\nThis will delete your wallet data. Make sure you have your seed phrase backed up.'
+      );
+      if (confirmed) {
+        await performLogout();
+      }
+    } else {
+      Alert.alert(
+        "Log Out",
+        "This will delete your wallet data. Make sure you have your seed phrase backed up.",
+        [
+          { text: "Cancel", style: "cancel" },
+          {
+            text: "Log Out",
+            style: "destructive",
+            onPress: performLogout
+          }
+        ]
+      );
+    }
   };
 
-  const handleSwitchToPOS = () => {
-    Alert.alert(
-      'Switch to POS App',
-      'Are you sure you want to switch to the Merchant POS app?',
-      [
-        { text: 'Cancel', style: 'cancel' },
-        {
-          text: 'Switch',
-          onPress: async () => {
-            await AsyncStorage.removeItem('@musd_app_mode');
-            setAppMode('pos');
-          }
-        }
-      ]
-    );
+  const handleSwitchToPOS = async () => {
+    const performSwitch = async () => {
+      await AsyncStorage.removeItem('@musd_app_mode');
+      setAppMode('pos');
+    };
+
+    if (Platform.OS === 'web') {
+      const confirmed = window.confirm('Switch to POS App?\n\nAre you sure you want to switch to the Merchant POS app?');
+      if (confirmed) {
+        await performSwitch();
+      }
+    } else {
+      Alert.alert(
+        'Switch to POS App',
+        'Are you sure you want to switch to the Merchant POS app?',
+        [
+          { text: 'Cancel', style: 'cancel' },
+          { text: 'Switch', onPress: performSwitch }
+        ]
+      );
+    }
   };
 
-  const handleResetAppMode = () => {
-    Alert.alert(
-      'Reset App Mode',
-      'This will return you to the app mode selector',
-      [
-        { text: 'Cancel', style: 'cancel' },
-        {
-          text: 'Reset',
-          onPress: async () => {
-            await AsyncStorage.removeItem('@musd_app_mode');
-            setAppMode(null);
-          }
-        }
-      ]
-    );
+  const handleResetAppMode = async () => {
+    const performReset = async () => {
+      await AsyncStorage.removeItem('@musd_app_mode');
+      setAppMode(null);
+    };
+
+    if (Platform.OS === 'web') {
+      const confirmed = window.confirm('Reset App Mode?\n\nThis will return you to the app mode selector');
+      if (confirmed) {
+        await performReset();
+      }
+    } else {
+      Alert.alert(
+        'Reset App Mode',
+        'This will return you to the app mode selector',
+        [
+          { text: 'Cancel', style: 'cancel' },
+          { text: 'Reset', onPress: performReset }
+        ]
+      );
+    }
   };
 
   return (
