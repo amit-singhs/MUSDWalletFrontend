@@ -1,6 +1,7 @@
 import React, { useEffect } from "react";
 import { View, StyleSheet, Pressable } from "react-native";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
+import { useNavigation } from "@react-navigation/native";
 import Animated, {
   useSharedValue,
   useAnimatedStyle,
@@ -34,6 +35,7 @@ export default function HomeScreen({ navigation }: HomeScreenProps) {
   const { theme, isDark } = useTheme();
   const colors = isDark ? Colors.dark : Colors.light;
   const { viewMode, savingsMode, walletBalance, hasBackedUpSeedPhrase, setHasBackedUpSeedPhrase } = useApp();
+  const rootNavigation = useNavigation();
 
   const showBackupNudge = walletBalance > 0 && !hasBackedUpSeedPhrase;
   
@@ -102,7 +104,7 @@ export default function HomeScreen({ navigation }: HomeScreenProps) {
                   ]}
                   onPress={() => {
                     setHasBackedUpSeedPhrase(true);
-                    navigation.navigate("Settings" as never);
+                    rootNavigation.navigate("SettingsTab" as never);
                   }}
                 >
                   <ThemedText style={[styles.backupButtonText, { color: '#000000' }]}>Back Up Now</ThemedText>
