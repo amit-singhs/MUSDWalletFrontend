@@ -92,6 +92,8 @@ export default function PurchaseFlowScreen({ topPadding = 0 }: PurchaseFlowScree
           </ThemedText>
         </View>
       </View>
+      
+      <View style={{ height: 160 }} />
     </ScrollView>
   );
 }
@@ -102,7 +104,7 @@ const styles = StyleSheet.create({
   },
   content: {
     paddingHorizontal: Spacing.lg,
-    paddingBottom: 140, // Space for Next button + progress dots
+    paddingBottom: Spacing['3xl'],
   },
   headerSection: {
     alignItems: 'center',
