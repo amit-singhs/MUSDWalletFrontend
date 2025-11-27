@@ -173,15 +173,17 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   logoText: {
-    fontSize: 36,
+    fontSize: 32,
     fontWeight: '700',
     color: '#FFFFFF',
+    lineHeight: 40,
   },
   title: {
-    fontSize: 28,
+    fontSize: 26,
     fontWeight: '700',
     color: '#FFFFFF',
     marginBottom: Spacing.sm,
+    lineHeight: 32,
   },
   subtitle: {
     fontSize: 16,
