@@ -138,7 +138,7 @@ const styles = StyleSheet.create({
   },
   stepWrapper: {
     position: 'relative',
-    marginBottom: Spacing.md,
+    marginBottom: Spacing.lg,
   },
   stepCard: {
     flexDirection: 'column',
@@ -175,7 +175,7 @@ const styles = StyleSheet.create({
   },
   featureBox: {
     flexDirection: 'row',
-    padding: Spacing.lg,
+    padding: Spacing.xl,
     borderRadius: BorderRadius.md,
     borderWidth: 1,
     alignItems: 'flex-start',

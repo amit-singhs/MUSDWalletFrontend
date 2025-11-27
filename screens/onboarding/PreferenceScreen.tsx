@@ -134,7 +134,7 @@ const styles = StyleSheet.create({
   },
   optionCard: {
     borderRadius: BorderRadius.lg,
-    padding: Spacing.lg,
+    padding: Spacing.xl,
     flexDirection: 'row',
     alignItems: 'center',
   },
@@ -170,7 +170,7 @@ const styles = StyleSheet.create({
   },
   infoBox: {
     paddingHorizontal: Spacing.lg,
-    paddingVertical: Spacing.md,
+    paddingVertical: Spacing.lg,
     borderRadius: BorderRadius.md,
     width: '100%',
     alignItems: 'center',

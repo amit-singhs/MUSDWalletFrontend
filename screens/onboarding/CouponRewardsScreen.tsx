@@ -171,7 +171,7 @@ const styles = StyleSheet.create({
   },
   rewardCard: {
     flexDirection: 'row',
-    padding: Spacing.lg,
+    padding: Spacing.xl,
     alignItems: 'center',
   },
   rewardIcon: {
@@ -210,7 +210,7 @@ const styles = StyleSheet.create({
   offerCard: {
     flexDirection: 'row',
     alignItems: 'center',
-    padding: Spacing.md,
+    padding: Spacing.lg,
     borderRadius: BorderRadius.md,
     borderWidth: 1,
   },
@@ -235,7 +235,7 @@ const styles = StyleSheet.create({
   },
   infoBox: {
     flexDirection: 'row',
-    padding: Spacing.md,
+    padding: Spacing.lg,
     borderRadius: BorderRadius.md,
     alignItems: 'flex-start',
   },
