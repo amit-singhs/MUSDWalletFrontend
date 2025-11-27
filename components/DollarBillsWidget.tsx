@@ -1,5 +1,6 @@
 import React, { useMemo, useEffect } from 'react';
 import { View, StyleSheet } from 'react-native';
+import { useIsFocused } from '@react-navigation/native';
 import Animated, { 
   useSharedValue, 
   useAnimatedStyle, 
@@ -48,6 +49,7 @@ const calculateBills = (amount: number): BillDenomination[] => {
 export function DollarBillsWidget({ balance }: DollarBillsWidgetProps) {
   const { theme, isDark } = useTheme();
   const { incomingFunds, mergeIncomingFunds } = useApp();
+  const isFocused = useIsFocused();
   const colors = isDark ? Colors.dark : Colors.light;
 
   const existingBills = useMemo(() => calculateBills(balance), [balance]);
@@ -56,14 +58,17 @@ export function DollarBillsWidget({ balance }: DollarBillsWidgetProps) {
     [incomingFunds]
   );
 
+  const hasAnimatedRef = React.useRef<number | null>(null);
+
   useEffect(() => {
-    if (incomingFunds) {
+    if (isFocused && incomingFunds && hasAnimatedRef.current !== incomingFunds.timestamp) {
+      hasAnimatedRef.current = incomingFunds.timestamp;
       const timer = setTimeout(() => {
         mergeIncomingFunds();
-      }, 2500);
+      }, 3000);
       return () => clearTimeout(timer);
     }
-  }, [incomingFunds, mergeIncomingFunds]);
+  }, [isFocused, incomingFunds, mergeIncomingFunds]);
 
   const renderBill = (denomination: number, stackIndex: number, isIncoming: boolean = false) => {
     const serial = `${denomination > 50 ? 'K' : 'F'}B ${denomination * 461234 + stackIndex}`;

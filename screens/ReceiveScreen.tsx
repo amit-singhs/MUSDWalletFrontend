@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from "react";
 import { View, StyleSheet, Text, Pressable, TextInput } from "react-native";
 import { Feather } from "@expo/vector-icons";
+import { useNavigation } from "@react-navigation/native";
 import Animated, { 
   useSharedValue, 
   useAnimatedStyle, 
@@ -23,6 +24,7 @@ export default function ReceiveScreen() {
   const { theme, isDark } = useTheme();
   const { viewMode, addFunds } = useApp();
   const { pendingRefund, setPendingRefund } = useRefund();
+  const navigation = useNavigation();
   const colors = isDark ? Colors.dark : Colors.light;
   
   const [requestAmount, setRequestAmount] = useState("");
@@ -104,11 +106,12 @@ export default function ReceiveScreen() {
   
   const mockLegacyAddress = "1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa";
 
-  const handleResetState = () => {
+  const handleDone = () => {
     setReceiveState('waiting');
     setReceivedAmount(null);
     checkScale.value = 0;
     lastProcessedRefundRef.current = null;
+    navigation.navigate('Home' as never);
   };
 
   if (receiveState === 'receiving') {
@@ -200,7 +203,7 @@ export default function ReceiveScreen() {
             Your wallet balance has been updated
           </Text>
           <Pressable
-            onPress={handleResetState}
+            onPress={handleDone}
             style={[styles.doneButton, { backgroundColor: colors.success }]}
           >
             <Text style={styles.doneButtonText}>Done</Text>
