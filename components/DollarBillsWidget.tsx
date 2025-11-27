@@ -65,7 +65,7 @@ export function DollarBillsWidget({ balance }: DollarBillsWidgetProps) {
       hasAnimatedRef.current = incomingFunds.timestamp;
       const timer = setTimeout(() => {
         mergeIncomingFunds();
-      }, 3000);
+      }, 4000);
       return () => clearTimeout(timer);
     }
   }, [isFocused, incomingFunds, mergeIncomingFunds]);
@@ -160,7 +160,7 @@ export function DollarBillsWidget({ balance }: DollarBillsWidgetProps) {
     return (
       <Animated.View 
         key={`incoming-${bill.value}`}
-        entering={SlideInRight.delay(index * 200).duration(500).springify()}
+        entering={SlideInRight.delay(index * 300).duration(800).springify().damping(15)}
         style={[styles.stackWrap, { height: stackHeight }]}
       >
         {[...Array(stackCount)].map((_, i) => (
@@ -187,6 +187,34 @@ export function DollarBillsWidget({ balance }: DollarBillsWidgetProps) {
       <ThemedText style={[styles.heading, { color: theme.textSecondary }]}>
         Your Cash
       </ThemedText>
+
+      {incomingBills.length > 0 && (
+        <Animated.View entering={FadeIn.duration(400)} style={styles.incomingSection}>
+          <View style={[styles.incomingHeader, { borderColor: colors.success }]}>
+            <ThemedText style={[styles.incomingTitle, { color: colors.success }]}>
+              + Incoming
+            </ThemedText>
+          </View>
+          <View style={styles.incomingGrid}>
+            {incomingBills.map((bill, index) => (
+              <View key={`incoming-row-${bill.value}`} style={styles.row}>
+                {renderIncomingStack(bill, index)}
+                <Animated.View 
+                  entering={SlideInRight.delay(index * 300 + 400).duration(700)}
+                  style={styles.countBox}
+                >
+                  <ThemedText style={[styles.countLabel, { color: colors.success }]}>
+                    +${bill.value}
+                  </ThemedText>
+                  <ThemedText style={[styles.countValue, { color: colors.success }]}>
+                    x{bill.count}
+                  </ThemedText>
+                </Animated.View>
+              </View>
+            ))}
+          </View>
+        </Animated.View>
+      )}
       
       <View style={styles.grid}>
         {existingBills.map((bill) => (
@@ -203,34 +231,6 @@ export function DollarBillsWidget({ balance }: DollarBillsWidgetProps) {
           </View>
         ))}
       </View>
-
-      {incomingBills.length > 0 && (
-        <Animated.View entering={FadeIn.duration(300)} style={styles.incomingSection}>
-          <View style={[styles.incomingHeader, { borderColor: colors.success }]}>
-            <ThemedText style={[styles.incomingTitle, { color: colors.success }]}>
-              + Incoming
-            </ThemedText>
-          </View>
-          <View style={styles.incomingGrid}>
-            {incomingBills.map((bill, index) => (
-              <View key={`incoming-row-${bill.value}`} style={styles.row}>
-                {renderIncomingStack(bill, index)}
-                <Animated.View 
-                  entering={SlideInRight.delay(index * 200 + 300).duration(400)}
-                  style={styles.countBox}
-                >
-                  <ThemedText style={[styles.countLabel, { color: colors.success }]}>
-                    +${bill.value}
-                  </ThemedText>
-                  <ThemedText style={[styles.countValue, { color: colors.success }]}>
-                    x{bill.count}
-                  </ThemedText>
-                </Animated.View>
-              </View>
-            ))}
-          </View>
-        </Animated.View>
-      )}
     </Card>
   );
 }
