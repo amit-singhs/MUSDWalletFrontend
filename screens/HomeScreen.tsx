@@ -4,8 +4,9 @@ import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { ScreenScrollView } from "@/components/ScreenScrollView";
 import { BalanceCard } from "@/components/BalanceCard";
 import { QuickActions } from "@/components/QuickActions";
+import { DollarBillsWidget } from "@/components/DollarBillsWidget";
 import { ThemedText } from "@/components/ThemedText";
-import { Spacing, Colors } from "@/constants/theme";
+import { Spacing } from "@/constants/theme";
 import { useTheme } from "@/hooks/useTheme";
 import { useApp } from "@/contexts/AppContext";
 import {
@@ -21,7 +22,6 @@ type HomeScreenProps = {
 
 export default function HomeScreen({ navigation }: HomeScreenProps) {
   const { theme } = useTheme();
-  const colors = Colors.light;
   const { viewMode, savingsMode } = useApp();
 
   return (
@@ -44,6 +44,8 @@ export default function HomeScreen({ navigation }: HomeScreenProps) {
           onSend={() => navigation.navigate("Send")}
           onScan={() => navigation.navigate("Scan")}
         />
+
+        <DollarBillsWidget balance={MOCK_BALANCE} />
       </View>
     </ScreenScrollView>
   );
