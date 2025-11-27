@@ -79,15 +79,9 @@ export default function PreferenceScreen({ onContinue, topPadding = 0 }: Prefere
     );
   };
 
-  const DEBUG_LAYOUT = true; // Match the flag in OnboardingNavigator
-  
   return (
     <View style={[styles.container, { backgroundColor: theme.background }]}>
-      {/* Content spacer - BLUE when debugging */}
-      <View style={{ 
-        height: topPadding, 
-        backgroundColor: DEBUG_LAYOUT ? 'rgba(0,0,255,0.3)' : 'transparent' 
-      }} />
+      <View style={{ height: topPadding }} />
       <View style={styles.content}>
         <ThemedText style={styles.title}>How would you like to use MUSD?</ThemedText>
 

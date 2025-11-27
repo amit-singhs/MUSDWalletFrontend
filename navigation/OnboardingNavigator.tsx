@@ -2,7 +2,7 @@ import React, { useRef, useState, useEffect } from 'react';
 import { View, StyleSheet, Dimensions, Pressable, ScrollView, Text } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-const DEBUG_LAYOUT = true; // Toggle this to show/hide debug overlays
+const DEBUG_LAYOUT = false; // Toggle this to show/hide debug overlays
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useTheme } from '@/hooks/useTheme';
 import { ThemedText } from '@/components/ThemedText';
@@ -36,7 +36,8 @@ export default function OnboardingNavigator({ onComplete }: OnboardingNavigatorP
   const [displayMode, setDisplayMode] = useState<'simple' | 'advanced' | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   
-  const pageTopPadding = insets.top + HEADER_OVERLAY_HEIGHT;
+  // Add Spacing.xl (24px) for breathing room between header and content
+  const pageTopPadding = insets.top + HEADER_OVERLAY_HEIGHT + Spacing.xl;
   
   // Calculate header dimensions for debug overlay
   const headerPaddingTop = insets.top + Spacing.lg;
