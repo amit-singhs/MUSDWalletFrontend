@@ -9,17 +9,15 @@ import { Spacing, BorderRadius, Colors } from "@/constants/theme";
 interface QuickActionsProps {
   onReceive: () => void;
   onSend: () => void;
-  onScan: () => void;
 }
 
-export function QuickActions({ onReceive, onSend, onScan }: QuickActionsProps) {
+export function QuickActions({ onReceive, onSend }: QuickActionsProps) {
   const { theme, isDark } = useTheme();
   const colors = isDark ? Colors.dark : Colors.light;
 
   const actions = [
     { id: 'receive', icon: 'arrow-down-left', label: 'Receive', onPress: onReceive, color: colors.success },
     { id: 'send', icon: 'arrow-up-right', label: 'Send', onPress: onSend, color: colors.primary },
-    { id: 'scan', icon: 'maximize', label: 'Scan', onPress: onScan, color: colors.warning },
   ];
 
   return (

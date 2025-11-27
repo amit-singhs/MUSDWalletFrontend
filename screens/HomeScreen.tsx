@@ -42,7 +42,6 @@ export default function HomeScreen({ navigation }: HomeScreenProps) {
         <QuickActions
           onReceive={() => navigation.navigate("Receive")}
           onSend={() => navigation.navigate("Send")}
-          onScan={() => navigation.navigate("Scan")}
         />
 
         <DollarBillsWidget balance={MOCK_BALANCE} />
