@@ -33,6 +33,21 @@ export default function SeedPhraseVerifyBackupScreen({ navigation }: SeedPhraseV
     loadSeedPhraseAndGenerateIndices();
   }, []);
 
+  useEffect(() => {
+    if (!isLoading && (loadError || seedPhrase.length < 12 || verificationIndices.length < 3)) {
+      if (Platform.OS === 'web') {
+        alert('Unable to Verify\n\nCould not load your seed phrase for verification. Please try again.');
+      } else {
+        Alert.alert(
+          'Unable to Verify',
+          'Could not load your seed phrase for verification. Please try again.',
+          [{ text: 'OK', style: 'default' }]
+        );
+      }
+      navigation.goBack();
+    }
+  }, [isLoading, loadError, seedPhrase.length, verificationIndices.length, navigation]);
+
   const loadSeedPhraseAndGenerateIndices = async () => {
     try {
       const storedSeed = await AsyncStorage.getItem(SEED_PHRASE_KEY);
@@ -145,21 +160,6 @@ export default function SeedPhraseVerifyBackupScreen({ navigation }: SeedPhraseV
       </ScreenKeyboardAwareScrollView>
     );
   }
-
-  useEffect(() => {
-    if (!isLoading && (loadError || seedPhrase.length < 12 || verificationIndices.length < 3)) {
-      if (Platform.OS === 'web') {
-        alert('Unable to Verify\n\nCould not load your seed phrase for verification. Please try again.');
-      } else {
-        Alert.alert(
-          'Unable to Verify',
-          'Could not load your seed phrase for verification. Please try again.',
-          [{ text: 'OK', style: 'default' }]
-        );
-      }
-      navigation.goBack();
-    }
-  }, [isLoading, loadError, seedPhrase.length, verificationIndices.length]);
 
   if (loadError || seedPhrase.length < 12 || verificationIndices.length < 3) {
     return (
