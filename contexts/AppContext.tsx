@@ -2,7 +2,7 @@ import React, { createContext, useContext, useState, ReactNode, useEffect } from
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Receipt, RefundRequest, RefundStatus, MOCK_RECEIPTS } from '@/constants/mockData';
 
-export type ThemePreference = 'light' | 'dark' | 'system' | 'blueDolla' | 'blueprint';
+export type ThemePreference = 'light' | 'dark' | 'system';
 
 // Badge NFT Types - Authority comes from holding specific CashToken NFT categories
 export type BadgeType = 'employee' | 'manager' | 'owner';
@@ -144,7 +144,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [appMode, setAppModeState] = useState<"wallet" | "pos" | null>(null);
   const [viewMode, setViewModeState] = useState<"beginner" | "advanced">("beginner");
   const [posViewMode, setPosViewModeState] = useState<"beginner" | "advanced">("beginner");
-  const [themePreference, setThemePreferenceState] = useState<ThemePreference>('blueprint');
+  const [themePreference, setThemePreferenceState] = useState<ThemePreference>('dark');
   const [savingsMode, setSavingsMode] = useState(false);
   const [autoNFTReceipts, setAutoNFTReceipts] = useState(true);
   const [showBCH, setShowBCH] = useState(false);

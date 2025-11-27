@@ -22,8 +22,6 @@ export default function POSSettingsScreen() {
     { label: 'Light', value: 'light', icon: 'sun' },
     { label: 'Dark', value: 'dark', icon: 'moon' },
     { label: 'System', value: 'system', icon: 'smartphone' },
-    { label: 'BlueDolla', value: 'blueDolla', icon: 'droplet' },
-    { label: 'Blueprint', value: 'blueprint', icon: 'edit-3' },
   ];
 
   const badgeOptions: { label: string; value: BadgeType; icon: string; color: string; limit: string }[] = [

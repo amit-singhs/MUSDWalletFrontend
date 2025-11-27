@@ -39,8 +39,6 @@ export default function SettingsScreen({ navigation }: SettingsScreenProps) {
     { label: 'Light', value: 'light', icon: 'sun' },
     { label: 'Dark', value: 'dark', icon: 'moon' },
     { label: 'System', value: 'system', icon: 'smartphone' },
-    { label: 'BlueDolla', value: 'blueDolla', icon: 'droplet' },
-    { label: 'Blueprint', value: 'blueprint', icon: 'edit-3' },
   ];
 
   const handleLogout = async () => {
