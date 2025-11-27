@@ -36,6 +36,19 @@ export default function OnboardingNavigator({ onComplete }: OnboardingNavigatorP
   
   const pageTopPadding = insets.top + HEADER_OVERLAY_HEIGHT;
   
+  // Diagnostic logging for text clipping issue
+  console.log('[Onboarding Layout] === LAYOUT VALUES ===');
+  console.log('[Onboarding Layout] insets.top:', insets.top);
+  console.log('[Onboarding Layout] insets.bottom:', insets.bottom);
+  console.log('[Onboarding Layout] HEADER_OVERLAY_HEIGHT:', HEADER_OVERLAY_HEIGHT);
+  console.log('[Onboarding Layout] Spacing.lg:', Spacing.lg);
+  console.log('[Onboarding Layout] Spacing.sm:', Spacing.sm);
+  console.log('[Onboarding Layout] pageTopPadding (content offset):', pageTopPadding);
+  console.log('[Onboarding Layout] Header paddingTop (insets.top + Spacing.lg):', insets.top + Spacing.lg);
+  console.log('[Onboarding Layout] Skip button approx height (paddingVertical * 2 + fontSize):', Spacing.sm * 2 + 16);
+  console.log('[Onboarding Layout] Estimated actual header height:', insets.top + Spacing.lg + Spacing.sm * 2 + 16);
+  console.log('[Onboarding Layout] Gap (header height - content offset):', (insets.top + Spacing.lg + Spacing.sm * 2 + 16) - pageTopPadding);
+  
   // Build the actual slides array based on display mode
   const slides = React.useMemo(() => {
     const baseSlides = ['preference', 'welcome'];
