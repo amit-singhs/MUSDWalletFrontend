@@ -94,6 +94,9 @@ interface AppContextType {
   incomingFunds: { amount: number; timestamp: number } | null;
   addFunds: (amount: number) => void;
   mergeIncomingFunds: () => void;
+  // Seed phrase backup
+  hasBackedUpSeedPhrase: boolean;
+  setHasBackedUpSeedPhrase: (backed: boolean) => void;
   // Badge NFT (Token-Based Access Control)
   badgeType: BadgeType;
   setBadgeType: (badge: BadgeType) => void;
@@ -150,6 +153,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [showBCH, setShowBCH] = useState(false);
   const [walletBalance, setWalletBalance] = useState(0);
   const [incomingFunds, setIncomingFunds] = useState<{ amount: number; timestamp: number } | null>(null);
+  const [hasBackedUpSeedPhrase, setHasBackedUpSeedPhrase] = useState(false);
   const [badgeType, setBadgeTypeState] = useState<BadgeType>('employee');
   const [vaultState, setVaultState] = useState<VaultState>(INITIAL_VAULT_STATE);
   const [receipts, setReceipts] = useState<Receipt[]>(MOCK_RECEIPTS);
@@ -614,6 +618,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
         incomingFunds,
         addFunds,
         mergeIncomingFunds,
+        // Seed phrase backup
+        hasBackedUpSeedPhrase,
+        setHasBackedUpSeedPhrase,
         // Badge NFT (Token-Based Access Control)
         badgeType,
         setBadgeType,

@@ -377,7 +377,7 @@ export default function ReceiveScreen() {
               pressed && styles.pressed,
             ]}
             onPress={() => {
-              const amount = 50;
+              const amount = 17;
               addFunds(amount);
               setReceivedAmount(amount);
               setReceiveState('receiving');
@@ -388,7 +388,7 @@ export default function ReceiveScreen() {
             }}
           >
             <Feather name="arrow-down" size={20} color="#000000" />
-            <Text style={[styles.receiveMoneyButtonText, { color: '#000000' }]}>Receive $50</Text>
+            <Text style={[styles.receiveMoneyButtonText, { color: '#000000' }]}>Receive $17</Text>
           </Pressable>
         </View>
 

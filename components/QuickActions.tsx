@@ -1,5 +1,13 @@
-import React from "react";
+import React, { useEffect } from "react";
 import { View, StyleSheet, Pressable } from "react-native";
+import Animated, {
+  useSharedValue,
+  useAnimatedStyle,
+  withRepeat,
+  withSequence,
+  withTiming,
+  Easing,
+} from "react-native-reanimated";
 import { Feather } from "@expo/vector-icons";
 import { useTheme } from "@/hooks/useTheme";
 import { Card } from "@/components/Card";
@@ -9,11 +17,44 @@ import { Spacing, BorderRadius, Colors } from "@/constants/theme";
 interface QuickActionsProps {
   onReceive: () => void;
   onSend: () => void;
+  highlightReceive?: boolean;
 }
 
-export function QuickActions({ onReceive, onSend }: QuickActionsProps) {
+export function QuickActions({ onReceive, onSend, highlightReceive = false }: QuickActionsProps) {
   const { theme, isDark } = useTheme();
   const colors = isDark ? Colors.dark : Colors.light;
+  
+  const glowScale = useSharedValue(1);
+  const glowOpacity = useSharedValue(0);
+
+  useEffect(() => {
+    if (highlightReceive) {
+      glowScale.value = withRepeat(
+        withSequence(
+          withTiming(1.15, { duration: 1000, easing: Easing.inOut(Easing.ease) }),
+          withTiming(1, { duration: 1000, easing: Easing.inOut(Easing.ease) })
+        ),
+        -1,
+        true
+      );
+      glowOpacity.value = withRepeat(
+        withSequence(
+          withTiming(0.6, { duration: 1000, easing: Easing.inOut(Easing.ease) }),
+          withTiming(0.2, { duration: 1000, easing: Easing.inOut(Easing.ease) })
+        ),
+        -1,
+        true
+      );
+    } else {
+      glowScale.value = 1;
+      glowOpacity.value = 0;
+    }
+  }, [highlightReceive]);
+
+  const glowAnimatedStyle = useAnimatedStyle(() => ({
+    transform: [{ scale: glowScale.value }],
+    opacity: glowOpacity.value,
+  }));
 
   const actions = [
     { id: 'receive', icon: 'arrow-down-left', label: 'Receive', onPress: onReceive, color: colors.success },
@@ -31,14 +72,25 @@ export function QuickActions({ onReceive, onSend }: QuickActionsProps) {
             { opacity: pressed ? 0.85 : 1, transform: [{ scale: pressed ? 0.97 : 1 }] }
           ]}
         >
-          <Card elevation="level1" style={styles.actionCard}>
-            <View style={styles.actionContent}>
-              <View style={[styles.iconContainer, { backgroundColor: action.color + '15' }]}>
-                <Feather name={action.icon as any} size={22} color={action.color} />
+          <View style={styles.cardContainer}>
+            {action.id === 'receive' && highlightReceive && (
+              <Animated.View 
+                style={[
+                  styles.glowRing, 
+                  { backgroundColor: colors.success },
+                  glowAnimatedStyle
+                ]} 
+              />
+            )}
+            <Card elevation="level1" style={styles.actionCard}>
+              <View style={styles.actionContent}>
+                <View style={[styles.iconContainer, { backgroundColor: action.color + '15' }]}>
+                  <Feather name={action.icon as any} size={22} color={action.color} />
+                </View>
+                <ThemedText style={styles.label}>{action.label}</ThemedText>
               </View>
-              <ThemedText style={styles.label}>{action.label}</ThemedText>
-            </View>
-          </Card>
+            </Card>
+          </View>
         </Pressable>
       ))}
     </View>
@@ -53,6 +105,17 @@ const styles = StyleSheet.create({
   },
   actionWrapper: {
     flex: 1,
+  },
+  cardContainer: {
+    position: 'relative',
+  },
+  glowRing: {
+    position: 'absolute',
+    top: -4,
+    left: -4,
+    right: -4,
+    bottom: -4,
+    borderRadius: BorderRadius.md + 4,
   },
   actionCard: {
     padding: 0,
