@@ -91,7 +91,9 @@ interface AppContextType {
   setShowBCH: (show: boolean) => void;
   // Wallet Balance
   walletBalance: number;
+  incomingFunds: { amount: number; timestamp: number } | null;
   addFunds: (amount: number) => void;
+  mergeIncomingFunds: () => void;
   // Badge NFT (Token-Based Access Control)
   badgeType: BadgeType;
   setBadgeType: (badge: BadgeType) => void;
@@ -147,13 +149,22 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [autoNFTReceipts, setAutoNFTReceipts] = useState(true);
   const [showBCH, setShowBCH] = useState(false);
   const [walletBalance, setWalletBalance] = useState(1234.56);
+  const [incomingFunds, setIncomingFunds] = useState<{ amount: number; timestamp: number } | null>(null);
   const [badgeType, setBadgeTypeState] = useState<BadgeType>('employee');
   const [vaultState, setVaultState] = useState<VaultState>(INITIAL_VAULT_STATE);
   const [receipts, setReceipts] = useState<Receipt[]>(MOCK_RECEIPTS);
 
-  // Add funds to wallet
+  // Add funds to wallet (triggers incoming animation)
   const addFunds = (amount: number) => {
-    setWalletBalance(prev => prev + amount);
+    setIncomingFunds({ amount, timestamp: Date.now() });
+  };
+
+  // Merge incoming funds into wallet balance (called after animation)
+  const mergeIncomingFunds = () => {
+    if (incomingFunds) {
+      setWalletBalance(prev => prev + incomingFunds.amount);
+      setIncomingFunds(null);
+    }
   };
 
   // Legacy alias
@@ -600,7 +611,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
         setShowBCH,
         // Wallet Balance
         walletBalance,
+        incomingFunds,
         addFunds,
+        mergeIncomingFunds,
         // Badge NFT (Token-Based Access Control)
         badgeType,
         setBadgeType,

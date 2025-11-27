@@ -12,7 +12,6 @@ import Animated, {
 } from "react-native-reanimated";
 import { ScreenScrollView } from "@/components/ScreenScrollView";
 import { Card } from "@/components/Card";
-import { DollarBillsWidget } from "@/components/DollarBillsWidget";
 import { Spacing, BorderRadius, Typography, Shadow, Colors } from "@/constants/theme";
 import { useTheme } from "@/hooks/useTheme";
 import { useApp } from "@/contexts/AppContext";
@@ -22,7 +21,7 @@ type ReceiveState = 'waiting' | 'receiving' | 'received';
 
 export default function ReceiveScreen() {
   const { theme, isDark } = useTheme();
-  const { viewMode, walletBalance, addFunds } = useApp();
+  const { viewMode, addFunds } = useApp();
   const { pendingRefund, setPendingRefund } = useRefund();
   const colors = isDark ? Colors.dark : Colors.light;
   
@@ -358,13 +357,13 @@ export default function ReceiveScreen() {
         <View style={styles.divider} />
 
         <View style={styles.simulateSection}>
-          <Text style={[styles.simulateLabel, { color: theme.textSecondary }]}>
+          <Text style={[styles.simulateLabel, { color: colors.warning }]}>
             Demo: Simulate Receiving Money
           </Text>
           <Pressable
             style={({ pressed }) => [
               styles.receiveMoneyButton,
-              { backgroundColor: colors.success },
+              { backgroundColor: colors.warning },
               pressed && styles.pressed,
             ]}
             onPress={() => {
@@ -377,12 +376,10 @@ export default function ReceiveScreen() {
               }, 2000);
             }}
           >
-            <Feather name="arrow-down" size={20} color="#FFFFFF" />
-            <Text style={styles.receiveMoneyButtonText}>Receive $50</Text>
+            <Feather name="arrow-down" size={20} color="#000000" />
+            <Text style={[styles.receiveMoneyButtonText, { color: '#000000' }]}>Receive $50</Text>
           </Pressable>
         </View>
-
-        <DollarBillsWidget balance={walletBalance} />
 
         <Pressable
           style={({ pressed }) => [

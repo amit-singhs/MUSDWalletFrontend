@@ -1,10 +1,20 @@
 import React, { useMemo, useEffect } from 'react';
 import { View, StyleSheet } from 'react-native';
-import Animated, { useSharedValue, useAnimatedStyle, withSpring, withSequence } from 'react-native-reanimated';
+import Animated, { 
+  useSharedValue, 
+  useAnimatedStyle, 
+  withSpring, 
+  withSequence,
+  withDelay,
+  withTiming,
+  FadeIn,
+  SlideInRight
+} from 'react-native-reanimated';
 import { ThemedText } from '@/components/ThemedText';
 import { Card } from '@/components/Card';
 import { useTheme } from '@/hooks/useTheme';
-import { Spacing } from '@/constants/theme';
+import { useApp } from '@/contexts/AppContext';
+import { Spacing, Colors } from '@/constants/theme';
 
 interface DollarBillsWidgetProps {
   balance: number;
@@ -19,49 +29,50 @@ const BILL_WIDTH = 140;
 const BILL_HEIGHT = 58;
 const STACK_OFFSET = 2;
 
-export function DollarBillsWidget({ balance }: DollarBillsWidgetProps) {
-  const { theme } = useTheme();
-  const scaleValue = useSharedValue(1);
-  const prevBalanceRef = React.useRef(balance);
+const calculateBills = (amount: number): BillDenomination[] => {
+  const denominations = [100, 20, 5, 1];
+  const result: BillDenomination[] = [];
+  let remaining = Math.floor(amount);
 
-  const bills = useMemo(() => {
-    const denominations = [100, 20, 5, 1];
-    const result: BillDenomination[] = [];
-    let remaining = Math.floor(balance);
-
-    for (const denom of denominations) {
-      const count = Math.floor(remaining / denom);
-      if (count > 0) {
-        result.push({ value: denom, count });
-        remaining = remaining % denom;
-      }
+  for (const denom of denominations) {
+    const count = Math.floor(remaining / denom);
+    if (count > 0) {
+      result.push({ value: denom, count });
+      remaining = remaining % denom;
     }
+  }
 
-    return result;
-  }, [balance]);
+  return result;
+};
+
+export function DollarBillsWidget({ balance }: DollarBillsWidgetProps) {
+  const { theme, isDark } = useTheme();
+  const { incomingFunds, mergeIncomingFunds } = useApp();
+  const colors = isDark ? Colors.dark : Colors.light;
+
+  const existingBills = useMemo(() => calculateBills(balance), [balance]);
+  const incomingBills = useMemo(() => 
+    incomingFunds ? calculateBills(incomingFunds.amount) : [], 
+    [incomingFunds]
+  );
 
   useEffect(() => {
-    if (balance > prevBalanceRef.current) {
-      scaleValue.value = withSequence(
-        withSpring(1.05, { damping: 10 }),
-        withSpring(1, { damping: 8 })
-      );
+    if (incomingFunds) {
+      const timer = setTimeout(() => {
+        mergeIncomingFunds();
+      }, 2500);
+      return () => clearTimeout(timer);
     }
-    prevBalanceRef.current = balance;
-  }, [balance, scaleValue]);
+  }, [incomingFunds, mergeIncomingFunds]);
 
-  const scaleStyle = useAnimatedStyle(() => ({
-    transform: [{ scale: scaleValue.value }],
-  }));
-
-  const renderBill = (denomination: number, stackIndex: number) => {
+  const renderBill = (denomination: number, stackIndex: number, isIncoming: boolean = false) => {
     const serial = `${denomination > 50 ? 'K' : 'F'}B ${denomination * 461234 + stackIndex}`;
     
-    return (
+    const billContent = (
       <View
-        key={stackIndex}
         style={[
           styles.bill,
+          isIncoming && styles.incomingBill,
           {
             position: stackIndex === 0 ? 'relative' : 'absolute',
             top: stackIndex * STACK_OFFSET,
@@ -118,20 +129,45 @@ export function DollarBillsWidget({ balance }: DollarBillsWidgetProps) {
         </View>
       </View>
     );
+
+    return billContent;
   };
 
-  const renderStack = (bill: BillDenomination) => {
+  const renderStack = (bill: BillDenomination, isIncoming: boolean = false) => {
     const stackCount = Math.min(bill.count, 5);
     const stackHeight = BILL_HEIGHT + (stackCount - 1) * STACK_OFFSET;
 
     return (
       <View style={[styles.stackWrap, { height: stackHeight }]}>
-        {[...Array(stackCount)].map((_, i) => renderBill(bill.value, stackCount - 1 - i))}
+        {[...Array(stackCount)].map((_, i) => (
+          <View key={i}>
+            {renderBill(bill.value, stackCount - 1 - i, isIncoming)}
+          </View>
+        ))}
       </View>
     );
   };
 
-  if (bills.length === 0) {
+  const renderIncomingStack = (bill: BillDenomination, index: number) => {
+    const stackCount = Math.min(bill.count, 5);
+    const stackHeight = BILL_HEIGHT + (stackCount - 1) * STACK_OFFSET;
+
+    return (
+      <Animated.View 
+        key={`incoming-${bill.value}`}
+        entering={SlideInRight.delay(index * 200).duration(500).springify()}
+        style={[styles.stackWrap, { height: stackHeight }]}
+      >
+        {[...Array(stackCount)].map((_, i) => (
+          <View key={i}>
+            {renderBill(bill.value, stackCount - 1 - i, true)}
+          </View>
+        ))}
+      </Animated.View>
+    );
+  };
+
+  if (existingBills.length === 0 && incomingBills.length === 0) {
     return (
       <Card elevation="level1" style={styles.card}>
         <ThemedText style={[styles.emptyMsg, { color: theme.textSecondary }]}>
@@ -142,28 +178,55 @@ export function DollarBillsWidget({ balance }: DollarBillsWidgetProps) {
   }
 
   return (
-    <Animated.View style={scaleStyle}>
-      <Card elevation="level1" style={styles.card}>
-        <ThemedText style={[styles.heading, { color: theme.textSecondary }]}>
-          Your Cash
-        </ThemedText>
-        <View style={styles.grid}>
-          {bills.map((bill) => (
-            <View key={bill.value} style={styles.row}>
-              {renderStack(bill)}
-              <View style={styles.countBox}>
-                <ThemedText style={[styles.countLabel, { color: theme.textSecondary }]}>
-                  ${bill.value}
-                </ThemedText>
-                <ThemedText style={[styles.countValue, { color: theme.text }]}>
-                  x{bill.count}
-                </ThemedText>
-              </View>
+    <Card elevation="level1" style={styles.card}>
+      <ThemedText style={[styles.heading, { color: theme.textSecondary }]}>
+        Your Cash
+      </ThemedText>
+      
+      <View style={styles.grid}>
+        {existingBills.map((bill) => (
+          <View key={bill.value} style={styles.row}>
+            {renderStack(bill)}
+            <View style={styles.countBox}>
+              <ThemedText style={[styles.countLabel, { color: theme.textSecondary }]}>
+                ${bill.value}
+              </ThemedText>
+              <ThemedText style={[styles.countValue, { color: theme.text }]}>
+                x{bill.count}
+              </ThemedText>
             </View>
-          ))}
-        </View>
-      </Card>
-    </Animated.View>
+          </View>
+        ))}
+      </View>
+
+      {incomingBills.length > 0 && (
+        <Animated.View entering={FadeIn.duration(300)} style={styles.incomingSection}>
+          <View style={[styles.incomingHeader, { borderColor: colors.success }]}>
+            <ThemedText style={[styles.incomingTitle, { color: colors.success }]}>
+              + Incoming
+            </ThemedText>
+          </View>
+          <View style={styles.incomingGrid}>
+            {incomingBills.map((bill, index) => (
+              <View key={`incoming-row-${bill.value}`} style={styles.row}>
+                {renderIncomingStack(bill, index)}
+                <Animated.View 
+                  entering={SlideInRight.delay(index * 200 + 300).duration(400)}
+                  style={styles.countBox}
+                >
+                  <ThemedText style={[styles.countLabel, { color: colors.success }]}>
+                    +${bill.value}
+                  </ThemedText>
+                  <ThemedText style={[styles.countValue, { color: colors.success }]}>
+                    x{bill.count}
+                  </ThemedText>
+                </Animated.View>
+              </View>
+            ))}
+          </View>
+        </Animated.View>
+      )}
+    </Card>
   );
 }
 
@@ -205,6 +268,11 @@ const styles = StyleSheet.create({
     shadowRadius: 2,
     elevation: 3,
     overflow: 'hidden',
+  },
+  incomingBill: {
+    shadowColor: '#22C55E',
+    shadowOpacity: 0.4,
+    shadowRadius: 6,
   },
   billPaper: {
     flex: 1,
@@ -336,5 +404,23 @@ const styles = StyleSheet.create({
     fontSize: 24,
     fontWeight: '800',
     letterSpacing: -0.5,
+  },
+  incomingSection: {
+    marginTop: Spacing.lg,
+    paddingTop: Spacing.md,
+  },
+  incomingHeader: {
+    borderTopWidth: 1,
+    paddingTop: Spacing.md,
+    marginBottom: Spacing.md,
+  },
+  incomingTitle: {
+    fontSize: 13,
+    fontWeight: '700',
+    textTransform: 'uppercase',
+    letterSpacing: 1,
+  },
+  incomingGrid: {
+    gap: Spacing.md,
   },
 });
