@@ -158,6 +158,7 @@ const styles = StyleSheet.create({
     fontWeight: '700',
     textAlign: 'center',
     marginBottom: Spacing.sm,
+    lineHeight: 36,
   },
   subtitle: {
     fontSize: 16,
@@ -188,6 +189,7 @@ const styles = StyleSheet.create({
     fontSize: 16,
     fontWeight: '600',
     marginBottom: Spacing.xs,
+    lineHeight: 22,
   },
   rewardDescription: {
     fontSize: 14,
@@ -200,6 +202,7 @@ const styles = StyleSheet.create({
     fontSize: 18,
     fontWeight: '600',
     marginBottom: Spacing.lg,
+    lineHeight: 24,
   },
   offersContainer: {
     gap: Spacing.sm,

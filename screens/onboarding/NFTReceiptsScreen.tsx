@@ -108,6 +108,7 @@ const styles = StyleSheet.create({
     fontWeight: '700',
     textAlign: 'center',
     marginBottom: Spacing.lg,
+    lineHeight: 36,
   },
   description: {
     fontSize: 16,
@@ -128,6 +129,7 @@ const styles = StyleSheet.create({
   benefitText: {
     fontSize: 16,
     flex: 1,
+    lineHeight: 22,
   },
   exampleCard: {
     width: '100%',

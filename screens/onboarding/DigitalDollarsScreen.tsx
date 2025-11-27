@@ -90,6 +90,7 @@ const styles = StyleSheet.create({
     fontWeight: '700',
     textAlign: 'center',
     marginBottom: Spacing.lg,
+    lineHeight: 36,
   },
   description: {
     fontSize: 16,
@@ -117,6 +118,7 @@ const styles = StyleSheet.create({
   featureText: {
     fontSize: 16,
     flex: 1,
+    lineHeight: 22,
   },
   valueCard: {
     paddingHorizontal: Spacing.xl,
@@ -128,6 +130,7 @@ const styles = StyleSheet.create({
     fontSize: 20,
     fontWeight: '700',
     marginBottom: Spacing.xs,
+    lineHeight: 28,
   },
   valueDescription: {
     fontSize: 14,

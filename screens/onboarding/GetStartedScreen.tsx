@@ -119,6 +119,7 @@ const styles = StyleSheet.create({
     fontWeight: '700',
     textAlign: 'center',
     marginBottom: Spacing.md,
+    lineHeight: 40,
   },
   description: {
     fontSize: 16,
@@ -152,6 +153,7 @@ const styles = StyleSheet.create({
     fontSize: 14,
     fontWeight: '600',
     marginBottom: Spacing.xs,
+    lineHeight: 20,
   },
   featureDesc: {
     fontSize: 12,

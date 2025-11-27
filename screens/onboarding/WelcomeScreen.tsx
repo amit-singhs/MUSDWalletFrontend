@@ -74,6 +74,7 @@ const styles = StyleSheet.create({
     fontWeight: '700',
     textAlign: 'center',
     marginBottom: Spacing.md,
+    lineHeight: 40,
   },
   subtitle: {
     fontSize: 18,
@@ -81,6 +82,7 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     marginBottom: Spacing.lg,
     color: '#4F92FD',
+    lineHeight: 26,
   },
   description: {
     fontSize: 16,

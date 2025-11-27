@@ -219,6 +219,7 @@ const styles = StyleSheet.create({
     fontWeight: '700',
     textAlign: 'center',
     marginBottom: Spacing.lg,
+    lineHeight: 36,
   },
   warningBox: {
     flexDirection: 'row',
