@@ -148,7 +148,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [savingsMode, setSavingsMode] = useState(false);
   const [autoNFTReceipts, setAutoNFTReceipts] = useState(true);
   const [showBCH, setShowBCH] = useState(false);
-  const [walletBalance, setWalletBalance] = useState(1234.56);
+  const [walletBalance, setWalletBalance] = useState(0);
   const [incomingFunds, setIncomingFunds] = useState<{ amount: number; timestamp: number } | null>(null);
   const [badgeType, setBadgeTypeState] = useState<BadgeType>('employee');
   const [vaultState, setVaultState] = useState<VaultState>(INITIAL_VAULT_STATE);
