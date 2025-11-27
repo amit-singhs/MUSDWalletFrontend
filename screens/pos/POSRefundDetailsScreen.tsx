@@ -201,16 +201,30 @@ export default function POSRefundDetailsScreen() {
     <ScreenKeyboardAwareScrollView>
       <View style={styles.container}>
         <Card elevation="level1" style={[styles.receiptCard, { borderLeftColor: colors.primary, borderLeftWidth: 4 }]}>
-          <View style={styles.receiptHeader}>
-            <View style={[styles.nftBadge, { backgroundColor: colors.primaryContainer }]}>
-              <Feather name="award" size={16} color={colors.primary} />
-              <ThemedText style={[styles.nftBadgeText, { color: colors.primary }]}>
-                {posViewMode === 'beginner' ? 'Digital Receipt' : 'NFT Receipt'}
+          <View style={[styles.receiptHeader, { flexDirection: 'row', alignItems: 'flex-start', gap: Spacing.md }]}>
+            <View style={styles.headerLeft}>
+              <View style={[styles.merchantAvatar, { backgroundColor: colors.primary }]}>
+                <ThemedText style={styles.merchantInitial}>
+                  {receiptData.merchantName.charAt(0).toUpperCase()}
+                </ThemedText>
+              </View>
+              <View style={styles.merchantInfo}>
+                <ThemedText style={[styles.merchantName, { color: theme.text }]}>
+                  {receiptData.merchantName}
+                </ThemedText>
+                <ThemedText style={[styles.purchaseDate, { color: theme.textSecondary }]}>
+                  {formatDate(receiptData.purchaseDate).split(',')[0]}
+                </ThemedText>
+              </View>
+            </View>
+            <View style={styles.headerRight}>
+              <ThemedText style={[styles.amountLabel, { color: theme.textSecondary }]}>
+                Amount
+              </ThemedText>
+              <ThemedText style={[styles.amountValue, { color: theme.text }]}>
+                ${receiptData.transactionAmount.toFixed(2)}
               </ThemedText>
             </View>
-            <ThemedText style={[styles.receiptId, { color: theme.textSecondary }]}>
-              {receiptData.receiptId}
-            </ThemedText>
           </View>
 
           <View style={styles.receiptDetails}>
@@ -220,14 +234,6 @@ export default function POSRefundDetailsScreen() {
               </ThemedText>
               <ThemedText style={[styles.detailValue, { color: theme.text }]}>
                 ${receiptData.transactionAmount.toFixed(2)}
-              </ThemedText>
-            </View>
-            <View style={styles.detailRow}>
-              <ThemedText style={[styles.detailLabel, { color: theme.textSecondary }]}>
-                Purchase Date
-              </ThemedText>
-              <ThemedText style={[styles.detailValue, { color: theme.text }]}>
-                {formatDate(receiptData.purchaseDate)}
               </ThemedText>
             </View>
             <View style={styles.detailRow}>
@@ -363,10 +369,52 @@ const styles = StyleSheet.create({
     padding: Spacing.lg,
   },
   receiptHeader: {
-    flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
     marginBottom: Spacing.md,
+  },
+  headerLeft: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.md,
+  },
+  headerRight: {
+    alignItems: 'flex-end',
+  },
+  merchantAvatar: {
+    width: 48,
+    height: 48,
+    borderRadius: 24,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  merchantInitial: {
+    fontSize: 20,
+    fontWeight: '700',
+    color: '#FFFFFF',
+  },
+  merchantInfo: {
+    flex: 1,
+    gap: Spacing.xs,
+  },
+  merchantName: {
+    fontSize: 16,
+    fontWeight: '600',
+    lineHeight: 22,
+  },
+  purchaseDate: {
+    fontSize: 13,
+    lineHeight: 18,
+  },
+  amountLabel: {
+    fontSize: 12,
+    lineHeight: 16,
+  },
+  amountValue: {
+    fontSize: 18,
+    fontWeight: '700',
+    lineHeight: 24,
   },
   nftBadge: {
     flexDirection: 'row',
