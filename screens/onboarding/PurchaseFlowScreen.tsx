@@ -40,10 +40,20 @@ export default function PurchaseFlowScreen({ topPadding = 0 }: PurchaseFlowScree
     },
   ];
 
+  const DEBUG_LAYOUT = true; // Match the flag in OnboardingNavigator
+  
   return (
     <ScrollView 
       style={[styles.container, { backgroundColor: theme.background }]}
-      contentContainerStyle={[styles.content, { paddingTop: topPadding }]}
+      contentContainerStyle={[
+        styles.content, 
+        { 
+          paddingTop: topPadding,
+          // Add debug border at top to show where paddingTop ends
+          borderTopWidth: DEBUG_LAYOUT ? 3 : 0,
+          borderTopColor: DEBUG_LAYOUT ? 'rgba(0,0,255,1)' : 'transparent',
+        }
+      ]}
       showsVerticalScrollIndicator={false}
     >
       <View style={styles.headerSection}>

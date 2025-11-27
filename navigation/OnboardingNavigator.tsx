@@ -1,6 +1,8 @@
 import React, { useRef, useState, useEffect } from 'react';
-import { View, StyleSheet, Dimensions, Pressable, ScrollView } from 'react-native';
+import { View, StyleSheet, Dimensions, Pressable, ScrollView, Text } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
+const DEBUG_LAYOUT = true; // Toggle this to show/hide debug overlays
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useTheme } from '@/hooks/useTheme';
 import { ThemedText } from '@/components/ThemedText';
@@ -36,18 +38,10 @@ export default function OnboardingNavigator({ onComplete }: OnboardingNavigatorP
   
   const pageTopPadding = insets.top + HEADER_OVERLAY_HEIGHT;
   
-  // Diagnostic logging for text clipping issue
-  console.log('[Onboarding Layout] === LAYOUT VALUES ===');
-  console.log('[Onboarding Layout] insets.top:', insets.top);
-  console.log('[Onboarding Layout] insets.bottom:', insets.bottom);
-  console.log('[Onboarding Layout] HEADER_OVERLAY_HEIGHT:', HEADER_OVERLAY_HEIGHT);
-  console.log('[Onboarding Layout] Spacing.lg:', Spacing.lg);
-  console.log('[Onboarding Layout] Spacing.sm:', Spacing.sm);
-  console.log('[Onboarding Layout] pageTopPadding (content offset):', pageTopPadding);
-  console.log('[Onboarding Layout] Header paddingTop (insets.top + Spacing.lg):', insets.top + Spacing.lg);
-  console.log('[Onboarding Layout] Skip button approx height (paddingVertical * 2 + fontSize):', Spacing.sm * 2 + 16);
-  console.log('[Onboarding Layout] Estimated actual header height:', insets.top + Spacing.lg + Spacing.sm * 2 + 16);
-  console.log('[Onboarding Layout] Gap (header height - content offset):', (insets.top + Spacing.lg + Spacing.sm * 2 + 16) - pageTopPadding);
+  // Calculate header dimensions for debug overlay
+  const headerPaddingTop = insets.top + Spacing.lg;
+  const skipButtonHeight = Spacing.sm * 2 + 16; // paddingVertical * 2 + fontSize
+  const estimatedHeaderHeight = headerPaddingTop + skipButtonHeight;
   
   // Build the actual slides array based on display mode
   const slides = React.useMemo(() => {
@@ -163,7 +157,40 @@ export default function OnboardingNavigator({ onComplete }: OnboardingNavigatorP
 
   return (
     <View style={[styles.container, { backgroundColor: theme.background }]}>
-      <View style={[styles.header, { paddingTop: insets.top + Spacing.lg, backgroundColor: theme.background }]}>
+      {/* DEBUG OVERLAY - Shows layout values visually */}
+      {DEBUG_LAYOUT && (
+        <View style={styles.debugOverlay}>
+          {/* Safe area inset zone - YELLOW */}
+          <View style={[styles.debugZone, { height: insets.top, backgroundColor: 'rgba(255,255,0,0.5)' }]}>
+            <Text style={styles.debugText}>INSETS.TOP: {insets.top}px</Text>
+          </View>
+          
+          {/* Header padding zone (Spacing.lg) - RED */}
+          <View style={[styles.debugZone, { height: Spacing.lg, backgroundColor: 'rgba(255,0,0,0.4)' }]}>
+            <Text style={styles.debugText}>+PADDING: {Spacing.lg}px</Text>
+          </View>
+          
+          {/* Skip button zone - ORANGE */}
+          <View style={[styles.debugZone, { height: skipButtonHeight, backgroundColor: 'rgba(255,165,0,0.4)' }]}>
+            <Text style={styles.debugText}>SKIP BTN: {skipButtonHeight}px</Text>
+          </View>
+          
+          {/* Gap/overlap indicator - GREEN if positive, RED if negative */}
+          <View style={[styles.debugInfoBox, { backgroundColor: 'rgba(0,0,0,0.7)' }]}>
+            <Text style={styles.debugInfoText}>
+              Header Total: {estimatedHeaderHeight}px
+            </Text>
+            <Text style={styles.debugInfoText}>
+              Content Offset: {pageTopPadding}px
+            </Text>
+            <Text style={[styles.debugInfoText, { color: pageTopPadding >= estimatedHeaderHeight ? '#00FF00' : '#FF0000' }]}>
+              Gap: {pageTopPadding - estimatedHeaderHeight}px
+            </Text>
+          </View>
+        </View>
+      )}
+      
+      <View style={[styles.header, { paddingTop: insets.top + Spacing.lg, backgroundColor: DEBUG_LAYOUT ? 'transparent' : theme.background }]}>
         {currentPage < TOTAL_SCREENS - 1 && (
           <Pressable
             onPress={handleSkip}
@@ -272,6 +299,35 @@ export default function OnboardingNavigator({ onComplete }: OnboardingNavigatorP
 const styles = StyleSheet.create({
   container: {
     flex: 1,
+  },
+  debugOverlay: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    zIndex: 200,
+  },
+  debugZone: {
+    justifyContent: 'center',
+    alignItems: 'center',
+    borderBottomWidth: 1,
+    borderBottomColor: 'rgba(0,0,0,0.3)',
+  },
+  debugText: {
+    color: '#000',
+    fontSize: 10,
+    fontWeight: 'bold',
+  },
+  debugInfoBox: {
+    padding: 8,
+    marginHorizontal: 10,
+    marginTop: 4,
+    borderRadius: 4,
+  },
+  debugInfoText: {
+    color: '#FFF',
+    fontSize: 11,
+    fontWeight: 'bold',
   },
   header: {
     position: 'absolute',
