@@ -150,7 +150,7 @@ export default function OnboardingNavigator({ onComplete }: OnboardingNavigatorP
 
   return (
     <View style={[styles.container, { backgroundColor: theme.background }]}>
-      <View style={[styles.header, { paddingTop: insets.top + Spacing.lg }]}>
+      <View style={[styles.header, { paddingTop: insets.top + Spacing.lg, backgroundColor: theme.background }]}>
         {currentPage < TOTAL_SCREENS - 1 && (
           <Pressable
             onPress={handleSkip}
