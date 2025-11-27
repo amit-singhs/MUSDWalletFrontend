@@ -83,7 +83,7 @@ export default function POSDashboardScreen() {
               </View>
             </View>
           </View>
-          <ThemedText style={[styles.storeName, { color: theme.text }]}>Moria.money POS</ThemedText>
+          <ThemedText style={[styles.storeName, { color: theme.text }]}>BlueDolla</ThemedText>
         </View>
 
         {/* Primary Action - New Sale Circular Button */}

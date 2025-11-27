@@ -37,14 +37,6 @@ export default function WelcomeScreen({ topPadding = 0, footerProps }: WelcomeSc
           Experience the future of payments with BlueDolla and MUSD - secure and seamless transactions
         </ThemedText>
         
-        <View style={[styles.brandContainer]}>
-          <ThemedText style={[styles.poweredBy, { color: theme.textSecondary }]}>
-            Powered by
-          </ThemedText>
-          <ThemedText style={[styles.brandName, { color: '#4F92FD' }]}>
-            Moria.money
-          </ThemedText>
-        </View>
       </View>
 
       {footerProps && (

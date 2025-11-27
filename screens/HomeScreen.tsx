@@ -40,7 +40,7 @@ export default function HomeScreen({ navigation }: HomeScreenProps) {
               Wallet Active
             </ThemedText>
           </View>
-          <ThemedText style={styles.walletTitle}>MUSD Wallet</ThemedText>
+          <ThemedText style={styles.walletTitle}>BlueDolla</ThemedText>
         </View>
 
         <BalanceCard
