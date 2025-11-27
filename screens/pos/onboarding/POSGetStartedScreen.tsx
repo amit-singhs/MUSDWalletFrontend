@@ -113,6 +113,7 @@ const styles = StyleSheet.create({
     fontWeight: '700',
     textAlign: 'center',
     marginBottom: Spacing.sm,
+    lineHeight: 36,
   },
   subtitle: {
     fontSize: 16,

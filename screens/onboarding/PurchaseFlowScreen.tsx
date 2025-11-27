@@ -142,6 +142,8 @@ const styles = StyleSheet.create({
   },
   stepCard: {
     flexDirection: 'column',
+    paddingHorizontal: Spacing.lg,
+    paddingVertical: Spacing.lg,
   },
   stepIcon: {
     width: 48,
