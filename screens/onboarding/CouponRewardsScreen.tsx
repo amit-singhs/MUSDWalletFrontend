@@ -139,7 +139,7 @@ const styles = StyleSheet.create({
   },
   content: {
     paddingHorizontal: Spacing.lg,
-    paddingBottom: Spacing['3xl'],
+    paddingBottom: 140, // Space for Next button + progress dots
   },
   headerSection: {
     alignItems: 'center',
