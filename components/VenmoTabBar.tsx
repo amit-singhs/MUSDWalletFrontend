@@ -18,13 +18,13 @@ import * as Haptics from "expo-haptics";
 import { useTheme } from "@/hooks/useTheme";
 import { useApp } from "@/contexts/AppContext";
 import { ThemedText } from "@/components/ThemedText";
-import { Spacing } from "@/constants/theme";
+import { Spacing, Colors, Typography, BlueprintColors, Shadow } from "@/constants/theme";
 import type { BottomTabBarProps } from "@react-navigation/bottom-tabs";
 
 const { width: SCREEN_WIDTH } = Dimensions.get("window");
-const SCAN_BUTTON_SIZE = 64;
-const SCAN_BUTTON_BORDER = 4;
-const TAB_BAR_HEIGHT = 56;
+const SCAN_BUTTON_SIZE = 56;
+const SCAN_BUTTON_BORDER = 3;
+const TAB_BAR_HEIGHT = 54;
 
 export function VenmoTabBar({
   state,
@@ -32,13 +32,12 @@ export function VenmoTabBar({
   navigation,
 }: BottomTabBarProps) {
   const { theme, isDark } = useTheme();
+  const colors = isDark ? Colors.dark : Colors.light;
   const { viewMode, themePreference } = useApp();
-  const isBlueDolla = themePreference === 'blueDolla';
   const insets = useSafeAreaInsets();
   const buttonScale = useSharedValue(1);
   const isBeginnerMode = viewMode === 'beginner';
 
-  // Detect if this is POS or Wallet based on available routes
   const isPOS = state.routes.some(r => r.name === "DashboardTab");
 
   const handleCenterButtonPress = () => {
@@ -47,10 +46,8 @@ export function VenmoTabBar({
       buttonScale.value = withSpring(1);
     });
     if (isPOS) {
-      // Navigate to new transaction/payment screen
       navigation.navigate("PaymentTab");
     } else {
-      // Navigate to scan screen for wallet
       navigation.navigate("HomeTab", {
         screen: "Scan",
       });
@@ -62,9 +59,7 @@ export function VenmoTabBar({
   }));
 
   const tabBarHeight = TAB_BAR_HEIGHT + insets.bottom;
-  const scanButtonColor = isBlueDolla ? "#3B82F6" : theme.primary;
-  const tabBarBackground = isDark ? theme.backgroundRoot : "#FFFFFF";
-  const borderColor = isDark ? theme.surfaceVariant : "#E5E5E5";
+  const scanButtonColor = colors.primary;
 
   const renderTab = (route: typeof state.routes[0], index: number) => {
     const { options } = descriptors[route.key];
@@ -83,15 +78,12 @@ export function VenmoTabBar({
     };
 
     let iconName: keyof typeof Feather.glyphMap = "circle";
-    // Wallet routes
     if (route.name === "HomeTab") iconName = "home";
     else if (route.name === "ReceiptsTab") iconName = "file-text";
     else if (route.name === "LoyaltyTab") iconName = "award";
-    // POS routes
     else if (route.name === "DashboardTab") iconName = "grid";
     else if (route.name === "PaymentTab") iconName = "dollar-sign";
     else if (route.name === "TransactionsTab") iconName = "list";
-    // Settings for both
     else if (route.name === "SettingsTab") iconName = "settings";
 
     let label =
@@ -111,19 +103,22 @@ export function VenmoTabBar({
         onPress={onPress}
         style={styles.tabItem}
       >
-        <Feather
-          name={iconName}
-          size={24}
-          color={isFocused ? theme.tabIconSelected : theme.tabIconDefault}
-        />
+        <View style={[
+          styles.iconContainer,
+          isFocused && { backgroundColor: `${colors.primary}15` }
+        ]}>
+          <Feather
+            name={iconName}
+            size={22}
+            color={isFocused ? colors.primary : colors.tabIconDefault}
+          />
+        </View>
         <ThemedText
           style={[
             styles.tabLabel,
             {
-              color: isFocused
-                ? theme.tabIconSelected
-                : theme.tabIconDefault,
-              fontWeight: isFocused ? "600" : "500",
+              color: isFocused ? colors.primary : colors.tabIconDefault,
+              fontWeight: isFocused ? "600" : "400",
             },
           ]}
         >
@@ -148,7 +143,7 @@ export function VenmoTabBar({
     >
       {Platform.OS === "ios" ? (
         <BlurView
-          intensity={95}
+          intensity={80}
           tint={isDark ? "dark" : "light"}
           style={StyleSheet.absoluteFill}
         />
@@ -156,7 +151,7 @@ export function VenmoTabBar({
         <View
           style={[
             StyleSheet.absoluteFill,
-            { backgroundColor: tabBarBackground },
+            { backgroundColor: isDark ? `${BlueprintColors.navy}F5` : `${BlueprintColors.paper}F5` },
           ]}
         />
       )}
@@ -164,7 +159,7 @@ export function VenmoTabBar({
       <View
         style={[
           styles.topBorder,
-          { backgroundColor: borderColor },
+          { backgroundColor: colors.border },
         ]}
       />
 
@@ -178,20 +173,13 @@ export function VenmoTabBar({
               buttonAnimatedStyle,
             ]}
           >
-            <View
-              style={[
-                styles.scanButtonShadow,
-                {
-                  shadowColor: "#000",
-                },
-              ]}
-            >
+            <View style={[styles.scanButtonGlow, { shadowColor: colors.primary }]}>
               <View
                 style={[
                   styles.scanButtonRing,
                   {
-                    backgroundColor: "#FFFFFF",
-                    borderColor: isDark ? "rgba(255,255,255,0.2)" : "#E5E5E5",
+                    backgroundColor: isDark ? BlueprintColors.midnight : BlueprintColors.paper,
+                    borderColor: colors.border,
                   },
                 ]}
               >
@@ -205,7 +193,7 @@ export function VenmoTabBar({
                   ]}
                 >
                   {isPOS ? (
-                    <Feather name="plus" size={28} color="#FFFFFF" />
+                    <Feather name="plus" size={24} color="#FFFFFF" />
                   ) : (
                     <View style={styles.qrIconContainer}>
                       <View style={[styles.qrCorner, styles.qrTopLeft, { borderColor: "#FFFFFF" }]} />
@@ -222,7 +210,7 @@ export function VenmoTabBar({
           <ThemedText
             style={[
               styles.scanLabel,
-              { color: theme.tabIconDefault },
+              { color: colors.tabIconDefault },
             ]}
           >
             {isPOS ? "New" : "Scan"}
@@ -261,34 +249,42 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     paddingBottom: 4,
-    gap: 2,
+    gap: 3,
+  },
+  iconContainer: {
+    width: 36,
+    height: 28,
+    borderRadius: 14,
+    alignItems: "center",
+    justifyContent: "center",
   },
   tabLabel: {
-    fontSize: 11,
+    ...Typography.caption,
+    fontSize: 10,
+    letterSpacing: 0.1,
   },
   centerButtonArea: {
     alignItems: "center",
     justifyContent: "flex-end",
     paddingBottom: 4,
-    width: 80,
+    width: 76,
   },
   scanButtonWrapper: {
     position: "absolute",
-    bottom: 20,
+    bottom: 18,
   },
-  scanButtonShadow: {
+  scanButtonGlow: {
     ...Platform.select({
       ios: {
-        shadowColor: "#000",
-        shadowOffset: { width: 0, height: 4 },
-        shadowOpacity: 0.15,
-        shadowRadius: 8,
+        shadowOffset: { width: 0, height: 0 },
+        shadowOpacity: 0.3,
+        shadowRadius: 10,
       },
       android: {
-        elevation: 8,
+        elevation: 6,
       },
       web: {
-        boxShadow: "0px 4px 12px rgba(0, 0, 0, 0.15)",
+        boxShadow: "0px 0px 16px rgba(74, 144, 217, 0.3)",
       },
     }),
   },
@@ -298,7 +294,7 @@ const styles = StyleSheet.create({
     borderRadius: (SCAN_BUTTON_SIZE + SCAN_BUTTON_BORDER * 2) / 2,
     alignItems: "center",
     justifyContent: "center",
-    borderWidth: StyleSheet.hairlineWidth,
+    borderWidth: 1,
   },
   scanButton: {
     width: SCAN_BUTTON_SIZE,
@@ -308,19 +304,19 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   scanLabel: {
-    fontSize: 11,
-    fontWeight: "500",
+    ...Typography.caption,
+    fontSize: 10,
   },
   qrIconContainer: {
-    width: 26,
-    height: 26,
+    width: 22,
+    height: 22,
     position: "relative",
   },
   qrCorner: {
     position: "absolute",
-    width: 9,
-    height: 9,
-    borderWidth: 2.5,
+    width: 8,
+    height: 8,
+    borderWidth: 2,
   },
   qrTopLeft: {
     top: 0,
@@ -352,8 +348,8 @@ const styles = StyleSheet.create({
   },
   qrCenter: {
     position: "absolute",
-    top: 9,
-    left: 9,
+    top: 7,
+    left: 7,
     width: 8,
     height: 8,
     borderRadius: 1.5,

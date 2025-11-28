@@ -10,26 +10,27 @@ import * as Haptics from 'expo-haptics';
 
 import { ThemedText } from "@/components/ThemedText";
 import { useTheme } from "@/hooks/useTheme";
-import { Spacing, BorderRadius, Elevation } from "@/constants/theme";
+import { Spacing, BorderRadius, Elevation, Colors, GlassEffect, Animation } from "@/constants/theme";
 
 interface CardProps {
-  elevation?: 'level1' | 'level2' | 'level3' | 'level4' | 'small' | 'medium' | 'large';
-  variant?: 'elevated' | 'outlined';
+  elevation?: 'level0' | 'level1' | 'level2' | 'level3' | 'level4' | 'small' | 'medium' | 'large';
+  variant?: 'elevated' | 'outlined' | 'glass';
   onPress?: () => void;
   children?: React.ReactNode;
   style?: any;
 }
 
 const springConfig: WithSpringConfig = {
-  damping: 15,
+  damping: Animation.spring.damping,
   mass: 0.3,
-  stiffness: 150,
+  stiffness: Animation.spring.stiffness,
   overshootClamping: true,
-  energyThreshold: 0.001,
 };
 
 const getElevationStyle = (elevation: CardProps['elevation']) => {
   switch (elevation) {
+    case 'level0':
+      return Elevation.level0;
     case 'level1':
     case 'small':
       return Elevation.level1;
@@ -49,14 +50,34 @@ const getElevationStyle = (elevation: CardProps['elevation']) => {
 const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
 
 export function Card({ elevation = 'level1', variant = 'elevated', onPress, children, style }: CardProps) {
-  const { theme } = useTheme();
+  const { theme, isDark } = useTheme();
+  const colors = isDark ? Colors.dark : Colors.light;
   const scale = useSharedValue(1);
 
-  const elevationStyle = variant === 'elevated' ? getElevationStyle(elevation) : {};
-  const outlinedStyle = variant === 'outlined' ? {
-    borderWidth: 1,
-    borderColor: theme.border,
-  } : {};
+  const glassStyle = isDark ? GlassEffect.dark : GlassEffect.light;
+
+  const getVariantStyle = () => {
+    switch (variant) {
+      case 'glass':
+        return {
+          backgroundColor: glassStyle.backgroundColor,
+          borderColor: glassStyle.borderColor,
+          borderWidth: glassStyle.borderWidth,
+        };
+      case 'outlined':
+        return {
+          backgroundColor: 'transparent',
+          borderWidth: 1,
+          borderColor: colors.border,
+        };
+      case 'elevated':
+      default:
+        return {
+          backgroundColor: theme.surface,
+          ...getElevationStyle(elevation),
+        };
+    }
+  };
 
   const animatedStyle = useAnimatedStyle(() => ({
     transform: [{ scale: scale.value }],
@@ -83,10 +104,12 @@ export function Card({ elevation = 'level1', variant = 'elevated', onPress, chil
         Card
       </ThemedText>
       <ThemedText type="small" style={styles.cardDescription}>
-        Elevated card content
+        Card content
       </ThemedText>
     </>
   );
+
+  const variantStyles = getVariantStyle();
 
   if (onPress) {
     return (
@@ -96,18 +119,11 @@ export function Card({ elevation = 'level1', variant = 'elevated', onPress, chil
         onPressOut={handlePressOut}
         style={[
           styles.cardOuter,
-          elevationStyle,
-          outlinedStyle,
+          variantStyles,
           animatedStyle,
         ]}
       >
-        <View
-          style={[
-            styles.cardInner,
-            { backgroundColor: theme.surface },
-            style,
-          ]}
-        >
+        <View style={[styles.cardInner, style]}>
           {cardContent}
         </View>
       </AnimatedPressable>
@@ -115,20 +131,8 @@ export function Card({ elevation = 'level1', variant = 'elevated', onPress, chil
   }
 
   return (
-    <View
-      style={[
-        styles.cardOuter,
-        elevationStyle,
-        outlinedStyle,
-      ]}
-    >
-      <View
-        style={[
-          styles.cardInner,
-          { backgroundColor: theme.surface },
-          style,
-        ]}
-      >
+    <View style={[styles.cardOuter, variantStyles]}>
+      <View style={[styles.cardInner, style]}>
         {cardContent}
       </View>
     </View>
@@ -137,11 +141,11 @@ export function Card({ elevation = 'level1', variant = 'elevated', onPress, chil
 
 const styles = StyleSheet.create({
   cardOuter: {
-    borderRadius: BorderRadius.sm,
-    backgroundColor: 'transparent',
+    borderRadius: BorderRadius.md,
+    overflow: 'hidden',
   },
   cardInner: {
-    borderRadius: BorderRadius.sm,
+    borderRadius: BorderRadius.md,
     overflow: 'hidden',
   },
   cardTitle: {

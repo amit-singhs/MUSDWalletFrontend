@@ -10,8 +10,10 @@ export function useTheme() {
   
   if (themePreference === 'system') {
     effectiveColorScheme = systemColorScheme ?? 'light';
-  } else {
+  } else if (themePreference === 'light' || themePreference === 'dark') {
     effectiveColorScheme = themePreference;
+  } else {
+    effectiveColorScheme = 'dark';
   }
 
   const isDark = effectiveColorScheme === 'dark';
