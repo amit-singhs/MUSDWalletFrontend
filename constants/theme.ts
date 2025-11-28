@@ -1,77 +1,146 @@
 import { Platform } from "react-native";
 
+/**
+ * Blueprint Design System for Blue Dollar
+ * 
+ * A refined, restrained color palette inspired by architectural blueprints.
+ * Honors the "Blue Dollar" name with precision typography and structural detailing.
+ */
+
+// Blueprint Color Palette - Strictly limited for cohesion
+export const BlueprintColors = {
+  // Primary Blues - The core of the blueprint aesthetic
+  ink: "#0A1628",           // Deepest blue-black for primary text
+  navy: "#0F2847",          // Deep blueprint paper color
+  midnight: "#1A3A5C",      // Mid-tone blue for surfaces
+  steel: "#2B5278",         // Interactive elements base
+  azure: "#4A90D9",         // Primary accent - the "Blue Dollar" blue
+  cyan: "#7EC8E3",          // Luminous highlight for emphasis
+  frost: "#B8DCF0",         // Subtle glow effects
+  
+  // Neutrals - Blueprint paper tones
+  paper: "#F8FBFD",         // Clean white with blue undertone
+  vellum: "#EDF4F8",        // Tracing paper feel
+  graphite: "#6B8299",      // Secondary text
+  silver: "#94A7B8",        // Tertiary/disabled
+  
+  // Semantic - Blue-tinted variants for consistency
+  success: "#2D9D78",       // Teal-blue success
+  successMuted: "#1A4D42",  // Dark mode success bg
+  warning: "#D4A853",       // Warm gold (sparingly)
+  warningMuted: "#3D3520",  // Dark mode warning bg
+  error: "#C75B5B",         // Muted red
+  errorMuted: "#3D2020",    // Dark mode error bg
+};
+
 export const Colors = {
   light: {
-    primary: "#1D6FFF",
-    primaryContainer: "#DDE8FF",
+    // Core palette
+    primary: BlueprintColors.azure,
+    primaryContainer: "#E8F4FC",
     onPrimary: "#FFFFFF",
-    onPrimaryContainer: "#0A3178",
-    secondary: "#4AA0FF",
-    secondaryContainer: "#E8F1FF",
-    onSecondary: "#0A245C",
-    onSecondaryContainer: "#0A245C",
-    accent: "#5BA9FF",
-    accentContainer: "#E7F2FF",
-    background: "#E9F3EE",
-    surface: "#FFFFFF",
-    surfaceVariant: "#F3F7F5",
-    onSurface: "#0F172A",
-    onSurfaceVariant: "#4F6B5B",
-    text: "#0F172A",
-    textSecondary: "#4F6B5B",
+    onPrimaryContainer: BlueprintColors.navy,
+    
+    secondary: BlueprintColors.steel,
+    secondaryContainer: "#E0EBF5",
+    onSecondary: "#FFFFFF",
+    onSecondaryContainer: BlueprintColors.ink,
+    
+    accent: BlueprintColors.cyan,
+    accentContainer: "#F0F9FC",
+    
+    // Surfaces
+    background: BlueprintColors.vellum,
+    surface: BlueprintColors.paper,
+    surfaceVariant: "#F0F5F8",
+    onSurface: BlueprintColors.ink,
+    onSurfaceVariant: BlueprintColors.graphite,
+    
+    // Text
+    text: BlueprintColors.ink,
+    textSecondary: BlueprintColors.graphite,
+    textTertiary: BlueprintColors.silver,
     buttonText: "#FFFFFF",
-    success: "#16A34A",
-    successContainer: "#D9FBE3",
-    warning: "#EA580C",
-    warningContainer: "#FFEAD5",
-    error: "#DC2626",
-    errorContainer: "#FEE2E2",
-    border: "#C7D8CF",
-    outline: "#94B1A4",
-    outlineVariant: "#B7CCC1",
-    tabIconDefault: "#869A92",
-    tabIconSelected: "#1D6FFF",
-    link: "#1D6FFF",
-    backgroundRoot: "#E7F1EC",
-    backgroundDefault: "#ECF5F0",
-    backgroundSecondary: "#E1ECE6",
-    backgroundTertiary: "#D7E5DE",
+    
+    // Semantic
+    success: BlueprintColors.success,
+    successContainer: "#E8F5F1",
+    warning: BlueprintColors.warning,
+    warningContainer: "#FDF8ED",
+    error: BlueprintColors.error,
+    errorContainer: "#FCF0F0",
+    
+    // Structural
+    border: "#D4E0E8",
+    borderStrong: BlueprintColors.steel,
+    outline: "#B8C8D4",
+    outlineVariant: "#D4E0E8",
+    gridLine: "rgba(74, 144, 217, 0.08)", // Subtle blueprint grid
+    
+    // Navigation
+    tabIconDefault: BlueprintColors.silver,
+    tabIconSelected: BlueprintColors.azure,
+    link: BlueprintColors.azure,
+    
+    // Backgrounds
+    backgroundRoot: "#F4F8FA",
+    backgroundDefault: BlueprintColors.vellum,
+    backgroundSecondary: "#E8F0F4",
+    backgroundTertiary: "#DDE8EE",
   },
   dark: {
-    primary: "#2B8CFF",
-    primaryContainer: "#0C2F6B",
+    // Core palette
+    primary: BlueprintColors.azure,
+    primaryContainer: BlueprintColors.midnight,
     onPrimary: "#FFFFFF",
-    onPrimaryContainer: "#D7E8FF",
-    secondary: "#69D0FF",
-    secondaryContainer: "#0B2F45",
-    onSecondary: "#00131F",
-    onSecondaryContainer: "#BDEEFF",
-    accent: "#9AD4FF",
-    accentContainer: "#123E6F",
-    background: "#0C2F6B",
-    surface: "#113A80",
-    surfaceVariant: "#154892",
-    onSurface: "#E9F2FF",
-    onSurfaceVariant: "#B1C9FF",
-    text: "#EAF3FF",
-    textSecondary: "#A8C1EE",
+    onPrimaryContainer: BlueprintColors.frost,
+    
+    secondary: BlueprintColors.cyan,
+    secondaryContainer: "#1A3A5C",
+    onSecondary: BlueprintColors.ink,
+    onSecondaryContainer: BlueprintColors.frost,
+    
+    accent: BlueprintColors.frost,
+    accentContainer: BlueprintColors.steel,
+    
+    // Surfaces - Deep blueprint aesthetic
+    background: BlueprintColors.navy,
+    surface: BlueprintColors.midnight,
+    surfaceVariant: "#1F4A6E",
+    onSurface: BlueprintColors.paper,
+    onSurfaceVariant: BlueprintColors.frost,
+    
+    // Text
+    text: BlueprintColors.paper,
+    textSecondary: BlueprintColors.frost,
+    textTertiary: BlueprintColors.silver,
     buttonText: "#FFFFFF",
-    success: "#10B981",
-    successContainer: "#0E3A27",
-    warning: "#F59E0B",
-    warningContainer: "#3A2505",
-    error: "#EF4444",
-    errorContainer: "#3A0A0A",
-    border: "#2C5FB2",
-    outline: "#3F7CDC",
-    outlineVariant: "#2B67C6",
-    tabIconDefault: "#89A6E6",
-    tabIconSelected: "#2B8CFF",
-    link: "#9FCBFF",
-    backgroundRoot: "#0C2F6B",
-    backgroundDefault: "#0E3576",
-    backgroundSecondary: "#103E8C",
-    backgroundTertiary: "#13499F",
+    
+    // Semantic - Tinted for dark mode
+    success: "#4ABA94",
+    successContainer: BlueprintColors.successMuted,
+    warning: "#E8C270",
+    warningContainer: BlueprintColors.warningMuted,
+    error: "#E08080",
+    errorContainer: BlueprintColors.errorMuted,
+    
+    // Structural
+    border: "rgba(126, 200, 227, 0.2)",
+    borderStrong: BlueprintColors.azure,
+    outline: "rgba(126, 200, 227, 0.3)",
+    outlineVariant: "rgba(126, 200, 227, 0.15)",
+    gridLine: "rgba(126, 200, 227, 0.06)", // Subtle blueprint grid
+    
+    // Navigation
+    tabIconDefault: BlueprintColors.graphite,
+    tabIconSelected: BlueprintColors.cyan,
+    link: BlueprintColors.cyan,
+    
+    // Backgrounds
+    backgroundRoot: BlueprintColors.ink,
+    backgroundDefault: BlueprintColors.navy,
+    backgroundSecondary: BlueprintColors.midnight,
+    backgroundTertiary: "#1F4A6E",
   },
 };
 
@@ -83,79 +152,152 @@ export const Spacing = {
   xl: 24,
   "2xl": 32,
   "3xl": 48,
-  inputHeight: 48,
-  buttonHeight: 48,
+  "4xl": 64,
+  inputHeight: 52,
+  buttonHeight: 52,
 };
 
 export const BorderRadius = {
-  xs: 8,
-  sm: 12,
-  md: 16,
-  lg: 20,
-  xl: 24,
-  "2xl": 32,
+  xs: 6,
+  sm: 10,
+  md: 14,
+  lg: 18,
+  xl: 22,
+  "2xl": 28,
   full: 9999,
 };
 
+/**
+ * Typography System - Precision Blueprint Style
+ * 
+ * Letter-spacing (tracking) values create the refined, architectural feel.
+ * Negative tracking for large text, positive for small/uppercase.
+ */
 export const Typography = {
+  // Display - Hero numbers and headlines
   displayLarge: {
-    fontSize: 32,
-    fontWeight: "700" as const,
-    lineHeight: 40,
+    fontSize: 40,
+    fontWeight: "300" as const,  // Light weight for elegance
+    lineHeight: 48,
+    letterSpacing: -1.5,         // Tight tracking for large text
   },
   displayMedium: {
-    fontSize: 24,
-    fontWeight: "600" as const,
-    lineHeight: 32,
+    fontSize: 32,
+    fontWeight: "300" as const,
+    lineHeight: 40,
+    letterSpacing: -1,
   },
+  
+  // Titles
   titleLarge: {
-    fontSize: 20,
+    fontSize: 22,
     fontWeight: "500" as const,
     lineHeight: 28,
+    letterSpacing: -0.5,
   },
+  titleMedium: {
+    fontSize: 18,
+    fontWeight: "500" as const,
+    lineHeight: 24,
+    letterSpacing: -0.3,
+  },
+  
+  // Legacy heading names (for compatibility)
   h1: {
-    fontSize: 20,
+    fontSize: 22,
     fontWeight: "600" as const,
+    lineHeight: 28,
+    letterSpacing: -0.5,
   },
   h2: {
     fontSize: 18,
     fontWeight: "600" as const,
+    lineHeight: 24,
+    letterSpacing: -0.3,
   },
   h3: {
-    fontSize: 17,
+    fontSize: 16,
     fontWeight: "600" as const,
+    lineHeight: 22,
+    letterSpacing: -0.2,
   },
   h4: {
-    fontSize: 16,
+    fontSize: 15,
     fontWeight: "600" as const,
+    lineHeight: 20,
+    letterSpacing: -0.1,
   },
+  
+  // Body text
   bodyLarge: {
-    fontSize: 16,
+    fontSize: 17,
     fontWeight: "400" as const,
-    lineHeight: 24,
+    lineHeight: 26,
+    letterSpacing: 0,
   },
   body: {
+    fontSize: 15,
+    fontWeight: "400" as const,
+    lineHeight: 22,
+    letterSpacing: 0,
+  },
+  bodySmall: {
     fontSize: 14,
     fontWeight: "400" as const,
     lineHeight: 20,
+    letterSpacing: 0.1,
   },
+  
+  // Small text & labels
   small: {
     fontSize: 13,
     fontWeight: "400" as const,
+    lineHeight: 18,
+    letterSpacing: 0.1,
   },
   caption: {
     fontSize: 12,
-    fontWeight: "400" as const,
+    fontWeight: "500" as const,
     lineHeight: 16,
+    letterSpacing: 0.2,
   },
-  link: {
-    fontSize: 14,
-    fontWeight: "400" as const,
+  
+  // Blueprint annotations - uppercase technical labels
+  label: {
+    fontSize: 11,
+    fontWeight: "600" as const,
+    lineHeight: 14,
+    letterSpacing: 0.8,          // Wide tracking for uppercase
+    textTransform: "uppercase" as const,
   },
+  
+  // Interactive elements
   button: {
     fontSize: 16,
+    fontWeight: "600" as const,
+    lineHeight: 22,
+    letterSpacing: 0.2,
+  },
+  buttonSmall: {
+    fontSize: 14,
+    fontWeight: "600" as const,
+    lineHeight: 18,
+    letterSpacing: 0.3,
+  },
+  
+  link: {
+    fontSize: 15,
     fontWeight: "500" as const,
-    lineHeight: 24,
+    lineHeight: 22,
+    letterSpacing: 0,
+  },
+  
+  // Monospace for addresses/codes
+  mono: {
+    fontSize: 13,
+    fontWeight: "400" as const,
+    lineHeight: 18,
+    letterSpacing: 0.5,
   },
 };
 
@@ -173,41 +315,68 @@ export const Fonts = Platform.select({
     mono: "monospace",
   },
   web: {
-    sans: "system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif",
+    sans: "-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif",
     serif: "Georgia, 'Times New Roman', serif",
-    rounded: "'SF Pro Rounded', 'Hiragino Maru Gothic ProN', Meiryo, 'MS PGothic', sans-serif",
-    mono: "SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace",
+    rounded: "'SF Pro Rounded', 'Hiragino Maru Gothic ProN', sans-serif",
+    mono: "'SF Mono', SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace",
   },
 });
 
+/**
+ * Elevation System - Subtle, glass-like
+ * 
+ * Blueprint aesthetic uses subtle depth, not heavy shadows.
+ */
 export const Elevation = {
+  level0: {
+    shadowColor: "transparent",
+    shadowOffset: { width: 0, height: 0 },
+    shadowOpacity: 0,
+    shadowRadius: 0,
+    elevation: 0,
+  },
   level1: {
-    shadowColor: "#1C1B1F",
+    shadowColor: BlueprintColors.ink,
     shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.05,
-    shadowRadius: 2,
+    shadowOpacity: 0.04,
+    shadowRadius: 3,
     elevation: 1,
   },
   level2: {
-    shadowColor: "#1C1B1F",
+    shadowColor: BlueprintColors.ink,
     shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.08,
-    shadowRadius: 4,
+    shadowOpacity: 0.06,
+    shadowRadius: 6,
     elevation: 2,
   },
   level3: {
-    shadowColor: "#1C1B1F",
+    shadowColor: BlueprintColors.ink,
     shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.10,
-    shadowRadius: 8,
-    elevation: 4,
+    shadowOpacity: 0.08,
+    shadowRadius: 12,
+    elevation: 3,
   },
   level4: {
-    shadowColor: "#1C1B1F",
-    shadowOffset: { width: 0, height: 6 },
-    shadowOpacity: 0.12,
+    shadowColor: BlueprintColors.ink,
+    shadowOffset: { width: 0, height: 8 },
+    shadowOpacity: 0.10,
+    shadowRadius: 20,
+    elevation: 4,
+  },
+  // Glass glow effect for special elements
+  glow: {
+    shadowColor: BlueprintColors.azure,
+    shadowOffset: { width: 0, height: 0 },
+    shadowOpacity: 0.25,
     shadowRadius: 12,
-    elevation: 6,
+    elevation: 0,
+  },
+  glowSubtle: {
+    shadowColor: BlueprintColors.azure,
+    shadowOffset: { width: 0, height: 0 },
+    shadowOpacity: 0.15,
+    shadowRadius: 8,
+    elevation: 0,
   },
 };
 
@@ -215,4 +384,48 @@ export const Shadow = {
   small: Elevation.level1,
   medium: Elevation.level2,
   large: Elevation.level3,
+  glow: Elevation.glow,
+  glowSubtle: Elevation.glowSubtle,
+};
+
+/**
+ * Animation Constants - Spring-based for premium feel
+ */
+export const Animation = {
+  spring: {
+    damping: 15,
+    stiffness: 150,
+    mass: 0.8,
+  },
+  springGentle: {
+    damping: 20,
+    stiffness: 120,
+    mass: 1,
+  },
+  springSnappy: {
+    damping: 12,
+    stiffness: 200,
+    mass: 0.6,
+  },
+  timing: {
+    fast: 150,
+    normal: 250,
+    slow: 400,
+  },
+};
+
+/**
+ * Glass Effects - For frosted glass UI elements
+ */
+export const GlassEffect = {
+  light: {
+    backgroundColor: "rgba(248, 251, 253, 0.85)",
+    borderColor: "rgba(74, 144, 217, 0.12)",
+    borderWidth: 1,
+  },
+  dark: {
+    backgroundColor: "rgba(26, 58, 92, 0.85)",
+    borderColor: "rgba(126, 200, 227, 0.15)",
+    borderWidth: 1,
+  },
 };

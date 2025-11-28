@@ -1,290 +1,285 @@
-# MUSD Wallet - Material Design 3 Guidelines
+# Blue Dollar - Blueprint Design System
 
-## Architecture & Navigation
+## Design Philosophy
 
-### Auth & Data
-- **Local-first**: No authentication, on-device storage only
-- **Profile**: User-selectable mode (Customer/Merchant), avatar (1 circular geometric preset), display name, preferences
+Blue Dollar embraces a **Blueprint Aesthetic** - clean, precise, and architectural. The design honors the "Blue Dollar" name through a restrained palette of blues, creating the feel of viewing a high-end architectural blueprint rendered in modern glass and light.
 
-### Navigation: Bottom Tabs (5) + FAB
-**Customer Mode**:
-1. Home | 2. Receipts | 3. **Send** (FAB) | 4. Loyalty | 5. Settings
+### Core Principles
 
-**Merchant Mode**:
-1. Home | 2. Sales | 3. **Request** (FAB) | 4. Analytics | 5. Settings
-
----
-
-## Screen Specifications
-
-### Safe Area Insets
-- **With tab bar**: Bottom = tabBarHeight + 24px
-- **Without tab bar**: Bottom = insets.bottom + 24px
-- **Transparent header**: Top = headerHeight + 24px
-- **Default header**: Top = 24px
-- **Modals**: Top = 16px, Bottom = insets.bottom + 24px
+1. **Restraint Over Variety** - Limited color palette, consistent application
+2. **Precision Typography** - Refined letter-spacing, weight hierarchy, optical balance
+3. **Structural Clarity** - Grid-based layouts, clear visual hierarchy
+4. **Glass & Light** - Frosted surfaces, subtle glows, translucent layers
+5. **Apple-Level Polish** - Attention to micro-details, smooth animations, premium feel
 
 ---
 
-## Customer Screens
+## Color System
 
-### 1. Home (Customer)
-**Header** (transparent):
-- Left: Mode badge chip ("Customer")
-- Center: MUSD wordmark
-- Right: Notification bell icon
+### Primary Palette (Blueprint Blues)
 
-**Content** (scrollable):
-- **Balance Card** (elevated surface, not gradient):
-  - Large balance "$1,247.85" (Display Medium)
-  - Secondary text "Balance in MUSD" (Caption)
-  - Optional BCH value (Mode 2, Body)
-  - Optional APY pill (Savings ON, accent green)
-- **Quick Actions** (3 elevated buttons in row): Receive, Send, Scan QR
-- **Recent Transactions** (list, last 5): merchant initial circle, name, amount, date, NFT badge (small circle)
+| Token | Hex | Usage |
+|-------|-----|-------|
+| `ink` | #0A1628 | Primary text (dark mode bg) |
+| `navy` | #0F2847 | Dark mode surfaces |
+| `midnight` | #1A3A5C | Dark mode elevated surfaces |
+| `steel` | #2B5278 | Interactive element base |
+| `azure` | #4A90D9 | **Primary accent** - The Blue Dollar blue |
+| `cyan` | #7EC8E3 | Luminous highlights |
+| `frost` | #B8DCF0 | Glow effects, light accents |
 
-### 2. Receipts (Customer)
-**Header**: Title "Receipts" | Right: Filter icon, Export icon
+### Neutrals (Blueprint Paper)
 
-**Content** (scrollable list):
-- Persistent search bar (8px radius, surface tint)
-- Grouped cards (merchant/date toggle in filter)
-- Receipt card: merchant circle, name, amount, date, NFT badge, View/Share icons
-- Swipe: Left = Share, Right = Delete
+| Token | Hex | Usage |
+|-------|-----|-------|
+| `paper` | #F8FBFD | Light mode surfaces |
+| `vellum` | #EDF4F8 | Light mode backgrounds |
+| `graphite` | #6B8299 | Secondary text |
+| `silver` | #94A7B8 | Tertiary/disabled |
 
-### 3. Send (Modal)
-**Header**: Close | "Send Payment" | Scan QR icon
+### Semantic Colors (Blue-Tinted)
 
-**Form** (scrollable):
-- Recipient input (paste icon inside)
-- Amount input (large, centered, Body Large)
-- USD equivalent (auto-calc, Caption, secondary color)
-- Memo field (optional, collapsed by default)
-- Recent addresses (chips)
-- Toggle: "Issue NFT receipt" (ON default, Material switch)
-- **Submit** (fixed bottom, elevated): "Send $XX.XX" (Primary button)
+| State | Light | Dark | Usage |
+|-------|-------|------|-------|
+| Success | #2D9D78 | #4ABA94 | Confirmations, positive amounts |
+| Warning | #D4A853 | #E8C270 | Cautions, demo indicators (use sparingly) |
+| Error | #C75B5B | #E08080 | Errors, negative states |
 
-### 4. Receive (Modal)
-**Header**: Close | "Receive Payment"
+### Color Rules
 
-**Content** (centered, not scrollable):
-- QR code (elevated card, 16px padding, 12px radius)
-- Reusable address (copy icon)
-- Privacy badge (shield icon, "Enhanced privacy", Caption)
-- Optional amount field (updates QR live)
-- Share button (secondary, bottom)
-
-### 5. Receipt Detail
-**Header**: Back | Merchant name | Share icon
-
-**Content** (scrollable):
-- NFT visual (elevated card, merchant color from hash)
-- Transaction details (card): amount, date, merchant, TX ID (truncated, copy icon)
-- Blockchain badge (verified checkmark, accent color)
-- Related coupons section (if any)
-- Actions (outlined buttons): Request Refund, Contact Merchant, Export
-
-### 6. Loyalty (Customer)
-**Header** (transparent): "Loyalty & Rewards" | Filter icon
-
-**Content** (scrollable):
-- **Tier Card** (elevated): badge, progress bar, benefits list
-- **Active Coupons** (horizontal scroll): elevated cards, discount %, expiry countdown, merchant
-- **Rewards Programs** (list): merchant logo, points/stamps progress
-- **Flash Sales** (if active): time-limited offers, countdown
-- **Referral** (card): code, share button, "2 friends joined"
+- **NO rainbow approach** - Every color must be in the blue spectrum or a semantic state
+- **Demo indicators** - Use warning gold sparingly, only for explicit demo UI
+- **Success states** - Teal-blue, not bright green
+- **Buttons** - Primary uses `azure`, never other accent colors
 
 ---
 
-## Merchant Screens
+## Typography
 
-### 7. Home (Merchant)
-**Header** (transparent):
-- Left: Mode badge ("Merchant")
-- Center: MUSD wordmark
-- Right: Settings gear icon
+### Font Stack
 
-**Content** (scrollable):
-- **Today's Summary** (elevated card):
-  - Total sales (Display Medium)
-  - Transaction count (Body)
-  - Average ticket (Body)
-- **Quick Actions** (2 buttons): Request Payment, Issue Coupon
-- **Recent Sales** (list, last 5): customer ID (anonymized), amount, time, NFT status
+```
+iOS: SF Pro Display / SF Pro Text (system)
+Android: Roboto
+Web: -apple-system, 'SF Pro Display', 'Segoe UI', Roboto
+Mono: SF Mono, Menlo, Monaco
+```
 
-### 8. Sales (Merchant)
-**Header**: Title "Sales History" | Right: Filter icon, Export icon
+### Type Scale with Letter-Spacing
 
-**Content** (scrollable list):
-- Date range selector (chips)
-- Sales cards: customer ID, amount, time, NFT badge, Refund/View actions
-- Total for period (sticky footer)
+| Style | Size | Weight | Line Height | Letter Spacing | Usage |
+|-------|------|--------|-------------|----------------|-------|
+| displayLarge | 40px | 300 | 48px | -1.5px | Hero balance |
+| displayMedium | 32px | 300 | 40px | -1.0px | Large amounts |
+| titleLarge | 22px | 500 | 28px | -0.5px | Screen titles |
+| titleMedium | 18px | 500 | 24px | -0.3px | Section headers |
+| bodyLarge | 17px | 400 | 26px | 0 | Primary content |
+| body | 15px | 400 | 22px | 0 | Default text |
+| caption | 12px | 500 | 16px | +0.2px | Metadata |
+| label | 11px | 600 | 14px | +0.8px | UPPERCASE annotations |
 
-### 9. Request Payment (Modal)
-**Header**: Close | "Request Payment"
+### Typography Rules
 
-**Form** (scrollable):
-- Amount input (large, centered)
-- Description field (optional)
-- Customer ID/scan (optional, for loyalty link)
-- Toggle: "Attach coupon" (OFF default)
-- QR code preview (auto-generated)
-- **Submit** (fixed bottom): "Generate Request" (Primary button)
-
-### 10. Analytics (Merchant)
-**Header**: Title "Analytics" | Right: Date range picker
-
-**Content** (scrollable):
-- **Overview Cards** (3 in row): Sales, Customers, Avg Ticket
-- **Sales Chart** (elevated card, weekly/monthly toggle)
-- **Top Categories** (horizontal bar chart)
-- **Customer Retention** (donut chart)
-- **Popular Times** (heatmap visualization)
+1. **Negative tracking for large text** - Tighten letter-spacing as size increases
+2. **Positive tracking for small/uppercase** - Open up small text for readability
+3. **Light weights for heroes** - Display text uses weight 300 for elegance
+4. **Medium weights for UI** - Buttons and labels use 500-600 for clarity
+5. **Monospace for technical** - Addresses, transaction IDs, codes
 
 ---
 
-## Shared Screen
+## Spacing & Grid
 
-### 11. Settings
-**Header**: Title "Settings" | Right: (none)
+### Spacing Scale
 
-**Sections** (grouped list):
-- **Profile**: Avatar (tappable), display name, mode switch (Customer ⇄ Merchant)
-- **Display**: Dark mode toggle, Language
-- **Features**: Savings Mode (show APY), Auto NFT receipts, Show BCH (Mode 2 only)
-- **Privacy**: Reusable addresses status, biometric lock
-- **Merchant Tools** (if merchant mode): Receipt branding, coupon defaults
-- **About**: Version, Help Center, Privacy Policy, Terms
-
----
-
-## Design System (Material Design 3)
-
-### Color Palette
 ```
-Primary: #0000EE | Primary Container: #E0E7FF
-Accent: #4F92FD | Accent Container: #E8F2FF
-Surface: #FFFFFF | Surface Variant: #F5F5F7
-Background: #FAFAFA
-On Primary: #FFFFFF | On Surface: #1C1B1F
-Outline: #79747E | Outline Variant: #CAC4D0
-Success: #10B981 | Warning: #F59E0B | Error: #DC2626
+xs: 4px   - Tight internal padding
+sm: 8px   - Default gaps
+md: 12px  - Component padding
+lg: 16px  - Section spacing
+xl: 24px  - Major sections
+2xl: 32px - Screen padding
+3xl: 48px - Hero spacing
+4xl: 64px - Maximum spacing
 ```
 
-### Elevation (Shadows)
-```
-Level 1 (Cards): offset(0,1), opacity 0.05, radius 2, color #1C1B1F
-Level 2 (Buttons): offset(0,2), opacity 0.08, radius 4, color #1C1B1F
-Level 3 (Modals): offset(0,4), opacity 0.10, radius 8, color #1C1B1F
-Level 4 (FAB): offset(0,6), opacity 0.12, radius 12, color #1C1B1F
-```
+### Grid System
 
-### Typography (Inter/System)
-```
-Display Medium: 24px/32px, Semibold
-Title Large: 20px/28px, Medium
-Body Large: 16px/24px, Regular
-Body: 14px/20px, Regular
-Caption: 12px/16px, Regular
-Button: 16px/24px, Medium
-```
-
-### Spacing & Radius
-```
-Spacing: xs:4 | sm:8 | md:12 | lg:16 | xl:24 | 2xl:32
-Radius: sm:8 | md:12 | lg:16 | xl:24 | full:9999
-```
+- **Blueprint grid overlay** - Subtle 24px grid visible in backgrounds
+- **8px baseline** - All vertical rhythm aligns to 8px
+- **Consistent padding** - Cards use 16-24px internal padding
 
 ---
 
 ## Components
 
-### Primary Button
-- BG: #0000EE | Text: #FFFFFF | Radius: 12px | Height: 48px
-- Pressed: Opacity 0.85, Elevation Level 2
-- Floating: Elevation Level 2
+### Balance Card (Hero)
 
-### Secondary Button (Outlined)
-- BG: transparent | Text: #0000EE | Border: 1.5px #0000EE
-- Radius: 12px | Height: 48px
-- Pressed: BG #E0E7FF
+```
+- Frosted glass background with subtle blue tint
+- Blueprint grid overlay (barely visible)
+- Large balance: displayLarge, weight 300, ink/paper color
+- Currency symbol: smaller, graphite color, aligned to baseline
+- Subtle inner glow on dark mode
+- Border: 1px azure at 15% opacity
+```
 
-### Elevated Card
-- BG: #FFFFFF | Elevation Level 1 | Radius: 12px | Padding: 16px
-- Pressed (if tappable): BG #F5F5F7, Elevation Level 2
+### Buttons
 
-### Balance Card (Customer)
-- BG: #FFFFFF | Elevation Level 2 | Radius: 16px | Padding: 24px
-- Border: 1px #E0E7FF (subtle primary tint)
+**Primary Button**
+```
+- Background: azure (#4A90D9)
+- Text: white, weight 600
+- Height: 52px
+- Radius: 14px
+- Subtle glow shadow on press
+- No harsh gradients
+```
 
-### Input Field
-- BG: #F5F5F7 | Border: none | Radius: 8px | Height: 48px
-- Padding: 12px 16px | Font: Body Large
-- Focus: Border 2px #0000EE, BG #FFFFFF
+**Secondary Button**
+```
+- Background: transparent
+- Border: 1.5px azure
+- Text: azure, weight 600
+- Height: 52px
+- Radius: 14px
+```
 
-### FAB (Floating Action Button)
-- Size: 56×56px | BG: #0000EE | Icon: #FFFFFF (Feather)
-- Position: Bottom center, 16px above tab bar
-- Elevation Level 4 | Pressed: Scale 0.95
+**Ghost Button**
+```
+- Background: transparent
+- Text: azure, weight 500
+- No border
+- Subtle hover/press state
+```
 
-### Badges
-- **NFT**: 20px circle, merchant hash color, 2px white border
-- **Tier**: Pill (Silver: #E5E7EB/#6B7280, Gold: #FCD34D/#92400E), Height 24px, Padding 4×12
-- **Mode**: Chip in header, 32px height, primary container color
+### Cards
 
-### Chips (Filter/Category)
-- BG: #F5F5F7 | Text: #1C1B1F | Radius: 8px | Height: 32px
-- Selected: BG #E0E7FF, Text #0000EE
-- Pressed: Opacity 0.9
+```
+- Background: paper (light) / midnight (dark)
+- Border: 1px, border color from theme
+- Radius: 14px
+- Padding: 16px
+- NO heavy drop shadows
+- Subtle elevation only (level1 or level2)
+```
+
+### Tab Bar
+
+```
+- Floating glass rail aesthetic
+- Translucent background with blur
+- Selected icon: azure with subtle glow
+- Unselected: graphite
+- Center FAB: azure with glow shadow
+```
+
+### List Items
+
+```
+- Height: 64-72px
+- Left: Icon in subtle container or avatar
+- Content: Primary text (body), secondary (caption)
+- Right: Amount or chevron
+- Separator: 1px, extends from icon to edge
+- Blueprint measurement tick marks on left edge (subtle)
+```
 
 ---
 
-## Interaction Patterns
+## Animation
 
-1. **Touchables**: Pressed state = opacity 0.85 or BG change + subtle elevation increase
-2. **Swipe actions**: Share (left, blue), Delete (right, red)
-3. **Pull-to-refresh**: All list screens
-4. **Modals**: Slide up from bottom, 24px top radius
-5. **Success feedback**: Green checkmark animation (1s)
-6. **Toggles**: Material Design 3 switch component
-7. **Tabs**: Animated underline indicator
-8. **Loading**: Circular progress indicator (primary color)
+### Spring Constants
+
+```javascript
+// Default spring
+{ damping: 15, stiffness: 150, mass: 0.8 }
+
+// Gentle (modals, large elements)
+{ damping: 20, stiffness: 120, mass: 1 }
+
+// Snappy (buttons, toggles)
+{ damping: 12, stiffness: 200, mass: 0.6 }
+```
+
+### Timing
+
+```
+fast: 150ms   - Button states
+normal: 250ms - Transitions
+slow: 400ms   - Page transitions
+```
 
 ---
 
-## Assets to Generate
+## Glass Effects
 
-1. **Avatar**: 1 circular geometric icon (primary blue gradient)
-2. **Merchant Circles**: 5 letter badges (Coffee, Gas, Grocery, Restaurant, Online) with soft background tints
-3. **NFT Receipts**: 5 minimal patterns (subtle geometric, merchant-specific color from hash)
+### Light Mode Glass
+
+```
+backgroundColor: rgba(248, 251, 253, 0.85)
+borderColor: rgba(74, 144, 217, 0.12)
+borderWidth: 1
+backdropBlur: 20
+```
+
+### Dark Mode Glass
+
+```
+backgroundColor: rgba(26, 58, 92, 0.85)
+borderColor: rgba(126, 200, 227, 0.15)
+borderWidth: 1
+backdropBlur: 20
+```
+
+---
+
+## Do's and Don'ts
+
+### DO
+
+- Use the limited blue palette consistently
+- Apply negative letter-spacing to large text
+- Use light font weights (300) for hero numbers
+- Create depth with translucent layers and subtle borders
+- Add blueprint grid overlays for texture
+- Use subtle glow effects for active states
+
+### DON'T
+
+- Use random accent colors (orange, green, purple for UI)
+- Apply heavy drop shadows
+- Use gradients on buttons
+- Mix font weights inconsistently
+- Use emojis anywhere
+- Show demo/simulation UI with bright colors in production
+
+---
+
+## Beginner vs Advanced Mode
+
+### Beginner Mode
+- Higher opacity surfaces (more solid feel)
+- Simplified data display
+- Larger touch targets
+- More generous spacing
+- Hidden technical details
+
+### Advanced Mode
+- More transparent layers
+- Blueprint grid more visible
+- Technical data exposed
+- Denser information display
+- Monospace for addresses/hashes
+
+Both modes share the same color palette and typography - only density differs.
 
 ---
 
 ## Accessibility
 
-- Min touch: 44×44px
-- Contrast: 4.5:1 minimum (WCAG AA)
-- Dynamic type support
-- Icon labels: "Send payment", "Notification bell", etc.
-- Amount screen readers: "$1,247.85" → "One thousand two hundred forty-seven dollars and eighty-five cents"
-- Toggle states: icon + text, not color-only
-- Focus indicators: 2px outline (#0000EE) on keyboard navigation
-
----
-
-## Critical Rules
-
-✅ **DO**: Use elevated surfaces with subtle shadows  
-❌ **DON'T**: Use harsh gradients or flat AI-style backgrounds
-
-✅ **DO**: White text on #0000EE primary buttons  
-❌ **DON'T**: Use low-contrast combinations
-
-✅ **DO**: Feather icons consistently  
-❌ **DON'T**: Use emojis
-
-✅ **DO**: Auto-calculate USD equivalents  
-❌ **DON'T**: Show BCH in Mode 1 (default)
-
-✅ **DO**: Material Design 3 elevation system  
-❌ **DON'T**: Mix elevation styles or use drop shadows inconsistently
+- **Contrast**: 4.5:1 minimum for text
+- **Touch targets**: 44x44px minimum
+- **Focus indicators**: 2px azure outline
+- **Motion**: Respect reduced motion preferences
+- **Color**: Never color-only states, always include icons/text
