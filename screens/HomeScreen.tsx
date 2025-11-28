@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useRef } from "react";
-import { View, StyleSheet, Pressable, Modal } from "react-native";
+import { View, StyleSheet, Pressable, Modal, Platform } from "react-native";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { useNavigation } from "@react-navigation/native";
 import Animated, {
@@ -11,13 +11,11 @@ import Animated, {
   Easing,
 } from "react-native-reanimated";
 import { Feather } from "@expo/vector-icons";
-import { LinearGradient } from "expo-linear-gradient";
+import { BlurView } from "expo-blur";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { ScreenScrollView } from "@/components/ScreenScrollView";
 import { ThemedText } from "@/components/ThemedText";
-import { ThemedView } from "@/components/ThemedView";
-import { Card } from "@/components/Card";
-import { Spacing, BorderRadius, Colors, Elevation } from "@/constants/theme";
+import { Spacing, BorderRadius, Colors, Typography, BlueprintColors, GlassEffect, Shadow } from "@/constants/theme";
 import { useTheme } from "@/hooks/useTheme";
 import { useApp } from "@/contexts/AppContext";
 import { HomeStackParamList } from "@/navigation/HomeStackNavigator";
@@ -96,16 +94,16 @@ export default function HomeScreen({ navigation }: HomeScreenProps) {
     if (hasNoBalance) {
       pulseScale.value = withRepeat(
         withSequence(
-          withTiming(1.03, { duration: 1200, easing: Easing.inOut(Easing.ease) }),
-          withTiming(1, { duration: 1200, easing: Easing.inOut(Easing.ease) })
+          withTiming(1.02, { duration: 1500, easing: Easing.inOut(Easing.ease) }),
+          withTiming(1, { duration: 1500, easing: Easing.inOut(Easing.ease) })
         ),
         -1,
         true
       );
       glowOpacity.value = withRepeat(
         withSequence(
-          withTiming(0.4, { duration: 1200, easing: Easing.inOut(Easing.ease) }),
-          withTiming(0.15, { duration: 1200, easing: Easing.inOut(Easing.ease) })
+          withTiming(0.3, { duration: 1500, easing: Easing.inOut(Easing.ease) }),
+          withTiming(0.1, { duration: 1500, easing: Easing.inOut(Easing.ease) })
         ),
         -1,
         true
@@ -144,56 +142,109 @@ export default function HomeScreen({ navigation }: HomeScreenProps) {
     rootNavigation.navigate("ReceiptsTab" as never);
   };
 
+  const glassBackground = isDark ? GlassEffect.dark : GlassEffect.light;
+
   return (
     <ScreenScrollView>
       <View style={styles.container}>
         <View style={styles.headerRow}>
-          <ThemedText style={styles.walletTitle}>BlueDolla</ThemedText>
-          {isBeginnerMode && (
+          <ThemedText style={[styles.walletTitle, { color: colors.primary }]}>
+            Blue Dollar
+          </ThemedText>
+          {isBeginnerMode ? (
             <ThemedText style={[styles.tagline, { color: theme.textSecondary }]}>
               Your digital dollars
             </ThemedText>
-          )}
+          ) : null}
         </View>
 
-        <LinearGradient
-          colors={['#1D6FFF', '#5BA9FF']}
-          start={{ x: 0, y: 0 }}
-          end={{ x: 1, y: 1 }}
-          style={[styles.balanceCard, Elevation.level3]}
-        >
-          <View style={styles.balanceContent}>
-            {!isBeginnerMode && (
-              <View style={styles.labelRow}>
-                <View style={[styles.statusDot, { backgroundColor: '#4ADE80' }]} />
-                <ThemedText style={styles.balanceLabel}>Available Balance</ThemedText>
-              </View>
-            )}
-            
-            <ThemedText style={styles.balanceAmount}>
-              ${walletBalance.toLocaleString('en-US', { minimumFractionDigits: 2 })}
-            </ThemedText>
-            
-            {!isBeginnerMode && (
-              <ThemedText style={styles.balanceSubtitle}>MUSD Digital Dollars</ThemedText>
-            )}
+        <View style={[
+          styles.balanceCard,
+          { 
+            backgroundColor: glassBackground.backgroundColor,
+            borderColor: glassBackground.borderColor,
+            borderWidth: glassBackground.borderWidth,
+          }
+        ]}>
+          {Platform.OS === 'ios' ? (
+            <BlurView
+              intensity={20}
+              tint={isDark ? 'dark' : 'light'}
+              style={StyleSheet.absoluteFill}
+            />
+          ) : null}
+          
+          <View style={styles.gridOverlay}>
+            {[...Array(6)].map((_, i) => (
+              <View 
+                key={`h-${i}`} 
+                style={[
+                  styles.gridLineH, 
+                  { backgroundColor: colors.gridLine, top: `${(i + 1) * 16.66}%` }
+                ]} 
+              />
+            ))}
+            {[...Array(8)].map((_, i) => (
+              <View 
+                key={`v-${i}`} 
+                style={[
+                  styles.gridLineV, 
+                  { backgroundColor: colors.gridLine, left: `${(i + 1) * 11.11}%` }
+                ]} 
+              />
+            ))}
           </View>
-        </LinearGradient>
+
+          <View style={styles.balanceContent}>
+            {!isBeginnerMode ? (
+              <View style={styles.labelRow}>
+                <View style={[styles.statusDot, { backgroundColor: colors.success }]} />
+                <ThemedText style={[styles.balanceLabel, { color: theme.textSecondary }]}>
+                  AVAILABLE BALANCE
+                </ThemedText>
+              </View>
+            ) : null}
+            
+            <View style={styles.balanceRow}>
+              <ThemedText style={[styles.currencySymbol, { color: theme.textSecondary }]}>
+                $
+              </ThemedText>
+              <ThemedText style={[styles.balanceAmount, { color: theme.text }]}>
+                {walletBalance.toLocaleString('en-US', { minimumFractionDigits: 2 })}
+              </ThemedText>
+            </View>
+            
+            {!isBeginnerMode ? (
+              <ThemedText style={[styles.balanceSubtitle, { color: theme.textTertiary }]}>
+                MUSD Digital Dollars
+              </ThemedText>
+            ) : null}
+          </View>
+        </View>
 
         {isBeginnerMode ? (
           <View style={styles.beginnerActions}>
             {hasNoBalance ? (
               <View style={styles.receiveButtonWrapper}>
-                <Animated.View style={[styles.glowRing, { backgroundColor: colors.success }, glowAnimatedStyle]} />
+                <Animated.View 
+                  style={[
+                    styles.glowRing, 
+                    { backgroundColor: colors.primary },
+                    glowAnimatedStyle
+                  ]} 
+                />
                 <Animated.View style={buttonAnimatedStyle}>
                   <Pressable
                     onPress={() => navigation.navigate("Receive")}
                     style={({ pressed }) => [
                       styles.primaryButton,
-                      { backgroundColor: colors.success, opacity: pressed ? 0.9 : 1 }
+                      { 
+                        backgroundColor: colors.primary, 
+                        opacity: pressed ? 0.9 : 1 
+                      }
                     ]}
                   >
-                    <Feather name="arrow-down-left" size={22} color="#FFFFFF" />
+                    <Feather name="arrow-down-left" size={20} color="#FFFFFF" />
                     <ThemedText style={styles.primaryButtonText}>Receive Money</ThemedText>
                   </Pressable>
                 </Animated.View>
@@ -204,11 +255,17 @@ export default function HomeScreen({ navigation }: HomeScreenProps) {
                   onPress={() => navigation.navigate("Receive")}
                   style={({ pressed }) => [
                     styles.actionButton,
-                    { backgroundColor: colors.success, opacity: pressed ? 0.9 : 1 }
+                    styles.actionButtonOutlined,
+                    { 
+                      borderColor: colors.primary, 
+                      opacity: pressed ? 0.8 : 1 
+                    }
                   ]}
                 >
-                  <Feather name="arrow-down-left" size={20} color="#FFFFFF" />
-                  <ThemedText style={styles.actionButtonText}>Receive</ThemedText>
+                  <Feather name="arrow-down-left" size={18} color={colors.primary} />
+                  <ThemedText style={[styles.actionButtonText, { color: colors.primary }]}>
+                    Receive
+                  </ThemedText>
                 </Pressable>
                 <Pressable
                   onPress={() => navigation.navigate("Send")}
@@ -217,20 +274,20 @@ export default function HomeScreen({ navigation }: HomeScreenProps) {
                     { backgroundColor: colors.primary, opacity: pressed ? 0.9 : 1 }
                   ]}
                 >
-                  <Feather name="arrow-up-right" size={20} color="#FFFFFF" />
-                  <ThemedText style={styles.actionButtonText}>Send</ThemedText>
+                  <Feather name="arrow-up-right" size={18} color="#FFFFFF" />
+                  <ThemedText style={styles.actionButtonTextWhite}>Send</ThemedText>
                 </Pressable>
               </View>
             )}
             
             <Pressable
               onPress={() => setShowActionsSheet(true)}
-              style={({ pressed }) => [styles.moreLink, { opacity: pressed ? 0.7 : 1 }]}
+              style={({ pressed }) => [styles.moreLink, { opacity: pressed ? 0.6 : 1 }]}
             >
-              <ThemedText style={[styles.moreLinkText, { color: colors.primary }]}>
+              <ThemedText style={[styles.moreLinkText, { color: theme.textSecondary }]}>
                 More actions
               </ThemedText>
-              <Feather name="chevron-right" size={16} color={colors.primary} />
+              <Feather name="chevron-right" size={14} color={theme.textSecondary} />
             </Pressable>
           </View>
         ) : (
@@ -239,41 +296,60 @@ export default function HomeScreen({ navigation }: HomeScreenProps) {
               onPress={() => navigation.navigate("Receive")}
               style={({ pressed }) => [
                 styles.advancedActionButton,
-                { backgroundColor: theme.surface, opacity: pressed ? 0.9 : 1 }
+                { 
+                  backgroundColor: glassBackground.backgroundColor,
+                  borderColor: glassBackground.borderColor,
+                  borderWidth: 1,
+                  opacity: pressed ? 0.9 : 1 
+                }
               ]}
             >
-              <View style={[styles.advancedIconCircle, { backgroundColor: colors.successContainer }]}>
-                <Feather name="arrow-down-left" size={20} color={colors.success} />
+              <View style={[styles.advancedIconCircle, { backgroundColor: `${colors.primary}15` }]}>
+                <Feather name="arrow-down-left" size={20} color={colors.primary} />
               </View>
-              <ThemedText style={styles.advancedActionLabel}>Receive</ThemedText>
+              <ThemedText style={[styles.advancedActionLabel, { color: theme.text }]}>
+                Receive
+              </ThemedText>
             </Pressable>
             <Pressable
               onPress={() => navigation.navigate("Send")}
               style={({ pressed }) => [
                 styles.advancedActionButton,
-                { backgroundColor: theme.surface, opacity: pressed ? 0.9 : 1 }
+                { 
+                  backgroundColor: glassBackground.backgroundColor,
+                  borderColor: glassBackground.borderColor,
+                  borderWidth: 1,
+                  opacity: pressed ? 0.9 : 1 
+                }
               ]}
             >
-              <View style={[styles.advancedIconCircle, { backgroundColor: colors.primaryContainer }]}>
+              <View style={[styles.advancedIconCircle, { backgroundColor: `${colors.primary}15` }]}>
                 <Feather name="arrow-up-right" size={20} color={colors.primary} />
               </View>
-              <ThemedText style={styles.advancedActionLabel}>Send</ThemedText>
+              <ThemedText style={[styles.advancedActionLabel, { color: theme.text }]}>
+                Send
+              </ThemedText>
             </Pressable>
           </View>
         )}
 
-        {isBeginnerMode && latestTransaction && (
+        {isBeginnerMode && latestTransaction ? (
           <Pressable
             onPress={handleNavigateToActivity}
             style={({ pressed }) => [
               styles.activityTeaser,
-              { backgroundColor: theme.surface, opacity: pressed ? 0.9 : 1 }
+              { 
+                backgroundColor: glassBackground.backgroundColor,
+                borderColor: glassBackground.borderColor,
+                borderWidth: 1,
+                opacity: pressed ? 0.9 : 1 
+              }
             ]}
           >
             <View style={styles.activityLeft}>
               <View style={[
                 styles.activityIcon,
-                { backgroundColor: latestTransaction.type === 'receive' ? colors.successContainer : colors.primaryContainer }
+                { backgroundColor: `${latestTransaction.type === 'receive' ? colors.success : colors.primary}15` }
               ]}>
                 <Feather 
                   name={latestTransaction.type === 'receive' ? 'arrow-down-left' : 'arrow-up-right'} 
@@ -282,7 +358,7 @@ export default function HomeScreen({ navigation }: HomeScreenProps) {
                 />
               </View>
               <View style={styles.activityInfo}>
-                <ThemedText style={styles.activityMerchant} numberOfLines={1}>
+                <ThemedText style={[styles.activityMerchant, { color: theme.text }]} numberOfLines={1}>
                   {latestTransaction.merchant}
                 </ThemedText>
                 <ThemedText style={[styles.activityTime, { color: theme.textSecondary }]}>
@@ -297,10 +373,10 @@ export default function HomeScreen({ navigation }: HomeScreenProps) {
               ]}>
                 {latestTransaction.type === 'receive' ? '+' : '-'}${Math.abs(latestTransaction.amount).toFixed(2)}
               </ThemedText>
-              <Feather name="chevron-right" size={18} color={theme.textSecondary} />
+              <Feather name="chevron-right" size={16} color={theme.textSecondary} />
             </View>
           </Pressable>
-        )}
+        ) : null}
 
         <Modal
           visible={showBackupModal}
@@ -309,24 +385,31 @@ export default function HomeScreen({ navigation }: HomeScreenProps) {
           onRequestClose={handleDismissBackupModal}
         >
           <View style={styles.backupModalOverlay}>
-            <View style={[styles.backupModalContent, { backgroundColor: theme.background }]}>
-              <View style={[styles.backupModalIconCircle, { backgroundColor: colors.warningContainer }]}>
-                <Feather name="shield" size={32} color={colors.warning} />
+            <View style={[
+              styles.backupModalContent, 
+              { 
+                backgroundColor: theme.surface,
+                borderColor: colors.border,
+                borderWidth: 1,
+              }
+            ]}>
+              <View style={[styles.backupModalIconCircle, { backgroundColor: `${colors.warning}20` }]}>
+                <Feather name="shield" size={28} color={colors.warning} />
               </View>
               
-              <ThemedText style={styles.backupModalTitle}>
+              <ThemedText style={[styles.backupModalTitle, { color: theme.text }]}>
                 Protect Your Money
               </ThemedText>
               
               <ThemedText style={[styles.backupModalMessage, { color: theme.textSecondary }]}>
-                You have funds in your wallet. Back up your recovery phrase to keep your money safe if you lose access to your device.
+                You have funds in your wallet. Back up your recovery phrase to keep your money safe.
               </ThemedText>
               
               <Pressable
                 onPress={handleBackupNow}
                 style={({ pressed }) => [
                   styles.backupModalPrimaryButton,
-                  { backgroundColor: colors.warning, opacity: pressed ? 0.9 : 1 }
+                  { backgroundColor: colors.primary, opacity: pressed ? 0.9 : 1 }
                 ]}
               >
                 <Feather name="key" size={18} color="#FFFFFF" />
@@ -337,7 +420,7 @@ export default function HomeScreen({ navigation }: HomeScreenProps) {
                 onPress={handleDismissBackupModal}
                 style={({ pressed }) => [
                   styles.backupModalSecondaryButton,
-                  { opacity: pressed ? 0.7 : 1 }
+                  { opacity: pressed ? 0.6 : 1 }
                 ]}
               >
                 <ThemedText style={[styles.backupModalSecondaryText, { color: theme.textSecondary }]}>
@@ -359,11 +442,19 @@ export default function HomeScreen({ navigation }: HomeScreenProps) {
             onPress={() => setShowActionsSheet(false)}
           >
             <Pressable 
-              style={[styles.actionsSheet, { backgroundColor: theme.background }]}
+              style={[
+                styles.actionsSheet, 
+                { 
+                  backgroundColor: theme.surface,
+                  borderColor: colors.border,
+                  borderWidth: 1,
+                  borderBottomWidth: 0,
+                }
+              ]}
               onPress={(e) => e.stopPropagation()}
             >
-              <View style={[styles.sheetHandle, { backgroundColor: theme.border }]} />
-              <ThemedText style={styles.sheetTitle}>Actions</ThemedText>
+              <View style={[styles.sheetHandle, { backgroundColor: colors.border }]} />
+              <ThemedText style={[styles.sheetTitle, { color: theme.text }]}>Actions</ThemedText>
               
               <View style={styles.sheetActions}>
                 <Pressable
@@ -373,19 +464,24 @@ export default function HomeScreen({ navigation }: HomeScreenProps) {
                   }}
                   style={({ pressed }) => [
                     styles.sheetActionRow,
-                    { backgroundColor: pressed ? theme.surface : 'transparent' }
+                    { 
+                      backgroundColor: pressed ? `${colors.primary}08` : 'transparent',
+                      borderColor: colors.border,
+                    }
                   ]}
                 >
-                  <View style={[styles.sheetActionIcon, { backgroundColor: colors.primaryContainer }]}>
+                  <View style={[styles.sheetActionIcon, { backgroundColor: `${colors.primary}15` }]}>
                     <Feather name="arrow-up-right" size={20} color={colors.primary} />
                   </View>
                   <View style={styles.sheetActionInfo}>
-                    <ThemedText style={styles.sheetActionTitle}>Send Money</ThemedText>
+                    <ThemedText style={[styles.sheetActionTitle, { color: theme.text }]}>
+                      Send Money
+                    </ThemedText>
                     <ThemedText style={[styles.sheetActionDesc, { color: theme.textSecondary }]}>
                       Transfer to another wallet
                     </ThemedText>
                   </View>
-                  <Feather name="chevron-right" size={20} color={theme.textSecondary} />
+                  <Feather name="chevron-right" size={18} color={theme.textSecondary} />
                 </Pressable>
 
                 <Pressable
@@ -395,19 +491,24 @@ export default function HomeScreen({ navigation }: HomeScreenProps) {
                   }}
                   style={({ pressed }) => [
                     styles.sheetActionRow,
-                    { backgroundColor: pressed ? theme.surface : 'transparent' }
+                    { 
+                      backgroundColor: pressed ? `${colors.success}08` : 'transparent',
+                      borderColor: colors.border,
+                    }
                   ]}
                 >
-                  <View style={[styles.sheetActionIcon, { backgroundColor: colors.successContainer }]}>
+                  <View style={[styles.sheetActionIcon, { backgroundColor: `${colors.success}15` }]}>
                     <Feather name="arrow-down-left" size={20} color={colors.success} />
                   </View>
                   <View style={styles.sheetActionInfo}>
-                    <ThemedText style={styles.sheetActionTitle}>Receive Money</ThemedText>
+                    <ThemedText style={[styles.sheetActionTitle, { color: theme.text }]}>
+                      Receive Money
+                    </ThemedText>
                     <ThemedText style={[styles.sheetActionDesc, { color: theme.textSecondary }]}>
                       Show your wallet QR code
                     </ThemedText>
                   </View>
-                  <Feather name="chevron-right" size={20} color={theme.textSecondary} />
+                  <Feather name="chevron-right" size={18} color={theme.textSecondary} />
                 </Pressable>
 
                 <Pressable
@@ -417,27 +518,40 @@ export default function HomeScreen({ navigation }: HomeScreenProps) {
                   }}
                   style={({ pressed }) => [
                     styles.sheetActionRow,
-                    { backgroundColor: pressed ? theme.surface : 'transparent' }
+                    { 
+                      backgroundColor: pressed ? `${colors.primary}08` : 'transparent',
+                      borderColor: colors.border,
+                    }
                   ]}
                 >
-                  <View style={[styles.sheetActionIcon, { backgroundColor: theme.surface }]}>
+                  <View style={[styles.sheetActionIcon, { backgroundColor: `${theme.text}10` }]}>
                     <Feather name="list" size={20} color={theme.text} />
                   </View>
                   <View style={styles.sheetActionInfo}>
-                    <ThemedText style={styles.sheetActionTitle}>View Activity</ThemedText>
+                    <ThemedText style={[styles.sheetActionTitle, { color: theme.text }]}>
+                      View Activity
+                    </ThemedText>
                     <ThemedText style={[styles.sheetActionDesc, { color: theme.textSecondary }]}>
                       See all your transactions
                     </ThemedText>
                   </View>
-                  <Feather name="chevron-right" size={20} color={theme.textSecondary} />
+                  <Feather name="chevron-right" size={18} color={theme.textSecondary} />
                 </Pressable>
               </View>
               
               <Pressable
                 onPress={() => setShowActionsSheet(false)}
-                style={[styles.sheetCloseButton, { backgroundColor: theme.surface }]}
+                style={({ pressed }) => [
+                  styles.sheetCloseButton, 
+                  { 
+                    backgroundColor: `${colors.primary}10`,
+                    opacity: pressed ? 0.8 : 1,
+                  }
+                ]}
               >
-                <ThemedText style={styles.sheetCloseText}>Close</ThemedText>
+                <ThemedText style={[styles.sheetCloseText, { color: colors.primary }]}>
+                  Close
+                </ThemedText>
               </Pressable>
             </Pressable>
           </Pressable>
@@ -449,9 +563,9 @@ export default function HomeScreen({ navigation }: HomeScreenProps) {
 
 const styles = StyleSheet.create({
   container: {
-    paddingHorizontal: Spacing.lg,
-    paddingTop: Spacing.xl,
-    paddingBottom: Spacing.lg,
+    paddingHorizontal: Spacing.xl,
+    paddingTop: Spacing['2xl'],
+    paddingBottom: Spacing.xl,
     gap: Spacing.xl,
   },
   headerRow: {
@@ -459,51 +573,72 @@ const styles = StyleSheet.create({
     gap: Spacing.xs,
   },
   walletTitle: {
-    fontSize: 28,
-    fontWeight: '700',
-    lineHeight: 36,
-    letterSpacing: -0.5,
+    ...Typography.titleLarge,
+    fontWeight: '600',
   },
   tagline: {
-    fontSize: 15,
-    fontWeight: '400',
+    ...Typography.bodySmall,
   },
   balanceCard: {
     padding: Spacing['2xl'],
     borderRadius: BorderRadius.lg,
+    overflow: 'hidden',
+    position: 'relative',
+  },
+  gridOverlay: {
+    ...StyleSheet.absoluteFillObject,
+    overflow: 'hidden',
+  },
+  gridLineH: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    height: 1,
+  },
+  gridLineV: {
+    position: 'absolute',
+    top: 0,
+    bottom: 0,
+    width: 1,
   },
   balanceContent: {
     alignItems: 'center',
-    gap: Spacing.sm,
+    gap: Spacing.xs,
+    zIndex: 1,
   },
   labelRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: Spacing.xs,
+    gap: Spacing.sm,
+    marginBottom: Spacing.sm,
   },
   statusDot: {
-    width: 8,
-    height: 8,
-    borderRadius: 4,
+    width: 6,
+    height: 6,
+    borderRadius: 3,
   },
   balanceLabel: {
-    fontSize: 13,
-    fontWeight: '500',
-    color: 'rgba(255,255,255,0.9)',
+    ...Typography.label,
+  },
+  balanceRow: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+  },
+  currencySymbol: {
+    fontSize: 24,
+    fontWeight: '300',
+    marginTop: 8,
+    marginRight: 2,
   },
   balanceAmount: {
-    fontSize: 48,
-    fontWeight: '700',
-    color: '#FFFFFF',
-    lineHeight: 56,
+    ...Typography.displayLarge,
   },
   balanceSubtitle: {
-    fontSize: 14,
-    fontWeight: '400',
-    color: 'rgba(255,255,255,0.8)',
+    ...Typography.caption,
+    marginTop: Spacing.xs,
   },
   beginnerActions: {
-    gap: Spacing.lg,
+    gap: Spacing.md,
     alignItems: 'center',
   },
   receiveButtonWrapper: {
@@ -512,11 +647,11 @@ const styles = StyleSheet.create({
   },
   glowRing: {
     position: 'absolute',
-    top: -6,
-    left: -6,
-    right: -6,
-    bottom: -6,
-    borderRadius: BorderRadius.full,
+    top: -4,
+    left: -4,
+    right: -4,
+    bottom: -4,
+    borderRadius: BorderRadius.md + 4,
   },
   primaryButton: {
     flexDirection: 'row',
@@ -524,12 +659,12 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     paddingVertical: Spacing.lg,
     paddingHorizontal: Spacing['2xl'],
-    borderRadius: BorderRadius.full,
+    borderRadius: BorderRadius.md,
     gap: Spacing.sm,
+    ...Shadow.glowSubtle,
   },
   primaryButtonText: {
-    fontSize: 18,
-    fontWeight: '600',
+    ...Typography.button,
     color: '#FFFFFF',
   },
   actionButtonsRow: {
@@ -543,12 +678,18 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     paddingVertical: Spacing.md,
-    borderRadius: BorderRadius.full,
+    borderRadius: BorderRadius.md,
     gap: Spacing.sm,
   },
+  actionButtonOutlined: {
+    backgroundColor: 'transparent',
+    borderWidth: 1.5,
+  },
   actionButtonText: {
-    fontSize: 16,
-    fontWeight: '600',
+    ...Typography.button,
+  },
+  actionButtonTextWhite: {
+    ...Typography.button,
     color: '#FFFFFF',
   },
   moreLink: {
@@ -558,8 +699,7 @@ const styles = StyleSheet.create({
     paddingVertical: Spacing.sm,
   },
   moreLinkText: {
-    fontSize: 15,
-    fontWeight: '500',
+    ...Typography.small,
   },
   advancedActions: {
     flexDirection: 'row',
@@ -580,14 +720,14 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   advancedActionLabel: {
-    fontSize: 14,
+    ...Typography.body,
     fontWeight: '500',
   },
   activityTeaser: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    padding: Spacing.md,
+    padding: Spacing.lg,
     borderRadius: BorderRadius.md,
   },
   activityLeft: {
@@ -597,9 +737,9 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   activityIcon: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
+    width: 40,
+    height: 40,
+    borderRadius: 20,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -607,11 +747,11 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   activityMerchant: {
-    fontSize: 15,
+    ...Typography.body,
     fontWeight: '500',
   },
   activityTime: {
-    fontSize: 13,
+    ...Typography.caption,
     marginTop: 2,
   },
   activityRight: {
@@ -620,12 +760,12 @@ const styles = StyleSheet.create({
     gap: Spacing.sm,
   },
   activityAmount: {
-    fontSize: 15,
+    ...Typography.body,
     fontWeight: '600',
   },
   backupModalOverlay: {
     flex: 1,
-    backgroundColor: 'rgba(0,0,0,0.6)',
+    backgroundColor: 'rgba(10, 22, 40, 0.7)',
     justifyContent: 'center',
     alignItems: 'center',
     padding: Spacing.xl,
@@ -633,26 +773,25 @@ const styles = StyleSheet.create({
   backupModalContent: {
     width: '100%',
     maxWidth: 340,
-    borderRadius: BorderRadius.xl,
+    borderRadius: BorderRadius.lg,
     padding: Spacing['2xl'],
     alignItems: 'center',
   },
   backupModalIconCircle: {
-    width: 72,
-    height: 72,
-    borderRadius: 36,
+    width: 64,
+    height: 64,
+    borderRadius: 32,
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: Spacing.lg,
   },
   backupModalTitle: {
-    fontSize: 22,
-    fontWeight: '700',
+    ...Typography.titleLarge,
     textAlign: 'center',
     marginBottom: Spacing.sm,
   },
   backupModalMessage: {
-    fontSize: 15,
+    ...Typography.body,
     textAlign: 'center',
     lineHeight: 22,
     marginBottom: Spacing.xl,
@@ -663,14 +802,13 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     paddingVertical: Spacing.md,
     paddingHorizontal: Spacing['2xl'],
-    borderRadius: BorderRadius.full,
+    borderRadius: BorderRadius.md,
     gap: Spacing.sm,
     width: '100%',
     marginBottom: Spacing.md,
   },
   backupModalPrimaryText: {
-    fontSize: 16,
-    fontWeight: '600',
+    ...Typography.button,
     color: '#FFFFFF',
   },
   backupModalSecondaryButton: {
@@ -678,31 +816,30 @@ const styles = StyleSheet.create({
     paddingHorizontal: Spacing.lg,
   },
   backupModalSecondaryText: {
-    fontSize: 15,
+    ...Typography.body,
     fontWeight: '500',
   },
   modalOverlay: {
     flex: 1,
-    backgroundColor: 'rgba(0,0,0,0.5)',
+    backgroundColor: 'rgba(10, 22, 40, 0.5)',
     justifyContent: 'flex-end',
   },
   actionsSheet: {
     borderTopLeftRadius: BorderRadius.xl,
     borderTopRightRadius: BorderRadius.xl,
-    paddingHorizontal: Spacing.lg,
+    paddingHorizontal: Spacing.xl,
     paddingTop: Spacing.md,
-    paddingBottom: Spacing['2xl'],
+    paddingBottom: Spacing['3xl'],
   },
   sheetHandle: {
-    width: 40,
+    width: 36,
     height: 4,
     borderRadius: 2,
     alignSelf: 'center',
-    marginBottom: Spacing.lg,
+    marginBottom: Spacing.xl,
   },
   sheetTitle: {
-    fontSize: 20,
-    fontWeight: '600',
+    ...Typography.titleMedium,
     marginBottom: Spacing.lg,
     textAlign: 'center',
   },
@@ -727,21 +864,20 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   sheetActionTitle: {
-    fontSize: 16,
+    ...Typography.body,
     fontWeight: '500',
   },
   sheetActionDesc: {
-    fontSize: 13,
+    ...Typography.caption,
     marginTop: 2,
   },
   sheetCloseButton: {
     marginTop: Spacing.xl,
     paddingVertical: Spacing.md,
-    borderRadius: BorderRadius.full,
+    borderRadius: BorderRadius.md,
     alignItems: 'center',
   },
   sheetCloseText: {
-    fontSize: 16,
-    fontWeight: '500',
+    ...Typography.button,
   },
 });
