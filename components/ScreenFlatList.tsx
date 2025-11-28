@@ -1,6 +1,7 @@
 import React from "react";
 import { FlatList, FlatListProps, StyleSheet } from "react-native";
 
+import { useTheme } from "@/hooks/useTheme";
 import { useScreenInsets } from "@/hooks/useScreenInsets";
 import { Spacing } from "@/constants/theme";
 
@@ -9,12 +10,14 @@ export function ScreenFlatList<T>({
   style,
   ...flatListProps
 }: FlatListProps<T>) {
+  const { theme } = useTheme();
   const { paddingTop, paddingBottom, scrollInsetBottom } = useScreenInsets();
 
   return (
     <FlatList
       style={[
         styles.container,
+        { backgroundColor: theme.backgroundRoot },
         style,
       ]}
       contentContainerStyle={[
@@ -34,7 +37,6 @@ export function ScreenFlatList<T>({
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: 'transparent',
   },
   contentContainer: {
     paddingHorizontal: Spacing.xl,

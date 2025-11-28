@@ -1,5 +1,6 @@
 import { ScrollView, ScrollViewProps, StyleSheet } from "react-native";
 
+import { useTheme } from "@/hooks/useTheme";
 import { useScreenInsets } from "@/hooks/useScreenInsets";
 import { Spacing } from "@/constants/theme";
 
@@ -9,12 +10,14 @@ export function ScreenScrollView({
   style,
   ...scrollViewProps
 }: ScrollViewProps) {
+  const { theme } = useTheme();
   const { paddingTop, paddingBottom, scrollInsetBottom } = useScreenInsets();
 
   return (
     <ScrollView
       style={[
         styles.container,
+        { backgroundColor: theme.backgroundRoot },
         style,
       ]}
       contentContainerStyle={[
@@ -36,7 +39,6 @@ export function ScreenScrollView({
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: 'transparent',
   },
   contentContainer: {
     paddingHorizontal: Spacing.xl,

@@ -23,14 +23,14 @@ export const getCommonScreenOptions = ({
   headerStyle: {
     backgroundColor: Platform.select({
       ios: undefined,
-      android: 'transparent',
-      web: 'transparent',
+      android: theme.backgroundRoot,
+      web: theme.backgroundRoot,
     }),
   },
   gestureEnabled: true,
   gestureDirection: "horizontal",
   fullScreenGestureEnabled: isLiquidGlassAvailable() ? false : true,
   contentStyle: {
-    backgroundColor: 'transparent',
+    backgroundColor: theme.backgroundRoot,
   },
 });

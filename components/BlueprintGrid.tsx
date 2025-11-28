@@ -9,7 +9,6 @@ interface BlueprintGridProps {
   style?: object;
   intensity?: "subtle" | "medium" | "strong";
   showMeasurements?: boolean;
-  showBackground?: boolean;
 }
 
 export function BlueprintGrid({
@@ -17,16 +16,15 @@ export function BlueprintGrid({
   style,
   intensity = "subtle",
   showMeasurements = false,
-  showBackground = true,
 }: BlueprintGridProps) {
   const { isDark } = useTheme();
   const colors = isDark ? Colors.dark : Colors.light;
   const { width, height } = Dimensions.get("window");
 
   const opacityMap = {
-    subtle: isDark ? 0.08 : 0.12,
-    medium: isDark ? 0.12 : 0.18,
-    strong: isDark ? 0.18 : 0.25,
+    subtle: isDark ? 0.04 : 0.06,
+    medium: isDark ? 0.08 : 0.10,
+    strong: isDark ? 0.12 : 0.15,
   };
 
   const gridOpacity = opacityMap[intensity];
@@ -34,15 +32,9 @@ export function BlueprintGrid({
   const gridSize = 24;
 
   return (
-    <View 
-      style={[
-        styles.container, 
-        showBackground && { backgroundColor: colors.backgroundRoot },
-        style
-      ]}
-    >
+    <View style={[styles.container, style]}>
       <View style={StyleSheet.absoluteFill} pointerEvents="none">
-        <Svg width={width} height={height * 2} style={StyleSheet.absoluteFill}>
+        <Svg width={width} height={height} style={StyleSheet.absoluteFill}>
           <Defs>
             <Pattern
               id="blueprintGrid"
