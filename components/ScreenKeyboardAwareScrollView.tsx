@@ -39,7 +39,7 @@ export function ScreenKeyboardAwareScrollView({
     <KeyboardAwareScrollView
       style={[
         styles.container,
-        { backgroundColor: theme.backgroundRoot },
+        { backgroundColor: 'transparent' },
         style,
       ]}
       contentContainerStyle={[

@@ -32,7 +32,7 @@ export function BlueprintGrid({
   const gridSize = 24;
 
   return (
-    <View style={[styles.container, style]}>
+    <View style={[styles.container, { backgroundColor: colors.backgroundRoot }, style]}>
       <View style={StyleSheet.absoluteFill} pointerEvents="none">
         <Svg width={width} height={height} style={StyleSheet.absoluteFill}>
           <Defs>

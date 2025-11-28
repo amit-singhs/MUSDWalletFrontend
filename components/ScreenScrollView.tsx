@@ -17,7 +17,7 @@ export function ScreenScrollView({
     <ScrollView
       style={[
         styles.container,
-        { backgroundColor: theme.backgroundRoot },
+        { backgroundColor: 'transparent' },
         style,
       ]}
       contentContainerStyle={[

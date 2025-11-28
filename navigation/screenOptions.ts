@@ -31,6 +31,6 @@ export const getCommonScreenOptions = ({
   gestureDirection: "horizontal",
   fullScreenGestureEnabled: isLiquidGlassAvailable() ? false : true,
   contentStyle: {
-    backgroundColor: theme.backgroundRoot,
+    backgroundColor: 'transparent',
   },
 });

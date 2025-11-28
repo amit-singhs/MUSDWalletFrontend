@@ -17,7 +17,7 @@ export function ScreenFlatList<T>({
     <FlatList
       style={[
         styles.container,
-        { backgroundColor: theme.backgroundRoot },
+        { backgroundColor: 'transparent' },
         style,
       ]}
       contentContainerStyle={[
