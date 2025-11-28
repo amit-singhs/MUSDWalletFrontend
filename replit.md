@@ -33,7 +33,12 @@ Preferred communication style: Simple, everyday language.
 **Display Modes**:
 - **Wallet App**:
   - **Beginner Mode** ("Digital Dollars"): Simplified USD-centric view, hiding blockchain complexity.
-  - **Advanced Mode** ("BCH View"): Shows BCH balances and blockchain transaction details.
+    - **Home Screen**: Hero balance card, single primary "Receive Money" CTA when empty, dual Receive/Send buttons with balance. "More actions" link reveals bottom sheet.
+    - **Activity Teaser**: Single latest transaction row on Home that links to full Activity screen.
+    - **Activity Screen**: Tab renamed to "Activity" (from "Receipts"). Simplified rows with icon, merchant, amount, relative time.
+    - **Settings Screen**: Shows only essential options (Appearance, Security, Experience, App Mode). Advanced sections hidden.
+    - **Backup Modal**: Replaces inline nudge. Appears when user has funds but hasn't backed up. Dismissible with "Remind Me Later" (persisted to AsyncStorage).
+  - **Advanced Mode** ("BCH View"): Shows BCH balances and blockchain transaction details. All Settings sections visible.
 - **POS App** (separate `posViewMode` state):
   - **Stablecoin Mode** (Beginner): Hides blockchain terminology (P2SH, UTXO, blocks, covenant, wallet addresses). Shows time-based cooldowns, "Digital Receipt" instead of "NFT Receipt", simplified approval steps.
   - **Full Details Mode** (Advanced): Shows all blockchain details including block numbers, UTXO explainers, covenant references, and wallet addresses.
