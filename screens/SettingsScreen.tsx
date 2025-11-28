@@ -132,6 +132,8 @@ export default function SettingsScreen({ navigation }: SettingsScreenProps) {
     }
   };
 
+  const isBeginnerMode = viewMode === 'beginner';
+
   return (
     <ScreenScrollView>
       <View style={styles.container}>
@@ -141,10 +143,12 @@ export default function SettingsScreen({ navigation }: SettingsScreenProps) {
               <Feather name="user" size={24} color={colors.onPrimary} />
             </View>
             <View style={styles.profileInfo}>
-              <ThemedText style={styles.profileName}>MUSD User</ThemedText>
-              <ThemedText style={[styles.profileId, { color: theme.textSecondary }]}>
-                Wallet ID: USR_001
-              </ThemedText>
+              <ThemedText style={styles.profileName}>BlueDolla User</ThemedText>
+              {!isBeginnerMode ? (
+                <ThemedText style={[styles.profileId, { color: theme.textSecondary }]}>
+                  Wallet ID: USR_001
+                </ThemedText>
+              ) : null}
             </View>
           </View>
         </Card>
@@ -190,58 +194,6 @@ export default function SettingsScreen({ navigation }: SettingsScreenProps) {
           </Card>
         </View>
 
-        <SettingsSection title="Display Mode">
-          <SettingItem
-            label="Beginner Mode"
-            type="toggle"
-            toggleValue={viewMode === "beginner"}
-            onToggle={(value) => setViewMode(value ? "beginner" : "advanced")}
-            icon="eye"
-          />
-          <SettingItem
-            label="Advanced Mode (BCH)"
-            type="toggle"
-            toggleValue={viewMode === "advanced"}
-            onToggle={(value) => setViewMode(value ? "advanced" : "beginner")}
-            icon="code"
-          />
-        </SettingsSection>
-
-        <SettingsSection title="Features">
-          <SettingItem
-            label="Savings Mode"
-            type="toggle"
-            toggleValue={savingsMode}
-            onToggle={setSavingsMode}
-            icon="trending-up"
-          />
-          <SettingItem
-            label="Auto NFT Receipts"
-            type="toggle"
-            toggleValue={autoNFTReceipts}
-            onToggle={setAutoNFTReceipts}
-            icon="file-text"
-          />
-          {viewMode === "advanced" && (
-            <SettingItem
-              label="Show BCH Balance"
-              type="toggle"
-              toggleValue={showBCH}
-              onToggle={setShowBCH}
-              icon="database"
-            />
-          )}
-        </SettingsSection>
-
-        <SettingsSection title="Refunds">
-          <SettingItem
-            label="Scan Refund QR Code"
-            type="navigation"
-            icon="camera"
-            onPress={() => navigation.getParent()?.navigate('HomeTab', { screen: 'RefundScan' })}
-          />
-        </SettingsSection>
-
         <SettingsSection title="Security">
           <SettingItem
             label="Back Up Seed Phrase"
@@ -251,41 +203,104 @@ export default function SettingsScreen({ navigation }: SettingsScreenProps) {
           />
         </SettingsSection>
 
-        <SettingsSection title="Privacy">
-          <SettingItem
-            label="Reusable Addresses"
-            type="info"
-            value="Enabled"
-            icon="shield"
-          />
-          <SettingItem
-            label="Privacy Enhancement"
-            type="info"
-            value="Active"
-            icon="lock"
-          />
-        </SettingsSection>
+        {isBeginnerMode ? (
+          <SettingsSection title="Experience">
+            <SettingItem
+              label="Switch to Advanced Mode"
+              type="navigation"
+              icon="sliders"
+              onPress={() => setViewMode("advanced")}
+            />
+          </SettingsSection>
+        ) : (
+          <>
+            <SettingsSection title="Display Mode">
+              <SettingItem
+                label="Beginner Mode"
+                type="toggle"
+                toggleValue={false}
+                onToggle={() => setViewMode("beginner")}
+                icon="eye"
+              />
+              <SettingItem
+                label="Advanced Mode (BCH)"
+                type="toggle"
+                toggleValue={true}
+                onToggle={() => setViewMode("beginner")}
+                icon="code"
+              />
+            </SettingsSection>
 
-        <SettingsSection title="About">
-          <SettingItem
-            label="Version"
-            type="info"
-            value="1.0.0"
-            icon="info"
-          />
-          <SettingItem
-            label="Learn More"
-            type="navigation"
-            icon="help-circle"
-            onPress={() => {}}
-          />
-          <SettingItem
-            label="Privacy Policy"
-            type="navigation"
-            icon="file"
-            onPress={() => {}}
-          />
-        </SettingsSection>
+            <SettingsSection title="Features">
+              <SettingItem
+                label="Savings Mode"
+                type="toggle"
+                toggleValue={savingsMode}
+                onToggle={setSavingsMode}
+                icon="trending-up"
+              />
+              <SettingItem
+                label="Auto NFT Receipts"
+                type="toggle"
+                toggleValue={autoNFTReceipts}
+                onToggle={setAutoNFTReceipts}
+                icon="file-text"
+              />
+              <SettingItem
+                label="Show BCH Balance"
+                type="toggle"
+                toggleValue={showBCH}
+                onToggle={setShowBCH}
+                icon="database"
+              />
+            </SettingsSection>
+
+            <SettingsSection title="Refunds">
+              <SettingItem
+                label="Scan Refund QR Code"
+                type="navigation"
+                icon="camera"
+                onPress={() => navigation.getParent()?.navigate('HomeTab', { screen: 'RefundScan' })}
+              />
+            </SettingsSection>
+
+            <SettingsSection title="Privacy">
+              <SettingItem
+                label="Reusable Addresses"
+                type="info"
+                value="Enabled"
+                icon="shield"
+              />
+              <SettingItem
+                label="Privacy Enhancement"
+                type="info"
+                value="Active"
+                icon="lock"
+              />
+            </SettingsSection>
+
+            <SettingsSection title="About">
+              <SettingItem
+                label="Version"
+                type="info"
+                value="1.0.0"
+                icon="info"
+              />
+              <SettingItem
+                label="Learn More"
+                type="navigation"
+                icon="help-circle"
+                onPress={() => {}}
+              />
+              <SettingItem
+                label="Privacy Policy"
+                type="navigation"
+                icon="file"
+                onPress={() => {}}
+              />
+            </SettingsSection>
+          </>
+        )}
 
         <View style={styles.appModeSection}>
           <ThemedText style={[styles.sectionTitle, { color: theme.textSecondary }]}>
@@ -304,37 +319,40 @@ export default function SettingsScreen({ navigation }: SettingsScreenProps) {
                   <Feather name="shopping-bag" size={20} color={colors.onPrimary} />
                 </View>
                 <View style={styles.modeInfo}>
-                  <ThemedText style={styles.modeTitle}>Switch to POS App</ThemedText>
+                  <ThemedText style={styles.modeTitle}>Switch to Merchant App</ThemedText>
                   <ThemedText style={[styles.modeDescription, { color: theme.textSecondary }]}>
-                    Access merchant features
+                    Accept payments from customers
                   </ThemedText>
                 </View>
                 <Feather name="arrow-right" size={20} color={colors.primary} />
               </View>
             </Pressable>
 
-            <View style={[styles.divider, { backgroundColor: theme.border }]} />
-
-            <Pressable
-              onPress={handleResetAppMode}
-              style={({ pressed }) => [
-                styles.modeButton,
-                { opacity: pressed ? 0.8 : 1 }
-              ]}
-            >
-              <View style={styles.modeButtonContent}>
-                <View style={[styles.modeIcon, { backgroundColor: colors.error }]}>
-                  <Feather name="refresh-cw" size={20} color="#FFFFFF" />
-                </View>
-                <View style={styles.modeInfo}>
-                  <ThemedText style={styles.modeTitle}>Reset App Mode</ThemedText>
-                  <ThemedText style={[styles.modeDescription, { color: theme.textSecondary }]}>
-                    Return to mode selector
-                  </ThemedText>
-                </View>
-                <Feather name="arrow-right" size={20} color={colors.primary} />
-              </View>
-            </Pressable>
+            {!isBeginnerMode ? (
+              <>
+                <View style={[styles.divider, { backgroundColor: theme.border }]} />
+                <Pressable
+                  onPress={handleResetAppMode}
+                  style={({ pressed }) => [
+                    styles.modeButton,
+                    { opacity: pressed ? 0.8 : 1 }
+                  ]}
+                >
+                  <View style={styles.modeButtonContent}>
+                    <View style={[styles.modeIcon, { backgroundColor: colors.error }]}>
+                      <Feather name="refresh-cw" size={20} color="#FFFFFF" />
+                    </View>
+                    <View style={styles.modeInfo}>
+                      <ThemedText style={styles.modeTitle}>Reset App Mode</ThemedText>
+                      <ThemedText style={[styles.modeDescription, { color: theme.textSecondary }]}>
+                        Return to mode selector
+                      </ThemedText>
+                    </View>
+                    <Feather name="arrow-right" size={20} color={colors.primary} />
+                  </View>
+                </Pressable>
+              </>
+            ) : null}
           </Card>
         </View>
 
@@ -355,7 +373,7 @@ export default function SettingsScreen({ navigation }: SettingsScreenProps) {
 
         <View style={styles.versionInfo}>
           <ThemedText style={[styles.versionText, { color: theme.textSecondary }]}>
-            Wallet Version 1.0.0 (Prototype)
+            BlueDolla v1.0.0
           </ThemedText>
         </View>
       </View>
