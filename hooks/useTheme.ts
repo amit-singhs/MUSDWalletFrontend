@@ -10,10 +10,12 @@ export function useTheme() {
   
   if (themePreference === 'system') {
     effectiveColorScheme = systemColorScheme ?? 'light';
-  } else if (themePreference === 'light' || themePreference === 'dark') {
-    effectiveColorScheme = themePreference;
-  } else {
+  } else if (themePreference === 'light' || themePreference === 'blueDolla') {
+    effectiveColorScheme = 'light';
+  } else if (themePreference === 'dark') {
     effectiveColorScheme = 'dark';
+  } else {
+    effectiveColorScheme = 'light';
   }
 
   const isDark = effectiveColorScheme === 'dark';
