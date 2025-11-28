@@ -22,13 +22,13 @@ export function BlueprintGrid({
   const { width, height } = Dimensions.get("window");
 
   const opacityMap = {
-    subtle: isDark ? 0.04 : 0.06,
-    medium: isDark ? 0.08 : 0.10,
-    strong: isDark ? 0.12 : 0.15,
+    subtle: isDark ? 0.06 : 0.15,
+    medium: isDark ? 0.10 : 0.22,
+    strong: isDark ? 0.15 : 0.30,
   };
 
   const gridOpacity = opacityMap[intensity];
-  const gridColor = isDark ? "#7EC8E3" : "#4A90D9";
+  const gridColor = isDark ? "#7EC8E3" : "#2B6CB0";
   const gridSize = 24;
 
   return (
