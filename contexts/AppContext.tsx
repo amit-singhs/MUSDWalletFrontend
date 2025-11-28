@@ -12,7 +12,7 @@ export interface WalletTransaction {
   status: 'pending' | 'confirmed';
 }
 
-export type ThemePreference = 'light' | 'dark' | 'system';
+export type ThemePreference = 'light' | 'dark' | 'system' | 'blueDolla';
 
 // Badge NFT Types - Authority comes from holding specific CashToken NFT categories
 export type BadgeType = 'employee' | 'manager' | 'owner';

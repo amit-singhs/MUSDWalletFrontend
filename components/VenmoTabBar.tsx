@@ -16,6 +16,7 @@ import Animated, {
 } from "react-native-reanimated";
 import * as Haptics from "expo-haptics";
 import { useTheme } from "@/hooks/useTheme";
+import { useApp } from "@/contexts/AppContext";
 import { ThemedText } from "@/components/ThemedText";
 import { Spacing } from "@/constants/theme";
 import type { BottomTabBarProps } from "@react-navigation/bottom-tabs";
@@ -30,9 +31,12 @@ export function VenmoTabBar({
   descriptors,
   navigation,
 }: BottomTabBarProps) {
-  const { theme, isDark, isBlueDolla } = useTheme();
+  const { theme, isDark } = useTheme();
+  const { viewMode, themePreference } = useApp();
+  const isBlueDolla = themePreference === 'blueDolla';
   const insets = useSafeAreaInsets();
   const buttonScale = useSharedValue(1);
+  const isBeginnerMode = viewMode === 'beginner';
 
   // Detect if this is POS or Wallet based on available routes
   const isPOS = state.routes.some(r => r.name === "DashboardTab");
@@ -90,12 +94,16 @@ export function VenmoTabBar({
     // Settings for both
     else if (route.name === "SettingsTab") iconName = "settings";
 
-    const label =
+    let label =
       typeof options.tabBarLabel === "string"
         ? options.tabBarLabel
         : typeof options.title === "string"
           ? options.title
           : route.name.replace("Tab", "");
+    
+    if (route.name === "ReceiptsTab" && isBeginnerMode && !isPOS) {
+      label = "Activity";
+    }
 
     return (
       <Pressable
