@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useRef } from "react";
 import { View, StyleSheet, Pressable, Modal } from "react-native";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { useNavigation } from "@react-navigation/native";
@@ -12,6 +12,7 @@ import Animated, {
 } from "react-native-reanimated";
 import { Feather } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import { ScreenScrollView } from "@/components/ScreenScrollView";
 import { ThemedText } from "@/components/ThemedText";
 import { ThemedView } from "@/components/ThemedView";
@@ -20,6 +21,8 @@ import { Spacing, BorderRadius, Colors, Elevation } from "@/constants/theme";
 import { useTheme } from "@/hooks/useTheme";
 import { useApp } from "@/contexts/AppContext";
 import { HomeStackParamList } from "@/navigation/HomeStackNavigator";
+
+const BACKUP_NUDGE_DISMISSED_KEY = '@bluedolla_backup_nudge_dismissed';
 
 type HomeScreenProps = {
   navigation: NativeStackNavigationProp<HomeStackParamList, "Home">;
@@ -32,10 +35,50 @@ export default function HomeScreen({ navigation }: HomeScreenProps) {
   const rootNavigation = useNavigation();
   
   const [showActionsSheet, setShowActionsSheet] = useState(false);
+  const [showBackupModal, setShowBackupModal] = useState(false);
+  const [backupNudgeDismissed, setBackupNudgeDismissed] = useState(true);
+  const hasShownModalRef = useRef(false);
 
-  const showBackupNudge = walletBalance > 0 && !hasBackedUpSeedPhrase;
+  const shouldShowBackupNudge = walletBalance > 0 && !hasBackedUpSeedPhrase && !backupNudgeDismissed;
   const isBeginnerMode = viewMode === 'beginner';
   const hasNoBalance = walletBalance === 0;
+
+  useEffect(() => {
+    const checkDismissedState = async () => {
+      try {
+        const dismissed = await AsyncStorage.getItem(BACKUP_NUDGE_DISMISSED_KEY);
+        setBackupNudgeDismissed(dismissed === 'true');
+      } catch (error) {
+        setBackupNudgeDismissed(false);
+      }
+    };
+    checkDismissedState();
+  }, []);
+
+  useEffect(() => {
+    if (shouldShowBackupNudge && isBeginnerMode && !hasShownModalRef.current) {
+      const timer = setTimeout(() => {
+        setShowBackupModal(true);
+        hasShownModalRef.current = true;
+      }, 1000);
+      return () => clearTimeout(timer);
+    }
+  }, [shouldShowBackupNudge, isBeginnerMode]);
+
+  const handleDismissBackupModal = async () => {
+    setShowBackupModal(false);
+    try {
+      await AsyncStorage.setItem(BACKUP_NUDGE_DISMISSED_KEY, 'true');
+      setBackupNudgeDismissed(true);
+    } catch (error) {
+      console.error('Error saving backup nudge state:', error);
+    }
+  };
+
+  const handleBackupNow = () => {
+    setShowBackupModal(false);
+    (rootNavigation.navigate as any)("SettingsTab", { screen: "Settings", params: { screen: "SeedPhraseBackup" } });
+  };
 
   useEffect(() => {
     if (isBeginnerMode && incomingFunds) {
@@ -259,25 +302,51 @@ export default function HomeScreen({ navigation }: HomeScreenProps) {
           </Pressable>
         )}
 
-        {showBackupNudge && isBeginnerMode && (
-          <Pressable
-            onPress={() => {
-              rootNavigation.navigate("SettingsTab" as never);
-            }}
-            style={({ pressed }) => [
-              styles.backupBanner,
-              { backgroundColor: colors.warningContainer, opacity: pressed ? 0.9 : 1 }
-            ]}
-          >
-            <View style={styles.backupBannerContent}>
-              <Feather name="shield" size={20} color={colors.warning} />
-              <ThemedText style={[styles.backupBannerText, { color: colors.warning }]}>
-                Protect your funds - back up now
+        <Modal
+          visible={showBackupModal}
+          transparent
+          animationType="fade"
+          onRequestClose={handleDismissBackupModal}
+        >
+          <View style={styles.backupModalOverlay}>
+            <View style={[styles.backupModalContent, { backgroundColor: theme.background }]}>
+              <View style={[styles.backupModalIconCircle, { backgroundColor: colors.warningContainer }]}>
+                <Feather name="shield" size={32} color={colors.warning} />
+              </View>
+              
+              <ThemedText style={styles.backupModalTitle}>
+                Protect Your Money
               </ThemedText>
+              
+              <ThemedText style={[styles.backupModalMessage, { color: theme.textSecondary }]}>
+                You have funds in your wallet. Back up your recovery phrase to keep your money safe if you lose access to your device.
+              </ThemedText>
+              
+              <Pressable
+                onPress={handleBackupNow}
+                style={({ pressed }) => [
+                  styles.backupModalPrimaryButton,
+                  { backgroundColor: colors.warning, opacity: pressed ? 0.9 : 1 }
+                ]}
+              >
+                <Feather name="key" size={18} color="#FFFFFF" />
+                <ThemedText style={styles.backupModalPrimaryText}>Back Up Now</ThemedText>
+              </Pressable>
+              
+              <Pressable
+                onPress={handleDismissBackupModal}
+                style={({ pressed }) => [
+                  styles.backupModalSecondaryButton,
+                  { opacity: pressed ? 0.7 : 1 }
+                ]}
+              >
+                <ThemedText style={[styles.backupModalSecondaryText, { color: theme.textSecondary }]}>
+                  Remind Me Later
+                </ThemedText>
+              </Pressable>
             </View>
-            <Feather name="chevron-right" size={18} color={colors.warning} />
-          </Pressable>
-        )}
+          </View>
+        </Modal>
 
         <Modal
           visible={showActionsSheet}
@@ -554,20 +623,62 @@ const styles = StyleSheet.create({
     fontSize: 15,
     fontWeight: '600',
   },
-  backupBanner: {
-    flexDirection: 'row',
+  backupModalOverlay: {
+    flex: 1,
+    backgroundColor: 'rgba(0,0,0,0.6)',
+    justifyContent: 'center',
     alignItems: 'center',
-    justifyContent: 'space-between',
-    padding: Spacing.md,
-    borderRadius: BorderRadius.md,
+    padding: Spacing.xl,
   },
-  backupBannerContent: {
+  backupModalContent: {
+    width: '100%',
+    maxWidth: 340,
+    borderRadius: BorderRadius.xl,
+    padding: Spacing['2xl'],
+    alignItems: 'center',
+  },
+  backupModalIconCircle: {
+    width: 72,
+    height: 72,
+    borderRadius: 36,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: Spacing.lg,
+  },
+  backupModalTitle: {
+    fontSize: 22,
+    fontWeight: '700',
+    textAlign: 'center',
+    marginBottom: Spacing.sm,
+  },
+  backupModalMessage: {
+    fontSize: 15,
+    textAlign: 'center',
+    lineHeight: 22,
+    marginBottom: Spacing.xl,
+  },
+  backupModalPrimaryButton: {
     flexDirection: 'row',
     alignItems: 'center',
+    justifyContent: 'center',
+    paddingVertical: Spacing.md,
+    paddingHorizontal: Spacing['2xl'],
+    borderRadius: BorderRadius.full,
     gap: Spacing.sm,
+    width: '100%',
+    marginBottom: Spacing.md,
   },
-  backupBannerText: {
-    fontSize: 14,
+  backupModalPrimaryText: {
+    fontSize: 16,
+    fontWeight: '600',
+    color: '#FFFFFF',
+  },
+  backupModalSecondaryButton: {
+    paddingVertical: Spacing.sm,
+    paddingHorizontal: Spacing.lg,
+  },
+  backupModalSecondaryText: {
+    fontSize: 15,
     fontWeight: '500',
   },
   modalOverlay: {
