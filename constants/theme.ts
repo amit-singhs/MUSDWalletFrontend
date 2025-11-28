@@ -11,8 +11,8 @@ import { Platform } from "react-native";
 export const BlueprintColors = {
   // Primary Blues - The core of the blueprint aesthetic
   ink: "#0A1628",           // Deepest blue-black for primary text
-  navy: "#0F2847",          // Deep blueprint paper color
-  midnight: "#1A3A5C",      // Mid-tone blue for surfaces
+  navy: "#0A4A7D",          // Blueprint paper color - true blueprint blue
+  midnight: "#1A5C95",      // Mid-tone blue for surfaces
   steel: "#2B5278",         // Interactive elements base
   azure: "#4A90D9",         // Primary accent - the "Blue Dollar" blue
   cyan: "#7EC8E3",          // Luminous highlight for emphasis
