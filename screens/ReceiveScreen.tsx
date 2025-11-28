@@ -24,7 +24,7 @@ type ReceiveState = 'waiting' | 'receiving' | 'received';
 
 export default function ReceiveScreen() {
   const { theme, isDark } = useTheme();
-  const { viewMode, addFunds } = useApp();
+  const { viewMode, addFunds, addTransaction } = useApp();
   const { pendingRefund, setPendingRefund } = useRefund();
   const navigation = useNavigation();
   const { showConfetti, celebrate, hideConfetti, reset: resetCelebration } = useCelebration();
@@ -379,6 +379,7 @@ export default function ReceiveScreen() {
             onPress={() => {
               const amount = 17;
               addFunds(amount);
+              addTransaction('receive', amount, 'Demo Transfer');
               setReceivedAmount(amount);
               setReceiveState('receiving');
               setTimeout(() => {

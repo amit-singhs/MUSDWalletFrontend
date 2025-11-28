@@ -2,6 +2,16 @@ import React, { createContext, useContext, useState, ReactNode, useEffect } from
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Receipt, RefundRequest, RefundStatus, MOCK_RECEIPTS } from '@/constants/mockData';
 
+// Wallet Transaction Types
+export interface WalletTransaction {
+  id: string;
+  type: 'send' | 'receive';
+  amount: number;
+  merchant: string;
+  date: Date;
+  status: 'pending' | 'confirmed';
+}
+
 export type ThemePreference = 'light' | 'dark' | 'system';
 
 // Badge NFT Types - Authority comes from holding specific CashToken NFT categories
@@ -97,6 +107,9 @@ interface AppContextType {
   // Seed phrase backup
   hasBackedUpSeedPhrase: boolean;
   setHasBackedUpSeedPhrase: (backed: boolean) => void;
+  // Wallet transactions
+  transactions: WalletTransaction[];
+  addTransaction: (type: 'send' | 'receive', amount: number, merchant: string) => void;
   // Badge NFT (Token-Based Access Control)
   badgeType: BadgeType;
   setBadgeType: (badge: BadgeType) => void;
@@ -154,6 +167,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [walletBalance, setWalletBalance] = useState(0);
   const [incomingFunds, setIncomingFunds] = useState<{ amount: number; timestamp: number } | null>(null);
   const [hasBackedUpSeedPhrase, setHasBackedUpSeedPhrase] = useState(false);
+  const [transactions, setTransactions] = useState<WalletTransaction[]>([]);
   const [badgeType, setBadgeTypeState] = useState<BadgeType>('employee');
   const [vaultState, setVaultState] = useState<VaultState>(INITIAL_VAULT_STATE);
   const [receipts, setReceipts] = useState<Receipt[]>(MOCK_RECEIPTS);
@@ -169,6 +183,19 @@ export function AppProvider({ children }: { children: ReactNode }) {
       setWalletBalance(prev => prev + incomingFunds.amount);
       setIncomingFunds(null);
     }
+  };
+
+  // Add a transaction to history
+  const addTransaction = (type: 'send' | 'receive', amount: number, merchant: string) => {
+    const newTransaction: WalletTransaction = {
+      id: `tx_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`,
+      type,
+      amount,
+      merchant,
+      date: new Date(),
+      status: 'confirmed',
+    };
+    setTransactions(prev => [newTransaction, ...prev]);
   };
 
   // Legacy alias
@@ -621,6 +648,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
         // Seed phrase backup
         hasBackedUpSeedPhrase,
         setHasBackedUpSeedPhrase,
+        // Wallet transactions
+        transactions,
+        addTransaction,
         // Badge NFT (Token-Based Access Control)
         badgeType,
         setBadgeType,
