@@ -16,9 +16,12 @@ import SeedPhraseVerifyScreen from '@/screens/onboarding/SeedPhraseVerifyScreen'
 import DigitalDollarsScreen from '@/screens/onboarding/DigitalDollarsScreen';
 import NFTReceiptsScreen from '@/screens/onboarding/NFTReceiptsScreen';
 import PreferenceScreen from '@/screens/onboarding/PreferenceScreen';
-import PurchaseFlowScreen from '@/screens/onboarding/PurchaseFlowScreen';
-import CouponRewardsScreen from '@/screens/onboarding/CouponRewardsScreen';
 import GetStartedScreen from '@/screens/onboarding/GetStartedScreen';
+import StoryWhatIsDigitalDollar from '@/screens/onboarding/story/StoryWhatIsDigitalDollar';
+import StoryWhereDoesItLive from '@/screens/onboarding/story/StoryWhereDoesItLive';
+import StoryHowDoIGetSome from '@/screens/onboarding/story/StoryHowDoIGetSome';
+import StoryHowDoISendIt from '@/screens/onboarding/story/StoryHowDoISendIt';
+import StoryWhatIfILosePhone from '@/screens/onboarding/story/StoryWhatIfILosePhone';
 
 const { width } = Dimensions.get('window');
 const DISPLAY_MODE_KEY = 'display_mode';
@@ -58,13 +61,13 @@ export default function OnboardingNavigator({ onComplete }: OnboardingNavigatorP
     const baseSlides = ['preference', 'welcome'];
     
     if (displayMode === 'simple') {
-      return [...baseSlides, 'purchaseFlow', 'couponRewards', 'getStarted'];
+      return [...baseSlides, 'storyDigitalDollar', 'storyWhereDoesItLive', 'storyHowDoIGetSome', 'storyHowDoISendIt', 'storyWhatIfILosePhone', 'getStarted'];
     } else if (displayMode === 'advanced') {
       return [...baseSlides, 'seedPhrase', 'seedVerify', 'digitalDollars', 'nftReceipts', 'getStarted'];
     }
     
     // Default to simple flow if display mode is not set
-    return [...baseSlides, 'purchaseFlow', 'couponRewards', 'getStarted'];
+    return [...baseSlides, 'storyDigitalDollar', 'storyWhereDoesItLive', 'storyHowDoIGetSome', 'storyHowDoISendIt', 'storyWhatIfILosePhone', 'getStarted'];
   }, [displayMode]);
   
   // Derive total screens from actual slides
@@ -265,14 +268,29 @@ export default function OnboardingNavigator({ onComplete }: OnboardingNavigatorP
           {/* Dynamic screens based on display mode */}
           {displayMode === 'simple' ? (
             <>
-              {/* Simplified flow: Purchase & Receipt Management */}
+              {/* Story flow: What is a digital dollar? */}
               <View style={[styles.page, { width }]}>
-                <PurchaseFlowScreen topPadding={pageTopPadding} footerProps={renderFooterContent()} />
+                <StoryWhatIsDigitalDollar topPadding={pageTopPadding} footerProps={renderFooterContent()} />
               </View>
               
-              {/* Simplified flow: Coupons & Rewards */}
+              {/* Story flow: Where does it live? */}
               <View style={[styles.page, { width }]}>
-                <CouponRewardsScreen topPadding={pageTopPadding} footerProps={renderFooterContent()} />
+                <StoryWhereDoesItLive topPadding={pageTopPadding} footerProps={renderFooterContent()} />
+              </View>
+              
+              {/* Story flow: How do I get some? */}
+              <View style={[styles.page, { width }]}>
+                <StoryHowDoIGetSome topPadding={pageTopPadding} footerProps={renderFooterContent()} />
+              </View>
+              
+              {/* Story flow: How do I send it? */}
+              <View style={[styles.page, { width }]}>
+                <StoryHowDoISendIt topPadding={pageTopPadding} footerProps={renderFooterContent()} />
+              </View>
+              
+              {/* Story flow: What if I lose my phone? */}
+              <View style={[styles.page, { width }]}>
+                <StoryWhatIfILosePhone topPadding={pageTopPadding} footerProps={renderFooterContent()} />
               </View>
             </>
           ) : (
