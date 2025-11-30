@@ -1,9 +1,8 @@
 import React, { useState, useEffect } from 'react';
-import { View, StyleSheet, Pressable, Alert, Dimensions, ScrollView } from 'react-native';
+import { View, Text, StyleSheet, Pressable, Alert, Dimensions, ScrollView } from 'react-native';
 import { Feather } from '@expo/vector-icons';
-import { ThemedText } from '@/components/ThemedText';
 import { useTheme } from '@/hooks/useTheme';
-import { Spacing, BorderRadius } from '@/constants/theme';
+import { Spacing, BorderRadius, BlueprintColors } from '@/constants/theme';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import type { FooterProps } from '@/navigation/OnboardingNavigator';
 
@@ -34,10 +33,15 @@ interface SeedPhraseScreenProps {
 }
 
 export default function SeedPhraseScreen({ onContinue, topPadding = 0, footerProps }: SeedPhraseScreenProps) {
-  const { theme } = useTheme();
+  const { isDark } = useTheme();
   const [seedPhrase, setSeedPhrase] = useState<string[]>([]);
   const [hasConfirmed, setHasConfirmed] = useState(false);
   const [isReady, setIsReady] = useState(false);
+
+  const primaryTextColor = isDark ? BlueprintColors.paper : BlueprintColors.ink;
+  const secondaryTextColor = isDark ? BlueprintColors.frost : BlueprintColors.graphite;
+  const cardBg = isDark ? 'rgba(26, 92, 149, 0.4)' : 'rgba(248, 251, 253, 0.85)';
+  const cardBorder = isDark ? 'rgba(126, 200, 227, 0.25)' : 'rgba(74, 144, 217, 0.2)';
 
   useEffect(() => {
     generateSeedPhrase();
@@ -77,20 +81,20 @@ export default function SeedPhraseScreen({ onContinue, topPadding = 0, footerPro
       key={index} 
       style={[
         styles.seedWordContainer,
-        { backgroundColor: theme.surface, borderColor: theme.border }
+        { backgroundColor: cardBg, borderColor: cardBorder }
       ]}
     >
-      <ThemedText style={styles.seedWordNumber}>{index + 1}.</ThemedText>
-      <ThemedText style={styles.seedWord}>{word}</ThemedText>
+      <Text style={[styles.seedWordNumber, { color: secondaryTextColor }]}>{index + 1}.</Text>
+      <Text style={[styles.seedWord, { color: primaryTextColor }]}>{word}</Text>
     </View>
   );
 
   if (!isReady) {
     return (
-      <View style={[styles.container, { backgroundColor: theme.background }]}>
+      <View style={styles.container}>
         <View style={{ height: topPadding }} />
         <View style={styles.content}>
-          <ThemedText style={styles.title}>Generating Seed Phrase...</ThemedText>
+          <Text style={[styles.title, { color: primaryTextColor }]}>Generating Seed Phrase...</Text>
         </View>
       </View>
     );
@@ -98,30 +102,42 @@ export default function SeedPhraseScreen({ onContinue, topPadding = 0, footerPro
 
   return (
     <ScrollView 
-      style={[styles.scrollContainer, { backgroundColor: theme.background }]}
+      style={styles.scrollContainer}
       contentContainerStyle={[styles.scrollContent, { paddingTop: topPadding }]}
       showsVerticalScrollIndicator={false}
     >
       <View style={styles.iconContainer}>
-        <View style={[styles.iconCircle, { backgroundColor: '#4F92FD' }]}>
+        <View style={[styles.iconCircle, { backgroundColor: BlueprintColors.azure }]}>
           <Feather name="shield" size={32} color="#FFFFFF" />
         </View>
       </View>
 
-      <ThemedText style={styles.title}>Your Recovery Phrase</ThemedText>
+      <Text style={[styles.title, { color: primaryTextColor }]}>Your Recovery Phrase</Text>
       
-      <View style={[styles.warningBox, { backgroundColor: '#FFF3CD', borderColor: '#FFC107' }]}>
-        <Feather name="alert-triangle" size={20} color="#856404" />
-        <ThemedText style={[styles.warningText, { color: '#856404' }]}>
+      <View style={[
+        styles.warningBox, 
+        { 
+          backgroundColor: isDark ? 'rgba(212, 168, 83, 0.15)' : '#FFF3CD', 
+          borderColor: isDark ? 'rgba(212, 168, 83, 0.4)' : '#FFC107' 
+        }
+      ]}>
+        <Feather name="alert-triangle" size={20} color={isDark ? BlueprintColors.warning : '#856404'} />
+        <Text style={[styles.warningText, { color: isDark ? BlueprintColors.warning : '#856404' }]}>
           Write down these 12 words in order. This is your wallet backup - keep it safe and never share it with anyone.
-        </ThemedText>
+        </Text>
       </View>
 
-      <View style={[styles.warningBox, { backgroundColor: '#FEE2E2', borderColor: '#EF4444' }]}>
-        <Feather name="camera-off" size={20} color="#991B1B" />
-        <ThemedText style={[styles.warningText, { color: '#991B1B' }]}>
+      <View style={[
+        styles.warningBox, 
+        { 
+          backgroundColor: isDark ? 'rgba(199, 91, 91, 0.15)' : '#FEE2E2', 
+          borderColor: isDark ? 'rgba(199, 91, 91, 0.4)' : '#EF4444' 
+        }
+      ]}>
+        <Feather name="camera-off" size={20} color={isDark ? '#E08080' : '#991B1B'} />
+        <Text style={[styles.warningText, { color: isDark ? '#E08080' : '#991B1B' }]}>
           Do not take a screenshot of this screen. Write down your seed phrase on paper.
-        </ThemedText>
+        </Text>
       </View>
 
       <View style={styles.seedPhraseGrid}>
@@ -135,10 +151,10 @@ export default function SeedPhraseScreen({ onContinue, topPadding = 0, footerPro
           { opacity: pressed ? 0.7 : 1 }
         ]}
       >
-        <Feather name="copy" size={16} color="#4F92FD" />
-        <ThemedText style={[styles.copyText, { color: '#4F92FD' }]}>
+        <Feather name="copy" size={16} color={BlueprintColors.azure} />
+        <Text style={[styles.copyText, { color: BlueprintColors.azure }]}>
           Tap to view full phrase
-        </ThemedText>
+        </Text>
       </Pressable>
 
       <Pressable
@@ -149,8 +165,8 @@ export default function SeedPhraseScreen({ onContinue, topPadding = 0, footerPro
           style={[
             styles.checkbox,
             { 
-              backgroundColor: hasConfirmed ? '#4F92FD' : theme.surface,
-              borderColor: hasConfirmed ? '#4F92FD' : theme.border
+              backgroundColor: hasConfirmed ? BlueprintColors.azure : cardBg,
+              borderColor: hasConfirmed ? BlueprintColors.azure : cardBorder
             }
           ]}
         >
@@ -158,9 +174,9 @@ export default function SeedPhraseScreen({ onContinue, topPadding = 0, footerPro
             <Feather name="check" size={16} color="#FFFFFF" />
           ) : null}
         </View>
-        <ThemedText style={[styles.checkboxText, { color: theme.text }]}>
+        <Text style={[styles.checkboxText, { color: primaryTextColor }]}>
           I have written down my seed phrase
-        </ThemedText>
+        </Text>
       </Pressable>
 
       <View style={styles.continueContainer}>
@@ -174,14 +190,14 @@ export default function SeedPhraseScreen({ onContinue, topPadding = 0, footerPro
           style={({ pressed }) => [
             styles.continueButton,
             { 
-              backgroundColor: '#4F92FD',
+              backgroundColor: BlueprintColors.azure,
               opacity: !hasConfirmed ? 0.5 : (pressed ? 0.8 : 1)
             }
           ]}
         >
-          <ThemedText style={styles.continueText}>
+          <Text style={styles.continueText}>
             Continue
-          </ThemedText>
+          </Text>
         </Pressable>
       </View>
 
@@ -230,10 +246,11 @@ const styles = StyleSheet.create({
   },
   title: {
     fontSize: 28,
-    fontWeight: '700',
+    fontWeight: '300',
     textAlign: 'center',
     marginBottom: Spacing.lg,
     lineHeight: 36,
+    letterSpacing: -0.5,
   },
   warningBox: {
     flexDirection: 'row',
@@ -270,7 +287,6 @@ const styles = StyleSheet.create({
     fontSize: 12,
     fontWeight: '600',
     marginRight: 4,
-    opacity: 0.6,
   },
   seedWord: {
     fontSize: 14,

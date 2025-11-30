@@ -1,10 +1,8 @@
 import React from 'react';
-import { View, StyleSheet, ScrollView } from 'react-native';
-import { ThemedText } from '@/components/ThemedText';
+import { View, StyleSheet, ScrollView, Text } from 'react-native';
 import { useTheme } from '@/hooks/useTheme';
-import { Spacing, BorderRadius } from '@/constants/theme';
+import { Spacing, BorderRadius, BlueprintColors } from '@/constants/theme';
 import { Feather } from '@expo/vector-icons';
-import { Card } from '@/components/Card';
 import type { FooterProps } from '@/navigation/OnboardingNavigator';
 
 interface CouponRewardsScreenProps {
@@ -13,7 +11,12 @@ interface CouponRewardsScreenProps {
 }
 
 export default function CouponRewardsScreen({ topPadding = 0, footerProps }: CouponRewardsScreenProps) {
-  const { theme } = useTheme();
+  const { isDark } = useTheme();
+  
+  const primaryTextColor = isDark ? BlueprintColors.paper : BlueprintColors.ink;
+  const secondaryTextColor = isDark ? BlueprintColors.frost : BlueprintColors.graphite;
+  const cardBackground = isDark ? 'rgba(26, 92, 149, 0.4)' : 'rgba(248, 251, 253, 0.85)';
+  const cardBorder = isDark ? 'rgba(126, 200, 227, 0.25)' : 'rgba(74, 144, 217, 0.2)';
 
   const rewards = [
     {
@@ -56,7 +59,7 @@ export default function CouponRewardsScreen({ topPadding = 0, footerProps }: Cou
 
   return (
     <ScrollView 
-      style={[styles.container, { backgroundColor: theme.background }]}
+      style={styles.container}
       contentContainerStyle={[styles.content, { paddingTop: topPadding }]}
       showsVerticalScrollIndicator={false}
     >
@@ -65,71 +68,77 @@ export default function CouponRewardsScreen({ topPadding = 0, footerProps }: Cou
           <Feather name="award" size={32} color="#FFFFFF" />
         </View>
         
-        <ThemedText style={styles.title}>
+        <Text style={[styles.title, { color: primaryTextColor }]}>
           Save Money Automatically
-        </ThemedText>
+        </Text>
         
-        <ThemedText style={[styles.subtitle, { color: theme.textSecondary }]}>
+        <Text style={[styles.subtitle, { color: secondaryTextColor }]}>
           Get rewards and discounts from stores you shop at regularly
-        </ThemedText>
+        </Text>
       </View>
 
       <View style={styles.rewardsContainer}>
         {rewards.map((reward, index) => (
-          <Card key={index} elevation="small">
+          <View 
+            key={index}
+            style={[
+              styles.rewardCardWrapper,
+              { backgroundColor: cardBackground, borderColor: cardBorder, borderWidth: 1, borderRadius: BorderRadius.md }
+            ]}
+          >
             <View style={styles.rewardCard}>
               <View style={[styles.rewardIcon, { backgroundColor: reward.color + '20' }]}>
                 <Feather name={reward.icon} size={24} color={reward.color} />
               </View>
               
               <View style={styles.rewardContent}>
-                <ThemedText style={styles.rewardTitle}>
+                <Text style={[styles.rewardTitle, { color: primaryTextColor }]}>
                   {reward.title}
-                </ThemedText>
-                <ThemedText style={[styles.rewardDescription, { color: theme.textSecondary }]}>
+                </Text>
+                <Text style={[styles.rewardDescription, { color: secondaryTextColor }]}>
                   {reward.description}
-                </ThemedText>
+                </Text>
               </View>
             </View>
-          </Card>
+          </View>
         ))}
       </View>
 
       <View style={styles.exampleSection}>
-        <ThemedText style={styles.sectionTitle}>
+        <Text style={[styles.sectionTitle, { color: primaryTextColor }]}>
           Example Offers You Might Receive
-        </ThemedText>
+        </Text>
         
         <View style={styles.offersContainer}>
           {exampleOffers.map((offer, index) => (
             <View 
               key={index} 
-              style={[styles.offerCard, { backgroundColor: theme.surface, borderColor: theme.border }]}
+              style={[styles.offerCard, { backgroundColor: cardBackground, borderColor: cardBorder }]}
             >
-              <View style={[styles.offerIcon, { backgroundColor: '#4F92FD' + '20' }]}>
-                <Feather name={offer.icon} size={20} color="#4F92FD" />
+              <View style={[styles.offerIcon, { backgroundColor: BlueprintColors.azure + '20' }]}>
+                <Feather name={offer.icon} size={20} color={BlueprintColors.azure} />
               </View>
               
               <View style={styles.offerContent}>
-                <ThemedText style={styles.offerMerchant}>
+                <Text style={[styles.offerMerchant, { color: primaryTextColor }]}>
                   {offer.merchant}
-                </ThemedText>
-                <ThemedText style={[styles.offerText, { color: theme.textSecondary }]}>
+                </Text>
+                <Text style={[styles.offerText, { color: secondaryTextColor }]}>
                   {offer.offer}
-                </ThemedText>
+                </Text>
               </View>
               
-              <Feather name="chevron-right" size={20} color={theme.textSecondary} />
+              <Feather name="chevron-right" size={20} color={secondaryTextColor} />
             </View>
           ))}
         </View>
       </View>
 
-      <View style={[styles.infoBox, { backgroundColor: '#4F92FD' + '10' }]}>
-        <Feather name="info" size={16} color="#4F92FD" />
-        <ThemedText style={[styles.infoText, { color: theme.text }]}>
+      <View style={[styles.infoBox, { backgroundColor: BlueprintColors.azure + '10' }]}>
+        <Feather name="info" size={16} color={BlueprintColors.azure} />
+        <Text style={[styles.infoText, { color: primaryTextColor }]}>
           All rewards are sent directly to your wallet. No need to sign up for separate loyalty programs!
-        </ThemedText>
+        </Text>
       </View>
 
       {footerProps && (
@@ -169,10 +178,11 @@ const styles = StyleSheet.create({
   },
   title: {
     fontSize: 28,
-    fontWeight: '700',
+    fontWeight: '300',
     textAlign: 'center',
     marginBottom: Spacing.sm,
     lineHeight: 36,
+    letterSpacing: -0.5,
   },
   subtitle: {
     fontSize: 16,
@@ -182,6 +192,9 @@ const styles = StyleSheet.create({
   rewardsContainer: {
     gap: Spacing.md,
     marginBottom: Spacing['3xl'],
+  },
+  rewardCardWrapper: {
+    overflow: 'hidden',
   },
   rewardCard: {
     flexDirection: 'row',

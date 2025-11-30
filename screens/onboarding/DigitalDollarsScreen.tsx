@@ -1,8 +1,7 @@
 import React from 'react';
-import { View, StyleSheet, ScrollView } from 'react-native';
-import { ThemedText } from '@/components/ThemedText';
+import { View, Text, StyleSheet, ScrollView } from 'react-native';
 import { useTheme } from '@/hooks/useTheme';
-import { Spacing, BorderRadius } from '@/constants/theme';
+import { Spacing, BorderRadius, BlueprintColors } from '@/constants/theme';
 import { Feather } from '@expo/vector-icons';
 import type { FooterProps } from '@/navigation/OnboardingNavigator';
 
@@ -14,7 +13,12 @@ interface DigitalDollarsScreenProps {
 }
 
 export default function DigitalDollarsScreen({ topPadding = 0, footerProps }: DigitalDollarsScreenProps) {
-  const { theme } = useTheme();
+  const { isDark } = useTheme();
+
+  const primaryTextColor = isDark ? BlueprintColors.paper : BlueprintColors.ink;
+  const secondaryTextColor = isDark ? BlueprintColors.frost : BlueprintColors.graphite;
+  const cardBg = isDark ? 'rgba(26, 92, 149, 0.4)' : 'rgba(248, 251, 253, 0.85)';
+  const cardBorder = isDark ? 'rgba(126, 200, 227, 0.25)' : 'rgba(74, 144, 217, 0.2)';
 
   const features: { icon: FeatherIconName; text: string }[] = [
     { icon: 'shield', text: 'USD-pegged stablecoin' },
@@ -25,41 +29,41 @@ export default function DigitalDollarsScreen({ topPadding = 0, footerProps }: Di
 
   return (
     <ScrollView 
-      style={[styles.container, { backgroundColor: theme.background }]}
+      style={styles.container}
       contentContainerStyle={[styles.scrollContent, { paddingTop: topPadding }]}
       showsVerticalScrollIndicator={false}
     >
       <View style={styles.content}>
         <View style={styles.imageContainer}>
-          <View style={[styles.iconCircle, { backgroundColor: '#22C55E' }]}>
+          <View style={[styles.iconCircle, { backgroundColor: BlueprintColors.success }]}>
             <Feather name="dollar-sign" size={48} color="#FFFFFF" />
           </View>
         </View>
         
-        <ThemedText style={styles.title}>Digital Dollars (MUSD)</ThemedText>
+        <Text style={[styles.title, { color: primaryTextColor }]}>Digital Dollars (MUSD)</Text>
         
-        <ThemedText style={[styles.description, { color: theme.textSecondary }]}>
+        <Text style={[styles.description, { color: secondaryTextColor }]}>
           MUSD is a USD-pegged stablecoin that brings the stability of dollars to the speed and efficiency of blockchain
-        </ThemedText>
+        </Text>
         
         <View style={styles.featuresContainer}>
           {features.map((feature, index) => (
             <View key={index} style={styles.featureRow}>
-              <View style={[styles.iconContainer, { backgroundColor: theme.surface }]}>
-                <Feather name={feature.icon} size={20} color="#4F92FD" />
+              <View style={[styles.iconContainer, { backgroundColor: cardBg, borderColor: cardBorder, borderWidth: 1 }]}>
+                <Feather name={feature.icon} size={20} color={BlueprintColors.azure} />
               </View>
-              <ThemedText style={styles.featureText}>{feature.text}</ThemedText>
+              <Text style={[styles.featureText, { color: primaryTextColor }]}>{feature.text}</Text>
             </View>
           ))}
         </View>
         
-        <View style={[styles.valueCard, { backgroundColor: theme.surface }]}>
-          <ThemedText style={[styles.valueTitle, { color: '#4F92FD' }]}>
+        <View style={[styles.valueCard, { backgroundColor: cardBg, borderColor: cardBorder, borderWidth: 1 }]}>
+          <Text style={[styles.valueTitle, { color: BlueprintColors.azure }]}>
             1 MUSD = 1 USD
-          </ThemedText>
-          <ThemedText style={[styles.valueDescription, { color: theme.textSecondary }]}>
+          </Text>
+          <Text style={[styles.valueDescription, { color: secondaryTextColor }]}>
             Designed to maintain parity with the US dollar
-          </ThemedText>
+          </Text>
         </View>
       </View>
 
@@ -106,10 +110,11 @@ const styles = StyleSheet.create({
   },
   title: {
     fontSize: 28,
-    fontWeight: '700',
+    fontWeight: '300',
     textAlign: 'center',
     marginBottom: Spacing.lg,
     lineHeight: 36,
+    letterSpacing: -0.5,
   },
   description: {
     fontSize: 16,

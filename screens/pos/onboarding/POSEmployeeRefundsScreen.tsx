@@ -1,18 +1,20 @@
 import React from 'react';
-import { View, StyleSheet } from 'react-native';
+import { View, StyleSheet, Text } from 'react-native';
 import { Feather } from '@expo/vector-icons';
-import { ThemedText } from '@/components/ThemedText';
 import { useTheme } from '@/hooks/useTheme';
-import { Spacing, BorderRadius, Colors } from '@/constants/theme';
-import { Card } from '@/components/Card';
+import { Spacing, BorderRadius, BlueprintColors } from '@/constants/theme';
 
 interface POSEmployeeRefundsScreenProps {
   mode: 'stablecoin' | 'bch';
 }
 
 export default function POSEmployeeRefundsScreen({ mode }: POSEmployeeRefundsScreenProps) {
-  const { theme, isDark } = useTheme();
-  const colors = isDark ? Colors.dark : Colors.light;
+  const { isDark } = useTheme();
+
+  const primaryTextColor = isDark ? BlueprintColors.paper : BlueprintColors.ink;
+  const secondaryTextColor = isDark ? BlueprintColors.frost : BlueprintColors.graphite;
+  const cardBackground = isDark ? 'rgba(26, 92, 149, 0.4)' : 'rgba(248, 251, 253, 0.85)';
+  const cardBorder = isDark ? 'rgba(126, 200, 227, 0.25)' : 'rgba(74, 144, 217, 0.2)';
 
   const stablecoinContent = {
     title: 'Processing Refunds',
@@ -38,9 +40,9 @@ export default function POSEmployeeRefundsScreen({ mode }: POSEmployeeRefundsScr
       },
     ],
     limits: [
-      { label: 'Your Refund Limit', value: '$50 per transaction', color: colors.warning },
-      { label: 'Time Between Refunds', value: '~10 minutes', color: colors.warning },
-      { label: 'Over Limit?', value: 'Request manager approval', color: colors.primary },
+      { label: 'Your Refund Limit', value: '$50 per transaction', color: BlueprintColors.warning },
+      { label: 'Time Between Refunds', value: '~10 minutes', color: BlueprintColors.warning },
+      { label: 'Over Limit?', value: 'Request manager approval', color: BlueprintColors.azure },
     ],
   };
 
@@ -68,61 +70,70 @@ export default function POSEmployeeRefundsScreen({ mode }: POSEmployeeRefundsScr
       },
     ],
     limits: [
-      { label: 'Badge Limit', value: '$50 per tx (Employee)', color: colors.warning },
-      { label: 'Velocity Constraint', value: '10 blocks between refunds', color: colors.warning },
-      { label: 'Manager Override', value: 'Requires Manager Badge UTXO', color: colors.primary },
+      { label: 'Badge Limit', value: '$50 per tx (Employee)', color: BlueprintColors.warning },
+      { label: 'Velocity Constraint', value: '10 blocks between refunds', color: BlueprintColors.warning },
+      { label: 'Manager Override', value: 'Requires Manager Badge UTXO', color: BlueprintColors.azure },
     ],
   };
 
   const content = mode === 'stablecoin' ? stablecoinContent : bchContent;
 
   return (
-    <View style={[styles.container, { backgroundColor: theme.background }]}>
+    <View style={styles.container}>
       <View style={styles.content}>
-        <View style={[styles.headerIcon, { backgroundColor: colors.errorContainer }]}>
-          <Feather name="rotate-ccw" size={32} color={colors.error} />
+        <View style={[styles.headerIcon, { backgroundColor: 'rgba(199, 91, 91, 0.15)' }]}>
+          <Feather name="rotate-ccw" size={32} color={BlueprintColors.error} />
         </View>
         
-        <ThemedText style={styles.title}>{content.title}</ThemedText>
-        <ThemedText style={[styles.subtitle, { color: theme.textSecondary }]}>
+        <Text style={[styles.title, { color: primaryTextColor }]}>{content.title}</Text>
+        <Text style={[styles.subtitle, { color: secondaryTextColor }]}>
           {content.subtitle}
-        </ThemedText>
+        </Text>
 
         <View style={styles.stepsContainer}>
           {content.steps.map((step, index) => (
             <View key={index} style={styles.stepRow}>
-              <View style={[styles.stepNumber, { backgroundColor: colors.error }]}>
-                <ThemedText style={styles.stepNumberText}>{step.number}</ThemedText>
+              <View style={[styles.stepNumber, { backgroundColor: BlueprintColors.error }]}>
+                <Text style={styles.stepNumberText}>{step.number}</Text>
               </View>
               <View style={styles.stepContent}>
-                <ThemedText style={[styles.stepTitle, { color: theme.text }]}>
+                <Text style={[styles.stepTitle, { color: primaryTextColor }]}>
                   {step.title}
-                </ThemedText>
-                <ThemedText style={[styles.stepDescription, { color: theme.textSecondary }]}>
+                </Text>
+                <Text style={[styles.stepDescription, { color: secondaryTextColor }]}>
                   {step.description}
-                </ThemedText>
+                </Text>
               </View>
             </View>
           ))}
         </View>
 
-        <Card elevation="level1" style={styles.limitsCard}>
-          <ThemedText style={[styles.limitsTitle, { color: theme.text }]}>
+        <View 
+          style={[
+            styles.limitsCard,
+            {
+              backgroundColor: cardBackground,
+              borderColor: cardBorder,
+              borderWidth: 1,
+            }
+          ]}
+        >
+          <Text style={[styles.limitsTitle, { color: primaryTextColor }]}>
             Your Limits
-          </ThemedText>
+          </Text>
           <View style={styles.limitsList}>
             {content.limits.map((limit, index) => (
               <View key={index} style={styles.limitRow}>
-                <ThemedText style={[styles.limitLabel, { color: theme.textSecondary }]}>
+                <Text style={[styles.limitLabel, { color: secondaryTextColor }]}>
                   {limit.label}
-                </ThemedText>
-                <ThemedText style={[styles.limitValue, { color: limit.color }]}>
+                </Text>
+                <Text style={[styles.limitValue, { color: limit.color }]}>
                   {limit.value}
-                </ThemedText>
+                </Text>
               </View>
             ))}
           </View>
-        </Card>
+        </View>
       </View>
     </View>
   );
@@ -150,7 +161,8 @@ const styles = StyleSheet.create({
   },
   title: {
     fontSize: 24,
-    fontWeight: '700',
+    fontWeight: '300',
+    letterSpacing: -0.5,
     textAlign: 'center',
     marginBottom: Spacing.sm,
     lineHeight: 32,
@@ -199,6 +211,7 @@ const styles = StyleSheet.create({
   limitsCard: {
     width: '100%',
     padding: Spacing.lg,
+    borderRadius: BorderRadius.lg,
   },
   limitsTitle: {
     fontSize: 14,

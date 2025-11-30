@@ -1,8 +1,7 @@
 import React from 'react';
-import { View, StyleSheet, ScrollView } from 'react-native';
-import { ThemedText } from '@/components/ThemedText';
+import { View, Text, StyleSheet, ScrollView } from 'react-native';
 import { useTheme } from '@/hooks/useTheme';
-import { Spacing, BorderRadius } from '@/constants/theme';
+import { Spacing, BorderRadius, BlueprintColors } from '@/constants/theme';
 import { Feather } from '@expo/vector-icons';
 import type { FooterProps } from '@/navigation/OnboardingNavigator';
 
@@ -14,7 +13,12 @@ interface NFTReceiptsScreenProps {
 }
 
 export default function NFTReceiptsScreen({ topPadding = 0, footerProps }: NFTReceiptsScreenProps) {
-  const { theme } = useTheme();
+  const { isDark } = useTheme();
+
+  const primaryTextColor = isDark ? BlueprintColors.paper : BlueprintColors.ink;
+  const secondaryTextColor = isDark ? BlueprintColors.frost : BlueprintColors.graphite;
+  const cardBg = isDark ? 'rgba(26, 92, 149, 0.4)' : 'rgba(248, 251, 253, 0.85)';
+  const cardBorder = isDark ? 'rgba(126, 200, 227, 0.25)' : 'rgba(74, 144, 217, 0.2)';
 
   const benefits: { icon: FeatherIconName; text: string }[] = [
     { icon: 'check-circle', text: 'Digital proof of purchase' },
@@ -25,7 +29,7 @@ export default function NFTReceiptsScreen({ topPadding = 0, footerProps }: NFTRe
 
   return (
     <ScrollView 
-      style={[styles.container, { backgroundColor: theme.background }]}
+      style={styles.container}
       contentContainerStyle={[styles.scrollContent, { paddingTop: topPadding }]}
       showsVerticalScrollIndicator={false}
     >
@@ -36,48 +40,48 @@ export default function NFTReceiptsScreen({ topPadding = 0, footerProps }: NFTRe
           </View>
         </View>
         
-        <ThemedText style={styles.title}>NFT Receipts</ThemedText>
+        <Text style={[styles.title, { color: primaryTextColor }]}>NFT Receipts</Text>
         
-        <ThemedText style={[styles.description, { color: theme.textSecondary }]}>
+        <Text style={[styles.description, { color: secondaryTextColor }]}>
           Every purchase creates a unique NFT receipt - like thermal paper receipts, but digital and permanent!
-        </ThemedText>
+        </Text>
         
         <View style={styles.benefitsContainer}>
           {benefits.map((benefit, index) => (
             <View key={index} style={styles.benefitRow}>
-              <Feather name={benefit.icon} size={20} color="#4F92FD" />
-              <ThemedText style={styles.benefitText}>{benefit.text}</ThemedText>
+              <Feather name={benefit.icon} size={20} color={BlueprintColors.azure} />
+              <Text style={[styles.benefitText, { color: primaryTextColor }]}>{benefit.text}</Text>
             </View>
           ))}
         </View>
         
-        <View style={[styles.exampleCard, { backgroundColor: theme.surface, borderColor: theme.border }]}>
+        <View style={[styles.exampleCard, { backgroundColor: cardBg, borderColor: cardBorder }]}>
           <View style={styles.receiptHeader}>
-            <View style={[styles.merchantIcon, { backgroundColor: '#4F92FD' }]}>
-              <ThemedText style={styles.merchantInitial}>C</ThemedText>
+            <View style={[styles.merchantIcon, { backgroundColor: BlueprintColors.azure }]}>
+              <Text style={styles.merchantInitial}>C</Text>
             </View>
             <View style={{ flex: 1 }}>
-              <ThemedText style={styles.merchantName}>Coffee Shop</ThemedText>
-              <ThemedText style={[styles.receiptDate, { color: theme.textSecondary }]}>
+              <Text style={[styles.merchantName, { color: primaryTextColor }]}>Coffee Shop</Text>
+              <Text style={[styles.receiptDate, { color: secondaryTextColor }]}>
                 Today, 9:45 AM
-              </ThemedText>
+              </Text>
             </View>
-            <View style={[styles.nftBadge, { backgroundColor: '#10B981' }]}>
+            <View style={[styles.nftBadge, { backgroundColor: BlueprintColors.success }]}>
               <Feather name="check" size={12} color="#FFFFFF" />
             </View>
           </View>
-          <View style={[styles.divider, { backgroundColor: theme.border }]} />
+          <View style={[styles.divider, { backgroundColor: cardBorder }]} />
           <View style={styles.receiptAmount}>
-            <ThemedText style={[styles.amountLabel, { color: theme.textSecondary }]}>
+            <Text style={[styles.amountLabel, { color: secondaryTextColor }]}>
               Amount
-            </ThemedText>
-            <ThemedText style={styles.amountValue}>$4.50</ThemedText>
+            </Text>
+            <Text style={[styles.amountValue, { color: BlueprintColors.azure }]}>$4.50</Text>
           </View>
         </View>
         
-        <ThemedText style={[styles.footnote, { color: theme.textSecondary }]}>
+        <Text style={[styles.footnote, { color: secondaryTextColor }]}>
           Merchants love it - customers trust it
-        </ThemedText>
+        </Text>
       </View>
 
       {footerProps && (
@@ -123,10 +127,11 @@ const styles = StyleSheet.create({
   },
   title: {
     fontSize: 28,
-    fontWeight: '700',
+    fontWeight: '300',
     textAlign: 'center',
     marginBottom: Spacing.lg,
     lineHeight: 36,
+    letterSpacing: -0.5,
   },
   description: {
     fontSize: 16,
@@ -203,7 +208,6 @@ const styles = StyleSheet.create({
   amountValue: {
     fontSize: 18,
     fontWeight: '700',
-    color: '#4F92FD',
   },
   footnote: {
     fontSize: 14,

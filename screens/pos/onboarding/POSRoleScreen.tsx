@@ -1,9 +1,8 @@
 import React, { useState } from 'react';
-import { View, StyleSheet, Pressable } from 'react-native';
+import { View, StyleSheet, Pressable, Text } from 'react-native';
 import { Feather } from '@expo/vector-icons';
-import { ThemedText } from '@/components/ThemedText';
 import { useTheme } from '@/hooks/useTheme';
-import { Spacing, BorderRadius, Colors } from '@/constants/theme';
+import { Spacing, BorderRadius, BlueprintColors } from '@/constants/theme';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
 const POS_ONBOARDING_ROLE_KEY = '@musd_pos_onboarding_role';
@@ -13,9 +12,13 @@ interface POSRoleScreenProps {
 }
 
 export default function POSRoleScreen({ onContinue }: POSRoleScreenProps) {
-  const { theme, isDark } = useTheme();
-  const colors = isDark ? Colors.dark : Colors.light;
+  const { isDark } = useTheme();
   const [selectedRole, setSelectedRole] = useState<'owner' | 'employee'>('owner');
+
+  const primaryTextColor = isDark ? BlueprintColors.paper : BlueprintColors.ink;
+  const secondaryTextColor = isDark ? BlueprintColors.frost : BlueprintColors.graphite;
+  const cardBackground = isDark ? 'rgba(26, 92, 149, 0.4)' : 'rgba(248, 251, 253, 0.85)';
+  const cardBorder = isDark ? 'rgba(126, 200, 227, 0.25)' : 'rgba(74, 144, 217, 0.2)';
 
   const handleRoleSelect = async (role: 'owner' | 'employee') => {
     setSelectedRole(role);
@@ -35,8 +38,8 @@ export default function POSRoleScreen({ onContinue }: POSRoleScreenProps) {
   ) => {
     const isSelected = selectedRole === role;
     const roleColors = role === 'owner' 
-      ? { bg: '#8B5CF6', light: '#8B5CF615' }
-      : { bg: '#F59E0B', light: '#F59E0B15' };
+      ? { bg: BlueprintColors.azure, light: 'rgba(74, 144, 217, 0.15)' }
+      : { bg: BlueprintColors.cyan, light: 'rgba(126, 200, 227, 0.15)' };
     
     return (
       <Pressable
@@ -44,8 +47,8 @@ export default function POSRoleScreen({ onContinue }: POSRoleScreenProps) {
         style={({ pressed }) => [
           styles.roleCard,
           {
-            backgroundColor: isSelected ? roleColors.bg : theme.surface,
-            borderColor: isSelected ? roleColors.bg : theme.border,
+            backgroundColor: isSelected ? roleColors.bg : cardBackground,
+            borderColor: isSelected ? roleColors.bg : cardBorder,
             borderWidth: 2,
             opacity: pressed ? 0.9 : 1,
           },
@@ -59,7 +62,7 @@ export default function POSRoleScreen({ onContinue }: POSRoleScreenProps) {
             <View
               style={[
                 styles.radioOuter,
-                { borderColor: isSelected ? '#FFFFFF' : theme.border },
+                { borderColor: isSelected ? '#FFFFFF' : cardBorder },
               ]}
             >
               {isSelected && <View style={styles.radioInner} />}
@@ -67,19 +70,19 @@ export default function POSRoleScreen({ onContinue }: POSRoleScreenProps) {
           </View>
         </View>
         
-        <ThemedText style={[
+        <Text style={[
           styles.roleTitle,
-          { color: isSelected ? '#FFFFFF' : theme.text }
+          { color: isSelected ? '#FFFFFF' : primaryTextColor }
         ]}>
           {title}
-        </ThemedText>
+        </Text>
         
-        <ThemedText style={[
+        <Text style={[
           styles.roleDescription,
-          { color: isSelected ? 'rgba(255,255,255,0.8)' : theme.textSecondary }
+          { color: isSelected ? 'rgba(255,255,255,0.8)' : secondaryTextColor }
         ]}>
           {description}
-        </ThemedText>
+        </Text>
         
         <View style={styles.featuresContainer}>
           {features.map((feature, index) => (
@@ -87,14 +90,14 @@ export default function POSRoleScreen({ onContinue }: POSRoleScreenProps) {
               <Feather 
                 name="check" 
                 size={14} 
-                color={isSelected ? 'rgba(255,255,255,0.9)' : colors.success} 
+                color={isSelected ? 'rgba(255,255,255,0.9)' : BlueprintColors.success} 
               />
-              <ThemedText style={[
+              <Text style={[
                 styles.featureText,
-                { color: isSelected ? 'rgba(255,255,255,0.9)' : theme.textSecondary }
+                { color: isSelected ? 'rgba(255,255,255,0.9)' : secondaryTextColor }
               ]}>
                 {feature}
-              </ThemedText>
+              </Text>
             </View>
           ))}
         </View>
@@ -103,16 +106,16 @@ export default function POSRoleScreen({ onContinue }: POSRoleScreenProps) {
   };
 
   return (
-    <View style={[styles.container, { backgroundColor: theme.background }]}>
+    <View style={styles.container}>
       <View style={styles.content}>
-        <View style={[styles.headerIcon, { backgroundColor: colors.primaryContainer }]}>
-          <Feather name="users" size={32} color={colors.primary} />
+        <View style={[styles.headerIcon, { backgroundColor: 'rgba(74, 144, 217, 0.15)' }]}>
+          <Feather name="users" size={32} color={BlueprintColors.azure} />
         </View>
         
-        <ThemedText style={styles.title}>Who is using this device?</ThemedText>
-        <ThemedText style={[styles.subtitle, { color: theme.textSecondary }]}>
+        <Text style={[styles.title, { color: primaryTextColor }]}>Who is using this device?</Text>
+        <Text style={[styles.subtitle, { color: secondaryTextColor }]}>
           We'll customize the experience based on your role
-        </ThemedText>
+        </Text>
 
         <View style={styles.rolesContainer}>
           {renderRoleCard(
@@ -159,7 +162,8 @@ const styles = StyleSheet.create({
   },
   title: {
     fontSize: 26,
-    fontWeight: '700',
+    fontWeight: '300',
+    letterSpacing: -0.5,
     textAlign: 'center',
     marginBottom: Spacing.sm,
     lineHeight: 34,

@@ -1,18 +1,20 @@
 import React from 'react';
-import { View, StyleSheet } from 'react-native';
+import { View, StyleSheet, Text } from 'react-native';
 import { Feather } from '@expo/vector-icons';
-import { ThemedText } from '@/components/ThemedText';
 import { useTheme } from '@/hooks/useTheme';
-import { Spacing, BorderRadius, Colors } from '@/constants/theme';
-import { Card } from '@/components/Card';
+import { Spacing, BorderRadius, BlueprintColors } from '@/constants/theme';
 
 interface POSOwnerPaymentsScreenProps {
   mode: 'stablecoin' | 'bch';
 }
 
 export default function POSOwnerPaymentsScreen({ mode }: POSOwnerPaymentsScreenProps) {
-  const { theme, isDark } = useTheme();
-  const colors = isDark ? Colors.dark : Colors.light;
+  const { isDark } = useTheme();
+
+  const primaryTextColor = isDark ? BlueprintColors.paper : BlueprintColors.ink;
+  const secondaryTextColor = isDark ? BlueprintColors.frost : BlueprintColors.graphite;
+  const cardBackground = isDark ? 'rgba(26, 92, 149, 0.4)' : 'rgba(248, 251, 253, 0.85)';
+  const cardBorder = isDark ? 'rgba(126, 200, 227, 0.25)' : 'rgba(74, 144, 217, 0.2)';
 
   const stablecoinContent = {
     title: 'Accept Digital Dollars',
@@ -71,32 +73,42 @@ export default function POSOwnerPaymentsScreen({ mode }: POSOwnerPaymentsScreenP
   const content = mode === 'stablecoin' ? stablecoinContent : bchContent;
 
   return (
-    <View style={[styles.container, { backgroundColor: theme.background }]}>
+    <View style={styles.container}>
       <View style={styles.content}>
-        <View style={[styles.headerIcon, { backgroundColor: colors.successContainer }]}>
-          <Feather name="credit-card" size={32} color={colors.success} />
+        <View style={[styles.headerIcon, { backgroundColor: 'rgba(45, 157, 120, 0.15)' }]}>
+          <Feather name="credit-card" size={32} color={BlueprintColors.success} />
         </View>
         
-        <ThemedText style={styles.title}>{content.title}</ThemedText>
-        <ThemedText style={[styles.subtitle, { color: theme.textSecondary }]}>
+        <Text style={[styles.title, { color: primaryTextColor }]}>{content.title}</Text>
+        <Text style={[styles.subtitle, { color: secondaryTextColor }]}>
           {content.subtitle}
-        </ThemedText>
+        </Text>
 
         <View style={styles.featuresContainer}>
           {content.features.map((feature, index) => (
-            <Card key={index} elevation="level1" style={styles.featureCard}>
-              <View style={[styles.featureIcon, { backgroundColor: colors.primaryContainer }]}>
-                <Feather name={feature.icon as any} size={20} color={colors.primary} />
+            <View 
+              key={index} 
+              style={[
+                styles.featureCard, 
+                { 
+                  backgroundColor: cardBackground,
+                  borderColor: cardBorder,
+                  borderWidth: 1,
+                }
+              ]}
+            >
+              <View style={[styles.featureIcon, { backgroundColor: 'rgba(74, 144, 217, 0.15)' }]}>
+                <Feather name={feature.icon as any} size={20} color={BlueprintColors.azure} />
               </View>
               <View style={styles.featureContent}>
-                <ThemedText style={[styles.featureTitle, { color: theme.text }]}>
+                <Text style={[styles.featureTitle, { color: primaryTextColor }]}>
                   {feature.title}
-                </ThemedText>
-                <ThemedText style={[styles.featureDescription, { color: theme.textSecondary }]}>
+                </Text>
+                <Text style={[styles.featureDescription, { color: secondaryTextColor }]}>
                   {feature.description}
-                </ThemedText>
+                </Text>
               </View>
-            </Card>
+            </View>
           ))}
         </View>
       </View>
@@ -126,7 +138,8 @@ const styles = StyleSheet.create({
   },
   title: {
     fontSize: 24,
-    fontWeight: '700',
+    fontWeight: '300',
+    letterSpacing: -0.5,
     textAlign: 'center',
     marginBottom: Spacing.sm,
     lineHeight: 32,
@@ -147,6 +160,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     padding: Spacing.xl,
     gap: Spacing.md,
+    borderRadius: BorderRadius.lg,
   },
   featureIcon: {
     width: 48,

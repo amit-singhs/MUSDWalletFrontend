@@ -1,10 +1,10 @@
 import React, { useRef, useState, useEffect } from 'react';
-import { View, StyleSheet, Dimensions, Pressable, ScrollView } from 'react-native';
+import { View, StyleSheet, Dimensions, Pressable, ScrollView, Text } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useTheme } from '@/hooks/useTheme';
-import { ThemedText } from '@/components/ThemedText';
-import { Spacing, BorderRadius } from '@/constants/theme';
+import { Spacing, BorderRadius, BlueprintColors } from '@/constants/theme';
+import { BlueprintBackground } from '@/components/BlueprintBackground';
 
 import POSPreferenceScreen from '@/screens/pos/onboarding/POSPreferenceScreen';
 import POSRoleScreen from '@/screens/pos/onboarding/POSRoleScreen';
@@ -25,7 +25,7 @@ interface POSOnboardingNavigatorProps {
 }
 
 export default function POSOnboardingNavigator({ onComplete }: POSOnboardingNavigatorProps) {
-  const { theme } = useTheme();
+  const { theme, isDark } = useTheme();
   const insets = useSafeAreaInsets();
   const scrollRef = useRef<ScrollView>(null);
   const [currentPage, setCurrentPage] = useState(0);
@@ -99,6 +99,7 @@ export default function POSOnboardingNavigator({ onComplete }: POSOnboardingNavi
   };
 
   const renderProgressDots = () => {
+    const dotInactiveColor = isDark ? 'rgba(126, 200, 227, 0.25)' : 'rgba(74, 144, 217, 0.3)';
     return (
       <View style={styles.progressContainer} pointerEvents="none">
         {Array.from({ length: TOTAL_SCREENS }).map((_, index) => (
@@ -107,7 +108,7 @@ export default function POSOnboardingNavigator({ onComplete }: POSOnboardingNavi
             style={[
               styles.progressDot,
               {
-                backgroundColor: index === currentPage ? '#4F92FD' : theme.border,
+                backgroundColor: index === currentPage ? BlueprintColors.azure : dotInactiveColor,
                 width: index === currentPage ? 24 : 8,
               },
             ]}
@@ -141,13 +142,13 @@ export default function POSOnboardingNavigator({ onComplete }: POSOnboardingNavi
   };
 
   if (isLoading) {
-    return <View style={[styles.container, { backgroundColor: theme.background }]} />;
+    return <BlueprintBackground intensity="subtle" />;
   }
 
   return (
-    <View style={[styles.container, { backgroundColor: theme.background }]}>
+    <BlueprintBackground intensity="subtle">
       <View style={[styles.header, { paddingTop: insets.top + Spacing.lg }]}>
-        {currentPage < TOTAL_SCREENS - 1 && (
+        {currentPage < TOTAL_SCREENS - 1 ? (
           <Pressable
             onPress={handleSkip}
             style={({ pressed }) => [
@@ -155,11 +156,11 @@ export default function POSOnboardingNavigator({ onComplete }: POSOnboardingNavi
               { opacity: pressed ? 0.6 : 1 },
             ]}
           >
-            <ThemedText style={[styles.skipText, { color: theme.textSecondary }]}>
+            <Text style={[styles.skipText, { color: isDark ? BlueprintColors.frost : BlueprintColors.graphite }]}>
               Skip
-            </ThemedText>
+            </Text>
           </Pressable>
-        )}
+        ) : null}
       </View>
 
       <ScrollView
@@ -180,21 +181,20 @@ export default function POSOnboardingNavigator({ onComplete }: POSOnboardingNavi
         ))}
       </ScrollView>
 
-      {!isLastScreen && (
+      {!isLastScreen ? (
         <View style={[styles.footer, { paddingBottom: insets.bottom + Spacing.xl }]}>
           {renderProgressDots()}
           <Pressable
             onPress={handleNext}
             style={({ pressed }) => [
               styles.nextButton,
-              { backgroundColor: '#4F92FD', opacity: pressed ? 0.8 : 1 },
+              { backgroundColor: BlueprintColors.azure, opacity: pressed ? 0.8 : 1 },
             ]}
           >
-            <ThemedText style={styles.nextText}>Next</ThemedText>
+            <Text style={styles.nextText}>Next</Text>
           </Pressable>
         </View>
-      )}
-      {isLastScreen && (
+      ) : (
         <View 
           style={[styles.footer, { paddingBottom: insets.bottom + Spacing.xl }]}
           pointerEvents="none"
@@ -202,7 +202,7 @@ export default function POSOnboardingNavigator({ onComplete }: POSOnboardingNavi
           {renderProgressDots()}
         </View>
       )}
-    </View>
+    </BlueprintBackground>
   );
 }
 

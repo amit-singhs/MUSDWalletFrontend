@@ -1,8 +1,7 @@
 import React from 'react';
-import { View, StyleSheet, ScrollView } from 'react-native';
-import { ThemedText } from '@/components/ThemedText';
+import { View, StyleSheet, ScrollView, Text } from 'react-native';
 import { useTheme } from '@/hooks/useTheme';
-import { Spacing, BorderRadius } from '@/constants/theme';
+import { Spacing, BorderRadius, BlueprintColors } from '@/constants/theme';
 import { Feather } from '@expo/vector-icons';
 import type { FooterProps } from '@/navigation/OnboardingNavigator';
 
@@ -12,30 +11,33 @@ interface WelcomeScreenProps {
 }
 
 export default function WelcomeScreen({ topPadding = 0, footerProps }: WelcomeScreenProps) {
-  const { theme } = useTheme();
+  const { isDark } = useTheme();
+  
+  const primaryTextColor = isDark ? BlueprintColors.paper : BlueprintColors.ink;
+  const secondaryTextColor = isDark ? BlueprintColors.frost : BlueprintColors.graphite;
 
   return (
     <ScrollView 
-      style={[styles.container, { backgroundColor: theme.background }]}
+      style={styles.container}
       contentContainerStyle={[styles.scrollContent, { paddingTop: topPadding }]}
       showsVerticalScrollIndicator={false}
     >
       <View style={styles.content}>
         <View style={styles.imageContainer}>
-          <View style={[styles.iconCircle, { backgroundColor: '#4F92FD' }]}>
+          <View style={[styles.iconCircle, { backgroundColor: BlueprintColors.azure }]}>
             <Feather name="credit-card" size={48} color="#FFFFFF" />
           </View>
         </View>
         
-        <ThemedText style={styles.title}>Welcome to BlueDolla</ThemedText>
+        <Text style={[styles.title, { color: primaryTextColor }]}>Welcome to BlueDolla</Text>
         
-        <ThemedText style={styles.subtitle}>
+        <Text style={[styles.subtitle, { color: BlueprintColors.azure }]}>
           Your gateway to digital dollars on Bitcoin Cash
-        </ThemedText>
+        </Text>
         
-        <ThemedText style={[styles.description, { color: theme.textSecondary }]}>
+        <Text style={[styles.description, { color: secondaryTextColor }]}>
           Experience the future of payments with BlueDolla and MUSD - secure and seamless transactions
-        </ThemedText>
+        </Text>
         
       </View>
 
@@ -81,17 +83,17 @@ const styles = StyleSheet.create({
   },
   title: {
     fontSize: 32,
-    fontWeight: '700',
+    fontWeight: '300',
     textAlign: 'center',
     marginBottom: Spacing.md,
     lineHeight: 40,
+    letterSpacing: -0.5,
   },
   subtitle: {
     fontSize: 18,
     fontWeight: '600',
     textAlign: 'center',
     marginBottom: Spacing.lg,
-    color: '#4F92FD',
     lineHeight: 26,
   },
   description: {

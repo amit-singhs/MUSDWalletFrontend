@@ -1,9 +1,8 @@
 import React, { useState, useEffect } from 'react';
-import { View, StyleSheet, Pressable, Alert, TextInput, Dimensions, ScrollView } from 'react-native';
+import { View, Text, StyleSheet, Pressable, Alert, TextInput, Dimensions } from 'react-native';
 import { Feather } from '@expo/vector-icons';
-import { ThemedText } from '@/components/ThemedText';
 import { useTheme } from '@/hooks/useTheme';
-import { Spacing, BorderRadius, Typography } from '@/constants/theme';
+import { Spacing, BorderRadius, Typography, BlueprintColors } from '@/constants/theme';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
@@ -19,13 +18,18 @@ interface SeedPhraseVerifyScreenProps {
 }
 
 export default function SeedPhraseVerifyScreen({ onVerified, topPadding = 0, footerProps }: SeedPhraseVerifyScreenProps) {
-  const { theme } = useTheme();
+  const { isDark } = useTheme();
   const insets = useSafeAreaInsets();
   const [seedPhrase, setSeedPhrase] = useState<string[]>([]);
   const [verificationIndices, setVerificationIndices] = useState<number[]>([]);
   const [userInputs, setUserInputs] = useState<string[]>(['', '', '']);
   const [isVerifying, setIsVerifying] = useState(false);
   const [hasError, setHasError] = useState(false);
+
+  const primaryTextColor = isDark ? BlueprintColors.paper : BlueprintColors.ink;
+  const secondaryTextColor = isDark ? BlueprintColors.frost : BlueprintColors.graphite;
+  const cardBg = isDark ? 'rgba(26, 92, 149, 0.4)' : 'rgba(248, 251, 253, 0.85)';
+  const cardBorder = isDark ? 'rgba(126, 200, 227, 0.25)' : 'rgba(74, 144, 217, 0.2)';
 
   useEffect(() => {
     loadSeedPhraseAndGenerateIndices();
@@ -38,7 +42,6 @@ export default function SeedPhraseVerifyScreen({ onVerified, topPadding = 0, foo
         const phrase = JSON.parse(storedSeed);
         setSeedPhrase(phrase);
         
-        // Generate 3 random indices (0-11)
         const indices: number[] = [];
         while (indices.length < 3) {
           const randomIndex = Math.floor(Math.random() * 12);
@@ -46,7 +49,6 @@ export default function SeedPhraseVerifyScreen({ onVerified, topPadding = 0, foo
             indices.push(randomIndex);
           }
         }
-        // Sort indices to present them in order
         indices.sort((a, b) => a - b);
         setVerificationIndices(indices);
       }
@@ -60,20 +62,18 @@ export default function SeedPhraseVerifyScreen({ onVerified, topPadding = 0, foo
     const newInputs = [...userInputs];
     newInputs[index] = text.toLowerCase().trim();
     setUserInputs(newInputs);
-    setHasError(false); // Clear error when user types
+    setHasError(false);
   };
 
   const handleVerify = () => {
     setIsVerifying(true);
     
-    // Check if all inputs are filled
     if (userInputs.some(input => input === '')) {
       Alert.alert('Missing Words', 'Please enter all requested words from your seed phrase.');
       setIsVerifying(false);
       return;
     }
 
-    // Verify each word matches
     let allCorrect = true;
     for (let i = 0; i < 3; i++) {
       const expectedWord = seedPhrase[verificationIndices[i]];
@@ -86,12 +86,10 @@ export default function SeedPhraseVerifyScreen({ onVerified, topPadding = 0, foo
     setTimeout(() => {
       setIsVerifying(false);
       if (allCorrect) {
-        // Success - navigate to next screen
         if (onVerified) {
           onVerified();
         }
       } else {
-        // Error - show message
         setHasError(true);
         Alert.alert(
           'Incorrect Words',
@@ -114,38 +112,38 @@ export default function SeedPhraseVerifyScreen({ onVerified, topPadding = 0, foo
     >
       <View style={styles.container}>
         <View style={styles.iconContainer}>
-          <View style={[styles.iconCircle, { backgroundColor: '#4F92FD' }]}>
+          <View style={[styles.iconCircle, { backgroundColor: BlueprintColors.azure }]}>
             <Feather name="check-circle" size={32} color="#FFFFFF" />
           </View>
         </View>
 
-        <ThemedText style={styles.title}>Verify Your Seed Phrase</ThemedText>
+        <Text style={[styles.title, { color: primaryTextColor }]}>Verify Your Seed Phrase</Text>
         
-        <ThemedText style={[styles.description, { color: theme.textSecondary }]}>
+        <Text style={[styles.description, { color: secondaryTextColor }]}>
           Please enter the following words from your seed phrase to confirm you have saved it correctly
-        </ThemedText>
+        </Text>
 
         <View style={styles.inputsContainer}>
           {verificationIndices.map((wordIndex, i) => (
             <View key={i} style={styles.inputRow}>
-              <View style={[styles.labelContainer, { backgroundColor: theme.surface }]}>
-                <ThemedText style={styles.labelText}>
+              <View style={[styles.labelContainer, { backgroundColor: cardBg, borderColor: cardBorder, borderWidth: 1 }]}>
+                <Text style={[styles.labelText, { color: primaryTextColor }]}>
                   Word #{wordIndex + 1}
-                </ThemedText>
+                </Text>
               </View>
               <TextInput
                 style={[
                   styles.input,
                   { 
-                    backgroundColor: theme.surface,
-                    color: theme.text,
-                    borderColor: hasError ? '#EF4444' : theme.border
+                    backgroundColor: cardBg,
+                    color: primaryTextColor,
+                    borderColor: hasError ? '#EF4444' : cardBorder
                   }
                 ]}
                 value={userInputs[i]}
                 onChangeText={(text) => handleInputChange(i, text)}
                 placeholder="Enter word"
-                placeholderTextColor={theme.textSecondary}
+                placeholderTextColor={secondaryTextColor}
                 autoCapitalize="none"
                 autoCorrect={false}
                 autoComplete="off"
@@ -155,11 +153,17 @@ export default function SeedPhraseVerifyScreen({ onVerified, topPadding = 0, foo
         </View>
 
         {hasError && (
-          <View style={[styles.errorBox, { backgroundColor: '#FEE2E2', borderColor: '#EF4444' }]}>
-            <Feather name="alert-circle" size={16} color="#EF4444" />
-            <ThemedText style={[styles.errorText, { color: '#991B1B' }]}>
+          <View style={[
+            styles.errorBox, 
+            { 
+              backgroundColor: isDark ? 'rgba(199, 91, 91, 0.15)' : '#FEE2E2', 
+              borderColor: isDark ? 'rgba(199, 91, 91, 0.4)' : '#EF4444' 
+            }
+          ]}>
+            <Feather name="alert-circle" size={16} color={isDark ? '#E08080' : '#EF4444'} />
+            <Text style={[styles.errorText, { color: isDark ? '#E08080' : '#991B1B' }]}>
               Incorrect words. Please check your seed phrase and try again.
-            </ThemedText>
+            </Text>
           </View>
         )}
 
@@ -170,7 +174,7 @@ export default function SeedPhraseVerifyScreen({ onVerified, topPadding = 0, foo
             style={({ pressed }) => [
               styles.verifyButton,
               { 
-                backgroundColor: '#4F92FD',
+                backgroundColor: BlueprintColors.azure,
                 opacity: isButtonDisabled ? 0.5 : (pressed ? 0.8 : 1)
               }
             ]}
@@ -178,19 +182,19 @@ export default function SeedPhraseVerifyScreen({ onVerified, topPadding = 0, foo
             {isVerifying ? (
               <>
                 <Feather name="loader" size={20} color="#FFFFFF" />
-                <ThemedText style={styles.verifyText}>Verifying...</ThemedText>
+                <Text style={styles.verifyText}>Verifying...</Text>
               </>
             ) : (
-              <ThemedText style={styles.verifyText}>Verify Seed Phrase</ThemedText>
+              <Text style={styles.verifyText}>Verify Seed Phrase</Text>
             )}
           </Pressable>
         </View>
 
-        <View style={[styles.tipBox, { backgroundColor: theme.surface }]}>
-          <Feather name="info" size={16} color={theme.textSecondary} />
-          <ThemedText style={[styles.tipText, { color: theme.textSecondary }]}>
+        <View style={[styles.tipBox, { backgroundColor: cardBg, borderColor: cardBorder, borderWidth: 1 }]}>
+          <Feather name="info" size={16} color={secondaryTextColor} />
+          <Text style={[styles.tipText, { color: secondaryTextColor }]}>
             Your seed phrase is the only way to recover your wallet. Make sure you have it written down and stored securely.
-          </ThemedText>
+          </Text>
         </View>
 
         {footerProps && (
@@ -225,9 +229,10 @@ const styles = StyleSheet.create({
   },
   title: {
     fontSize: 28,
-    fontWeight: '700',
+    fontWeight: '300',
     textAlign: 'center',
     marginBottom: Spacing.md,
+    letterSpacing: -0.5,
   },
   description: {
     fontSize: 16,

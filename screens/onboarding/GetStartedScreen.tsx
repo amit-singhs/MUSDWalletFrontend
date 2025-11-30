@@ -1,8 +1,7 @@
 import React from 'react';
-import { View, StyleSheet, ScrollView, Pressable } from 'react-native';
-import { ThemedText } from '@/components/ThemedText';
+import { View, StyleSheet, ScrollView, Pressable, Text } from 'react-native';
 import { useTheme } from '@/hooks/useTheme';
-import { Spacing, BorderRadius } from '@/constants/theme';
+import { Spacing, BorderRadius, BlueprintColors } from '@/constants/theme';
 import { Feather } from '@expo/vector-icons';
 import type { FooterProps } from '@/navigation/OnboardingNavigator';
 
@@ -13,11 +12,16 @@ interface GetStartedScreenProps {
 }
 
 export default function GetStartedScreen({ onGetStarted, topPadding = 0, footerProps }: GetStartedScreenProps) {
-  const { theme } = useTheme();
+  const { isDark } = useTheme();
+  
+  const primaryTextColor = isDark ? BlueprintColors.paper : BlueprintColors.ink;
+  const secondaryTextColor = isDark ? BlueprintColors.frost : BlueprintColors.graphite;
+  const cardBackground = isDark ? 'rgba(26, 92, 149, 0.4)' : 'rgba(248, 251, 253, 0.85)';
+  const cardBorder = isDark ? 'rgba(126, 200, 227, 0.25)' : 'rgba(74, 144, 217, 0.2)';
 
   return (
     <ScrollView 
-      style={[styles.container, { backgroundColor: theme.background }]}
+      style={styles.container}
       contentContainerStyle={[styles.scrollContent, { paddingTop: topPadding }]}
       showsVerticalScrollIndicator={false}
     >
@@ -28,68 +32,68 @@ export default function GetStartedScreen({ onGetStarted, topPadding = 0, footerP
           </View>
         </View>
         
-        <ThemedText style={styles.title}>Ready to Start!</ThemedText>
+        <Text style={[styles.title, { color: primaryTextColor }]}>Ready to Start!</Text>
         
-        <ThemedText style={[styles.description, { color: theme.textSecondary }]}>
+        <Text style={[styles.description, { color: secondaryTextColor }]}>
           Join thousands of users already enjoying seamless BlueDolla transactions
-        </ThemedText>
+        </Text>
         
         <View style={styles.featuresGrid}>
-          <View style={[styles.featureCard, { backgroundColor: theme.surface }]}>
-            <View style={[styles.featureIcon, { backgroundColor: '#E0F2FE' }]}>
-              <Feather name="zap" size={24} color="#4F92FD" />
+          <View style={[styles.featureCard, { backgroundColor: cardBackground, borderColor: cardBorder, borderWidth: 1 }]}>
+            <View style={[styles.featureIcon, { backgroundColor: BlueprintColors.azure + '20' }]}>
+              <Feather name="zap" size={24} color={BlueprintColors.azure} />
             </View>
-            <ThemedText style={styles.featureTitle}>Fast</ThemedText>
-            <ThemedText style={[styles.featureDesc, { color: theme.textSecondary }]}>
+            <Text style={[styles.featureTitle, { color: primaryTextColor }]}>Fast</Text>
+            <Text style={[styles.featureDesc, { color: secondaryTextColor }]}>
               Instant transfers
-            </ThemedText>
+            </Text>
           </View>
           
-          <View style={[styles.featureCard, { backgroundColor: theme.surface }]}>
-            <View style={[styles.featureIcon, { backgroundColor: '#E0F2FE' }]}>
-              <Feather name="shield" size={24} color="#4F92FD" />
+          <View style={[styles.featureCard, { backgroundColor: cardBackground, borderColor: cardBorder, borderWidth: 1 }]}>
+            <View style={[styles.featureIcon, { backgroundColor: BlueprintColors.azure + '20' }]}>
+              <Feather name="shield" size={24} color={BlueprintColors.azure} />
             </View>
-            <ThemedText style={styles.featureTitle}>Secure</ThemedText>
-            <ThemedText style={[styles.featureDesc, { color: theme.textSecondary }]}>
+            <Text style={[styles.featureTitle, { color: primaryTextColor }]}>Secure</Text>
+            <Text style={[styles.featureDesc, { color: secondaryTextColor }]}>
               Blockchain verified
-            </ThemedText>
+            </Text>
           </View>
           
-          <View style={[styles.featureCard, { backgroundColor: theme.surface }]}>
-            <View style={[styles.featureIcon, { backgroundColor: '#E0F2FE' }]}>
-              <Feather name="trending-up" size={24} color="#4F92FD" />
+          <View style={[styles.featureCard, { backgroundColor: cardBackground, borderColor: cardBorder, borderWidth: 1 }]}>
+            <View style={[styles.featureIcon, { backgroundColor: BlueprintColors.azure + '20' }]}>
+              <Feather name="trending-up" size={24} color={BlueprintColors.azure} />
             </View>
-            <ThemedText style={styles.featureTitle}>Rewards</ThemedText>
-            <ThemedText style={[styles.featureDesc, { color: theme.textSecondary }]}>
+            <Text style={[styles.featureTitle, { color: primaryTextColor }]}>Rewards</Text>
+            <Text style={[styles.featureDesc, { color: secondaryTextColor }]}>
               Earn as you spend
-            </ThemedText>
+            </Text>
           </View>
           
-          <View style={[styles.featureCard, { backgroundColor: theme.surface }]}>
-            <View style={[styles.featureIcon, { backgroundColor: '#E0F2FE' }]}>
-              <Feather name="users" size={24} color="#4F92FD" />
+          <View style={[styles.featureCard, { backgroundColor: cardBackground, borderColor: cardBorder, borderWidth: 1 }]}>
+            <View style={[styles.featureIcon, { backgroundColor: BlueprintColors.azure + '20' }]}>
+              <Feather name="users" size={24} color={BlueprintColors.azure} />
             </View>
-            <ThemedText style={styles.featureTitle}>Simple</ThemedText>
-            <ThemedText style={[styles.featureDesc, { color: theme.textSecondary }]}>
+            <Text style={[styles.featureTitle, { color: primaryTextColor }]}>Simple</Text>
+            <Text style={[styles.featureDesc, { color: secondaryTextColor }]}>
               Easy to use
-            </ThemedText>
+            </Text>
           </View>
         </View>
         
         <Pressable
           style={({ pressed }) => [
             styles.getStartedButton,
-            { backgroundColor: '#4F92FD', opacity: pressed ? 0.8 : 1 },
+            { backgroundColor: BlueprintColors.azure, opacity: pressed ? 0.8 : 1 },
           ]}
           onPress={onGetStarted}
         >
-          <ThemedText style={styles.getStartedText}>Get Started</ThemedText>
+          <Text style={styles.getStartedText}>Get Started</Text>
           <Feather name="arrow-right" size={20} color="#FFFFFF" />
         </Pressable>
         
-        <ThemedText style={[styles.disclaimer, { color: theme.textSecondary }]}>
+        <Text style={[styles.disclaimer, { color: secondaryTextColor }]}>
           No account required • Start using immediately
-        </ThemedText>
+        </Text>
       </View>
 
       {footerProps && (
@@ -135,10 +139,11 @@ const styles = StyleSheet.create({
   },
   title: {
     fontSize: 32,
-    fontWeight: '700',
+    fontWeight: '300',
     textAlign: 'center',
     marginBottom: Spacing.md,
     lineHeight: 40,
+    letterSpacing: -0.5,
   },
   description: {
     fontSize: 16,

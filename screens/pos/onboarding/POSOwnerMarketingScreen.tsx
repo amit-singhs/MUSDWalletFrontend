@@ -1,18 +1,20 @@
 import React from 'react';
-import { View, StyleSheet } from 'react-native';
+import { View, StyleSheet, Text } from 'react-native';
 import { Feather } from '@expo/vector-icons';
-import { ThemedText } from '@/components/ThemedText';
 import { useTheme } from '@/hooks/useTheme';
-import { Spacing, BorderRadius, Colors } from '@/constants/theme';
-import { Card } from '@/components/Card';
+import { Spacing, BorderRadius, BlueprintColors } from '@/constants/theme';
 
 interface POSOwnerMarketingScreenProps {
   mode: 'stablecoin' | 'bch';
 }
 
 export default function POSOwnerMarketingScreen({ mode }: POSOwnerMarketingScreenProps) {
-  const { theme, isDark } = useTheme();
-  const colors = isDark ? Colors.dark : Colors.light;
+  const { isDark } = useTheme();
+
+  const primaryTextColor = isDark ? BlueprintColors.paper : BlueprintColors.ink;
+  const secondaryTextColor = isDark ? BlueprintColors.frost : BlueprintColors.graphite;
+  const cardBackground = isDark ? 'rgba(26, 92, 149, 0.4)' : 'rgba(248, 251, 253, 0.85)';
+  const cardBorder = isDark ? 'rgba(126, 200, 227, 0.25)' : 'rgba(74, 144, 217, 0.2)';
 
   const stablecoinContent = {
     title: 'Grow Your Business',
@@ -22,29 +24,29 @@ export default function POSOwnerMarketingScreen({ mode }: POSOwnerMarketingScree
         icon: 'tag',
         title: 'Discount Campaigns',
         description: 'Send personalized coupons to previous customers to bring them back.',
-        color: colors.error,
-        bgColor: colors.errorContainer,
+        color: BlueprintColors.error,
+        bgColor: 'rgba(199, 91, 91, 0.15)',
       },
       {
         icon: 'gift',
         title: 'Loyalty Rewards',
         description: 'Reward repeat customers with points, tiers, and exclusive perks.',
-        color: '#8B5CF6',
-        bgColor: '#8B5CF615',
+        color: BlueprintColors.cyan,
+        bgColor: 'rgba(126, 200, 227, 0.15)',
       },
       {
         icon: 'send',
         title: 'Push Offers',
         description: 'Notify wallet holders about flash sales and special promotions.',
-        color: colors.primary,
-        bgColor: colors.primaryContainer,
+        color: BlueprintColors.azure,
+        bgColor: 'rgba(74, 144, 217, 0.15)',
       },
       {
         icon: 'trending-up',
         title: 'Minimal Cost',
         description: 'No middlemen fees - interact directly with customer wallets.',
-        color: colors.success,
-        bgColor: colors.successContainer,
+        color: BlueprintColors.success,
+        bgColor: 'rgba(45, 157, 120, 0.15)',
       },
     ],
   };
@@ -57,29 +59,29 @@ export default function POSOwnerMarketingScreen({ mode }: POSOwnerMarketingScree
         icon: 'tag',
         title: 'Coupon NFTs',
         description: 'Issue discount tokens as CashTokens that customers can redeem.',
-        color: colors.error,
-        bgColor: colors.errorContainer,
+        color: BlueprintColors.error,
+        bgColor: 'rgba(199, 91, 91, 0.15)',
       },
       {
         icon: 'award',
         title: 'Loyalty Tokens',
         description: 'Mint fungible tokens for points and tiered membership NFTs.',
-        color: '#8B5CF6',
-        bgColor: '#8B5CF615',
+        color: BlueprintColors.cyan,
+        bgColor: 'rgba(126, 200, 227, 0.15)',
       },
       {
         icon: 'database',
         title: 'On-Chain History',
         description: 'Customer purchase history is verifiable on the blockchain.',
-        color: colors.primary,
-        bgColor: colors.primaryContainer,
+        color: BlueprintColors.azure,
+        bgColor: 'rgba(74, 144, 217, 0.15)',
       },
       {
         icon: 'shield',
         title: 'Trustless Redemption',
         description: 'Smart contracts automatically validate and process coupons.',
-        color: colors.success,
-        bgColor: colors.successContainer,
+        color: BlueprintColors.success,
+        bgColor: 'rgba(45, 157, 120, 0.15)',
       },
     ],
   };
@@ -87,32 +89,42 @@ export default function POSOwnerMarketingScreen({ mode }: POSOwnerMarketingScree
   const content = mode === 'stablecoin' ? stablecoinContent : bchContent;
 
   return (
-    <View style={[styles.container, { backgroundColor: theme.background }]}>
+    <View style={styles.container}>
       <View style={styles.content}>
-        <View style={[styles.headerIcon, { backgroundColor: '#8B5CF615' }]}>
-          <Feather name="trending-up" size={32} color="#8B5CF6" />
+        <View style={[styles.headerIcon, { backgroundColor: 'rgba(126, 200, 227, 0.15)' }]}>
+          <Feather name="trending-up" size={32} color={BlueprintColors.cyan} />
         </View>
         
-        <ThemedText style={styles.title}>{content.title}</ThemedText>
-        <ThemedText style={[styles.subtitle, { color: theme.textSecondary }]}>
+        <Text style={[styles.title, { color: primaryTextColor }]}>{content.title}</Text>
+        <Text style={[styles.subtitle, { color: secondaryTextColor }]}>
           {content.subtitle}
-        </ThemedText>
+        </Text>
 
         <View style={styles.featuresContainer}>
           {content.features.map((feature, index) => (
-            <Card key={index} elevation="level1" style={styles.featureCard}>
+            <View 
+              key={index} 
+              style={[
+                styles.featureCard,
+                {
+                  backgroundColor: cardBackground,
+                  borderColor: cardBorder,
+                  borderWidth: 1,
+                }
+              ]}
+            >
               <View style={[styles.featureIcon, { backgroundColor: feature.bgColor }]}>
                 <Feather name={feature.icon as any} size={20} color={feature.color} />
               </View>
               <View style={styles.featureContent}>
-                <ThemedText style={[styles.featureTitle, { color: theme.text }]}>
+                <Text style={[styles.featureTitle, { color: primaryTextColor }]}>
                   {feature.title}
-                </ThemedText>
-                <ThemedText style={[styles.featureDescription, { color: theme.textSecondary }]}>
+                </Text>
+                <Text style={[styles.featureDescription, { color: secondaryTextColor }]}>
                   {feature.description}
-                </ThemedText>
+                </Text>
               </View>
-            </Card>
+            </View>
           ))}
         </View>
       </View>
@@ -142,7 +154,8 @@ const styles = StyleSheet.create({
   },
   title: {
     fontSize: 24,
-    fontWeight: '700',
+    fontWeight: '300',
+    letterSpacing: -0.5,
     textAlign: 'center',
     marginBottom: Spacing.sm,
     lineHeight: 32,
@@ -163,6 +176,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     padding: Spacing.xl,
     gap: Spacing.md,
+    borderRadius: BorderRadius.lg,
   },
   featureIcon: {
     width: 48,

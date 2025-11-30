@@ -1,10 +1,8 @@
 import React from 'react';
-import { View, StyleSheet, ScrollView } from 'react-native';
-import { ThemedText } from '@/components/ThemedText';
+import { View, StyleSheet, ScrollView, Text } from 'react-native';
 import { useTheme } from '@/hooks/useTheme';
-import { Spacing, BorderRadius } from '@/constants/theme';
+import { Spacing, BorderRadius, BlueprintColors } from '@/constants/theme';
 import { Feather } from '@expo/vector-icons';
-import { Card } from '@/components/Card';
 import type { FooterProps } from '@/navigation/OnboardingNavigator';
 
 interface PurchaseFlowScreenProps {
@@ -13,14 +11,19 @@ interface PurchaseFlowScreenProps {
 }
 
 export default function PurchaseFlowScreen({ topPadding = 0, footerProps }: PurchaseFlowScreenProps) {
-  const { theme } = useTheme();
+  const { isDark } = useTheme();
+  
+  const primaryTextColor = isDark ? BlueprintColors.paper : BlueprintColors.ink;
+  const secondaryTextColor = isDark ? BlueprintColors.frost : BlueprintColors.graphite;
+  const cardBackground = isDark ? 'rgba(26, 92, 149, 0.4)' : 'rgba(248, 251, 253, 0.85)';
+  const cardBorder = isDark ? 'rgba(126, 200, 227, 0.25)' : 'rgba(74, 144, 217, 0.2)';
 
   const steps = [
     {
       icon: 'smartphone' as const,
       title: 'Scan to Pay',
       description: 'Point your camera at any merchant QR code to instantly pay with Digital Dollars',
-      color: '#4F92FD',
+      color: BlueprintColors.azure,
     },
     {
       icon: 'file-text' as const,
@@ -44,54 +47,60 @@ export default function PurchaseFlowScreen({ topPadding = 0, footerProps }: Purc
 
   return (
     <ScrollView 
-      style={[styles.container, { backgroundColor: theme.background }]}
+      style={styles.container}
       contentContainerStyle={[styles.content, { paddingTop: topPadding }]}
       showsVerticalScrollIndicator={false}
     >
       <View style={styles.headerSection}>
-        <View style={[styles.mainIcon, { backgroundColor: '#4F92FD' }]}>
+        <View style={[styles.mainIcon, { backgroundColor: BlueprintColors.azure }]}>
           <Feather name="shopping-cart" size={32} color="#FFFFFF" />
         </View>
         
-        <ThemedText style={styles.title}>
+        <Text style={[styles.title, { color: primaryTextColor }]}>
           Simple Digital Payments
-        </ThemedText>
+        </Text>
         
-        <ThemedText style={[styles.subtitle, { color: theme.textSecondary }]}>
+        <Text style={[styles.subtitle, { color: secondaryTextColor }]}>
           Pay at stores and keep all your receipts organized in one place
-        </ThemedText>
+        </Text>
       </View>
 
       <View style={styles.stepsContainer}>
         {steps.map((step, index) => (
-          <Card key={index} elevation="small">
+          <View 
+            key={index} 
+            style={[
+              styles.stepCardWrapper, 
+              { backgroundColor: cardBackground, borderColor: cardBorder, borderWidth: 1, borderRadius: BorderRadius.md }
+            ]}
+          >
             <View style={styles.stepCard}>
               <View style={[styles.stepIcon, { backgroundColor: step.color + '20' }]}>
                 <Feather name={step.icon} size={24} color={step.color} />
               </View>
               
               <View style={styles.stepContent}>
-                <ThemedText style={styles.stepTitle}>
+                <Text style={[styles.stepTitle, { color: primaryTextColor }]}>
                   {step.title}
-                </ThemedText>
-                <ThemedText style={[styles.stepDescription, { color: theme.textSecondary }]}>
+                </Text>
+                <Text style={[styles.stepDescription, { color: secondaryTextColor }]}>
                   {step.description}
-                </ThemedText>
+                </Text>
               </View>
             </View>
-          </Card>
+          </View>
         ))}
       </View>
 
-      <View style={[styles.featureBox, { backgroundColor: theme.surface, borderColor: theme.border }]}>
-        <Feather name="zap" size={20} color="#4F92FD" />
+      <View style={[styles.featureBox, { backgroundColor: cardBackground, borderColor: cardBorder }]}>
+        <Feather name="zap" size={20} color={BlueprintColors.azure} />
         <View style={styles.featureContent}>
-          <ThemedText style={styles.featureTitle}>
+          <Text style={[styles.featureTitle, { color: primaryTextColor }]}>
             No Paper Receipts Needed
-          </ThemedText>
-          <ThemedText style={[styles.featureText, { color: theme.textSecondary }]}>
+          </Text>
+          <Text style={[styles.featureText, { color: secondaryTextColor }]}>
             Help the environment and never lose a receipt again
-          </ThemedText>
+          </Text>
         </View>
       </View>
 
@@ -132,10 +141,11 @@ const styles = StyleSheet.create({
   },
   title: {
     fontSize: 28,
-    fontWeight: '700',
+    fontWeight: '300',
     textAlign: 'center',
     marginBottom: Spacing.sm,
     lineHeight: 36,
+    letterSpacing: -0.5,
   },
   subtitle: {
     fontSize: 16,
@@ -145,6 +155,9 @@ const styles = StyleSheet.create({
   stepsContainer: {
     gap: Spacing.md,
     marginBottom: Spacing['3xl'],
+  },
+  stepCardWrapper: {
+    overflow: 'hidden',
   },
   stepCard: {
     flexDirection: 'row',

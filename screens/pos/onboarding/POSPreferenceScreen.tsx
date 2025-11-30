@@ -1,9 +1,8 @@
 import React, { useState, useEffect } from 'react';
-import { View, StyleSheet, Pressable, ActivityIndicator } from 'react-native';
+import { View, StyleSheet, Pressable, ActivityIndicator, Text } from 'react-native';
 import { Feather } from '@expo/vector-icons';
-import { ThemedText } from '@/components/ThemedText';
 import { useTheme } from '@/hooks/useTheme';
-import { Spacing, BorderRadius, Colors } from '@/constants/theme';
+import { Spacing, BorderRadius, BlueprintColors } from '@/constants/theme';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
 const POS_ONBOARDING_MODE_KEY = '@musd_pos_onboarding_mode';
@@ -13,10 +12,14 @@ interface POSPreferenceScreenProps {
 }
 
 export default function POSPreferenceScreen({ onContinue }: POSPreferenceScreenProps) {
-  const { theme, isDark } = useTheme();
-  const colors = isDark ? Colors.dark : Colors.light;
+  const { isDark } = useTheme();
   const [selectedMode, setSelectedMode] = useState<'stablecoin' | 'bch' | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+
+  const primaryTextColor = isDark ? BlueprintColors.paper : BlueprintColors.ink;
+  const secondaryTextColor = isDark ? BlueprintColors.frost : BlueprintColors.graphite;
+  const cardBackground = isDark ? 'rgba(26, 92, 149, 0.4)' : 'rgba(248, 251, 253, 0.85)';
+  const cardBorder = isDark ? 'rgba(126, 200, 227, 0.25)' : 'rgba(74, 144, 217, 0.2)';
 
   useEffect(() => {
     const loadSavedMode = async () => {
@@ -60,22 +63,22 @@ export default function POSPreferenceScreen({ onContinue }: POSPreferenceScreenP
         style={({ pressed }) => [
           styles.optionCard,
           {
-            backgroundColor: isSelected ? colors.primary : theme.surface,
-            borderColor: isSelected ? colors.primary : theme.border,
+            backgroundColor: isSelected ? BlueprintColors.azure : cardBackground,
+            borderColor: isSelected ? BlueprintColors.azure : cardBorder,
             borderWidth: 2,
             opacity: pressed ? 0.9 : 1,
           },
         ]}
       >
-        <View style={[styles.iconContainer, { backgroundColor: isSelected ? 'rgba(255,255,255,0.2)' : colors.primaryContainer }]}>
-          <Feather name={icon as any} size={24} color={isSelected ? '#FFFFFF' : colors.primary} />
+        <View style={[styles.iconContainer, { backgroundColor: isSelected ? 'rgba(255,255,255,0.2)' : 'rgba(74, 144, 217, 0.15)' }]}>
+          <Feather name={icon as any} size={24} color={isSelected ? '#FFFFFF' : BlueprintColors.azure} />
         </View>
         
         <View style={styles.radioCircle}>
           <View
             style={[
               styles.radioOuter,
-              { borderColor: isSelected ? '#FFFFFF' : theme.border },
+              { borderColor: isSelected ? '#FFFFFF' : cardBorder },
             ]}
           >
             {isSelected ? <View style={styles.radioInner} /> : null}
@@ -83,18 +86,18 @@ export default function POSPreferenceScreen({ onContinue }: POSPreferenceScreenP
         </View>
         
         <View style={styles.optionContent}>
-          <ThemedText style={[
+          <Text style={[
             styles.optionTitle,
-            { color: isSelected ? '#FFFFFF' : theme.text }
+            { color: isSelected ? '#FFFFFF' : primaryTextColor }
           ]}>
             {title}
-          </ThemedText>
-          <ThemedText style={[
+          </Text>
+          <Text style={[
             styles.optionSubtitle,
-            { color: isSelected ? 'rgba(255,255,255,0.8)' : theme.textSecondary }
+            { color: isSelected ? 'rgba(255,255,255,0.8)' : secondaryTextColor }
           ]}>
             {subtitle}
-          </ThemedText>
+          </Text>
         </View>
       </Pressable>
     );
@@ -102,23 +105,23 @@ export default function POSPreferenceScreen({ onContinue }: POSPreferenceScreenP
 
   if (isLoading) {
     return (
-      <View style={[styles.loadingContainer, { backgroundColor: theme.background }]}>
-        <ActivityIndicator size="large" color={colors.primary} />
+      <View style={styles.loadingContainer}>
+        <ActivityIndicator size="large" color={BlueprintColors.azure} />
       </View>
     );
   }
 
   return (
-    <View style={[styles.container, { backgroundColor: theme.background }]}>
+    <View style={styles.container}>
       <View style={styles.content}>
-        <View style={[styles.headerIcon, { backgroundColor: colors.primaryContainer }]}>
-          <Feather name="settings" size={32} color={colors.primary} />
+        <View style={[styles.headerIcon, { backgroundColor: 'rgba(74, 144, 217, 0.15)' }]}>
+          <Feather name="settings" size={32} color={BlueprintColors.azure} />
         </View>
         
-        <ThemedText style={styles.title}>How would you like to use your POS?</ThemedText>
-        <ThemedText style={[styles.subtitle, { color: theme.textSecondary }]}>
+        <Text style={[styles.title, { color: primaryTextColor }]}>How would you like to use your POS?</Text>
+        <Text style={[styles.subtitle, { color: secondaryTextColor }]}>
           Choose how you want to view your business transactions
-        </ThemedText>
+        </Text>
 
         <View style={styles.optionsContainer}>
           {renderOption(
@@ -136,11 +139,11 @@ export default function POSPreferenceScreen({ onContinue }: POSPreferenceScreenP
           )}
         </View>
 
-        <View style={[styles.infoBox, { backgroundColor: theme.surface }]}>
-          <Feather name="info" size={16} color={theme.textSecondary} />
-          <ThemedText style={[styles.infoText, { color: theme.textSecondary }]}>
+        <View style={[styles.infoBox, { backgroundColor: cardBackground, borderColor: cardBorder, borderWidth: 1 }]}>
+          <Feather name="info" size={16} color={secondaryTextColor} />
+          <Text style={[styles.infoText, { color: secondaryTextColor }]}>
             You can change this anytime in Settings
-          </ThemedText>
+          </Text>
         </View>
       </View>
     </View>
@@ -175,7 +178,8 @@ const styles = StyleSheet.create({
   },
   title: {
     fontSize: 26,
-    fontWeight: '700',
+    fontWeight: '300',
+    letterSpacing: -0.5,
     textAlign: 'center',
     marginBottom: Spacing.sm,
     lineHeight: 34,

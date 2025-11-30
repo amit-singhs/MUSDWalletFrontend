@@ -1,18 +1,20 @@
 import React from 'react';
-import { View, StyleSheet } from 'react-native';
+import { View, StyleSheet, Text } from 'react-native';
 import { Feather } from '@expo/vector-icons';
-import { ThemedText } from '@/components/ThemedText';
 import { useTheme } from '@/hooks/useTheme';
-import { Spacing, BorderRadius, Colors } from '@/constants/theme';
-import { Card } from '@/components/Card';
+import { Spacing, BorderRadius, BlueprintColors } from '@/constants/theme';
 
 interface POSEmployeePaymentsScreenProps {
   mode: 'stablecoin' | 'bch';
 }
 
 export default function POSEmployeePaymentsScreen({ mode }: POSEmployeePaymentsScreenProps) {
-  const { theme, isDark } = useTheme();
-  const colors = isDark ? Colors.dark : Colors.light;
+  const { isDark } = useTheme();
+
+  const primaryTextColor = isDark ? BlueprintColors.paper : BlueprintColors.ink;
+  const secondaryTextColor = isDark ? BlueprintColors.frost : BlueprintColors.graphite;
+  const cardBackground = isDark ? 'rgba(26, 92, 149, 0.4)' : 'rgba(248, 251, 253, 0.85)';
+  const cardBorder = isDark ? 'rgba(126, 200, 227, 0.25)' : 'rgba(74, 144, 217, 0.2)';
 
   const stablecoinContent = {
     title: 'Accepting Digital Dollars',
@@ -77,50 +79,61 @@ export default function POSEmployeePaymentsScreen({ mode }: POSEmployeePaymentsS
   const content = mode === 'stablecoin' ? stablecoinContent : bchContent;
 
   return (
-    <View style={[styles.container, { backgroundColor: theme.background }]}>
+    <View style={styles.container}>
       <View style={styles.content}>
-        <View style={[styles.headerIcon, { backgroundColor: colors.primaryContainer }]}>
-          <Feather name="smartphone" size={32} color={colors.primary} />
+        <View style={[styles.headerIcon, { backgroundColor: 'rgba(74, 144, 217, 0.15)' }]}>
+          <Feather name="smartphone" size={32} color={BlueprintColors.azure} />
         </View>
         
-        <ThemedText style={styles.title}>{content.title}</ThemedText>
-        <ThemedText style={[styles.subtitle, { color: theme.textSecondary }]}>
+        <Text style={[styles.title, { color: primaryTextColor }]}>{content.title}</Text>
+        <Text style={[styles.subtitle, { color: secondaryTextColor }]}>
           {content.subtitle}
-        </ThemedText>
+        </Text>
 
         <View style={styles.stepsContainer}>
           {content.steps.map((step, index) => (
             <View key={index} style={styles.stepRow}>
-              <View style={[styles.stepNumber, { backgroundColor: colors.primary }]}>
-                <ThemedText style={styles.stepNumberText}>{step.number}</ThemedText>
+              <View style={[styles.stepNumber, { backgroundColor: BlueprintColors.azure }]}>
+                <Text style={styles.stepNumberText}>{step.number}</Text>
               </View>
               <View style={styles.stepContent}>
-                <ThemedText style={[styles.stepTitle, { color: theme.text }]}>
+                <Text style={[styles.stepTitle, { color: primaryTextColor }]}>
                   {step.title}
-                </ThemedText>
-                <ThemedText style={[styles.stepDescription, { color: theme.textSecondary }]}>
+                </Text>
+                <Text style={[styles.stepDescription, { color: secondaryTextColor }]}>
                   {step.description}
-                </ThemedText>
+                </Text>
               </View>
             </View>
           ))}
         </View>
 
-        <Card elevation="level1" style={[styles.differencesCard, { borderLeftColor: colors.success, borderLeftWidth: 4 }]}>
-          <ThemedText style={[styles.differencesTitle, { color: theme.text }]}>
+        <View 
+          style={[
+            styles.differencesCard, 
+            { 
+              backgroundColor: cardBackground,
+              borderColor: cardBorder,
+              borderWidth: 1,
+              borderLeftColor: BlueprintColors.success, 
+              borderLeftWidth: 4 
+            }
+          ]}
+        >
+          <Text style={[styles.differencesTitle, { color: primaryTextColor }]}>
             {mode === 'stablecoin' ? 'Unlike Card Payments' : 'Key Differences from Traditional'}
-          </ThemedText>
+          </Text>
           <View style={styles.differencesList}>
             {content.differences.map((diff, index) => (
               <View key={index} style={styles.differenceRow}>
-                <Feather name={diff.icon as any} size={16} color={colors.success} />
-                <ThemedText style={[styles.differenceText, { color: theme.textSecondary }]}>
+                <Feather name={diff.icon as any} size={16} color={BlueprintColors.success} />
+                <Text style={[styles.differenceText, { color: secondaryTextColor }]}>
                   {diff.text}
-                </ThemedText>
+                </Text>
               </View>
             ))}
           </View>
-        </Card>
+        </View>
       </View>
     </View>
   );
@@ -147,7 +160,8 @@ const styles = StyleSheet.create({
   },
   title: {
     fontSize: 24,
-    fontWeight: '700',
+    fontWeight: '300',
+    letterSpacing: -0.5,
     textAlign: 'center',
     marginBottom: Spacing.sm,
     lineHeight: 32,
@@ -196,6 +210,7 @@ const styles = StyleSheet.create({
   differencesCard: {
     width: '100%',
     padding: Spacing.lg,
+    borderRadius: BorderRadius.lg,
   },
   differencesTitle: {
     fontSize: 14,

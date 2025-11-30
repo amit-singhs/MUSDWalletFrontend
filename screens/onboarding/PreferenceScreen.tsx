@@ -1,9 +1,7 @@
 import React, { useState, useEffect } from 'react';
-import { View, StyleSheet, Pressable, ScrollView, ActivityIndicator } from 'react-native';
-import { Feather } from '@expo/vector-icons';
-import { ThemedText } from '@/components/ThemedText';
+import { View, StyleSheet, Pressable, ScrollView, ActivityIndicator, Text } from 'react-native';
 import { useTheme } from '@/hooks/useTheme';
-import { Spacing, BorderRadius } from '@/constants/theme';
+import { Spacing, BorderRadius, BlueprintColors, Typography } from '@/constants/theme';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import type { FooterProps } from '@/navigation/OnboardingNavigator';
 
@@ -16,7 +14,7 @@ interface PreferenceScreenProps {
 }
 
 export default function PreferenceScreen({ onContinue, topPadding = 0, footerProps }: PreferenceScreenProps) {
-  const { theme } = useTheme();
+  const { isDark } = useTheme();
   const [selectedMode, setSelectedMode] = useState<'simple' | 'advanced' | null>(null);
   const [isLoading, setIsLoading] = useState(true);
 
@@ -48,6 +46,16 @@ export default function PreferenceScreen({ onContinue, topPadding = 0, footerPro
     }
   };
 
+  const cardBg = isDark 
+    ? 'rgba(26, 92, 149, 0.4)' 
+    : 'rgba(248, 251, 253, 0.85)';
+  const cardBorder = isDark 
+    ? 'rgba(126, 200, 227, 0.25)' 
+    : 'rgba(74, 144, 217, 0.2)';
+  const selectedCardBg = BlueprintColors.azure;
+  const textColor = isDark ? BlueprintColors.paper : BlueprintColors.ink;
+  const secondaryText = isDark ? BlueprintColors.frost : BlueprintColors.graphite;
+
   const renderOption = (
     mode: 'simple' | 'advanced',
     title: string,
@@ -61,9 +69,9 @@ export default function PreferenceScreen({ onContinue, topPadding = 0, footerPro
         style={({ pressed }) => [
           styles.optionCard,
           {
-            backgroundColor: isSelected ? '#4F92FD' : theme.surface,
-            borderColor: isSelected ? '#4F92FD' : theme.border,
-            borderWidth: 2,
+            backgroundColor: isSelected ? selectedCardBg : cardBg,
+            borderColor: isSelected ? selectedCardBg : cardBorder,
+            borderWidth: 1,
             opacity: pressed ? 0.9 : 1,
           },
         ]}
@@ -73,7 +81,7 @@ export default function PreferenceScreen({ onContinue, topPadding = 0, footerPro
             style={[
               styles.radioOuter,
               {
-                borderColor: isSelected ? '#FFFFFF' : theme.border,
+                borderColor: isSelected ? BlueprintColors.paper : cardBorder,
               },
             ]}
           >
@@ -82,18 +90,18 @@ export default function PreferenceScreen({ onContinue, topPadding = 0, footerPro
         </View>
         
         <View style={styles.optionContent}>
-          <ThemedText style={[
+          <Text style={[
             styles.optionTitle,
-            { color: isSelected ? '#FFFFFF' : theme.text }
+            { color: isSelected ? BlueprintColors.paper : textColor }
           ]}>
             {title}
-          </ThemedText>
-          <ThemedText style={[
+          </Text>
+          <Text style={[
             styles.optionSubtitle,
-            { color: isSelected ? 'rgba(255,255,255,0.8)' : theme.textSecondary }
+            { color: isSelected ? 'rgba(255,255,255,0.8)' : secondaryText }
           ]}>
             {subtitle}
-          </ThemedText>
+          </Text>
         </View>
       </Pressable>
     );
@@ -101,20 +109,22 @@ export default function PreferenceScreen({ onContinue, topPadding = 0, footerPro
 
   if (isLoading) {
     return (
-      <View style={[styles.loadingContainer, { backgroundColor: theme.background }]}>
-        <ActivityIndicator size="large" color={theme.primary} />
+      <View style={styles.loadingContainer}>
+        <ActivityIndicator size="large" color={BlueprintColors.azure} />
       </View>
     );
   }
 
   return (
     <ScrollView 
-      style={[styles.container, { backgroundColor: theme.background }]}
+      style={styles.container}
       contentContainerStyle={[styles.scrollContent, { paddingTop: topPadding }]}
       showsVerticalScrollIndicator={false}
     >
       <View style={styles.content}>
-        <ThemedText style={styles.title}>How would you like to use MUSD?</ThemedText>
+        <Text style={[styles.title, { color: textColor }]}>
+          How would you like to use BlueDolla?
+        </Text>
 
         <View style={styles.optionsContainer}>
           {renderOption(
@@ -130,10 +140,10 @@ export default function PreferenceScreen({ onContinue, topPadding = 0, footerPro
           )}
         </View>
 
-        <View style={[styles.infoBox, { backgroundColor: theme.surface }]}>
-          <ThemedText style={[styles.infoText, { color: theme.textSecondary }]}>
+        <View style={[styles.infoBox, { backgroundColor: cardBg, borderColor: cardBorder }]}>
+          <Text style={[styles.infoText, { color: secondaryText }]}>
             You can change this later in Settings
-          </ThemedText>
+          </Text>
         </View>
       </View>
 
@@ -171,11 +181,12 @@ const styles = StyleSheet.create({
     marginTop: Spacing.xl,
   },
   title: {
-    fontSize: 28,
-    fontWeight: '700',
+    fontSize: 26,
+    fontWeight: '300',
     textAlign: 'center',
-    marginBottom: Spacing.sm,
-    lineHeight: 36,
+    marginBottom: Spacing.xl,
+    lineHeight: 34,
+    letterSpacing: -0.5,
   },
   optionsContainer: {
     width: '100%',
@@ -203,20 +214,22 @@ const styles = StyleSheet.create({
     width: 12,
     height: 12,
     borderRadius: 6,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: BlueprintColors.paper,
   },
   optionContent: {
     flex: 1,
   },
   optionTitle: {
-    fontSize: 18,
-    fontWeight: '600',
+    fontSize: 17,
+    fontWeight: '500',
     marginBottom: Spacing.xs,
     lineHeight: 24,
+    letterSpacing: -0.3,
   },
   optionSubtitle: {
     fontSize: 14,
     lineHeight: 20,
+    letterSpacing: 0.1,
   },
   infoBox: {
     paddingHorizontal: Spacing.lg,
@@ -224,9 +237,11 @@ const styles = StyleSheet.create({
     borderRadius: BorderRadius.md,
     width: '100%',
     alignItems: 'center',
+    borderWidth: 1,
   },
   infoText: {
     fontSize: 14,
     textAlign: 'center',
+    letterSpacing: 0.1,
   },
 });

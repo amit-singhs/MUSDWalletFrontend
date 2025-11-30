@@ -6,7 +6,8 @@ const DEBUG_LAYOUT = false; // Toggle this to show/hide debug overlays
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useTheme } from '@/hooks/useTheme';
 import { ThemedText } from '@/components/ThemedText';
-import { Spacing, BorderRadius } from '@/constants/theme';
+import { Spacing, BorderRadius, BlueprintColors } from '@/constants/theme';
+import { BlueprintBackground } from '@/components/BlueprintBackground';
 import { setOnboardingComplete } from '@/utils/onboarding';
 
 import WelcomeScreen from '@/screens/onboarding/WelcomeScreen';
@@ -36,7 +37,7 @@ export interface FooterProps {
 const HEADER_OVERLAY_HEIGHT = 60;
 
 export default function OnboardingNavigator({ onComplete }: OnboardingNavigatorProps) {
-  const { theme } = useTheme();
+  const { theme, isDark } = useTheme();
   const insets = useSafeAreaInsets();
   const scrollRef = useRef<ScrollView>(null);
   const [currentPage, setCurrentPage] = useState(0);
@@ -146,6 +147,7 @@ export default function OnboardingNavigator({ onComplete }: OnboardingNavigatorP
   };
 
   const renderProgressDots = () => {
+    const dotInactiveColor = isDark ? 'rgba(126, 200, 227, 0.25)' : 'rgba(74, 144, 217, 0.3)';
     return (
       <View style={styles.progressContainer} pointerEvents="none">
         {Array.from({ length: TOTAL_SCREENS }).map((_, index) => (
@@ -154,7 +156,7 @@ export default function OnboardingNavigator({ onComplete }: OnboardingNavigatorP
             style={[
               styles.progressDot,
               {
-                backgroundColor: index === currentPage ? '#4F92FD' : theme.border,
+                backgroundColor: index === currentPage ? BlueprintColors.azure : dotInactiveColor,
                 width: index === currentPage ? 24 : 8,
               },
             ]}
@@ -170,10 +172,10 @@ export default function OnboardingNavigator({ onComplete }: OnboardingNavigatorP
         onPress={handleNext}
         style={({ pressed }) => [
           styles.nextButton,
-          { backgroundColor: '#4F92FD', opacity: pressed ? 0.8 : 1 },
+          { backgroundColor: BlueprintColors.azure, opacity: pressed ? 0.8 : 1 },
         ]}
       >
-        <ThemedText style={styles.nextText}>Next</ThemedText>
+        <Text style={styles.nextText}>Next</Text>
       </Pressable>
     );
   };
@@ -188,9 +190,9 @@ export default function OnboardingNavigator({ onComplete }: OnboardingNavigatorP
   };
 
   return (
-    <View style={[styles.container, { backgroundColor: theme.background }]}>
+    <BlueprintBackground intensity="subtle">
       {/* DEBUG OVERLAY - Shows layout values visually */}
-      {DEBUG_LAYOUT && (
+      {DEBUG_LAYOUT ? (
         <View style={styles.debugOverlay}>
           {/* Safe area inset zone - YELLOW */}
           <View style={[styles.debugZone, { height: insets.top, backgroundColor: 'rgba(255,255,0,0.5)' }]}>
@@ -220,10 +222,10 @@ export default function OnboardingNavigator({ onComplete }: OnboardingNavigatorP
             </Text>
           </View>
         </View>
-      )}
+      ) : null}
       
-      <View style={[styles.header, { paddingTop: insets.top + Spacing.lg, backgroundColor: DEBUG_LAYOUT ? 'transparent' : theme.background }]}>
-        {currentPage < TOTAL_SCREENS - 1 && (
+      <View style={[styles.header, { paddingTop: insets.top + Spacing.lg }]}>
+        {currentPage < TOTAL_SCREENS - 1 ? (
           <Pressable
             onPress={handleSkip}
             style={({ pressed }) => [
@@ -231,11 +233,11 @@ export default function OnboardingNavigator({ onComplete }: OnboardingNavigatorP
               { opacity: pressed ? 0.6 : 1 },
             ]}
           >
-            <ThemedText style={[styles.skipText, { color: theme.textSecondary }]}>
+            <Text style={[styles.skipText, { color: isDark ? BlueprintColors.frost : BlueprintColors.graphite }]}>
               Skip
-            </ThemedText>
+            </Text>
           </Pressable>
-        )}
+        ) : null}
       </View>
 
       <View style={styles.contentWrapper}>
@@ -304,7 +306,7 @@ export default function OnboardingNavigator({ onComplete }: OnboardingNavigatorP
         </ScrollView>
 
       </View>
-    </View>
+    </BlueprintBackground>
   );
 }
 
