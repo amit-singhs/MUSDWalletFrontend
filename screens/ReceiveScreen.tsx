@@ -14,6 +14,7 @@ import Animated, {
 import { ScreenScrollView } from "@/components/ScreenScrollView";
 import { Card } from "@/components/Card";
 import { Confetti } from "@/components/Confetti";
+import { BlueprintBackground } from "@/components/BlueprintBackground";
 import { Spacing, BorderRadius, Typography, Shadow, Colors, BlueprintColors } from "@/constants/theme";
 import { useTheme } from "@/hooks/useTheme";
 import { useCelebration } from "@/hooks/useCelebration";
@@ -125,114 +126,119 @@ export default function ReceiveScreen() {
 
   if (receiveState === 'receiving') {
     return (
-      <ScreenScrollView>
-        <View style={styles.stateContainer}>
-          <View style={[styles.stateIcon, { backgroundColor: isDark ? 'rgba(26, 92, 149, 0.5)' : 'rgba(74, 144, 217, 0.15)' }]}>
-            <View style={styles.pulsingDot}>
-              <Animated.View 
-                style={[
-                  styles.pulseRing, 
-                  { borderColor: BlueprintColors.azure },
-                  pulseAnimatedStyle
-                ]} 
-              />
-              <View style={[styles.pulseDot, { backgroundColor: BlueprintColors.azure }]} />
+      <BlueprintBackground intensity="subtle">
+        <ScreenScrollView>
+          <View style={styles.stateContainer}>
+            <View style={[styles.stateIcon, { backgroundColor: isDark ? 'rgba(26, 92, 149, 0.5)' : 'rgba(74, 144, 217, 0.15)' }]}>
+              <View style={styles.pulsingDot}>
+                <Animated.View 
+                  style={[
+                    styles.pulseRing, 
+                    { borderColor: BlueprintColors.azure },
+                    pulseAnimatedStyle
+                  ]} 
+                />
+                <View style={[styles.pulseDot, { backgroundColor: BlueprintColors.azure }]} />
+              </View>
+            </View>
+            <Text style={[styles.stateTitle, { color: isDark ? BlueprintColors.paper : BlueprintColors.ink }]}>
+              Receiving Payment...
+            </Text>
+            <Text style={[styles.stateSubtitle, { color: isDark ? BlueprintColors.frost : BlueprintColors.graphite }]}>
+              ${receivedAmount?.toFixed(2)} incoming
+            </Text>
+            <View style={styles.loadingDots}>
+              {[0, 1, 2].map((i) => (
+                <Animated.View
+                  key={i}
+                  entering={FadeIn.delay(i * 200).duration(300)}
+                  style={[styles.loadingDot, { backgroundColor: BlueprintColors.azure }]}
+                />
+              ))}
             </View>
           </View>
-          <Text style={[styles.stateTitle, { color: isDark ? BlueprintColors.paper : BlueprintColors.ink }]}>
-            Receiving Payment...
-          </Text>
-          <Text style={[styles.stateSubtitle, { color: isDark ? BlueprintColors.frost : BlueprintColors.graphite }]}>
-            ${receivedAmount?.toFixed(2)} incoming
-          </Text>
-          <View style={styles.loadingDots}>
-            {[0, 1, 2].map((i) => (
-              <Animated.View
-                key={i}
-                entering={FadeIn.delay(i * 200).duration(300)}
-                style={[styles.loadingDot, { backgroundColor: BlueprintColors.azure }]}
-              />
-            ))}
-          </View>
-        </View>
-      </ScreenScrollView>
+        </ScreenScrollView>
+      </BlueprintBackground>
     );
   }
 
   if (receiveState === 'received') {
     return (
-      <ScreenScrollView>
-        <Confetti visible={showConfetti} onComplete={hideConfetti} />
-        <View style={styles.stateContainer}>
-          <Animated.View 
-            entering={FadeIn.duration(300)}
-            style={[styles.stateIcon, { backgroundColor: isDark ? 'rgba(45, 157, 120, 0.2)' : 'rgba(45, 157, 120, 0.15)' }]}
-          >
-            <Animated.View style={checkAnimatedStyle}>
-              <Feather name="check" size={48} color={BlueprintColors.success} />
+      <BlueprintBackground intensity="subtle">
+        <ScreenScrollView>
+          <Confetti visible={showConfetti} onComplete={hideConfetti} />
+          <View style={styles.stateContainer}>
+            <Animated.View 
+              entering={FadeIn.duration(300)}
+              style={[styles.stateIcon, { backgroundColor: isDark ? 'rgba(45, 157, 120, 0.2)' : 'rgba(45, 157, 120, 0.15)' }]}
+            >
+              <Animated.View style={checkAnimatedStyle}>
+                <Feather name="check" size={48} color={BlueprintColors.success} />
+              </Animated.View>
             </Animated.View>
-          </Animated.View>
-          <Text style={[styles.stateTitle, { color: isDark ? BlueprintColors.paper : BlueprintColors.ink }]}>
-            Payment Received!
-          </Text>
-          <Card elevation="level1" style={[styles.receivedCard, { backgroundColor: glassCardBackground, borderColor: glassCardBorder, borderWidth: 1 }]}>
-            <View style={styles.receivedRow}>
-              <Text style={[styles.receivedLabel, { color: isDark ? BlueprintColors.frost : BlueprintColors.graphite }]}>
-                Amount
-              </Text>
-              <Text style={[styles.receivedValue, { color: BlueprintColors.success }]}>
-                +${receivedAmount?.toFixed(2)}
-              </Text>
-            </View>
-            <View style={[styles.receivedDivider, { backgroundColor: glassCardBorder }]} />
-            <View style={styles.receivedRow}>
-              <Text style={[styles.receivedLabel, { color: isDark ? BlueprintColors.frost : BlueprintColors.graphite }]}>
-                Type
-              </Text>
-              <View style={styles.refundBadge}>
-                <Feather name="rotate-ccw" size={12} color={BlueprintColors.azure} />
-                <Text style={[styles.refundBadgeText, { color: BlueprintColors.azure }]}>
-                  Refund
+            <Text style={[styles.stateTitle, { color: isDark ? BlueprintColors.paper : BlueprintColors.ink }]}>
+              Payment Received!
+            </Text>
+            <Card elevation="level1" style={[styles.receivedCard, { backgroundColor: glassCardBackground, borderColor: glassCardBorder, borderWidth: 1 }]}>
+              <View style={styles.receivedRow}>
+                <Text style={[styles.receivedLabel, { color: isDark ? BlueprintColors.frost : BlueprintColors.graphite }]}>
+                  Amount
+                </Text>
+                <Text style={[styles.receivedValue, { color: BlueprintColors.success }]}>
+                  +${receivedAmount?.toFixed(2)}
                 </Text>
               </View>
-            </View>
-            <View style={[styles.receivedDivider, { backgroundColor: glassCardBorder }]} />
-            <View style={styles.receivedRow}>
-              <Text style={[styles.receivedLabel, { color: isDark ? BlueprintColors.frost : BlueprintColors.graphite }]}>
-                Status
-              </Text>
-              <View style={[styles.confirmedBadge, { backgroundColor: isDark ? 'rgba(45, 157, 120, 0.2)' : 'rgba(45, 157, 120, 0.15)' }]}>
-                <Feather name="shield" size={12} color={BlueprintColors.success} />
-                <Text style={[styles.confirmedText, { color: BlueprintColors.success }]}>
-                  Confirmed
+              <View style={[styles.receivedDivider, { backgroundColor: glassCardBorder }]} />
+              <View style={styles.receivedRow}>
+                <Text style={[styles.receivedLabel, { color: isDark ? BlueprintColors.frost : BlueprintColors.graphite }]}>
+                  Type
                 </Text>
+                <View style={styles.refundBadge}>
+                  <Feather name="rotate-ccw" size={12} color={BlueprintColors.azure} />
+                  <Text style={[styles.refundBadgeText, { color: BlueprintColors.azure }]}>
+                    Refund
+                  </Text>
+                </View>
               </View>
-            </View>
-          </Card>
-          <Text style={[styles.stateSubtitle, { color: isDark ? BlueprintColors.frost : BlueprintColors.graphite }]}>
-            Your wallet balance has been updated
-          </Text>
-          <Pressable
-            onPress={handleDone}
-            style={[styles.doneButton, { backgroundColor: BlueprintColors.success }]}
-          >
-            <Text style={styles.doneButtonText}>Done</Text>
-          </Pressable>
-        </View>
-      </ScreenScrollView>
+              <View style={[styles.receivedDivider, { backgroundColor: glassCardBorder }]} />
+              <View style={styles.receivedRow}>
+                <Text style={[styles.receivedLabel, { color: isDark ? BlueprintColors.frost : BlueprintColors.graphite }]}>
+                  Status
+                </Text>
+                <View style={[styles.confirmedBadge, { backgroundColor: isDark ? 'rgba(45, 157, 120, 0.2)' : 'rgba(45, 157, 120, 0.15)' }]}>
+                  <Feather name="shield" size={12} color={BlueprintColors.success} />
+                  <Text style={[styles.confirmedText, { color: BlueprintColors.success }]}>
+                    Confirmed
+                  </Text>
+                </View>
+              </View>
+            </Card>
+            <Text style={[styles.stateSubtitle, { color: isDark ? BlueprintColors.frost : BlueprintColors.graphite }]}>
+              Your wallet balance has been updated
+            </Text>
+            <Pressable
+              onPress={handleDone}
+              style={[styles.doneButton, { backgroundColor: BlueprintColors.success }]}
+            >
+              <Text style={styles.doneButtonText}>Done</Text>
+            </Pressable>
+          </View>
+        </ScreenScrollView>
+      </BlueprintBackground>
     );
   }
 
   return (
-    <ScreenScrollView>
-      <View style={styles.container}>
-        <View
-          style={[
-            styles.qrContainer,
-            { backgroundColor: glassCardBackground, borderColor: glassCardBorder, borderWidth: 1 },
-          ]}
-        >
-          <View style={styles.qrCode}>
+    <BlueprintBackground intensity="subtle">
+      <ScreenScrollView>
+        <View style={styles.container}>
+          <View
+            style={[
+              styles.qrContainer,
+              { backgroundColor: glassCardBackground, borderColor: glassCardBorder, borderWidth: 1 },
+            ]}
+          >
+            <View style={styles.qrCode}>
             {[...Array(15)].map((_, row) => (
               <View key={row} style={styles.qrRow}>
                 {[...Array(15)].map((_, col) => {
@@ -260,13 +266,13 @@ export default function ReceiveScreen() {
                 })}
               </View>
             ))}
-            <View style={styles.qrLogo}>
-              <Text style={styles.qrLogoText}>M</Text>
+              <View style={styles.qrLogo}>
+                <Text style={styles.qrLogoText}>M</Text>
+              </View>
             </View>
           </View>
-        </View>
 
-        <View style={styles.addressSection}>
+          <View style={styles.addressSection}>
           <Text style={[styles.label, { color: isDark ? BlueprintColors.frost : BlueprintColors.graphite }]}>
             {viewMode === "advanced" ? "BCH Address (CashAddr Format)" : "Your Address"}
           </Text>
@@ -395,19 +401,20 @@ export default function ReceiveScreen() {
           </Pressable>
         </View>
 
-        <Pressable
-          style={({ pressed }) => [
-            styles.shareButton,
-            { backgroundColor: BlueprintColors.azure },
-            pressed && styles.pressed,
-          ]}
-          onPress={() => {}}
-        >
-          <Feather name="share-2" size={20} color="#FFFFFF" />
-          <Text style={styles.shareButtonText}>Share Address</Text>
-        </Pressable>
-      </View>
-    </ScreenScrollView>
+          <Pressable
+            style={({ pressed }) => [
+              styles.shareButton,
+              { backgroundColor: BlueprintColors.azure },
+              pressed && styles.pressed,
+            ]}
+            onPress={() => {}}
+          >
+            <Feather name="share-2" size={20} color="#FFFFFF" />
+            <Text style={styles.shareButtonText}>Share Address</Text>
+          </Pressable>
+        </View>
+      </ScreenScrollView>
+    </BlueprintBackground>
   );
 }
 

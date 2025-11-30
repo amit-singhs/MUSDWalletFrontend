@@ -5,6 +5,7 @@ import * as Haptics from 'expo-haptics';
 import { ScreenKeyboardAwareScrollView } from "@/components/ScreenKeyboardAwareScrollView";
 import { ScreenScrollView } from "@/components/ScreenScrollView";
 import { PaymentSuccess } from "@/components/PaymentSuccess";
+import { BlueprintBackground } from "@/components/BlueprintBackground";
 import { Spacing, BorderRadius, Typography, BlueprintColors } from "@/constants/theme";
 import { useTheme } from "@/hooks/useTheme";
 import { useApp } from "@/contexts/AppContext";
@@ -83,21 +84,24 @@ export default function SendScreen({ navigation }: SendScreenProps) {
 
   if (paymentSent) {
     return (
-      <ScreenScrollView>
-        <PaymentSuccess
-          amount={parseFloat(amount) || 0}
-          transactionId={transactionId}
-          description={memo || undefined}
-          variant="customer"
-          onDone={handleDone}
-        />
-      </ScreenScrollView>
+      <BlueprintBackground intensity="subtle">
+        <ScreenScrollView>
+          <PaymentSuccess
+            amount={parseFloat(amount) || 0}
+            transactionId={transactionId}
+            description={memo || undefined}
+            variant="customer"
+            onDone={handleDone}
+          />
+        </ScreenScrollView>
+      </BlueprintBackground>
     );
   }
 
   return (
-    <ScreenKeyboardAwareScrollView>
-      <View style={styles.container}>
+    <BlueprintBackground intensity="subtle">
+      <ScreenKeyboardAwareScrollView>
+        <View style={styles.container}>
         <View style={styles.form}>
           <View style={styles.inputGroup}>
             <Text style={[styles.label, { color: isDark ? BlueprintColors.frost : BlueprintColors.graphite }]}>
@@ -271,8 +275,9 @@ export default function SendScreen({ navigation }: SendScreenProps) {
             Send ${amount || "0.00"}
           </Text>
         </Pressable>
-      </View>
-    </ScreenKeyboardAwareScrollView>
+        </View>
+      </ScreenKeyboardAwareScrollView>
+    </BlueprintBackground>
   );
 }
 

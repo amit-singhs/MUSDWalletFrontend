@@ -3,6 +3,7 @@ import { View, StyleSheet, Pressable, Alert, TextInput, Text } from 'react-nativ
 import { Feather } from '@expo/vector-icons';
 import { ThemedText } from '@/components/ThemedText';
 import { ScreenScrollView } from '@/components/ScreenScrollView';
+import { BlueprintBackground } from '@/components/BlueprintBackground';
 import { useTheme } from '@/hooks/useTheme';
 import { useApp } from '@/contexts/AppContext';
 import { Spacing, BorderRadius, Typography, BlueprintColors } from '@/constants/theme';
@@ -102,8 +103,9 @@ export default function PaymentScreen({ route, navigation }: PaymentScreenProps)
   };
 
   return (
-    <ScreenScrollView>
-      <View style={[styles.container, { backgroundColor: screenBackground }]}>
+    <BlueprintBackground intensity="subtle">
+      <ScreenScrollView>
+        <View style={styles.container}>
         <View style={styles.merchantHeader}>
           <View style={[styles.merchantIcon, { backgroundColor: getMerchantColor() }]}>
             <Text style={styles.merchantInitial}>
@@ -275,9 +277,10 @@ export default function PaymentScreen({ route, navigation }: PaymentScreenProps)
               </Text>
             </Pressable>
           )}
+          </View>
         </View>
-      </View>
-    </ScreenScrollView>
+      </ScreenScrollView>
+    </BlueprintBackground>
   );
 }
 
