@@ -1,10 +1,9 @@
 import React, { useEffect } from 'react';
-import { View, StyleSheet, TouchableOpacity, Dimensions } from 'react-native';
+import { View, StyleSheet, Pressable, Dimensions, Text } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { LinearGradient } from 'expo-linear-gradient';
-import { ThemedText } from '@/components/ThemedText';
 import { Card } from '@/components/Card';
-import { Spacing, BorderRadius } from '@/constants/theme';
+import { Spacing, BorderRadius, BlueprintColors, Typography, Colors } from '@/constants/theme';
 import { useTheme } from '@/hooks/useTheme';
 import { useApp } from '@/contexts/AppContext';
 import { Feather } from '@expo/vector-icons';
@@ -12,18 +11,18 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
 const { width, height } = Dimensions.get('window');
+const GRID_SIZE = 24;
 
 export default function AppModeSelector() {
-  const { theme } = useTheme();
+  const { theme, isDark } = useTheme();
   const navigation = useNavigation<any>();
   const { setAppMode } = useApp();
   const insets = useSafeAreaInsets();
+  const colors = isDark ? Colors.dark : Colors.light;
 
-  // Debug: Log when component mounts
   useEffect(() => {
     console.log('[AppModeSelector] Component mounted');
     
-    // Debug: Check current AsyncStorage value
     const checkStorage = async () => {
       try {
         const currentMode = await AsyncStorage.getItem('@musd_app_mode');
@@ -49,103 +48,195 @@ export default function AppModeSelector() {
     }
   };
 
+  const horizontalLines = Math.ceil(height / GRID_SIZE) + 1;
+  const verticalLines = Math.ceil(width / GRID_SIZE) + 1;
+  const gridColor = isDark ? BlueprintColors.cyan : BlueprintColors.azure;
+  const gridOpacity = isDark ? 0.08 : 0.12;
+
   return (
-    <LinearGradient
-      colors={['#0000EE', '#4F92FD', '#0000EE']}
-      style={[styles.container, { paddingTop: insets.top }]}
-      start={{ x: 0, y: 0 }}
-      end={{ x: 1, y: 1 }}
-    >
-      <View style={styles.content}>
+    <View style={[styles.container, { backgroundColor: colors.backgroundRoot }]}>
+      <LinearGradient
+        colors={isDark 
+          ? [BlueprintColors.ink, BlueprintColors.navy, BlueprintColors.midnight]
+          : [BlueprintColors.navy, BlueprintColors.midnight, BlueprintColors.steel]
+        }
+        style={StyleSheet.absoluteFill}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 1, y: 1 }}
+      />
+
+      <View style={StyleSheet.absoluteFill} pointerEvents="none">
+        {[...Array(horizontalLines)].map((_, i) => (
+          <View
+            key={`h-${i}`}
+            style={[
+              styles.horizontalLine,
+              {
+                top: i * GRID_SIZE,
+                backgroundColor: gridColor,
+                opacity: gridOpacity,
+              },
+            ]}
+          />
+        ))}
+        {[...Array(verticalLines)].map((_, i) => (
+          <View
+            key={`v-${i}`}
+            style={[
+              styles.verticalLine,
+              {
+                left: i * GRID_SIZE,
+                backgroundColor: gridColor,
+                opacity: gridOpacity,
+              },
+            ]}
+          />
+        ))}
+      </View>
+
+      <View style={[styles.content, { paddingTop: insets.top + Spacing.xl, paddingBottom: insets.bottom + Spacing.lg }]}>
         <View style={styles.header}>
           <View style={styles.logoContainer}>
-            <View style={[styles.logo, { backgroundColor: 'rgba(255, 255, 255, 0.2)' }]}>
-              <ThemedText style={styles.logoText}>B</ThemedText>
+            <View style={styles.logoOuter}>
+              <LinearGradient
+                colors={[BlueprintColors.azure, BlueprintColors.cyan]}
+                style={styles.logoGradient}
+                start={{ x: 0, y: 0 }}
+                end={{ x: 1, y: 1 }}
+              >
+                <Text style={styles.logoText}>B</Text>
+              </LinearGradient>
             </View>
           </View>
-          <ThemedText style={styles.title}>BlueDolla</ThemedText>
-          <ThemedText style={styles.subtitle}>Choose Your Experience</ThemedText>
+          <Text style={styles.title}>BlueDolla</Text>
+          <Text style={styles.subtitle}>CHOOSE YOUR EXPERIENCE</Text>
         </View>
 
         <View style={styles.cards}>
-          <Card 
-            elevation="medium"
+          <Pressable 
+            style={({ pressed }) => [
+              styles.card,
+              { 
+                backgroundColor: isDark 
+                  ? 'rgba(26, 58, 92, 0.75)' 
+                  : 'rgba(248, 251, 253, 0.85)',
+                borderColor: isDark 
+                  ? 'rgba(126, 200, 227, 0.25)' 
+                  : 'rgba(74, 144, 217, 0.2)',
+              },
+              pressed && styles.cardPressed,
+            ]}
             onPress={() => {
               console.log('[AppModeSelector] Customer Wallet Card pressed');
               handleSelectMode('wallet');
             }}
           >
-              <View style={styles.cardContent}>
-                <View style={[styles.iconContainer, { backgroundColor: '#4F92FD' }]}>
-                  <Feather name="credit-card" size={28} color="#FFFFFF" />
-                </View>
-                <ThemedText style={styles.cardTitle}>Wallet</ThemedText>
-                <ThemedText style={[styles.cardDescription, { color: theme.textSecondary }]}>
-                  Manage digital dollars
-                </ThemedText>
-                <View style={styles.features}>
-                  <View style={styles.featureRow}>
-                    <Feather name="check-circle" size={14} color={theme.success} />
-                    <ThemedText style={styles.featureText}>Send MUSD</ThemedText>
-                  </View>
-                  <View style={styles.featureRow}>
-                    <Feather name="check-circle" size={14} color={theme.success} />
-                    <ThemedText style={styles.featureText}>NFT Receipts</ThemedText>
-                  </View>
-                  <View style={styles.featureRow}>
-                    <Feather name="check-circle" size={14} color={theme.success} />
-                    <ThemedText style={styles.featureText}>Rewards</ThemedText>
-                  </View>
-                </View>
-                <View style={[styles.selectButton, { backgroundColor: '#4F92FD' }]}>
-                  <ThemedText style={styles.selectButtonText}>Open</ThemedText>
-                  <Feather name="arrow-right" size={18} color="#FFFFFF" />
-                </View>
+            <View style={[styles.iconContainer, { backgroundColor: BlueprintColors.azure }]}>
+              <Feather name="credit-card" size={26} color={BlueprintColors.paper} />
+            </View>
+            <Text style={[styles.cardTitle, { color: isDark ? BlueprintColors.paper : BlueprintColors.ink }]}>
+              Wallet
+            </Text>
+            <Text style={[styles.cardDescription, { color: isDark ? BlueprintColors.frost : BlueprintColors.graphite }]}>
+              Manage digital dollars
+            </Text>
+            <View style={styles.features}>
+              <View style={styles.featureRow}>
+                <Feather name="check" size={12} color={BlueprintColors.success} />
+                <Text style={[styles.featureText, { color: isDark ? BlueprintColors.frost : BlueprintColors.graphite }]}>
+                  Send MUSD
+                </Text>
               </View>
-            </Card>
+              <View style={styles.featureRow}>
+                <Feather name="check" size={12} color={BlueprintColors.success} />
+                <Text style={[styles.featureText, { color: isDark ? BlueprintColors.frost : BlueprintColors.graphite }]}>
+                  NFT Receipts
+                </Text>
+              </View>
+              <View style={styles.featureRow}>
+                <Feather name="check" size={12} color={BlueprintColors.success} />
+                <Text style={[styles.featureText, { color: isDark ? BlueprintColors.frost : BlueprintColors.graphite }]}>
+                  Rewards
+                </Text>
+              </View>
+            </View>
+            <LinearGradient
+              colors={[BlueprintColors.azure, BlueprintColors.steel]}
+              style={styles.selectButton}
+              start={{ x: 0, y: 0 }}
+              end={{ x: 1, y: 0 }}
+            >
+              <Text style={styles.selectButtonText}>Open</Text>
+              <Feather name="arrow-right" size={16} color={BlueprintColors.paper} />
+            </LinearGradient>
+          </Pressable>
 
-          <Card 
-            elevation="medium"
+          <Pressable 
+            style={({ pressed }) => [
+              styles.card,
+              { 
+                backgroundColor: isDark 
+                  ? 'rgba(26, 58, 92, 0.75)' 
+                  : 'rgba(248, 251, 253, 0.85)',
+                borderColor: isDark 
+                  ? 'rgba(126, 200, 227, 0.25)' 
+                  : 'rgba(74, 144, 217, 0.2)',
+              },
+              pressed && styles.cardPressed,
+            ]}
             onPress={() => {
               console.log('[AppModeSelector] Merchant POS Card pressed');
               handleSelectMode('pos');
             }}
           >
-              <View style={styles.cardContent}>
-                <View style={[styles.iconContainer, { backgroundColor: '#0000EE' }]}>
-                  <Feather name="shopping-bag" size={28} color="#FFFFFF" />
-                </View>
-                <ThemedText style={styles.cardTitle}>POS</ThemedText>
-                <ThemedText style={[styles.cardDescription, { color: theme.textSecondary }]}>
-                  Accept business payments
-                </ThemedText>
-                <View style={styles.features}>
-                  <View style={styles.featureRow}>
-                    <Feather name="check-circle" size={14} color={theme.success} />
-                    <ThemedText style={styles.featureText}>Payments</ThemedText>
-                  </View>
-                  <View style={styles.featureRow}>
-                    <Feather name="check-circle" size={14} color={theme.success} />
-                    <ThemedText style={styles.featureText}>NFT Receipts</ThemedText>
-                  </View>
-                  <View style={styles.featureRow}>
-                    <Feather name="check-circle" size={14} color={theme.success} />
-                    <ThemedText style={styles.featureText}>Analytics</ThemedText>
-                  </View>
-                </View>
-                <View style={[styles.selectButton, { backgroundColor: '#0000EE' }]}>
-                  <ThemedText style={styles.selectButtonText}>Open</ThemedText>
-                  <Feather name="arrow-right" size={18} color="#FFFFFF" />
-                </View>
+            <View style={[styles.iconContainer, { backgroundColor: BlueprintColors.midnight }]}>
+              <Feather name="shopping-bag" size={26} color={BlueprintColors.paper} />
+            </View>
+            <Text style={[styles.cardTitle, { color: isDark ? BlueprintColors.paper : BlueprintColors.ink }]}>
+              POS
+            </Text>
+            <Text style={[styles.cardDescription, { color: isDark ? BlueprintColors.frost : BlueprintColors.graphite }]}>
+              Accept business payments
+            </Text>
+            <View style={styles.features}>
+              <View style={styles.featureRow}>
+                <Feather name="check" size={12} color={BlueprintColors.success} />
+                <Text style={[styles.featureText, { color: isDark ? BlueprintColors.frost : BlueprintColors.graphite }]}>
+                  Payments
+                </Text>
               </View>
-            </Card>
+              <View style={styles.featureRow}>
+                <Feather name="check" size={12} color={BlueprintColors.success} />
+                <Text style={[styles.featureText, { color: isDark ? BlueprintColors.frost : BlueprintColors.graphite }]}>
+                  NFT Receipts
+                </Text>
+              </View>
+              <View style={styles.featureRow}>
+                <Feather name="check" size={12} color={BlueprintColors.success} />
+                <Text style={[styles.featureText, { color: isDark ? BlueprintColors.frost : BlueprintColors.graphite }]}>
+                  Analytics
+                </Text>
+              </View>
+            </View>
+            <LinearGradient
+              colors={[BlueprintColors.midnight, BlueprintColors.navy]}
+              style={styles.selectButton}
+              start={{ x: 0, y: 0 }}
+              end={{ x: 1, y: 0 }}
+            >
+              <Text style={styles.selectButtonText}>Open</Text>
+              <Feather name="arrow-right" size={16} color={BlueprintColors.paper} />
+            </LinearGradient>
+          </Pressable>
         </View>
 
-        <ThemedText style={styles.footer}>
-          Prototype Version - Demo Only
-        </ThemedText>
+        <View style={styles.footerContainer}>
+          <View style={styles.footerLine} />
+          <Text style={styles.footer}>PROTOTYPE VERSION</Text>
+          <View style={styles.footerLine} />
+        </View>
       </View>
-    </LinearGradient>
+    </View>
   );
 }
 
@@ -153,71 +244,101 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
   },
+  horizontalLine: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    height: 1,
+  },
+  verticalLine: {
+    position: 'absolute',
+    top: 0,
+    bottom: 0,
+    width: 1,
+  },
   content: {
     flex: 1,
-    padding: Spacing.xl,
+    paddingHorizontal: Spacing.xl,
     justifyContent: 'space-between',
   },
   header: {
     alignItems: 'center',
-    marginTop: height * 0.05,
+    marginTop: height * 0.04,
   },
   logoContainer: {
     marginBottom: Spacing.lg,
   },
-  logo: {
-    width: 80,
-    height: 80,
-    borderRadius: 40,
+  logoOuter: {
+    width: 88,
+    height: 88,
+    borderRadius: 44,
+    padding: 3,
+    backgroundColor: 'rgba(126, 200, 227, 0.2)',
+  },
+  logoGradient: {
+    flex: 1,
+    borderRadius: 41,
     justifyContent: 'center',
     alignItems: 'center',
   },
   logoText: {
-    fontSize: 32,
-    fontWeight: '700',
-    color: '#FFFFFF',
-    lineHeight: 40,
+    fontSize: 36,
+    fontWeight: '300',
+    color: BlueprintColors.paper,
+    letterSpacing: -1,
   },
   title: {
-    fontSize: 26,
-    fontWeight: '700',
-    color: '#FFFFFF',
+    fontSize: 28,
+    fontWeight: '300',
+    color: BlueprintColors.paper,
     marginBottom: Spacing.sm,
-    lineHeight: 32,
+    letterSpacing: -0.5,
   },
   subtitle: {
-    fontSize: 16,
-    color: 'rgba(255, 255, 255, 0.9)',
+    fontSize: 11,
+    fontWeight: '600',
+    color: BlueprintColors.frost,
+    letterSpacing: 2,
+    opacity: 0.9,
   },
   cards: {
     flexDirection: 'row',
-    gap: Spacing.lg,
+    gap: Spacing.md,
     justifyContent: 'center',
     width: '100%',
   },
-  cardContent: {
+  card: {
+    flex: 1,
+    maxWidth: (width - Spacing.xl * 2 - Spacing.md) / 2,
     padding: Spacing.lg,
     alignItems: 'center',
-    width: (width - Spacing.xl * 3 - Spacing.lg) / 2, // Calculate card width for side-by-side
+    borderRadius: BorderRadius.lg,
+    borderWidth: 1,
+  },
+  cardPressed: {
+    opacity: 0.85,
+    transform: [{ scale: 0.98 }],
   },
   iconContainer: {
-    width: 56,
-    height: 56,
-    borderRadius: 28,
+    width: 52,
+    height: 52,
+    borderRadius: 26,
     justifyContent: 'center',
     alignItems: 'center',
     marginBottom: Spacing.md,
   },
   cardTitle: {
     fontSize: 18,
-    fontWeight: '600',
+    fontWeight: '500',
     marginBottom: Spacing.xs,
+    letterSpacing: -0.3,
   },
   cardDescription: {
     fontSize: 12,
     textAlign: 'center',
     marginBottom: Spacing.md,
     lineHeight: 16,
+    letterSpacing: 0.1,
   },
   features: {
     width: '100%',
@@ -231,6 +352,7 @@ const styles = StyleSheet.create({
   },
   featureText: {
     fontSize: 11,
+    letterSpacing: 0.2,
   },
   selectButton: {
     flexDirection: 'row',
@@ -240,15 +362,34 @@ const styles = StyleSheet.create({
     paddingHorizontal: Spacing.lg,
     paddingVertical: Spacing.sm,
     borderRadius: BorderRadius.full,
+    width: '100%',
   },
   selectButtonText: {
-    color: '#FFFFFF',
+    color: BlueprintColors.paper,
     fontSize: 14,
     fontWeight: '600',
+    letterSpacing: 0.3,
+  },
+  footerContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: Spacing.md,
+    marginBottom: Spacing.md,
+  },
+  footerLine: {
+    flex: 1,
+    height: 1,
+    backgroundColor: BlueprintColors.frost,
+    opacity: 0.2,
+    maxWidth: 60,
   },
   footer: {
     textAlign: 'center',
-    color: 'rgba(255, 255, 255, 0.7)',
-    fontSize: 12,
+    color: BlueprintColors.frost,
+    fontSize: 10,
+    fontWeight: '600',
+    letterSpacing: 1.5,
+    opacity: 0.7,
   },
 });
