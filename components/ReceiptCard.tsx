@@ -184,8 +184,7 @@ const styles = StyleSheet.create({
   },
   receiptPaper: {
     backgroundColor: "#F5F5F0",
-    width: "100%",
-    maxWidth: 300,
+    alignSelf: "center",
     shadowColor: "#000",
     shadowOffset: { width: 0, height: 3 },
     shadowOpacity: 0.12,
