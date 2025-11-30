@@ -15,7 +15,7 @@ export default function StoryHowDoISendIt({ topPadding = 0, footerProps }: Props
       answer="Scan their code, type the amount, tap send. Done in seconds."
       detail="Faster than Venmo. Cheaper than a wire. No app-to-app restrictions. Anyone with a wallet can receive."
       icon="send"
-      iconColor="#F59E0B"
+      iconColor={BlueprintColors.navy}
       topPadding={topPadding}
       footerProps={footerProps}
     />

@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react';
-import { View, StyleSheet, Text, Pressable } from 'react-native';
+import { View, StyleSheet, Text, Pressable, AccessibilityInfo } from 'react-native';
 import Animated, {
   useSharedValue,
   useAnimatedStyle,
@@ -8,6 +8,7 @@ import Animated, {
   withTiming,
   FadeIn,
   FadeInDown,
+  useReducedMotion,
 } from 'react-native-reanimated';
 import { useTheme } from '@/hooks/useTheme';
 import { Spacing, BorderRadius, BlueprintColors } from '@/constants/theme';
@@ -34,23 +35,26 @@ export function StoryMoment({
   footerProps,
 }: StoryMomentProps) {
   const { isDark } = useTheme();
+  const reducedMotion = useReducedMotion();
   
   const primaryTextColor = isDark ? BlueprintColors.paper : BlueprintColors.ink;
   const secondaryTextColor = isDark ? BlueprintColors.frost : BlueprintColors.graphite;
   const cardBackground = isDark ? 'rgba(26, 92, 149, 0.3)' : 'rgba(248, 251, 253, 0.9)';
   const cardBorder = isDark ? 'rgba(126, 200, 227, 0.2)' : 'rgba(74, 144, 217, 0.15)';
   
-  const answerOpacity = useSharedValue(0);
-  const answerTranslateY = useSharedValue(30);
-  const detailOpacity = useSharedValue(0);
+  const answerOpacity = useSharedValue(reducedMotion ? 1 : 0);
+  const answerTranslateY = useSharedValue(reducedMotion ? 0 : 30);
+  const detailOpacity = useSharedValue(reducedMotion ? 1 : 0);
   
   useEffect(() => {
-    answerOpacity.value = withDelay(400, withTiming(1, { duration: 600 }));
-    answerTranslateY.value = withDelay(400, withSpring(0, { damping: 15, stiffness: 100 }));
-    if (detail) {
-      detailOpacity.value = withDelay(800, withTiming(1, { duration: 500 }));
+    if (!reducedMotion) {
+      answerOpacity.value = withDelay(400, withTiming(1, { duration: 600 }));
+      answerTranslateY.value = withDelay(400, withSpring(0, { damping: 15, stiffness: 100 }));
+      if (detail) {
+        detailOpacity.value = withDelay(800, withTiming(1, { duration: 500 }));
+      }
     }
-  }, []);
+  }, [reducedMotion]);
   
   const answerAnimatedStyle = useAnimatedStyle(() => ({
     opacity: answerOpacity.value,
@@ -61,18 +65,21 @@ export function StoryMoment({
     opacity: detailOpacity.value,
   }));
 
+  const iconEntering = reducedMotion ? undefined : FadeIn.duration(300);
+  const questionEntering = reducedMotion ? undefined : FadeInDown.delay(100).duration(400);
+
   return (
     <View style={[styles.container, { paddingTop: topPadding }]}>
       <View style={styles.content}>
         <Animated.View 
-          entering={FadeIn.duration(300)}
+          entering={iconEntering}
           style={[styles.iconContainer, { backgroundColor: iconColor + '20' }]}
         >
           <Feather name={icon} size={40} color={iconColor} />
         </Animated.View>
         
         <Animated.Text 
-          entering={FadeInDown.delay(100).duration(400)}
+          entering={questionEntering}
           style={[styles.question, { color: secondaryTextColor }]}
         >
           {question}

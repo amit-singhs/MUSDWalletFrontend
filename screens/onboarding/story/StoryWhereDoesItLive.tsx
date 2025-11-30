@@ -15,7 +15,7 @@ export default function StoryWhereDoesItLive({ topPadding = 0, footerProps }: Pr
       answer="Right here, in this wallet. It goes wherever your phone goes."
       detail="No bank needed. No waiting. Your money is yours, and it's always accessible."
       icon="smartphone"
-      iconColor="#22C55E"
+      iconColor={BlueprintColors.cyan}
       topPadding={topPadding}
       footerProps={footerProps}
     />
