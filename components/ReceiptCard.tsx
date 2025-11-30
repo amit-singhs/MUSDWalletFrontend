@@ -94,12 +94,6 @@ export function ReceiptCard({ receipt, onPress, compact = false }: ReceiptCardPr
           </View>
         )}
 
-        <View style={styles.tornEdgeTop}>
-          {Array.from({ length: 16 }).map((_, i) => (
-            <View key={`top-${i}`} style={styles.tornTriangleTop} />
-          ))}
-        </View>
-
         <View style={styles.receiptPaper}>
           <View style={styles.receiptContent}>
             <Text style={styles.receiptMono}>
@@ -190,12 +184,6 @@ export function ReceiptCard({ receipt, onPress, compact = false }: ReceiptCardPr
             </Text>
           </View>
         </View>
-
-        <View style={styles.tornEdgeBottom}>
-          {Array.from({ length: 16 }).map((_, i) => (
-            <View key={`bottom-${i}`} style={styles.tornTriangleBottom} />
-          ))}
-        </View>
       </View>
     </Pressable>
   );
@@ -212,44 +200,6 @@ const styles = StyleSheet.create({
   },
   receiptWrapper: {
     alignItems: "center",
-  },
-  tornEdgeTop: {
-    flexDirection: "row",
-    justifyContent: "center",
-    width: "100%",
-    maxWidth: 300,
-    overflow: "hidden",
-  },
-  tornTriangleTop: {
-    width: 0,
-    height: 0,
-    borderLeftWidth: 9,
-    borderRightWidth: 9,
-    borderBottomWidth: 10,
-    borderStyle: "solid",
-    borderLeftColor: "transparent",
-    borderRightColor: "transparent",
-    borderBottomColor: "#F5F5F0",
-    marginHorizontal: 0.5,
-  },
-  tornEdgeBottom: {
-    flexDirection: "row",
-    justifyContent: "center",
-    width: "100%",
-    maxWidth: 300,
-    overflow: "hidden",
-  },
-  tornTriangleBottom: {
-    width: 0,
-    height: 0,
-    borderLeftWidth: 9,
-    borderRightWidth: 9,
-    borderTopWidth: 10,
-    borderStyle: "solid",
-    borderLeftColor: "transparent",
-    borderRightColor: "transparent",
-    borderTopColor: "#F5F5F0",
-    marginHorizontal: 0.5,
   },
   receiptPaper: {
     backgroundColor: "#F5F5F0",
