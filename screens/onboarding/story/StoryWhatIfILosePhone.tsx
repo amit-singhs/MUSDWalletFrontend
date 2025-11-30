@@ -1,0 +1,22 @@
+import React from 'react';
+import { StoryMoment } from '@/components/StoryMoment';
+import type { FooterProps } from '@/navigation/OnboardingNavigator';
+
+interface Props {
+  topPadding?: number;
+  footerProps?: FooterProps;
+}
+
+export default function StoryWhatIfILosePhone({ topPadding = 0, footerProps }: Props) {
+  return (
+    <StoryMoment
+      question="What if I lose my phone?"
+      answer="We'll help you create a backup. Write down a few words, keep them safe, and you can always recover your money."
+      detail="It's like a master key. Even if your phone is gone, your backup brings everything back on a new device."
+      icon="shield"
+      iconColor="#EC4899"
+      topPadding={topPadding}
+      footerProps={footerProps}
+    />
+  );
+}
