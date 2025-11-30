@@ -24,8 +24,8 @@ export function BlueprintBackground({
 
   const opacityMap = {
     subtle: isDark ? 0.06 : 0.10,
-    medium: isDark ? 0.10 : 0.15,
-    strong: isDark ? 0.15 : 0.20,
+    medium: isDark ? 0.07 : 0.15,
+    strong: isDark ? 0.08 : 0.20,
   };
 
   const gridOpacity = opacityMap[intensity];
