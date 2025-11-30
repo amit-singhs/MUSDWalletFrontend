@@ -147,13 +147,14 @@ function POSSettingsStack() {
 
 export default function POSNavigator() {
   return (
-    <View style={{ flex: 1 }} pointerEvents="box-none">
+    <View style={{ flex: 1, backgroundColor: 'transparent' }} pointerEvents="box-none">
       <FloatingAppSwitcher currentApp="pos" />
       <Tab.Navigator
         initialRouteName="DashboardTab"
         tabBar={(props) => <VenmoTabBar {...props} />}
         screenOptions={{
           headerShown: false,
+          sceneStyle: { backgroundColor: 'transparent' },
         }}
       >
         <Tab.Screen

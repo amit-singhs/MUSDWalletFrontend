@@ -1,5 +1,5 @@
 import React from 'react';
-import { NavigationContainer } from '@react-navigation/native';
+import { NavigationContainer, DefaultTheme } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { useApp } from '@/contexts/AppContext';
 import MainTabNavigator from '@/navigation/MainTabNavigator';
@@ -8,6 +8,15 @@ import AppModeSelector from '@/screens/AppModeSelector';
 import OnboardingNavigator from '@/navigation/OnboardingNavigator';
 
 const Stack = createNativeStackNavigator();
+
+const TransparentTheme = {
+  ...DefaultTheme,
+  colors: {
+    ...DefaultTheme.colors,
+    background: 'transparent',
+    card: 'transparent',
+  },
+};
 
 interface RootNavigatorProps {
   showOnboarding: boolean;
@@ -43,9 +52,12 @@ export default function RootNavigator({ showOnboarding, onOnboardingComplete }: 
   
   // Single NavigationContainer with conditional routing
   return (
-    <NavigationContainer>
+    <NavigationContainer theme={TransparentTheme}>
       <Stack.Navigator 
-        screenOptions={{ headerShown: false }}
+        screenOptions={{ 
+          headerShown: false,
+          contentStyle: { backgroundColor: 'transparent' },
+        }}
         initialRouteName={initialRouteName}
       >
         {appMode === null ? (

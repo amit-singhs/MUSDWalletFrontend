@@ -19,13 +19,14 @@ const Tab = createBottomTabNavigator<MainTabParamList>();
 
 export default function MainTabNavigator() {
   return (
-    <View style={{ flex: 1 }} pointerEvents="box-none">
+    <View style={{ flex: 1, backgroundColor: 'transparent' }} pointerEvents="box-none">
       <FloatingAppSwitcher currentApp="wallet" />
       <Tab.Navigator
         initialRouteName="HomeTab"
         tabBar={(props) => <VenmoTabBar {...props} />}
         screenOptions={{
           headerShown: false,
+          sceneStyle: { backgroundColor: 'transparent' },
         }}
       >
         <Tab.Screen
