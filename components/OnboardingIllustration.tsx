@@ -6,7 +6,6 @@ import Animated, {
   withRepeat,
   withTiming,
   withSequence,
-  withDelay,
   Easing,
   useReducedMotion,
 } from 'react-native-reanimated';
@@ -29,52 +28,27 @@ interface IllustrationProps {
   type: 'money-lives-here' | 'receive' | 'send' | 'keep-safe';
 }
 
-const AnimatedG = Animated.createAnimatedComponent(G);
-const AnimatedCircle = Animated.createAnimatedComponent(Circle);
-
 export function OnboardingIllustration({ type }: IllustrationProps) {
-  const reducedMotion = useReducedMotion();
+  const reducedMotion = useReducedMotion() ?? false;
   
-  // Animation values
-  const pulse = useSharedValue(1);
-  const glow = useSharedValue(0.3);
-  const flow = useSharedValue(0);
   const bounce = useSharedValue(0);
+  const scale = useSharedValue(1);
   
   useEffect(() => {
     if (!reducedMotion) {
-      // Pulsing effect
-      pulse.value = withRepeat(
-        withSequence(
-          withTiming(1.1, { duration: 1000, easing: Easing.inOut(Easing.ease) }),
-          withTiming(1, { duration: 1000, easing: Easing.inOut(Easing.ease) })
-        ),
-        -1,
-        true
-      );
-      
-      // Glowing effect
-      glow.value = withRepeat(
-        withSequence(
-          withTiming(0.8, { duration: 1500 }),
-          withTiming(0.3, { duration: 1500 })
-        ),
-        -1,
-        true
-      );
-      
-      // Flow effect for arrows
-      flow.value = withRepeat(
-        withTiming(1, { duration: 2000, easing: Easing.linear }),
-        -1,
-        false
-      );
-      
-      // Gentle bounce
       bounce.value = withRepeat(
         withSequence(
-          withTiming(-8, { duration: 800, easing: Easing.inOut(Easing.ease) }),
-          withTiming(0, { duration: 800, easing: Easing.inOut(Easing.ease) })
+          withTiming(-12, { duration: 1500, easing: Easing.inOut(Easing.ease) }),
+          withTiming(0, { duration: 1500, easing: Easing.inOut(Easing.ease) })
+        ),
+        -1,
+        true
+      );
+      
+      scale.value = withRepeat(
+        withSequence(
+          withTiming(1.03, { duration: 2000, easing: Easing.inOut(Easing.ease) }),
+          withTiming(1, { duration: 2000, easing: Easing.inOut(Easing.ease) })
         ),
         -1,
         true
@@ -82,12 +56,11 @@ export function OnboardingIllustration({ type }: IllustrationProps) {
     }
   }, [reducedMotion]);
   
-  const pulseStyle = useAnimatedStyle(() => ({
-    transform: [{ scale: pulse.value }],
-  }));
-  
-  const bounceStyle = useAnimatedStyle(() => ({
-    transform: [{ translateY: bounce.value }],
+  const animatedStyle = useAnimatedStyle(() => ({
+    transform: [
+      { translateY: bounce.value },
+      { scale: scale.value },
+    ],
   }));
 
   const renderIllustration = () => {
@@ -104,97 +77,56 @@ export function OnboardingIllustration({ type }: IllustrationProps) {
         return null;
     }
   };
-
+  
   return (
-    <Animated.View style={[styles.container, bounceStyle]}>
+    <Animated.View style={[styles.container, animatedStyle]}>
       {renderIllustration()}
     </Animated.View>
   );
 }
 
-// Phone outline component used across illustrations
 function PhoneOutline({ x = 0, y = 0, scale = 1, children }: { x?: number; y?: number; scale?: number; children?: React.ReactNode }) {
   return (
     <G transform={`translate(${x}, ${y}) scale(${scale})`}>
-      {/* Phone body */}
-      <Rect
-        x={0}
-        y={0}
-        width={80}
-        height={140}
-        rx={12}
-        fill="none"
-        stroke={BlueprintColors.azure}
-        strokeWidth={2}
-      />
-      {/* Screen */}
-      <Rect
-        x={6}
-        y={16}
-        width={68}
-        height={108}
-        rx={4}
-        fill={`${BlueprintColors.midnight}40`}
-        stroke={BlueprintColors.cyan}
-        strokeWidth={1}
-        opacity={0.6}
-      />
-      {/* Home indicator */}
-      <Rect
-        x={28}
-        y={130}
-        width={24}
-        height={4}
-        rx={2}
-        fill={BlueprintColors.frost}
-        opacity={0.5}
-      />
+      <Rect x={0} y={0} width={80} height={140} rx={12} fill="none" stroke={BlueprintColors.azure} strokeWidth={2.5} />
+      <Rect x={6} y={16} width={68} height={108} rx={4} fill={`${BlueprintColors.midnight}50`} stroke={BlueprintColors.cyan} strokeWidth={1.5} opacity={0.7} />
+      <Rect x={28} y={130} width={24} height={4} rx={2} fill={BlueprintColors.frost} opacity={0.6} />
       {children}
     </G>
   );
 }
 
-// Person silhouette
-function PersonIcon({ x = 0, y = 0, color = BlueprintColors.azure }: { x?: number; y?: number; color?: string }) {
+function PersonIcon({ x = 0, y = 0, color = BlueprintColors.azure, scale = 1 }: { x?: number; y?: number; color?: string; scale?: number }) {
   return (
-    <G transform={`translate(${x}, ${y})`}>
-      {/* Head */}
-      <Circle cx={20} cy={12} r={10} fill="none" stroke={color} strokeWidth={2} />
-      {/* Body */}
-      <Path
-        d="M20 24 L20 50 M20 30 L5 45 M20 30 L35 45 M20 50 L8 70 M20 50 L32 70"
-        stroke={color}
-        strokeWidth={2}
-        strokeLinecap="round"
-        fill="none"
-      />
+    <G transform={`translate(${x}, ${y}) scale(${scale})`}>
+      <Circle cx={20} cy={12} r={12} fill={`${color}20`} stroke={color} strokeWidth={2.5} />
+      <Path d="M20 26 L20 52 M20 34 L4 50 M20 34 L36 50 M20 52 L6 74 M20 52 L34 74" stroke={color} strokeWidth={2.5} strokeLinecap="round" fill="none" />
     </G>
   );
 }
 
-// Dollar/money icon
 function MoneyIcon({ x = 0, y = 0, size = 40, glowing = false }: { x?: number; y?: number; size?: number; glowing?: boolean }) {
+  const glowColor = glowing ? BlueprintColors.cyan : BlueprintColors.azure;
+  const fillOpacity = glowing ? '50' : '30';
+  
   return (
     <G transform={`translate(${x}, ${y})`}>
       {glowing && (
-        <Circle
-          cx={size / 2}
-          cy={size / 2}
-          r={size / 2 + 8}
-          fill={`${BlueprintColors.cyan}20`}
-        />
+        <>
+          <Circle cx={size / 2} cy={size / 2} r={size / 2 + 12} fill={`${BlueprintColors.cyan}15`} />
+          <Circle cx={size / 2} cy={size / 2} r={size / 2 + 6} fill={`${BlueprintColors.cyan}25`} />
+        </>
       )}
-      <Circle
-        cx={size / 2}
-        cy={size / 2}
-        r={size / 2}
-        fill={glowing ? `${BlueprintColors.cyan}40` : `${BlueprintColors.azure}30`}
-        stroke={glowing ? BlueprintColors.cyan : BlueprintColors.azure}
-        strokeWidth={2}
-      />
-      {/* Dollar sign */}
+      <Circle cx={size / 2} cy={size / 2} r={size / 2} fill={`${glowColor}${fillOpacity}`} stroke={glowColor} strokeWidth={2.5} />
       <Path
-        d={`M${size / 2} ${size * 0.2} L${size / 2} ${size * 0.8} M${size * 0.35} ${size * 0.35} Q${size * 0.35} ${size * 0.25} ${size / 2} ${size * 0.25} Q${size * 0.65} ${size * 0.25} ${size * 0.65} ${size * 0.4} Q${size * 0.65} ${size * 0.55} ${size / 2} ${size * 0.55} Q${size * 0.35} ${size * 0.55} ${size * 0.35} ${size * 0.7} Q${size * 0.35} ${size * 0.8} ${size / 2} ${size * 0.8} Q${size * 0.65} ${size * 0.8} ${size * 0.65} ${size * 0.7}`}
+        d={`M${size / 2} ${size * 0.15} L${size / 2} ${size * 0.85}`}
+        stroke={glowing ? BlueprintColors.paper : BlueprintColors.frost}
+        strokeWidth={2}
+        strokeLinecap="round"
+        fill="none"
+      />
+      <Path
+        d={`M${size * 0.32} ${size * 0.38} Q${size * 0.32} ${size * 0.25} ${size / 2} ${size * 0.25} Q${size * 0.68} ${size * 0.25} ${size * 0.68} ${size * 0.38} Q${size * 0.68} ${size * 0.5} ${size / 2} ${size * 0.5} Q${size * 0.32} ${size * 0.5} ${size * 0.32} ${size * 0.62} Q${size * 0.32} ${size * 0.75} ${size / 2} ${size * 0.75} Q${size * 0.68} ${size * 0.75} ${size * 0.68} ${size * 0.62}`}
         stroke={glowing ? BlueprintColors.paper : BlueprintColors.frost}
         strokeWidth={2}
         strokeLinecap="round"
@@ -204,24 +136,13 @@ function MoneyIcon({ x = 0, y = 0, size = 40, glowing = false }: { x?: number; y
   );
 }
 
-// Arrow for flow indication
 function FlowArrow({ x1, y1, x2, y2, color = BlueprintColors.cyan }: { x1: number; y1: number; x2: number; y2: number; color?: string }) {
   const angle = Math.atan2(y2 - y1, x2 - x1);
-  const arrowSize = 10;
+  const arrowSize = 12;
   
   return (
     <G>
-      <Line
-        x1={x1}
-        y1={y1}
-        x2={x2}
-        y2={y2}
-        stroke={color}
-        strokeWidth={3}
-        strokeLinecap="round"
-        strokeDasharray="8,4"
-      />
-      {/* Arrow head */}
+      <Line x1={x1} y1={y1} x2={x2} y2={y2} stroke={color} strokeWidth={3} strokeLinecap="round" strokeDasharray="10,5" />
       <Path
         d={`M${x2} ${y2} L${x2 - arrowSize * Math.cos(angle - Math.PI / 6)} ${y2 - arrowSize * Math.sin(angle - Math.PI / 6)} M${x2} ${y2} L${x2 - arrowSize * Math.cos(angle + Math.PI / 6)} ${y2 - arrowSize * Math.sin(angle + Math.PI / 6)}`}
         stroke={color}
@@ -233,271 +154,188 @@ function FlowArrow({ x1, y1, x2, y2, color = BlueprintColors.cyan }: { x1: numbe
   );
 }
 
-// Scene 1: Money Lives Here - Phone with glowing dollar, lock, happy elements
+function LockIcon({ x = 0, y = 0 }: { x?: number; y?: number }) {
+  return (
+    <G transform={`translate(${x}, ${y})`}>
+      <Rect x={0} y={14} width={28} height={24} rx={5} fill={`${BlueprintColors.azure}35`} stroke={BlueprintColors.azure} strokeWidth={2.5} />
+      <Path d="M5 14 L5 9 Q5 0 14 0 Q23 0 23 9 L23 14" stroke={BlueprintColors.azure} strokeWidth={2.5} fill="none" />
+      <Circle cx={14} cy={26} r={4} fill={BlueprintColors.cyan} />
+    </G>
+  );
+}
+
+function CheckIcon({ x = 0, y = 0, size = 36 }: { x?: number; y?: number; size?: number }) {
+  return (
+    <G transform={`translate(${x}, ${y})`}>
+      <Circle cx={size / 2} cy={size / 2} r={size / 2} fill={`${BlueprintColors.cyan}25`} stroke={BlueprintColors.cyan} strokeWidth={2.5} />
+      <Path
+        d={`M${size * 0.25} ${size * 0.5} L${size * 0.42} ${size * 0.67} L${size * 0.75} ${size * 0.33}`}
+        stroke={BlueprintColors.cyan}
+        strokeWidth={3}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        fill="none"
+      />
+    </G>
+  );
+}
+
+function ShieldIcon({ x = 0, y = 0, size = 40 }: { x?: number; y?: number; size?: number }) {
+  return (
+    <G transform={`translate(${x}, ${y})`}>
+      <Path
+        d={`M${size / 2} 0 L${size} ${size * 0.2} L${size} ${size * 0.55} Q${size} ${size * 0.9} ${size / 2} ${size} Q0 ${size * 0.9} 0 ${size * 0.55} L0 ${size * 0.2} Z`}
+        fill={`${BlueprintColors.cyan}30`}
+        stroke={BlueprintColors.cyan}
+        strokeWidth={2.5}
+      />
+      <Path
+        d={`M${size * 0.28} ${size * 0.5} L${size * 0.42} ${size * 0.65} L${size * 0.72} ${size * 0.35}`}
+        stroke={BlueprintColors.paper}
+        strokeWidth={2.5}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        fill="none"
+      />
+    </G>
+  );
+}
+
+function CloudIcon({ x = 0, y = 0 }: { x?: number; y?: number }) {
+  return (
+    <G transform={`translate(${x}, ${y})`}>
+      <Path
+        d="M20 65 Q-5 65 -5 45 Q-5 28 18 28 Q24 12 48 12 Q72 12 78 30 Q100 32 100 52 Q100 72 78 72 L20 72 Q-5 72 -5 55"
+        fill={`${BlueprintColors.azure}25`}
+        stroke={BlueprintColors.azure}
+        strokeWidth={2.5}
+      />
+    </G>
+  );
+}
+
+function RecoveryCard({ x = 0, y = 0 }: { x?: number; y?: number }) {
+  return (
+    <G transform={`translate(${x}, ${y})`}>
+      <Rect x={0} y={0} width={130} height={50} rx={8} fill={`${BlueprintColors.midnight}60`} stroke={BlueprintColors.frost} strokeWidth={2} />
+      <Line x1={12} y1={14} x2={40} y2={14} stroke={BlueprintColors.frost} strokeWidth={2.5} opacity={0.8} />
+      <Line x1={46} y1={14} x2={74} y2={14} stroke={BlueprintColors.frost} strokeWidth={2.5} opacity={0.8} />
+      <Line x1={80} y1={14} x2={108} y2={14} stroke={BlueprintColors.frost} strokeWidth={2.5} opacity={0.8} />
+      <Line x1={12} y1={28} x2={40} y2={28} stroke={BlueprintColors.frost} strokeWidth={2.5} opacity={0.8} />
+      <Line x1={46} y1={28} x2={74} y2={28} stroke={BlueprintColors.frost} strokeWidth={2.5} opacity={0.8} />
+      <Line x1={80} y1={28} x2={108} y2={28} stroke={BlueprintColors.frost} strokeWidth={2.5} opacity={0.8} />
+      <Line x1={12} y1={42} x2={40} y2={42} stroke={BlueprintColors.frost} strokeWidth={2.5} opacity={0.8} />
+      <Line x1={46} y1={42} x2={74} y2={42} stroke={BlueprintColors.frost} strokeWidth={2.5} opacity={0.8} />
+      <Circle cx={115} cy={25} r={10} fill="none" stroke={BlueprintColors.cyan} strokeWidth={2} />
+      <Line x1={125} y1={25} x2={138} y2={25} stroke={BlueprintColors.cyan} strokeWidth={2} />
+      <Line x1={130} y1={25} x2={130} y2={35} stroke={BlueprintColors.cyan} strokeWidth={2} />
+    </G>
+  );
+}
+
+function QRCode({ x = 0, y = 0, size = 50 }: { x?: number; y?: number; size?: number }) {
+  const s = size / 5;
+  return (
+    <G transform={`translate(${x}, ${y})`}>
+      <Rect x={0} y={0} width={size} height={size} fill={`${BlueprintColors.paper}15`} rx={4} />
+      <Rect x={s * 0.5} y={s * 0.5} width={s} height={s} fill={BlueprintColors.paper} />
+      <Rect x={s * 2} y={s * 0.5} width={s} height={s} fill={BlueprintColors.paper} />
+      <Rect x={s * 3.5} y={s * 0.5} width={s} height={s} fill={BlueprintColors.paper} />
+      <Rect x={s * 0.5} y={s * 2} width={s} height={s} fill={BlueprintColors.paper} />
+      <Rect x={s * 2} y={s * 2} width={s} height={s} fill={BlueprintColors.paper} />
+      <Rect x={s * 3.5} y={s * 2} width={s} height={s} fill={BlueprintColors.paper} />
+      <Rect x={s * 0.5} y={s * 3.5} width={s} height={s} fill={BlueprintColors.paper} />
+      <Rect x={s * 2} y={s * 3.5} width={s} height={s} fill={BlueprintColors.paper} />
+      <Rect x={s * 3.5} y={s * 3.5} width={s} height={s} fill={BlueprintColors.paper} />
+    </G>
+  );
+}
+
 function MoneyLivesHereIllustration() {
   return (
     <Svg width={ILLUSTRATION_SIZE} height={ILLUSTRATION_SIZE} viewBox="0 0 200 200">
-      <Defs>
-        <LinearGradient id="phoneGlow" x1="0%" y1="0%" x2="100%" y2="100%">
-          <Stop offset="0%" stopColor={BlueprintColors.cyan} stopOpacity={0.3} />
-          <Stop offset="100%" stopColor={BlueprintColors.azure} stopOpacity={0.1} />
-        </LinearGradient>
-      </Defs>
-      
-      {/* Central phone */}
-      <PhoneOutline x={60} y={30} scale={1}>
-        {/* Glowing money inside phone */}
-        <MoneyIcon x={20} y={40} size={40} glowing={true} />
+      <PhoneOutline x={60} y={25} scale={1}>
+        <MoneyIcon x={20} y={38} size={40} glowing={true} />
       </PhoneOutline>
       
-      {/* Lock icon - security */}
-      <G transform="translate(150, 50)">
-        <Rect
-          x={0}
-          y={12}
-          width={24}
-          height={20}
-          rx={4}
-          fill={`${BlueprintColors.azure}30`}
-          stroke={BlueprintColors.azure}
-          strokeWidth={2}
-        />
-        <Path
-          d="M4 12 L4 8 Q4 0 12 0 Q20 0 20 8 L20 12"
-          stroke={BlueprintColors.azure}
-          strokeWidth={2}
-          fill="none"
-        />
-        <Circle cx={12} cy={22} r={3} fill={BlueprintColors.cyan} />
-      </G>
+      <LockIcon x={150} y={45} />
+      <CheckIcon x={22} y={115} size={36} />
       
-      {/* Sparkle effects around phone */}
-      <Circle cx={50} cy={60} r={3} fill={BlueprintColors.cyan} opacity={0.8} />
-      <Circle cx={155} cy={100} r={2} fill={BlueprintColors.cyan} opacity={0.6} />
-      <Circle cx={45} cy={140} r={2} fill={BlueprintColors.frost} opacity={0.7} />
-      
-      {/* Happy check/confirmation */}
-      <G transform="translate(25, 110)">
-        <Circle
-          cx={15}
-          cy={15}
-          r={15}
-          fill={`${BlueprintColors.cyan}20`}
-          stroke={BlueprintColors.cyan}
-          strokeWidth={2}
-        />
-        <Path
-          d="M8 15 L13 20 L22 10"
-          stroke={BlueprintColors.cyan}
-          strokeWidth={3}
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          fill="none"
-        />
-      </G>
+      <Circle cx={48} cy={55} r={4} fill={BlueprintColors.cyan} opacity={0.9} />
+      <Circle cx={158} cy={105} r={3} fill={BlueprintColors.cyan} opacity={0.7} />
+      <Circle cx={42} cy={160} r={3} fill={BlueprintColors.frost} opacity={0.8} />
+      <Circle cx={165} cy={155} r={2} fill={BlueprintColors.azure} opacity={0.6} />
     </Svg>
   );
 }
 
-// Scene 2: Receive - Friend sending, QR scan, phone filling
 function ReceiveIllustration() {
   return (
     <Svg width={ILLUSTRATION_SIZE} height={ILLUSTRATION_SIZE} viewBox="0 0 200 200">
-      {/* Person on left (sender) */}
-      <PersonIcon x={10} y={50} color={BlueprintColors.frost} />
+      <PersonIcon x={5} y={45} color={BlueprintColors.frost} scale={0.9} />
       
-      {/* Money flowing from person */}
-      <MoneyIcon x={55} y={75} size={24} />
+      <MoneyIcon x={52} y={72} size={26} />
       
-      {/* Arrow showing flow direction */}
-      <FlowArrow x1={85} y1={85} x2={115} y2={85} color={BlueprintColors.cyan} />
+      <FlowArrow x1={82} y1={85} x2={118} y2={85} color={BlueprintColors.cyan} />
       
-      {/* Phone on right (receiver - you) */}
-      <PhoneOutline x={120} y={30} scale={1}>
-        {/* QR code pattern inside */}
-        <G transform="translate(15, 30)">
-          <Rect x={0} y={0} width={50} height={50} fill={`${BlueprintColors.paper}10`} rx={4} />
-          {/* QR grid pattern */}
-          <Rect x={5} y={5} width={10} height={10} fill={BlueprintColors.paper} />
-          <Rect x={20} y={5} width={10} height={10} fill={BlueprintColors.paper} />
-          <Rect x={35} y={5} width={10} height={10} fill={BlueprintColors.paper} />
-          <Rect x={5} y={20} width={10} height={10} fill={BlueprintColors.paper} />
-          <Rect x={35} y={20} width={10} height={10} fill={BlueprintColors.paper} />
-          <Rect x={5} y={35} width={10} height={10} fill={BlueprintColors.paper} />
-          <Rect x={20} y={35} width={10} height={10} fill={BlueprintColors.paper} />
-        </G>
-        
-        {/* Incoming money glow */}
-        <Circle cx={40} cy={100} r={12} fill={`${BlueprintColors.cyan}30`} />
-        <MoneyIcon x={28} y={88} size={24} glowing={true} />
+      <PhoneOutline x={120} y={25} scale={1}>
+        <QRCode x={15} y={28} size={50} />
+        <MoneyIcon x={28} y={90} size={24} glowing={true} />
       </PhoneOutline>
       
-      {/* Scan beam effect */}
-      <Line
-        x1={60}
-        y1={60}
-        x2={130}
-        y2={50}
-        stroke={BlueprintColors.cyan}
-        strokeWidth={2}
-        strokeDasharray="4,4"
-        opacity={0.6}
-      />
-      <Line
-        x1={60}
-        y1={100}
-        x2={130}
-        y2={100}
-        stroke={BlueprintColors.cyan}
-        strokeWidth={2}
-        strokeDasharray="4,4"
-        opacity={0.6}
-      />
+      <Line x1={55} y1={55} x2={132} y2={45} stroke={BlueprintColors.cyan} strokeWidth={1.5} strokeDasharray="4,4" opacity={0.5} />
+      <Line x1={55} y1={105} x2={132} y2={105} stroke={BlueprintColors.cyan} strokeWidth={1.5} strokeDasharray="4,4" opacity={0.5} />
+      
+      <Circle cx={95} cy={75} r={3} fill={BlueprintColors.cyan} opacity={0.8} />
+      <Circle cx={105} cy={95} r={2} fill={BlueprintColors.cyan} opacity={0.6} />
     </Svg>
   );
 }
 
-// Scene 3: Send - Tap send, scan QR, money flows out
 function SendIllustration() {
   return (
     <Svg width={ILLUSTRATION_SIZE} height={ILLUSTRATION_SIZE} viewBox="0 0 200 200">
-      {/* Your phone on left */}
-      <PhoneOutline x={20} y={30} scale={1}>
-        {/* Send button inside */}
-        <Rect
-          x={15}
-          y={45}
-          width={50}
-          height={30}
-          rx={6}
-          fill={BlueprintColors.azure}
-          opacity={0.8}
-        />
-        {/* Send arrow on button */}
-        <Path
-          d="M30 60 L50 60 M45 55 L50 60 L45 65"
-          stroke={BlueprintColors.paper}
-          strokeWidth={2}
-          strokeLinecap="round"
-          fill="none"
-        />
-        
-        {/* Money leaving */}
-        <MoneyIcon x={28} y={85} size={24} />
+      <PhoneOutline x={15} y={25} scale={1}>
+        <Rect x={12} y={42} width={56} height={34} rx={8} fill={BlueprintColors.azure} opacity={0.9} />
+        <Path d="M28 59 L52 59 M46 53 L52 59 L46 65" stroke={BlueprintColors.paper} strokeWidth={2.5} strokeLinecap="round" fill="none" />
+        <MoneyIcon x={28} y={88} size={24} />
       </PhoneOutline>
       
-      {/* Finger tap indicator */}
-      <G transform="translate(40, 20)">
-        <Circle cx={15} cy={15} r={12} fill={`${BlueprintColors.cyan}30`} stroke={BlueprintColors.cyan} strokeWidth={1} />
-        <Circle cx={15} cy={15} r={6} fill={BlueprintColors.cyan} opacity={0.6} />
+      <G transform="translate(38, 12)">
+        <Circle cx={18} cy={18} r={15} fill={`${BlueprintColors.cyan}30`} stroke={BlueprintColors.cyan} strokeWidth={1.5} />
+        <Circle cx={18} cy={18} r={8} fill={BlueprintColors.cyan} opacity={0.6} />
       </G>
       
-      {/* Arrow showing money flow */}
-      <FlowArrow x1={105} y1={90} x2={135} y2={90} color={BlueprintColors.cyan} />
+      <FlowArrow x1={100} y1={88} x2={138} y2={88} color={BlueprintColors.cyan} />
       
-      {/* Money in transit */}
-      <MoneyIcon x={115} y={78} size={24} glowing={true} />
+      <MoneyIcon x={108} y={75} size={26} glowing={true} />
       
-      {/* Person on right (recipient) */}
-      <PersonIcon x={150} y={50} color={BlueprintColors.frost} />
+      <PersonIcon x={150} y={45} color={BlueprintColors.frost} scale={0.9} />
       
-      {/* Recipient's phone/QR */}
-      <G transform="translate(155, 130)">
-        <Rect
-          x={0}
-          y={0}
-          width={30}
-          height={30}
-          rx={4}
-          fill={`${BlueprintColors.paper}20`}
-          stroke={BlueprintColors.azure}
-          strokeWidth={1}
-        />
-        {/* Mini QR pattern */}
-        <Rect x={5} y={5} width={6} height={6} fill={BlueprintColors.paper} />
-        <Rect x={15} y={5} width={6} height={6} fill={BlueprintColors.paper} />
-        <Rect x={5} y={15} width={6} height={6} fill={BlueprintColors.paper} />
-        <Rect x={19} y={19} width={6} height={6} fill={BlueprintColors.paper} />
+      <G transform="translate(152, 132)">
+        <QRCode x={0} y={0} size={35} />
       </G>
     </Svg>
   );
 }
 
-// Scene 4: Keep Safe - Phone to cloud, shield, seed phrase card
 function KeepSafeIllustration() {
   return (
     <Svg width={ILLUSTRATION_SIZE} height={ILLUSTRATION_SIZE} viewBox="0 0 200 200">
-      {/* Phone on left */}
-      <PhoneOutline x={20} y={50} scale={0.8}>
-        <MoneyIcon x={20} y={35} size={30} glowing={true} />
+      <PhoneOutline x={15} y={45} scale={0.85}>
+        <MoneyIcon x={20} y={35} size={32} glowing={true} />
       </PhoneOutline>
       
-      {/* Arrow to backup */}
-      <FlowArrow x1={90} y1={100} x2={115} y2={80} color={BlueprintColors.frost} />
+      <FlowArrow x1={88} y1={95} x2={115} y2={70} color={BlueprintColors.frost} />
       
-      {/* Cloud/vault shape */}
-      <G transform="translate(115, 30)">
-        {/* Cloud outline */}
-        <Path
-          d="M20 60 Q0 60 0 45 Q0 30 20 30 Q25 15 45 15 Q65 15 70 30 Q90 30 90 50 Q90 70 70 70 L20 70 Q0 70 0 55"
-          fill={`${BlueprintColors.azure}20`}
-          stroke={BlueprintColors.azure}
-          strokeWidth={2}
-        />
-        
-        {/* Shield inside cloud */}
-        <G transform="translate(30, 30)">
-          <Path
-            d="M15 0 L30 8 L30 22 Q30 35 15 40 Q0 35 0 22 L0 8 Z"
-            fill={`${BlueprintColors.cyan}30`}
-            stroke={BlueprintColors.cyan}
-            strokeWidth={2}
-          />
-          {/* Checkmark in shield */}
-          <Path
-            d="M8 20 L13 25 L22 15"
-            stroke={BlueprintColors.paper}
-            strokeWidth={2}
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            fill="none"
-          />
-        </G>
-      </G>
+      <CloudIcon x={105} y={18} />
+      <ShieldIcon x={140} y={38} size={45} />
       
-      {/* Recovery card / seed phrase representation */}
-      <G transform="translate(40, 145)">
-        <Rect
-          x={0}
-          y={0}
-          width={120}
-          height={45}
-          rx={6}
-          fill={`${BlueprintColors.midnight}60`}
-          stroke={BlueprintColors.frost}
-          strokeWidth={2}
-        />
-        {/* Lines representing words */}
-        <Line x1={10} y1={12} x2={35} y2={12} stroke={BlueprintColors.frost} strokeWidth={2} opacity={0.7} />
-        <Line x1={40} y1={12} x2={65} y2={12} stroke={BlueprintColors.frost} strokeWidth={2} opacity={0.7} />
-        <Line x1={70} y1={12} x2={95} y2={12} stroke={BlueprintColors.frost} strokeWidth={2} opacity={0.7} />
-        <Line x1={10} y1={24} x2={35} y2={24} stroke={BlueprintColors.frost} strokeWidth={2} opacity={0.7} />
-        <Line x1={40} y1={24} x2={65} y2={24} stroke={BlueprintColors.frost} strokeWidth={2} opacity={0.7} />
-        <Line x1={70} y1={24} x2={95} y2={24} stroke={BlueprintColors.frost} strokeWidth={2} opacity={0.7} />
-        <Line x1={10} y1={36} x2={35} y2={36} stroke={BlueprintColors.frost} strokeWidth={2} opacity={0.7} />
-        <Line x1={40} y1={36} x2={65} y2={36} stroke={BlueprintColors.frost} strokeWidth={2} opacity={0.7} />
-        
-        {/* Key icon */}
-        <G transform="translate(100, 15)">
-          <Circle cx={8} cy={8} r={6} fill="none" stroke={BlueprintColors.cyan} strokeWidth={2} />
-          <Line x1={14} y1={8} x2={22} y2={8} stroke={BlueprintColors.cyan} strokeWidth={2} />
-          <Line x1={18} y1={8} x2={18} y2={14} stroke={BlueprintColors.cyan} strokeWidth={2} />
-        </G>
-      </G>
+      <RecoveryCard x={35} y={150} />
       
-      {/* Sparkles */}
-      <Circle cx={180} cy={60} r={3} fill={BlueprintColors.cyan} opacity={0.8} />
-      <Circle cx={25} cy={40} r={2} fill={BlueprintColors.frost} opacity={0.6} />
+      <Circle cx={185} cy={55} r={4} fill={BlueprintColors.cyan} opacity={0.9} />
+      <Circle cx={20} cy={35} r={3} fill={BlueprintColors.frost} opacity={0.7} />
+      <Circle cx={180} cy={145} r={2} fill={BlueprintColors.azure} opacity={0.6} />
     </Svg>
   );
 }

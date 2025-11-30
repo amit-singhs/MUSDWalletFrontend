@@ -11,8 +11,7 @@ export default function VisualKeepSafe({ topPadding = 0, footerProps }: Props) {
   return (
     <VisualOnboardingScreen
       illustrationType="keep-safe"
-      label="Keep It Safe"
-      subLabel="Backup protects your money"
+      label="Backup"
       topPadding={topPadding}
       footerProps={footerProps}
     />

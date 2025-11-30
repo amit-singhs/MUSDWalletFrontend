@@ -1,7 +1,8 @@
 import React from 'react';
-import { View, StyleSheet, Text } from 'react-native';
+import { View, StyleSheet } from 'react-native';
 import { useTheme } from '@/hooks/useTheme';
-import { Spacing, BlueprintColors } from '@/constants/theme';
+import { Spacing, BorderRadius, BlueprintColors } from '@/constants/theme';
+import { ThemedText } from '@/components/ThemedText';
 import { OnboardingIllustration } from './OnboardingIllustration';
 import type { FooterProps } from '@/navigation/OnboardingNavigator';
 
@@ -22,8 +23,12 @@ export function VisualOnboardingScreen({
 }: VisualOnboardingScreenProps) {
   const { isDark } = useTheme();
   
-  const primaryTextColor = isDark ? BlueprintColors.paper : BlueprintColors.ink;
-  const secondaryTextColor = isDark ? BlueprintColors.frost : BlueprintColors.graphite;
+  const cardBackground = isDark 
+    ? 'rgba(26, 92, 149, 0.25)' 
+    : 'rgba(248, 251, 253, 0.85)';
+  const cardBorder = isDark 
+    ? 'rgba(126, 200, 227, 0.2)' 
+    : 'rgba(74, 144, 217, 0.15)';
 
   return (
     <View style={[styles.container, { paddingTop: topPadding }]}>
@@ -32,14 +37,21 @@ export function VisualOnboardingScreen({
           <OnboardingIllustration type={illustrationType} />
         </View>
         
-        <View style={styles.labelContainer}>
-          <Text style={[styles.label, { color: primaryTextColor }]}>
+        <View style={[
+          styles.labelCard, 
+          { backgroundColor: cardBackground, borderColor: cardBorder }
+        ]}>
+          <ThemedText style={styles.label}>
             {label}
-          </Text>
+          </ThemedText>
           {subLabel ? (
-            <Text style={[styles.subLabel, { color: secondaryTextColor }]}>
+            <ThemedText 
+              style={styles.subLabel} 
+              lightColor={BlueprintColors.graphite}
+              darkColor={BlueprintColors.frost}
+            >
               {subLabel}
-            </Text>
+            </ThemedText>
           ) : null}
         </View>
       </View>
@@ -63,28 +75,32 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    paddingHorizontal: Spacing.xl,
+    paddingHorizontal: Spacing.lg,
   },
   illustrationContainer: {
     marginBottom: Spacing.xl,
   },
-  labelContainer: {
+  labelCard: {
     alignItems: 'center',
-    paddingHorizontal: Spacing.lg,
+    paddingVertical: Spacing.lg,
+    paddingHorizontal: Spacing.xl,
+    borderRadius: BorderRadius.xl,
+    borderWidth: 1,
+    minWidth: 200,
   },
   label: {
-    fontSize: 28,
+    fontSize: 26,
     fontWeight: '300',
     letterSpacing: -0.5,
     textAlign: 'center',
-    marginBottom: Spacing.sm,
+    marginBottom: Spacing.xs,
   },
   subLabel: {
-    fontSize: 16,
+    fontSize: 15,
     fontWeight: '400',
     textAlign: 'center',
-    opacity: 0.8,
-    lineHeight: 22,
+    opacity: 0.85,
+    lineHeight: 20,
   },
   footer: {
     paddingHorizontal: Spacing.xl,

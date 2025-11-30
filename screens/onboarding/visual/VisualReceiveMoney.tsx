@@ -11,8 +11,7 @@ export default function VisualReceiveMoney({ topPadding = 0, footerProps }: Prop
   return (
     <VisualOnboardingScreen
       illustrationType="receive"
-      label="Get Money"
-      subLabel="Show your code, receive instantly"
+      label="Receive"
       topPadding={topPadding}
       footerProps={footerProps}
     />

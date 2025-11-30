@@ -11,8 +11,7 @@ export default function VisualMoneyLivesHere({ topPadding = 0, footerProps }: Pr
   return (
     <VisualOnboardingScreen
       illustrationType="money-lives-here"
-      label="Your Money, Your Phone"
-      subLabel="Safe and always with you"
+      label="Your Wallet"
       topPadding={topPadding}
       footerProps={footerProps}
     />

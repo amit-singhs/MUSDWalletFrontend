@@ -11,8 +11,7 @@ export default function VisualSendMoney({ topPadding = 0, footerProps }: Props) 
   return (
     <VisualOnboardingScreen
       illustrationType="send"
-      label="Send Money"
-      subLabel="Tap, scan, done"
+      label="Send"
       topPadding={topPadding}
       footerProps={footerProps}
     />
