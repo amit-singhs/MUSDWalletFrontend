@@ -17,11 +17,10 @@ import DigitalDollarsScreen from '@/screens/onboarding/DigitalDollarsScreen';
 import NFTReceiptsScreen from '@/screens/onboarding/NFTReceiptsScreen';
 import PreferenceScreen from '@/screens/onboarding/PreferenceScreen';
 import GetStartedScreen from '@/screens/onboarding/GetStartedScreen';
-import StoryWhatIsDigitalDollar from '@/screens/onboarding/story/StoryWhatIsDigitalDollar';
-import StoryWhereDoesItLive from '@/screens/onboarding/story/StoryWhereDoesItLive';
-import StoryHowDoIGetSome from '@/screens/onboarding/story/StoryHowDoIGetSome';
-import StoryHowDoISendIt from '@/screens/onboarding/story/StoryHowDoISendIt';
-import StoryWhatIfILosePhone from '@/screens/onboarding/story/StoryWhatIfILosePhone';
+import VisualMoneyLivesHere from '@/screens/onboarding/visual/VisualMoneyLivesHere';
+import VisualReceiveMoney from '@/screens/onboarding/visual/VisualReceiveMoney';
+import VisualSendMoney from '@/screens/onboarding/visual/VisualSendMoney';
+import VisualKeepSafe from '@/screens/onboarding/visual/VisualKeepSafe';
 
 const { width } = Dimensions.get('window');
 const DISPLAY_MODE_KEY = 'display_mode';
@@ -61,13 +60,14 @@ export default function OnboardingNavigator({ onComplete }: OnboardingNavigatorP
     const baseSlides = ['preference', 'welcome'];
     
     if (displayMode === 'simple') {
-      return [...baseSlides, 'storyDigitalDollar', 'storyWhereDoesItLive', 'storyHowDoIGetSome', 'storyHowDoISendIt', 'storyWhatIfILosePhone', 'getStarted'];
+      // Visual onboarding with illustrations for beginners
+      return [...baseSlides, 'visualMoneyLivesHere', 'visualReceiveMoney', 'visualSendMoney', 'visualKeepSafe', 'getStarted'];
     } else if (displayMode === 'advanced') {
       return [...baseSlides, 'seedPhrase', 'seedVerify', 'digitalDollars', 'nftReceipts', 'getStarted'];
     }
     
     // Default to simple flow if display mode is not set
-    return [...baseSlides, 'storyDigitalDollar', 'storyWhereDoesItLive', 'storyHowDoIGetSome', 'storyHowDoISendIt', 'storyWhatIfILosePhone', 'getStarted'];
+    return [...baseSlides, 'visualMoneyLivesHere', 'visualReceiveMoney', 'visualSendMoney', 'visualKeepSafe', 'getStarted'];
   }, [displayMode]);
   
   // Derive total screens from actual slides
@@ -268,29 +268,24 @@ export default function OnboardingNavigator({ onComplete }: OnboardingNavigatorP
           {/* Dynamic screens based on display mode */}
           {displayMode === 'simple' ? (
             <>
-              {/* Story flow: What is a digital dollar? */}
+              {/* Visual flow: Your money lives on your phone */}
               <View style={[styles.page, { width }]}>
-                <StoryWhatIsDigitalDollar topPadding={pageTopPadding} footerProps={renderFooterContent()} />
+                <VisualMoneyLivesHere topPadding={pageTopPadding} footerProps={renderFooterContent()} />
               </View>
               
-              {/* Story flow: Where does it live? */}
+              {/* Visual flow: How to receive money */}
               <View style={[styles.page, { width }]}>
-                <StoryWhereDoesItLive topPadding={pageTopPadding} footerProps={renderFooterContent()} />
+                <VisualReceiveMoney topPadding={pageTopPadding} footerProps={renderFooterContent()} />
               </View>
               
-              {/* Story flow: How do I get some? */}
+              {/* Visual flow: How to send money */}
               <View style={[styles.page, { width }]}>
-                <StoryHowDoIGetSome topPadding={pageTopPadding} footerProps={renderFooterContent()} />
+                <VisualSendMoney topPadding={pageTopPadding} footerProps={renderFooterContent()} />
               </View>
               
-              {/* Story flow: How do I send it? */}
+              {/* Visual flow: Keep it safe with backup */}
               <View style={[styles.page, { width }]}>
-                <StoryHowDoISendIt topPadding={pageTopPadding} footerProps={renderFooterContent()} />
-              </View>
-              
-              {/* Story flow: What if I lose my phone? */}
-              <View style={[styles.page, { width }]}>
-                <StoryWhatIfILosePhone topPadding={pageTopPadding} footerProps={renderFooterContent()} />
+                <VisualKeepSafe topPadding={pageTopPadding} footerProps={renderFooterContent()} />
               </View>
             </>
           ) : (
