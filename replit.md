@@ -73,13 +73,14 @@ Preferred communication style: Simple, everyday language.
 **Loyalty & Rewards**: Tiered loyalty system, progress tracking, merchant-specific coupons, and points-based programs.
 **Settings & Preferences**: Profile customization, mode switching, feature toggles, and display preferences.
 **Onboarding Flow**: Two distinct flows based on user preference:
-  - **Simple Mode ("Digital Dollars")**: Story-driven narrative onboarding with 5 question/answer screens:
-    1. "What exactly is a digital dollar?" - Explains real money on phone
-    2. "Where does my money live?" - Explains wallet concept
-    3. "How do I get digital dollars?" - Explains receiving via QR
-    4. "How do I send money?" - Explains sending flow
-    5. "What if I lose my phone?" - Explains backup importance
-  - Uses `StoryMoment` component with animated question/answer pattern, reduced-motion accessibility support, and BlueprintColors palette
+  - **Simple Mode ("Digital Dollars")**: Visual-first onboarding designed for low-literacy users with 4 illustrated screens:
+    1. "Your Wallet" - Phone with glowing dollar and lock icon showing money lives on device
+    2. "Receive" - Person → QR code → Phone flow showing how to get money
+    3. "Send" - Phone → Scan → Person flow showing how to send money
+    4. "Backup" - Phone → Cloud vault with shield showing importance of backup
+  - Uses `OnboardingIllustration` component with blueprint-style SVG scenes, single-word labels, bounce/scale animations, and BlueprintColors palette
+  - Illustrations communicate concepts visually without relying on text; icons tell the story
+  - Supports reduced-motion preferences via `useReducedMotion` hook
   - **Advanced Mode ("I know what crypto is")**: Seed phrase generation, blockchain education screens
 **POS Onboarding**: Comprehensive tutorial system for POS users with role-based paths (Owner/Employee) and mode-specific content (Stablecoin/BCH). Accessible from POS Settings under "Help & Tutorial" section via modal. Owner path covers payment acceptance, settlement, records, refunds, campaigns, and loyalty programs. Employee path covers payment processing and refund procedures.
 **Synchronous Refund System**: POS-based system where merchants generate a QR for customer scanning, enabling immediate, physical-store refunds and NFT transfers.
