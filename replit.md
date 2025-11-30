@@ -72,7 +72,15 @@ Preferred communication style: Simple, everyday language.
 **NFT Receipts**: On-chain receipt generation, searchable history, detailed views, and verification badges.
 **Loyalty & Rewards**: Tiered loyalty system, progress tracking, merchant-specific coupons, and points-based programs.
 **Settings & Preferences**: Profile customization, mode switching, feature toggles, and display preferences.
-**Onboarding Flow**: Two distinct flows based on user preference ("Digital Dollar" vs. "I know what crypto is"), with the latter including seed phrase generation and blockchain education.
+**Onboarding Flow**: Two distinct flows based on user preference:
+  - **Simple Mode ("Digital Dollars")**: Story-driven narrative onboarding with 5 question/answer screens:
+    1. "What exactly is a digital dollar?" - Explains real money on phone
+    2. "Where does my money live?" - Explains wallet concept
+    3. "How do I get digital dollars?" - Explains receiving via QR
+    4. "How do I send money?" - Explains sending flow
+    5. "What if I lose my phone?" - Explains backup importance
+  - Uses `StoryMoment` component with animated question/answer pattern, reduced-motion accessibility support, and BlueprintColors palette
+  - **Advanced Mode ("I know what crypto is")**: Seed phrase generation, blockchain education screens
 **POS Onboarding**: Comprehensive tutorial system for POS users with role-based paths (Owner/Employee) and mode-specific content (Stablecoin/BCH). Accessible from POS Settings under "Help & Tutorial" section via modal. Owner path covers payment acceptance, settlement, records, refunds, campaigns, and loyalty programs. Employee path covers payment processing and refund procedures.
 **Synchronous Refund System**: POS-based system where merchants generate a QR for customer scanning, enabling immediate, physical-store refunds and NFT transfers.
 
