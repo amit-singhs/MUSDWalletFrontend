@@ -33,7 +33,7 @@ export default function POSManagerApprovalScreen() {
   const colors = isDark ? Colors.dark : Colors.light;
   
   const { refundData } = route.params;
-  const { processRefund, setPendingRefund } = useRefund();
+  const { processRefund, setPendingRefund, registerExternalAuth } = useRefund();
   const { badgeConfig, posViewMode } = useApp();
   
   const managerBadgeConfig = BADGE_CONFIG['manager'];
@@ -95,12 +95,10 @@ export default function POSManagerApprovalScreen() {
 
   const handleSimulateApproval = async () => {
     // Simulate manager authenticating via their private key when scanning the QR
-    const mockAuthToken = await Crypto.digestStringAsync(
-      Crypto.CryptoDigestAlgorithm.SHA256,
-      `${refundData.receiptId}_${refundData.amount}_${Date.now()}`
-    );
+    // This registers the external auth token in the refund context
+    const token = await registerExternalAuth(refundData.amount, 'refund');
     
-    setAuthToken(mockAuthToken);
+    setAuthToken(token);
     setIsApproved(true);
     setIsWaiting(false);
     

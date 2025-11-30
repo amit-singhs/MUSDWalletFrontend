@@ -35,6 +35,7 @@ interface RefundContextType {
   canManagerRefund: (amount: number) => boolean;
   processRefund: (amount: number, isManagerOverride: boolean, authToken?: string) => boolean;
   verifyManagerPin: (pin: string, forAmount: number, actionType: ActionType) => Promise<{ success: boolean; attemptsRemaining?: number; lockedUntil?: number; authToken?: string }>;
+  registerExternalAuth: (forAmount: number, actionType: ActionType) => Promise<string>;
   isLockedOut: boolean;
   lockoutTimeRemaining: number;
   sweepToColdstorage: (authToken: string) => { success: boolean; amountSwept: number };
@@ -203,6 +204,21 @@ export function RefundProvider({ children }: { children: ReactNode }) {
     activeAuthToken.current = null;
   }, []);
 
+  // Register external authentication (e.g., manager's private key signature from QR scan)
+  const registerExternalAuth = useCallback(async (
+    forAmount: number,
+    actionType: ActionType
+  ): Promise<string> => {
+    const token = await generateAuthToken();
+    activeAuthToken.current = {
+      token,
+      expiresAt: Date.now() + AUTH_TOKEN_EXPIRY_MS,
+      forAmount,
+      actionType,
+    };
+    return token;
+  }, []);
+
   const verifyManagerPin = useCallback(async (
     pin: string, 
     forAmount: number, 
@@ -356,6 +372,7 @@ export function RefundProvider({ children }: { children: ReactNode }) {
         canManagerRefund,
         processRefund,
         verifyManagerPin,
+        registerExternalAuth,
         isLockedOut,
         lockoutTimeRemaining,
         sweepToColdstorage,
