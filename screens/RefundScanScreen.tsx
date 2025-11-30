@@ -40,6 +40,7 @@ export const RefundScanScreen = () => {
   const primaryTextColor = isDark ? BlueprintColors.paper : BlueprintColors.ink;
   const secondaryTextColor = isDark ? BlueprintColors.frost : BlueprintColors.graphite;
   const dividerColor = isDark ? 'rgba(126, 200, 227, 0.2)' : 'rgba(74, 144, 217, 0.15)';
+  const screenBackground = isDark ? BlueprintColors.navy : BlueprintColors.vellum;
   
   const isMerchantConfirmationMode = (route.params as RefundScanParams)?.mode === 'merchant_confirmation';
 
@@ -152,7 +153,7 @@ export const RefundScanScreen = () => {
   };
 
   return (
-    <View style={styles.container}>
+    <View style={[styles.container, { backgroundColor: screenBackground }]}>
       {!refundData ? (
         <View style={[styles.overlay, { paddingTop: insets.top + Spacing.xl }]}>
           <View style={styles.mockCameraView}>

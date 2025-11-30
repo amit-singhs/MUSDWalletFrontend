@@ -37,6 +37,7 @@ export default function PaymentScreen({ route, navigation }: PaymentScreenProps)
   const primaryTextColor = isDark ? BlueprintColors.paper : BlueprintColors.ink;
   const secondaryTextColor = isDark ? BlueprintColors.frost : BlueprintColors.graphite;
   const dividerColor = isDark ? 'rgba(126, 200, 227, 0.2)' : 'rgba(74, 144, 217, 0.15)';
+  const screenBackground = isDark ? BlueprintColors.navy : BlueprintColors.vellum;
 
   const merchantCoupons = useMemo(() => {
     return MOCK_COUPONS.filter(
@@ -102,7 +103,7 @@ export default function PaymentScreen({ route, navigation }: PaymentScreenProps)
 
   return (
     <ScreenScrollView>
-      <View style={styles.container}>
+      <View style={[styles.container, { backgroundColor: screenBackground }]}>
         <View style={styles.merchantHeader}>
           <View style={[styles.merchantIcon, { backgroundColor: getMerchantColor() }]}>
             <Text style={styles.merchantInitial}>
