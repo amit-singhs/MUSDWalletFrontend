@@ -67,11 +67,6 @@ export function ReceiptCard({ receipt, onPress, compact = false }: ReceiptCardPr
 
   const hasRefundStatus = receipt.refundStatus && receipt.refundStatus !== 'none';
 
-  const barcodePattern = receipt.txHash.slice(0, 24).split('').map((char, i) => {
-    const code = char.charCodeAt(0);
-    return code % 3 === 0 ? '█' : code % 3 === 1 ? '▌' : '▐';
-  }).join('');
-
   return (
     <Pressable
       onPress={onPress}
@@ -157,20 +152,6 @@ export function ReceiptCard({ receipt, onPress, compact = false }: ReceiptCardPr
             </Text>
             
             <Text style={styles.receiptMono}>{" "}</Text>
-            
-            <View style={styles.barcodeContainer}>
-              <Text style={styles.barcode}>{barcodePattern}</Text>
-              <Text style={styles.barcodeNumber}>{txNum}</Text>
-            </View>
-            
-            <Text style={styles.receiptMono}>{" "}</Text>
-            
-            <View style={styles.nftBadge}>
-              <Feather name="shield" size={10} color="#1a1a1a" />
-              <Text style={styles.nftText}>NFT VERIFIED ON CHAIN</Text>
-            </View>
-            
-            <Text style={styles.receiptMono}>{" "}</Text>
             <Text style={styles.receiptMono}>
               {padCenter("THANK YOU FOR YOUR PURCHASE")}
             </Text>
@@ -233,43 +214,6 @@ const styles = StyleSheet.create({
   },
   approved: {
     fontWeight: "600",
-  },
-  barcodeContainer: {
-    alignItems: "center",
-    paddingVertical: Spacing.xs,
-  },
-  barcode: {
-    fontFamily: Platform.OS === "ios" ? "Courier" : "monospace",
-    fontSize: 20,
-    letterSpacing: -2,
-    color: "#1a1a1a",
-    lineHeight: 22,
-  },
-  barcodeNumber: {
-    fontFamily: Platform.OS === "ios" ? "Courier" : "monospace",
-    fontSize: 9,
-    color: "#4a4a4a",
-    marginTop: 2,
-    letterSpacing: 2,
-  },
-  nftBadge: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 4,
-    paddingVertical: 4,
-    paddingHorizontal: 8,
-    borderWidth: 1,
-    borderColor: "#2a2a2a",
-    borderStyle: "dashed",
-    alignSelf: "center",
-  },
-  nftText: {
-    fontFamily: Platform.OS === "ios" ? "Courier" : "monospace",
-    fontSize: 8,
-    fontWeight: "600",
-    color: "#2a2a2a",
-    letterSpacing: 0.5,
   },
   receiptSmall: {
     fontFamily: Platform.OS === "ios" ? "Courier" : "monospace",
