@@ -95,16 +95,25 @@ export default function ReceiptsScreen({ navigation }: ReceiptsScreenProps) {
 
         <View style={styles.activityContainer}>
           {isBeginnerMode ? (
-            filteredActivity.map((activity, index) => (
-              <ActivityRow
-                key={activity.type === 'receipt' 
-                  ? (activity.item as Receipt).id 
-                  : (activity.item as WalletTransaction).id
-                }
-                item={activity.item}
-                onPress={() => handleItemPress(activity)}
-              />
-            ))
+            filteredActivity.map((activity, index) => {
+              if (activity.type === 'receipt') {
+                return (
+                  <ReceiptCard
+                    key={(activity.item as Receipt).id}
+                    receipt={activity.item as Receipt}
+                    onPress={() => handleItemPress(activity)}
+                  />
+                );
+              } else {
+                return (
+                  <ActivityRow
+                    key={(activity.item as WalletTransaction).id}
+                    item={activity.item}
+                    onPress={() => handleItemPress(activity)}
+                  />
+                );
+              }
+            })
           ) : (
             receipts
               .filter((receipt) =>
