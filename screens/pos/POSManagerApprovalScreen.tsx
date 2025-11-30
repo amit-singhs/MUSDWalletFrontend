@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { View, StyleSheet, Pressable, Alert, Text, TextInput, Modal } from 'react-native';
+import { View, StyleSheet, Pressable, Alert, Text } from 'react-native';
 import { useNavigation, useRoute, RouteProp } from '@react-navigation/native';
 import { Card } from '@/components/Card';
 import { Spacing, BorderRadius, Colors, BlueprintColors } from '@/constants/theme';
@@ -33,7 +33,7 @@ export default function POSManagerApprovalScreen() {
   const colors = isDark ? Colors.dark : Colors.light;
   
   const { refundData } = route.params;
-  const { processRefund, setPendingRefund, verifyManagerPin } = useRefund();
+  const { processRefund, setPendingRefund } = useRefund();
   const { badgeConfig, posViewMode } = useApp();
   
   const managerBadgeConfig = BADGE_CONFIG['manager'];
@@ -49,9 +49,6 @@ export default function POSManagerApprovalScreen() {
   const [countdown, setCountdown] = useState(300);
   const [isApproved, setIsApproved] = useState(false);
   const [isProcessing, setIsProcessing] = useState(false);
-  const [showPinModal, setShowPinModal] = useState(false);
-  const [pin, setPin] = useState('');
-  const [pinError, setPinError] = useState('');
   const [authToken, setAuthToken] = useState<string>('');
 
   useEffect(() => {
@@ -96,41 +93,27 @@ export default function POSManagerApprovalScreen() {
     expiresAt: Date.now() + (countdown * 1000),
   });
 
-  const handleSimulateApproval = () => {
-    setShowPinModal(true);
-    setPinError('');
-    setPin('');
-  };
-
-  const handleVerifyPin = async () => {
-    if (!pin) {
-      setPinError('Please enter a PIN');
-      return;
-    }
-
-    const result = await verifyManagerPin(pin, refundData.amount, 'refund');
+  const handleSimulateApproval = async () => {
+    // Simulate manager authenticating via their private key when scanning the QR
+    const mockAuthToken = await Crypto.digestStringAsync(
+      Crypto.CryptoDigestAlgorithm.SHA256,
+      `${refundData.receiptId}_${refundData.amount}_${Date.now()}`
+    );
     
-    if (result.success && result.authToken) {
-      setAuthToken(result.authToken);
-      setIsApproved(true);
-      setIsWaiting(false);
-      setShowPinModal(false);
-      setPin('');
-      setPinError('');
-      
-      Alert.alert(
-        'Manager Approval Confirmed',
-        'PIN verified. Ready to process refund.',
-        [{ text: 'OK' }]
-      );
-    } else {
-      setPinError(result.attemptsRemaining ? `Invalid PIN. ${result.attemptsRemaining} attempts remaining` : 'PIN verification failed');
-    }
+    setAuthToken(mockAuthToken);
+    setIsApproved(true);
+    setIsWaiting(false);
+    
+    Alert.alert(
+      'Manager Approval Received',
+      'Manager scanned QR with private key. Authorization approved.',
+      [{ text: 'OK' }]
+    );
   };
 
   const handleProcessRefund = () => {
     if (!isApproved || !authToken) {
-      Alert.alert('Not Authorized', 'Please verify manager PIN before processing.');
+      Alert.alert('Not Authorized', 'Please wait for manager to scan QR with their private key.');
       return;
     }
 
@@ -384,83 +367,6 @@ export default function POSManagerApprovalScreen() {
             Cancel Request
           </Text>
         </Pressable>
-
-        <Modal
-          visible={showPinModal}
-          transparent
-          animationType="fade"
-          onRequestClose={() => setShowPinModal(false)}
-        >
-          <View style={styles.modalOverlay}>
-            <View style={[styles.modalContent, { backgroundColor: cardBackground, borderColor: cardBorder }]}>
-              <Text style={[styles.modalTitle, { color: primaryTextColor }]}>
-                Verify Manager PIN
-              </Text>
-              <Text style={[styles.modalDescription, { color: secondaryTextColor }]}>
-                Enter your PIN to authorize this ${refundData.amount.toFixed(2)} refund
-              </Text>
-
-              <TextInput
-                placeholder="Enter PIN"
-                placeholderTextColor={secondaryTextColor}
-                secureTextEntry
-                value={pin}
-                onChangeText={(text) => {
-                  setPin(text);
-                  setPinError('');
-                }}
-                keyboardType="number-pad"
-                maxLength={6}
-                style={[
-                  styles.pinInput,
-                  {
-                    backgroundColor: isDark ? 'rgba(10, 22, 40, 0.6)' : 'rgba(248, 251, 253, 0.6)',
-                    color: primaryTextColor,
-                    borderColor: pinError ? colors.error : cardBorder,
-                  },
-                ]}
-              />
-
-              {pinError && (
-                <Text style={[styles.errorText, { color: colors.error }]}>
-                  {pinError}
-                </Text>
-              )}
-
-              <View style={styles.modalButtons}>
-                <Pressable
-                  onPress={() => {
-                    setShowPinModal(false);
-                    setPin('');
-                    setPinError('');
-                  }}
-                  style={({ pressed }) => [
-                    styles.modalButton,
-                    { backgroundColor: cardBorder },
-                    pressed && { opacity: 0.8 },
-                  ]}
-                >
-                  <Text style={[styles.modalButtonText, { color: primaryTextColor }]}>
-                    Cancel
-                  </Text>
-                </Pressable>
-
-                <Pressable
-                  onPress={handleVerifyPin}
-                  style={({ pressed }) => [
-                    styles.modalButton,
-                    { backgroundColor: colors.success },
-                    pressed && { opacity: 0.8 },
-                  ]}
-                >
-                  <Text style={[styles.modalButtonText, { color: '#FFFFFF' }]}>
-                    Verify
-                  </Text>
-                </Pressable>
-              </View>
-            </View>
-          </View>
-        </Modal>
       </View>
     </ScreenScrollView>
   );
@@ -660,59 +566,5 @@ const styles = StyleSheet.create({
   cancelButtonText: {
     fontSize: 14,
     fontWeight: '500',
-  },
-  modalOverlay: {
-    flex: 1,
-    backgroundColor: 'rgba(0, 0, 0, 0.5)',
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  modalContent: {
-    width: '85%',
-    borderRadius: BorderRadius.md,
-    borderWidth: 1,
-    padding: Spacing.lg,
-    gap: Spacing.md,
-  },
-  modalTitle: {
-    fontSize: 18,
-    fontWeight: '600',
-    textAlign: 'center',
-  },
-  modalDescription: {
-    fontSize: 14,
-    textAlign: 'center',
-    lineHeight: 20,
-  },
-  pinInput: {
-    fontSize: 18,
-    fontWeight: '600',
-    textAlign: 'center',
-    paddingVertical: Spacing.md,
-    paddingHorizontal: Spacing.lg,
-    borderRadius: BorderRadius.sm,
-    borderWidth: 1,
-    marginVertical: Spacing.md,
-  },
-  errorText: {
-    fontSize: 12,
-    fontWeight: '500',
-    textAlign: 'center',
-  },
-  modalButtons: {
-    flexDirection: 'row',
-    gap: Spacing.md,
-    marginTop: Spacing.md,
-  },
-  modalButton: {
-    flex: 1,
-    paddingVertical: Spacing.md,
-    borderRadius: BorderRadius.sm,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  modalButtonText: {
-    fontSize: 14,
-    fontWeight: '600',
   },
 });
