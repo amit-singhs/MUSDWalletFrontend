@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react';
-import { View, StyleSheet, Text, Pressable, AccessibilityInfo } from 'react-native';
+import { View, StyleSheet, Text, Pressable, AccessibilityInfo, ImageSourcePropType } from 'react-native';
 import Animated, {
   useSharedValue,
   useAnimatedStyle,
@@ -8,8 +8,10 @@ import Animated, {
   withTiming,
   FadeIn,
   FadeInDown,
+  FadeInUp,
   useReducedMotion,
 } from 'react-native-reanimated';
+import { Image } from 'expo-image';
 import { useTheme } from '@/hooks/useTheme';
 import { Spacing, BorderRadius, BlueprintColors } from '@/constants/theme';
 import { Feather } from '@expo/vector-icons';
@@ -21,6 +23,7 @@ interface StoryMomentProps {
   detail?: string;
   icon: keyof typeof Feather.glyphMap;
   iconColor?: string;
+  illustration?: ImageSourcePropType;
   topPadding?: number;
   footerProps?: FooterProps;
 }
@@ -31,6 +34,7 @@ export function StoryMoment({
   detail,
   icon,
   iconColor = BlueprintColors.azure,
+  illustration,
   topPadding = 0,
   footerProps,
 }: StoryMomentProps) {
@@ -65,18 +69,29 @@ export function StoryMoment({
     opacity: detailOpacity.value,
   }));
 
+  const illustrationEntering = reducedMotion ? undefined : FadeInUp.duration(500);
   const iconEntering = reducedMotion ? undefined : FadeIn.duration(300);
   const questionEntering = reducedMotion ? undefined : FadeInDown.delay(100).duration(400);
 
   return (
     <View style={[styles.container, { paddingTop: topPadding }]}>
       <View style={styles.content}>
-        <Animated.View 
-          entering={iconEntering}
-          style={[styles.iconContainer, { backgroundColor: iconColor + '20' }]}
-        >
-          <Feather name={icon} size={40} color={iconColor} />
-        </Animated.View>
+        {illustration ? (
+          <Animated.View entering={illustrationEntering} style={styles.illustrationContainer}>
+            <Image 
+              source={illustration} 
+              style={styles.illustration}
+              contentFit="contain"
+            />
+          </Animated.View>
+        ) : (
+          <Animated.View 
+            entering={iconEntering}
+            style={[styles.iconContainer, { backgroundColor: iconColor + '20' }]}
+          >
+            <Feather name={icon} size={40} color={iconColor} />
+          </Animated.View>
+        )}
         
         <Animated.Text 
           entering={questionEntering}
@@ -117,7 +132,18 @@ const styles = StyleSheet.create({
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    paddingBottom: Spacing['3xl'],
+    paddingBottom: Spacing['2xl'],
+  },
+  illustrationContainer: {
+    width: '100%',
+    height: 180,
+    marginBottom: Spacing.xl,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  illustration: {
+    width: '100%',
+    height: '100%',
   },
   iconContainer: {
     width: 100,
