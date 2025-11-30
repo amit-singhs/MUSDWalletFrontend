@@ -25,14 +25,26 @@ Preferred communication style: Simple, everyday language.
 - **Button Contrast**: Implemented MD3 "on" color tokens and `colorOverride` prop for `ThemedText` to ensure WCAG 4.5:1 contrast compliance in buttons.
 
 **Blueprint Design System**:
-- **BlueprintBackground Component** (`components/BlueprintBackground.tsx`): Unified background with gradient and grid overlay, applied at navigator level.
-- **Blueprint Colors**: navy #0A4A7D, midnight #1A5C95, azure #4A90D9, cyan #7EC8E3, ink #0A1628, paper #F8FBFD, frost #B8DCF0.
+- **BlueprintBackground Component** (`components/BlueprintBackground.tsx`): Unified background with gradient and grid overlay, applied at App.tsx root level wrapping entire application.
+- **Blueprint Colors**: navy #0A4A7D, midnight #1A5C95, azure #4A90D9, cyan #7EC8E3, ink #0A1628, paper #F8FBFD, frost #B8DCF0, graphite #6B8299.
 - **Grid Pattern**: 24px spacing with View-based lines, subtle opacity (6% dark mode, 10% light mode).
 - **Glass-style Cards**: Semi-transparent backgrounds that allow grid to show through.
   - Dark mode: rgba(26, 92, 149, 0.4) with rgba(126, 200, 227, 0.25) border.
   - Light mode: rgba(248, 251, 253, 0.85) with rgba(74, 144, 217, 0.2) border.
 - **Typography**: Titles use fontWeight '300' with letterSpacing -0.5 for refined blueprint aesthetic. All text uses BlueprintColors for theme-appropriate contrast.
-- **Consistent Application**: Applied to AppModeSelector, all Wallet onboarding screens, and all POS onboarding screens.
+  - Primary text: isDark ? BlueprintColors.paper : BlueprintColors.ink
+  - Secondary text: isDark ? BlueprintColors.frost : BlueprintColors.graphite
+- **Consistent Application**: Applied to entire app including:
+  - App loading state (blueprint gradient instead of white)
+  - AppModeSelector
+  - All Wallet onboarding screens (9 screens)
+  - All Wallet main screens (HomeScreen, ReceiptsScreen, SendScreen, ReceiveScreen, ScanScreen, LoyaltyScreen, SettingsScreen)
+  - All Wallet detail screens (NFTDetailScreen, ReceiptDetailScreen, PaymentScreen, CustomerRefundQRScreen, RefundScanScreen)
+  - All Wallet settings screens (SeedPhraseBackupScreen, SeedPhraseVerifyBackupScreen)
+  - All POS onboarding screens (8 screens)
+  - All POS main screens (POSDashboardScreen, POSOwnerDashboardScreen, POSPaymentScreen, POSTransactionsScreen, POSSettingsScreen)
+  - All POS refund screens (POSRefundScreen, POSScanReceiptScreen, POSRefundDetailsScreen, POSRefundConfirmationScreen, POSManagerApprovalScreen)
+  - All POS other screens (POSReceiptDetailsScreen, POSEmployeeCashRegisterScreen)
 
 **Dual-App Architecture**:
 - Features an App Mode Selector on first launch.
