@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { View, StyleSheet, Pressable, ScrollView } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import { ThemedText } from '@/components/ThemedText';
@@ -18,6 +18,20 @@ interface PreferenceScreenProps {
 export default function PreferenceScreen({ onContinue, topPadding = 0, footerProps }: PreferenceScreenProps) {
   const { theme } = useTheme();
   const [selectedMode, setSelectedMode] = useState<'simple' | 'advanced'>('simple');
+
+  useEffect(() => {
+    const loadSavedMode = async () => {
+      try {
+        const saved = await AsyncStorage.getItem(DISPLAY_MODE_KEY);
+        if (saved && (saved === 'simple' || saved === 'advanced')) {
+          setSelectedMode(saved);
+        }
+      } catch (error) {
+        console.error('Error loading display mode preference:', error);
+      }
+    };
+    loadSavedMode();
+  }, []);
 
   const handleModeSelect = async (mode: 'simple' | 'advanced') => {
     setSelectedMode(mode);

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { View, StyleSheet, Pressable } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import { ThemedText } from '@/components/ThemedText';
@@ -16,6 +16,20 @@ export default function POSPreferenceScreen({ onContinue }: POSPreferenceScreenP
   const { theme, isDark } = useTheme();
   const colors = isDark ? Colors.dark : Colors.light;
   const [selectedMode, setSelectedMode] = useState<'stablecoin' | 'bch'>('stablecoin');
+
+  useEffect(() => {
+    const loadSavedMode = async () => {
+      try {
+        const saved = await AsyncStorage.getItem(POS_ONBOARDING_MODE_KEY);
+        if (saved && (saved === 'stablecoin' || saved === 'bch')) {
+          setSelectedMode(saved);
+        }
+      } catch (error) {
+        console.error('Error loading POS onboarding mode:', error);
+      }
+    };
+    loadSavedMode();
+  }, []);
 
   const handleModeSelect = async (mode: 'stablecoin' | 'bch') => {
     setSelectedMode(mode);
