@@ -17,7 +17,7 @@ type SendScreenProps = {
 
 export default function SendScreen({ navigation }: SendScreenProps) {
   const { theme } = useTheme();
-  const { viewMode, walletBalance, sendFunds } = useApp();
+  const { viewMode, walletBalance, incomingFunds, mergeIncomingFunds, sendFunds } = useApp();
   const [address, setAddress] = useState("");
   const [amount, setAmount] = useState("");
   const [memo, setMemo] = useState("");
@@ -27,13 +27,28 @@ export default function SendScreen({ navigation }: SendScreenProps) {
   const [transactionId] = useState(`TXN_${Date.now()}`);
   const [error, setError] = useState<string | null>(null);
 
+  // Merge any pending incoming funds when Send screen mounts
+  React.useEffect(() => {
+    if (incomingFunds) {
+      mergeIncomingFunds();
+    }
+  }, [incomingFunds, mergeIncomingFunds]);
+
+  // Include pending incoming funds in available balance calculation
+  const effectiveBalance = walletBalance + (incomingFunds?.amount || 0);
+  
   const parsedAmount = parseFloat(amount) || 0;
-  const hasInsufficientBalance = parsedAmount > walletBalance;
+  const hasInsufficientBalance = parsedAmount > effectiveBalance;
   const isValidAmount = parsedAmount > 0 && !hasInsufficientBalance;
   const canSend = isValidAmount && address.trim().length > 0;
 
   const handleSend = () => {
     setError(null);
+    
+    // Ensure any pending funds are merged before sending
+    if (incomingFunds) {
+      mergeIncomingFunds();
+    }
     
     if (!address.trim()) {
       setError("Please enter a recipient address");
@@ -45,7 +60,7 @@ export default function SendScreen({ navigation }: SendScreenProps) {
       return;
     }
     
-    if (parsedAmount > walletBalance) {
+    if (parsedAmount > effectiveBalance) {
       setError("Insufficient balance");
       return;
     }
@@ -220,7 +235,7 @@ export default function SendScreen({ navigation }: SendScreenProps) {
             Available Balance
           </Text>
           <Text style={[styles.balanceAmount, { color: theme.text }]}>
-            ${walletBalance.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+            ${effectiveBalance.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
           </Text>
         </View>
 
