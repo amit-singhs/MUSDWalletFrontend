@@ -45,9 +45,15 @@ export default function App() {
 
   if (isLoading) {
     return (
-      <View style={[styles.root, styles.loadingContainer]}>
-        <ActivityIndicator size="large" color="#4F92FD" />
-      </View>
+      <SafeAreaProvider>
+        <GestureHandlerRootView style={styles.root}>
+          <BlueprintBackground intensity="subtle">
+            <View style={styles.loadingContainer}>
+              <ActivityIndicator size="large" color="#4A90D9" />
+            </View>
+          </BlueprintBackground>
+        </GestureHandlerRootView>
+      </SafeAreaProvider>
     );
   }
 
@@ -79,8 +85,8 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   loadingContainer: {
+    flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    backgroundColor: '#FFFFFF',
   },
 });
