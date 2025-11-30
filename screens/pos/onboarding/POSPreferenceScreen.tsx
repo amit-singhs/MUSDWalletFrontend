@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { View, StyleSheet, Pressable } from 'react-native';
+import { View, StyleSheet, Pressable, ActivityIndicator } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import { ThemedText } from '@/components/ThemedText';
 import { useTheme } from '@/hooks/useTheme';
@@ -15,7 +15,8 @@ interface POSPreferenceScreenProps {
 export default function POSPreferenceScreen({ onContinue }: POSPreferenceScreenProps) {
   const { theme, isDark } = useTheme();
   const colors = isDark ? Colors.dark : Colors.light;
-  const [selectedMode, setSelectedMode] = useState<'stablecoin' | 'bch'>('stablecoin');
+  const [selectedMode, setSelectedMode] = useState<'stablecoin' | 'bch' | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
     const loadSavedMode = async () => {
@@ -23,9 +24,14 @@ export default function POSPreferenceScreen({ onContinue }: POSPreferenceScreenP
         const saved = await AsyncStorage.getItem(POS_ONBOARDING_MODE_KEY);
         if (saved && (saved === 'stablecoin' || saved === 'bch')) {
           setSelectedMode(saved);
+        } else {
+          setSelectedMode('stablecoin');
         }
       } catch (error) {
         console.error('Error loading POS onboarding mode:', error);
+        setSelectedMode('stablecoin');
+      } finally {
+        setIsLoading(false);
       }
     };
     loadSavedMode();
@@ -72,7 +78,7 @@ export default function POSPreferenceScreen({ onContinue }: POSPreferenceScreenP
               { borderColor: isSelected ? '#FFFFFF' : theme.border },
             ]}
           >
-            {isSelected && <View style={styles.radioInner} />}
+            {isSelected ? <View style={styles.radioInner} /> : null}
           </View>
         </View>
         
@@ -93,6 +99,14 @@ export default function POSPreferenceScreen({ onContinue }: POSPreferenceScreenP
       </Pressable>
     );
   };
+
+  if (isLoading) {
+    return (
+      <View style={[styles.loadingContainer, { backgroundColor: theme.background }]}>
+        <ActivityIndicator size="large" color={colors.primary} />
+      </View>
+    );
+  }
 
   return (
     <View style={[styles.container, { backgroundColor: theme.background }]}>
@@ -135,6 +149,11 @@ export default function POSPreferenceScreen({ onContinue }: POSPreferenceScreenP
 
 const styles = StyleSheet.create({
   container: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  loadingContainer: {
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',

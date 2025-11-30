@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { View, StyleSheet, Pressable, ScrollView } from 'react-native';
+import { View, StyleSheet, Pressable, ScrollView, ActivityIndicator } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import { ThemedText } from '@/components/ThemedText';
 import { useTheme } from '@/hooks/useTheme';
@@ -17,7 +17,8 @@ interface PreferenceScreenProps {
 
 export default function PreferenceScreen({ onContinue, topPadding = 0, footerProps }: PreferenceScreenProps) {
   const { theme } = useTheme();
-  const [selectedMode, setSelectedMode] = useState<'simple' | 'advanced'>('simple');
+  const [selectedMode, setSelectedMode] = useState<'simple' | 'advanced' | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
     const loadSavedMode = async () => {
@@ -25,9 +26,14 @@ export default function PreferenceScreen({ onContinue, topPadding = 0, footerPro
         const saved = await AsyncStorage.getItem(DISPLAY_MODE_KEY);
         if (saved && (saved === 'simple' || saved === 'advanced')) {
           setSelectedMode(saved);
+        } else {
+          setSelectedMode('simple');
         }
       } catch (error) {
         console.error('Error loading display mode preference:', error);
+        setSelectedMode('simple');
+      } finally {
+        setIsLoading(false);
       }
     };
     loadSavedMode();
@@ -71,7 +77,7 @@ export default function PreferenceScreen({ onContinue, topPadding = 0, footerPro
               },
             ]}
           >
-            {isSelected && <View style={styles.radioInner} />}
+            {isSelected ? <View style={styles.radioInner} /> : null}
           </View>
         </View>
         
@@ -92,6 +98,14 @@ export default function PreferenceScreen({ onContinue, topPadding = 0, footerPro
       </Pressable>
     );
   };
+
+  if (isLoading) {
+    return (
+      <View style={[styles.loadingContainer, { backgroundColor: theme.background }]}>
+        <ActivityIndicator size="large" color={theme.primary} />
+      </View>
+    );
+  }
 
   return (
     <ScrollView 
@@ -123,12 +137,12 @@ export default function PreferenceScreen({ onContinue, topPadding = 0, footerPro
         </View>
       </View>
 
-      {footerProps && (
+      {footerProps ? (
         <View style={[styles.footer, { paddingBottom: footerProps.bottomPadding }]}>
           {footerProps.renderProgressDots()}
-          {footerProps.renderNextButton && footerProps.renderNextButton()}
+          {footerProps.renderNextButton ? footerProps.renderNextButton() : null}
         </View>
-      )}
+      ) : null}
     </ScrollView>
   );
 }
@@ -136,6 +150,11 @@ export default function PreferenceScreen({ onContinue, topPadding = 0, footerPro
 const styles = StyleSheet.create({
   container: {
     flex: 1,
+  },
+  loadingContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
   },
   scrollContent: {
     paddingHorizontal: Spacing.lg,
