@@ -1,10 +1,10 @@
 import React, { useState, useEffect } from 'react';
-import { View, StyleSheet, Pressable, Dimensions, Alert, Text } from 'react-native';
+import { View, StyleSheet, Pressable, Dimensions, Text } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { Spacing, BorderRadius, Colors, BlueprintColors } from '@/constants/theme';
 import { useTheme } from '@/hooks/useTheme';
 import { Feather } from '@expo/vector-icons';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { ScreenScrollView } from '@/components/ScreenScrollView';
 import Animated, { 
   useSharedValue, 
   useAnimatedStyle, 
@@ -45,10 +45,8 @@ const MOCK_RECEIPTS = [
 ];
 
 export default function POSScanReceiptScreen() {
-  const { theme, isDark } = useTheme();
+  const { isDark } = useTheme();
   const navigation = useNavigation<any>();
-  const colors = isDark ? Colors.dark : Colors.light;
-  const insets = useSafeAreaInsets();
   const [isScanning, setIsScanning] = useState(true);
 
   const glassBackground = isDark ? 'rgba(26, 92, 149, 0.4)' : 'rgba(248, 251, 253, 0.85)';
@@ -89,7 +87,7 @@ export default function POSScanReceiptScreen() {
   };
 
   return (
-    <View style={styles.container}>
+    <ScreenScrollView contentContainerStyle={styles.scrollContent}>
       <View style={styles.scannerArea}>
         <View style={[styles.scannerFrame, { borderColor: BlueprintColors.azure }]}>
           <View style={[styles.cornerTL, { borderColor: BlueprintColors.azure }]} />
@@ -111,7 +109,7 @@ export default function POSScanReceiptScreen() {
         </Text>
       </View>
 
-      <View style={[styles.controlsContainer, { paddingBottom: insets.bottom + Spacing.lg }]}>
+      <View style={styles.controlsContainer}>
         <View style={[styles.controlsCard, { backgroundColor: glassBackground, borderColor: glassBorder, borderWidth: 1, borderRadius: BorderRadius.sm }]}>
           <View style={styles.controlsHeader}>
             <Feather name="info" size={20} color={BlueprintColors.azure} />
@@ -156,14 +154,13 @@ export default function POSScanReceiptScreen() {
           </View>
         </View>
       </View>
-    </View>
+    </ScreenScrollView>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: 'transparent',
+  scrollContent: {
+    flexGrow: 1,
   },
   scannerArea: {
     flex: 1,
