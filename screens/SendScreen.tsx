@@ -17,7 +17,7 @@ type SendScreenProps = {
 
 export default function SendScreen({ navigation }: SendScreenProps) {
   const { theme } = useTheme();
-  const { viewMode } = useApp();
+  const { viewMode, walletBalance, sendFunds } = useApp();
   const [address, setAddress] = useState("");
   const [amount, setAmount] = useState("");
   const [memo, setMemo] = useState("");
@@ -25,10 +25,38 @@ export default function SendScreen({ navigation }: SendScreenProps) {
   const [selectedFee, setSelectedFee] = useState<"slow" | "normal" | "fast">("normal");
   const [paymentSent, setPaymentSent] = useState(false);
   const [transactionId] = useState(`TXN_${Date.now()}`);
+  const [error, setError] = useState<string | null>(null);
+
+  const parsedAmount = parseFloat(amount) || 0;
+  const hasInsufficientBalance = parsedAmount > walletBalance;
+  const isValidAmount = parsedAmount > 0 && !hasInsufficientBalance;
+  const canSend = isValidAmount && address.trim().length > 0;
 
   const handleSend = () => {
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-    setPaymentSent(true);
+    setError(null);
+    
+    if (!address.trim()) {
+      setError("Please enter a recipient address");
+      return;
+    }
+    
+    if (parsedAmount <= 0) {
+      setError("Please enter a valid amount");
+      return;
+    }
+    
+    if (parsedAmount > walletBalance) {
+      setError("Insufficient balance");
+      return;
+    }
+
+    const success = sendFunds(parsedAmount, address.trim());
+    if (success) {
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+      setPaymentSent(true);
+    } else {
+      setError("Failed to send funds. Please try again.");
+    }
   };
 
   const handleDone = () => {
@@ -187,15 +215,41 @@ export default function SendScreen({ navigation }: SendScreenProps) {
           </View>
         </View>
 
+        <View style={styles.balanceInfo}>
+          <Text style={[styles.balanceLabel, { color: theme.textSecondary }]}>
+            Available Balance
+          </Text>
+          <Text style={[styles.balanceAmount, { color: theme.text }]}>
+            ${walletBalance.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+          </Text>
+        </View>
+
+        {error ? (
+          <View style={[styles.errorContainer, { backgroundColor: `${theme.error}15` }]}>
+            <Feather name="alert-circle" size={16} color={theme.error} />
+            <Text style={[styles.errorText, { color: theme.error }]}>{error}</Text>
+          </View>
+        ) : null}
+
+        {hasInsufficientBalance && parsedAmount > 0 ? (
+          <View style={[styles.errorContainer, { backgroundColor: `${theme.error}15` }]}>
+            <Feather name="alert-circle" size={16} color={theme.error} />
+            <Text style={[styles.errorText, { color: theme.error }]}>
+              Insufficient balance (need ${parsedAmount.toFixed(2)})
+            </Text>
+          </View>
+        ) : null}
+
         <Pressable
           onPress={handleSend}
+          disabled={!canSend}
           style={({ pressed }) => [
             styles.sendButton,
-            { backgroundColor: theme.primary },
-            pressed && styles.pressed,
+            { backgroundColor: canSend ? theme.primary : theme.border },
+            pressed && canSend && styles.pressed,
           ]}
         >
-          <Text style={styles.sendButtonText}>
+          <Text style={[styles.sendButtonText, { opacity: canSend ? 1 : 0.5 }]}>
             Send ${amount || "0.00"}
           </Text>
         </Pressable>
@@ -317,5 +371,34 @@ const styles = StyleSheet.create({
   feeOptionTime: {
     fontSize: 10,
     fontWeight: "400",
+  },
+  balanceInfo: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    paddingVertical: Spacing.md,
+    paddingHorizontal: Spacing.sm,
+    marginTop: Spacing.md,
+  },
+  balanceLabel: {
+    fontSize: Typography.body.fontSize,
+    fontWeight: "500",
+  },
+  balanceAmount: {
+    fontSize: Typography.bodyLarge.fontSize,
+    fontWeight: "700",
+  },
+  errorContainer: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: Spacing.sm,
+    padding: Spacing.md,
+    borderRadius: BorderRadius.xs,
+    marginTop: Spacing.sm,
+  },
+  errorText: {
+    fontSize: Typography.body.fontSize,
+    fontWeight: "500",
+    flex: 1,
   },
 });

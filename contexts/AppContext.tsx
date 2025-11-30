@@ -103,6 +103,7 @@ interface AppContextType {
   walletBalance: number;
   incomingFunds: { amount: number; timestamp: number } | null;
   addFunds: (amount: number) => void;
+  sendFunds: (amount: number, recipient: string) => boolean;
   mergeIncomingFunds: () => void;
   // Seed phrase backup
   hasBackedUpSeedPhrase: boolean;
@@ -183,6 +184,16 @@ export function AppProvider({ children }: { children: ReactNode }) {
       setWalletBalance(prev => prev + incomingFunds.amount);
       setIncomingFunds(null);
     }
+  };
+
+  // Send funds from wallet (deducts balance and records transaction)
+  const sendFunds = (amount: number, recipient: string): boolean => {
+    if (amount <= 0 || amount > walletBalance) {
+      return false;
+    }
+    setWalletBalance(prev => prev - amount);
+    addTransaction('send', amount, recipient || 'Unknown Recipient');
+    return true;
   };
 
   // Add a transaction to history
@@ -644,6 +655,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
         walletBalance,
         incomingFunds,
         addFunds,
+        sendFunds,
         mergeIncomingFunds,
         // Seed phrase backup
         hasBackedUpSeedPhrase,
