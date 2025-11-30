@@ -4,6 +4,7 @@ import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { KeyboardProvider } from "react-native-keyboard-controller";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { StatusBar } from "expo-status-bar";
+import { LinearGradient } from "expo-linear-gradient";
 
 import RootNavigator from "@/navigation/RootNavigator";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
@@ -11,6 +12,7 @@ import { BlueprintBackground } from "@/components/BlueprintBackground";
 import { AppProvider } from "@/contexts/AppContext";
 import { RefundProvider } from "@/contexts/RefundContext";
 import { hasCompletedOnboarding } from "@/utils/onboarding";
+import { BlueprintColors } from "@/constants/theme";
 
 export default function App() {
   const [isLoading, setIsLoading] = useState(true);
@@ -47,11 +49,15 @@ export default function App() {
     return (
       <SafeAreaProvider>
         <GestureHandlerRootView style={styles.root}>
-          <BlueprintBackground intensity="subtle">
-            <View style={styles.loadingContainer}>
-              <ActivityIndicator size="large" color="#4A90D9" />
-            </View>
-          </BlueprintBackground>
+          <LinearGradient
+            colors={[BlueprintColors.ink, BlueprintColors.navy, BlueprintColors.midnight]}
+            style={StyleSheet.absoluteFill}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 1 }}
+          />
+          <View style={styles.loadingContainer}>
+            <ActivityIndicator size="large" color={BlueprintColors.azure} />
+          </View>
         </GestureHandlerRootView>
       </SafeAreaProvider>
     );
