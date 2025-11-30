@@ -1,9 +1,9 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
-import { View, StyleSheet, Pressable, TextInput, Alert, Modal } from 'react-native';
+import { View, StyleSheet, Pressable, TextInput, Alert, Modal, Text } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { ThemedText } from '@/components/ThemedText';
 import { Card } from '@/components/Card';
-import { Spacing, BorderRadius, Colors } from '@/constants/theme';
+import { Spacing, BorderRadius, Colors, BlueprintColors } from '@/constants/theme';
 import { useTheme } from '@/hooks/useTheme';
 import { useRefund } from '@/contexts/RefundContext';
 import { Feather } from '@expo/vector-icons';
@@ -41,6 +41,11 @@ export default function POSRefundScreen() {
   const [authorizedAmount, setAuthorizedAmount] = useState<number | null>(null);
 
   const parsedAmount = parseFloat(amount) || 0;
+
+  const glassBackground = isDark ? 'rgba(26, 92, 149, 0.4)' : 'rgba(248, 251, 253, 0.85)';
+  const glassBorder = isDark ? 'rgba(126, 200, 227, 0.25)' : 'rgba(74, 144, 217, 0.2)';
+  const primaryText = isDark ? BlueprintColors.paper : BlueprintColors.ink;
+  const secondaryText = isDark ? BlueprintColors.frost : BlueprintColors.graphite;
 
   useEffect(() => {
     if (authToken && authorizedAmount !== parsedAmount) {
@@ -230,11 +235,11 @@ export default function POSRefundScreen() {
 
   const getButtonState = () => {
     if (isProcessing) {
-      return { disabled: true, label: 'Processing...', color: theme.border };
+      return { disabled: true, label: 'Processing...', color: glassBorder };
     }
     
     if (parsedAmount <= 0) {
-      return { disabled: true, label: 'Enter Amount', color: theme.border };
+      return { disabled: true, label: 'Enter Amount', color: glassBorder };
     }
     
     switch (refundPath) {
@@ -259,7 +264,7 @@ export default function POSRefundScreen() {
       case 'blocked':
         return { disabled: true, label: 'Insufficient Vault Funds', color: colors.error };
       default:
-        return { disabled: true, label: 'Enter Amount', color: theme.border };
+        return { disabled: true, label: 'Enter Amount', color: glassBorder };
     }
   };
 
@@ -269,30 +274,30 @@ export default function POSRefundScreen() {
     <ScreenKeyboardAwareScrollView>
       <View style={styles.container}>
         {requiresPinSetup ? (
-          <Card elevation="level1" style={[styles.warningCard, { backgroundColor: colors.warningContainer }]}>
+          <View style={[styles.warningCard, { backgroundColor: colors.warningContainer, borderRadius: BorderRadius.sm }]}>
             <View style={styles.warningContent}>
               <Feather name="alert-triangle" size={20} color={colors.warning} />
               <View style={styles.warningTextContainer}>
-                <ThemedText style={[styles.warningTitle, { color: colors.warning }]}>
+                <Text style={[styles.warningTitle, { color: colors.warning }]}>
                   Manager PIN Required
-                </ThemedText>
-                <ThemedText style={[styles.warningDescription, { color: theme.text }]}>
+                </Text>
+                <Text style={[styles.warningDescription, { color: primaryText }]}>
                   Set up a manager PIN in the Owner Dashboard before processing overrides.
-                </ThemedText>
+                </Text>
               </View>
             </View>
-          </Card>
+          </View>
         ) : null}
 
-        <Card elevation="level1" style={styles.allowanceCard}>
+        <View style={[styles.allowanceCard, { backgroundColor: glassBackground, borderColor: glassBorder, borderWidth: 1, borderRadius: BorderRadius.sm }]}>
           <View style={styles.allowanceHeader}>
             <View style={styles.allowanceInfo}>
-              <ThemedText style={[styles.allowanceLabel, { color: theme.textSecondary }]}>
+              <Text style={[styles.allowanceLabel, { color: secondaryText }]}>
                 Daily Refund Allowance
-              </ThemedText>
-              <ThemedText style={[styles.allowanceValue, { color: remainingAllowance > 0 ? colors.success : colors.error }]}>
+              </Text>
+              <Text style={[styles.allowanceValue, { color: remainingAllowance > 0 ? colors.success : colors.error }]}>
                 ${remainingAllowance.toFixed(2)}
-              </ThemedText>
+              </Text>
             </View>
             <View style={[
               styles.allowanceIndicator,
@@ -303,31 +308,31 @@ export default function POSRefundScreen() {
                 size={16} 
                 color={remainingAllowance > 100 ? colors.success : remainingAllowance > 0 ? colors.warning : colors.error} 
               />
-              <ThemedText style={[
+              <Text style={[
                 styles.indicatorText, 
                 { color: remainingAllowance > 100 ? colors.success : remainingAllowance > 0 ? colors.warning : colors.error }
               ]}>
                 {remainingAllowance > 100 ? 'Available' : remainingAllowance > 0 ? 'Low' : 'Depleted'}
-              </ThemedText>
+              </Text>
             </View>
           </View>
           <View style={styles.limitInfo}>
-            <ThemedText style={[styles.limitText, { color: theme.textSecondary }]}>
+            <Text style={[styles.limitText, { color: secondaryText }]}>
               Employee Limit: ${vault.employeeLimit.toFixed(2)} per transaction
-            </ThemedText>
+            </Text>
           </View>
-        </Card>
+        </View>
 
         <View style={styles.inputSection}>
-          <ThemedText style={[styles.label, { color: theme.textSecondary }]}>
+          <Text style={[styles.label, { color: secondaryText }]}>
             Receipt ID (Optional)
-          </ThemedText>
-          <View style={[styles.inputContainer, { backgroundColor: theme.surface, borderColor: theme.border }]}>
-            <Feather name="file-text" size={20} color={theme.textSecondary} />
+          </Text>
+          <View style={[styles.inputContainer, { backgroundColor: glassBackground, borderColor: glassBorder }]}>
+            <Feather name="file-text" size={20} color={secondaryText} />
             <TextInput
-              style={[styles.textInput, { color: theme.text }]}
+              style={[styles.textInput, { color: primaryText }]}
               placeholder="Enter receipt ID"
-              placeholderTextColor={theme.textSecondary}
+              placeholderTextColor={secondaryText}
               value={receiptId}
               onChangeText={setReceiptId}
             />
@@ -335,15 +340,15 @@ export default function POSRefundScreen() {
         </View>
 
         <View style={styles.inputSection}>
-          <ThemedText style={[styles.label, { color: theme.textSecondary }]}>
+          <Text style={[styles.label, { color: secondaryText }]}>
             Refund Amount
-          </ThemedText>
-          <View style={[styles.amountContainer, { backgroundColor: theme.surface, borderColor: refundPath === 'blocked' ? colors.error : theme.border }]}>
-            <ThemedText style={[styles.currencySymbol, { color: theme.text }]}>$</ThemedText>
+          </Text>
+          <View style={[styles.amountContainer, { backgroundColor: glassBackground, borderColor: refundPath === 'blocked' ? colors.error : glassBorder }]}>
+            <Text style={[styles.currencySymbol, { color: primaryText }]}>$</Text>
             <TextInput
-              style={[styles.amountInput, { color: theme.text }]}
+              style={[styles.amountInput, { color: primaryText }]}
               placeholder="0.00"
-              placeholderTextColor={theme.textSecondary}
+              placeholderTextColor={secondaryText}
               value={amount}
               onChangeText={handleAmountChange}
               keyboardType="decimal-pad"
@@ -354,60 +359,60 @@ export default function POSRefundScreen() {
           {refundPath === 'blocked' ? (
             <View style={[styles.errorBanner, { backgroundColor: colors.errorContainer }]}>
               <Feather name="alert-triangle" size={16} color={colors.error} />
-              <ThemedText style={[styles.errorText, { color: colors.error }]}>
+              <Text style={[styles.errorText, { color: colors.error }]}>
                 Amount exceeds total funds in the cash register (${remainingAllowance.toFixed(2)} available)
-              </ThemedText>
+              </Text>
             </View>
           ) : null}
 
           {refundPath === 'manager_override' && !(authToken && authorizedAmount === parsedAmount) ? (
             <View style={[styles.warningBanner, { backgroundColor: colors.warningContainer }]}>
               <Feather name="shield" size={16} color={colors.warning} />
-              <ThemedText style={[styles.warningText, { color: colors.warning }]}>
+              <Text style={[styles.warningText, { color: colors.warning }]}>
                 Amount exceeds employee limit. Manager authorization required.
-              </ThemedText>
+              </Text>
             </View>
           ) : null}
 
           {refundPath === 'manager_override' && authToken && authorizedAmount === parsedAmount ? (
             <View style={[styles.successBanner, { backgroundColor: colors.successContainer }]}>
               <Feather name="shield" size={16} color={colors.success} />
-              <ThemedText style={[styles.successText, { color: colors.success }]}>
+              <Text style={[styles.successText, { color: colors.success }]}>
                 Manager authorization confirmed. Ready to process.
-              </ThemedText>
+              </Text>
             </View>
           ) : null}
 
           {refundPath === 'standard' && parsedAmount > 0 ? (
             <View style={[styles.successBanner, { backgroundColor: colors.successContainer }]}>
               <Feather name="check-circle" size={16} color={colors.success} />
-              <ThemedText style={[styles.successText, { color: colors.success }]}>
+              <Text style={[styles.successText, { color: colors.success }]}>
                 Within employee refund limit. Ready to process.
-              </ThemedText>
+              </Text>
             </View>
           ) : null}
         </View>
 
         <View style={styles.summarySection}>
-          <Card elevation="level1" style={styles.summaryCard}>
+          <View style={[styles.summaryCard, { backgroundColor: glassBackground, borderColor: glassBorder, borderWidth: 1, borderRadius: BorderRadius.sm }]}>
             <View style={styles.summaryRow}>
-              <ThemedText style={[styles.summaryLabel, { color: theme.textSecondary }]}>
+              <Text style={[styles.summaryLabel, { color: secondaryText }]}>
                 Refund Amount
-              </ThemedText>
-              <ThemedText style={[styles.summaryValue, { color: theme.text }]}>
+              </Text>
+              <Text style={[styles.summaryValue, { color: primaryText }]}>
                 ${parsedAmount.toFixed(2)}
-              </ThemedText>
+              </Text>
             </View>
-            <View style={[styles.divider, { backgroundColor: theme.border }]} />
+            <View style={[styles.divider, { backgroundColor: glassBorder }]} />
             <View style={styles.summaryRow}>
-              <ThemedText style={[styles.summaryLabel, { color: theme.textSecondary }]}>
+              <Text style={[styles.summaryLabel, { color: secondaryText }]}>
                 Remaining After Refund
-              </ThemedText>
-              <ThemedText style={[styles.summaryValue, { color: (remainingAllowance - parsedAmount) >= 0 ? colors.success : colors.error }]}>
+              </Text>
+              <Text style={[styles.summaryValue, { color: (remainingAllowance - parsedAmount) >= 0 ? colors.success : colors.error }]}>
                 ${Math.max(0, remainingAllowance - parsedAmount).toFixed(2)}
-              </ThemedText>
+              </Text>
             </View>
-          </Card>
+          </View>
         </View>
 
         <Pressable
@@ -425,7 +430,7 @@ export default function POSRefundScreen() {
             size={20} 
             color="#FFFFFF" 
           />
-          <ThemedText style={styles.buttonText}>{buttonState.label}</ThemedText>
+          <Text style={styles.buttonText}>{buttonState.label}</Text>
         </Pressable>
 
         <Modal
@@ -439,27 +444,27 @@ export default function POSRefundScreen() {
           }}
         >
           <View style={styles.modalOverlay}>
-            <View style={[styles.modalContent, { backgroundColor: theme.surface }]}>
+            <View style={[styles.modalContent, { backgroundColor: glassBackground, borderColor: glassBorder, borderWidth: 1 }]}>
               <View style={styles.modalHeader}>
                 <View style={[styles.modalIcon, { backgroundColor: colors.warningContainer }]}>
                   <Feather name="shield" size={28} color={colors.warning} />
                 </View>
-                <ThemedText style={[styles.modalTitle, { color: theme.text }]}>
+                <Text style={[styles.modalTitle, { color: primaryText }]}>
                   Manager Authorization
-                </ThemedText>
-                <ThemedText style={[styles.modalSubtitle, { color: theme.textSecondary }]}>
+                </Text>
+                <Text style={[styles.modalSubtitle, { color: secondaryText }]}>
                   Enter manager PIN to authorize refund of ${parsedAmount.toFixed(2)}
-                </ThemedText>
+                </Text>
               </View>
 
               <View style={[
                 styles.pinInputContainer, 
-                { backgroundColor: theme.backgroundRoot, borderColor: pinError ? colors.error : theme.border }
+                { backgroundColor: isDark ? 'rgba(10, 22, 40, 0.6)' : 'rgba(237, 244, 248, 0.9)', borderColor: pinError ? colors.error : glassBorder }
               ]}>
                 <TextInput
-                  style={[styles.pinInput, { color: theme.text }]}
+                  style={[styles.pinInput, { color: primaryText }]}
                   placeholder="Enter PIN"
-                  placeholderTextColor={theme.textSecondary}
+                  placeholderTextColor={secondaryText}
                   value={managerPin}
                   onChangeText={(text) => {
                     setManagerPin(text);
@@ -473,9 +478,9 @@ export default function POSRefundScreen() {
               </View>
 
               {pinError ? (
-                <ThemedText style={[styles.pinErrorText, { color: colors.error }]}>
+                <Text style={[styles.pinErrorText, { color: colors.error }]}>
                   {pinError}
-                </ThemedText>
+                </Text>
               ) : null}
 
               <View style={styles.modalButtons}>
@@ -485,11 +490,11 @@ export default function POSRefundScreen() {
                     setManagerPin('');
                     setPinError(null);
                   }}
-                  style={[styles.modalButton, styles.cancelButton, { borderColor: theme.border }]}
+                  style={[styles.modalButton, styles.cancelButton, { borderColor: glassBorder }]}
                 >
-                  <ThemedText style={[styles.cancelButtonText, { color: theme.text }]}>
+                  <Text style={[styles.cancelButtonText, { color: primaryText }]}>
                     Cancel
-                  </ThemedText>
+                  </Text>
                 </Pressable>
                 <Pressable
                   onPress={handleManagerPinSubmit}
@@ -501,9 +506,9 @@ export default function POSRefundScreen() {
                     managerPin.length < 4 && { opacity: 0.5 }
                   ]}
                 >
-                  <ThemedText style={styles.authorizeButtonText}>
+                  <Text style={styles.authorizeButtonText}>
                     Authorize
-                  </ThemedText>
+                  </Text>
                 </Pressable>
               </View>
             </View>
@@ -518,6 +523,7 @@ const styles = StyleSheet.create({
   container: {
     padding: Spacing.lg,
     gap: Spacing.lg,
+    backgroundColor: 'transparent',
   },
   warningCard: {
     padding: Spacing.md,
@@ -659,9 +665,7 @@ const styles = StyleSheet.create({
     fontSize: 13,
     fontWeight: '500',
   },
-  summarySection: {
-    marginTop: Spacing.sm,
-  },
+  summarySection: {},
   summaryCard: {
     padding: Spacing.lg,
   },
@@ -685,22 +689,21 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    padding: Spacing.lg,
-    borderRadius: BorderRadius.sm,
     gap: Spacing.sm,
+    paddingVertical: Spacing.lg,
+    borderRadius: BorderRadius.sm,
     marginTop: Spacing.md,
   },
   buttonDisabled: {
     opacity: 0.5,
   },
   buttonPressed: {
-    opacity: 0.9,
-    transform: [{ scale: 0.98 }],
+    opacity: 0.8,
   },
   buttonText: {
-    color: '#FFFFFF',
     fontSize: 16,
     fontWeight: '600',
+    color: '#FFFFFF',
   },
   modalOverlay: {
     flex: 1,
@@ -711,25 +714,25 @@ const styles = StyleSheet.create({
   },
   modalContent: {
     width: '100%',
-    borderRadius: BorderRadius.lg,
+    borderRadius: BorderRadius.md,
     padding: Spacing.xl,
   },
   modalHeader: {
     alignItems: 'center',
-    gap: Spacing.sm,
     marginBottom: Spacing.xl,
   },
   modalIcon: {
-    width: 64,
-    height: 64,
-    borderRadius: 32,
-    justifyContent: 'center',
+    width: 56,
+    height: 56,
+    borderRadius: 28,
     alignItems: 'center',
-    marginBottom: Spacing.sm,
+    justifyContent: 'center',
+    marginBottom: Spacing.md,
   },
   modalTitle: {
     fontSize: 20,
-    fontWeight: '700',
+    fontWeight: '600',
+    marginBottom: Spacing.xs,
   },
   modalSubtitle: {
     fontSize: 14,
@@ -737,43 +740,43 @@ const styles = StyleSheet.create({
   },
   pinInputContainer: {
     borderRadius: BorderRadius.sm,
-    borderWidth: 2,
-    marginBottom: Spacing.md,
+    borderWidth: 1,
+    paddingHorizontal: Spacing.lg,
+    paddingVertical: Spacing.md,
   },
   pinInput: {
-    fontSize: 24,
-    fontWeight: '600',
+    fontSize: 20,
     textAlign: 'center',
-    padding: Spacing.lg,
     letterSpacing: 8,
   },
   pinErrorText: {
     fontSize: 13,
     textAlign: 'center',
-    marginBottom: Spacing.md,
+    marginTop: Spacing.sm,
   },
   modalButtons: {
     flexDirection: 'row',
     gap: Spacing.md,
-    marginTop: Spacing.md,
+    marginTop: Spacing.xl,
   },
   modalButton: {
     flex: 1,
-    padding: Spacing.lg,
+    paddingVertical: Spacing.md,
     borderRadius: BorderRadius.sm,
     alignItems: 'center',
+    justifyContent: 'center',
   },
   cancelButton: {
     borderWidth: 1,
   },
   cancelButtonText: {
     fontSize: 16,
-    fontWeight: '600',
+    fontWeight: '500',
   },
   authorizeButton: {},
   authorizeButtonText: {
-    color: '#FFFFFF',
     fontSize: 16,
     fontWeight: '600',
+    color: '#FFFFFF',
   },
 });

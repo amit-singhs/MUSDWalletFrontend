@@ -1,9 +1,9 @@
 import React, { useState } from 'react';
-import { View, StyleSheet, Switch, Pressable, Alert, Modal } from 'react-native';
+import { View, StyleSheet, Switch, Pressable, Alert, Modal, Text } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { ThemedText } from '@/components/ThemedText';
 import { Card } from '@/components/Card';
-import { Spacing, BorderRadius, Colors } from '@/constants/theme';
+import { Spacing, BorderRadius, Colors, BlueprintColors } from '@/constants/theme';
 import { useTheme } from '@/hooks/useTheme';
 import { useApp, ThemePreference, BadgeType, BADGE_CONFIG } from '@/contexts/AppContext';
 import { Feather } from '@expo/vector-icons';
@@ -17,6 +17,11 @@ export default function POSSettingsScreen() {
   const navigation = useNavigation<any>();
   const { setAppMode, autoNFTReceipts, setAutoNFTReceipts, themePreference, setThemePreference, badgeType, setBadgeType, posViewMode, setPosViewMode } = useApp();
   const [showOnboarding, setShowOnboarding] = useState(false);
+  
+  const glassBackground = isDark ? 'rgba(26, 92, 149, 0.4)' : 'rgba(248, 251, 253, 0.85)';
+  const glassBorder = isDark ? 'rgba(126, 200, 227, 0.25)' : 'rgba(74, 144, 217, 0.2)';
+  const primaryTextColor = isDark ? BlueprintColors.paper : BlueprintColors.ink;
+  const secondaryTextColor = isDark ? BlueprintColors.frost : BlueprintColors.graphite;
 
   const themeOptions: { label: string; value: ThemePreference; icon: string }[] = [
     { label: 'Light', value: 'light', icon: 'sun' },
@@ -25,9 +30,9 @@ export default function POSSettingsScreen() {
   ];
 
   const badgeOptions: { label: string; value: BadgeType; icon: string; color: string; limit: string }[] = [
-    { label: 'Employee', value: 'employee', icon: 'user', color: '#3B82F6', limit: 'Up to $50' },
-    { label: 'Manager', value: 'manager', icon: 'shield', color: '#F59E0B', limit: 'Up to $500' },
-    { label: 'Owner', value: 'owner', icon: 'key', color: '#8B5CF6', limit: 'Full Access' },
+    { label: 'Employee', value: 'employee', icon: 'user', color: BlueprintColors.azure, limit: 'Up to $50' },
+    { label: 'Manager', value: 'manager', icon: 'shield', color: BlueprintColors.warning, limit: 'Up to $500' },
+    { label: 'Owner', value: 'owner', icon: 'key', color: BlueprintColors.cyan, limit: 'Full Access' },
   ];
 
   const displayModeOptions: { label: string; value: "beginner" | "advanced"; icon: string; description: string }[] = [
@@ -154,26 +159,26 @@ export default function POSSettingsScreen() {
     <ScreenScrollView>
       <View style={styles.container}>
         {/* Store Header */}
-        <Card elevation="small">
+        <View style={[styles.glassCard, { backgroundColor: glassBackground, borderColor: glassBorder }]}>
           <View style={styles.storeHeader}>
-            <View style={[styles.storeLogo, { backgroundColor: colors.primary }]}>
-              <Feather name="shopping-bag" size={24} color={colors.buttonText} />
+            <View style={[styles.storeLogo, { backgroundColor: BlueprintColors.azure }]}>
+              <Feather name="shopping-bag" size={24} color={BlueprintColors.paper} />
             </View>
             <View style={styles.storeInfo}>
-              <ThemedText style={styles.storeName}>Moria.money POS</ThemedText>
-              <ThemedText style={[styles.storeId, { color: theme.textSecondary }]}>
+              <Text style={[styles.storeName, { color: primaryTextColor }]}>Moria.money POS</Text>
+              <Text style={[styles.storeId, { color: secondaryTextColor }]}>
                 Merchant ID: MER_001
-              </ThemedText>
+              </Text>
             </View>
           </View>
-        </Card>
+        </View>
 
         {/* Appearance Section */}
         <View style={styles.section}>
-          <ThemedText style={[styles.sectionTitle, { color: theme.textSecondary }]}>
+          <Text style={[styles.sectionTitle, { color: secondaryTextColor }]}>
             Appearance
-          </ThemedText>
-          <Card elevation="small">
+          </Text>
+          <View style={[styles.glassCard, { backgroundColor: glassBackground, borderColor: glassBorder }]}>
             <View style={styles.themeOptionsContainer}>
               <View style={styles.themeOptionsRow}>
                 {themeOptions.map((option) => (
@@ -184,44 +189,45 @@ export default function POSSettingsScreen() {
                       styles.themeOption,
                       themePreference === option.value && [
                         styles.themeOptionActive,
-                        { backgroundColor: colors.primaryContainer, borderColor: colors.primary }
+                        { backgroundColor: isDark ? 'rgba(74, 144, 217, 0.2)' : 'rgba(74, 144, 217, 0.15)', borderColor: BlueprintColors.azure }
                       ],
                       { opacity: pressed ? 0.8 : 1 }
                     ]}
                   >
                     <View style={[
                       styles.themeIconContainer,
-                      { backgroundColor: themePreference === option.value ? colors.primary : theme.surfaceVariant }
+                      { backgroundColor: themePreference === option.value ? BlueprintColors.azure : (isDark ? 'rgba(126, 200, 227, 0.15)' : 'rgba(74, 144, 217, 0.1)') }
                     ]}>
                       <Feather 
                         name={option.icon as any} 
                         size={20} 
-                        color={themePreference === option.value ? colors.onPrimary : theme.textSecondary} 
+                        color={themePreference === option.value ? BlueprintColors.paper : secondaryTextColor} 
                       />
                     </View>
-                    <ThemedText style={[
+                    <Text style={[
                       styles.themeLabel,
-                      themePreference === option.value && { color: colors.primary, fontWeight: '600' }
+                      { color: themePreference === option.value ? BlueprintColors.azure : primaryTextColor },
+                      themePreference === option.value && { fontWeight: '600' }
                     ]}>
                       {option.label}
-                    </ThemedText>
+                    </Text>
                   </Pressable>
                 ))}
               </View>
             </View>
-          </Card>
+          </View>
         </View>
 
         {/* Display Mode Section */}
         <View style={styles.section}>
-          <ThemedText style={[styles.sectionTitle, { color: theme.textSecondary }]}>
+          <Text style={[styles.sectionTitle, { color: secondaryTextColor }]}>
             Display Mode
-          </ThemedText>
-          <Card elevation="small">
+          </Text>
+          <View style={[styles.glassCard, { backgroundColor: glassBackground, borderColor: glassBorder }]}>
             <View style={styles.themeOptionsContainer}>
-              <ThemedText style={[styles.accessLevelNote, { color: theme.textSecondary }]}>
+              <Text style={[styles.accessLevelNote, { color: secondaryTextColor }]}>
                 Choose how much detail to show in the POS interface
-              </ThemedText>
+              </Text>
               <View style={styles.displayModeRow}>
                 {displayModeOptions.map((option) => (
                   <Pressable
@@ -231,50 +237,51 @@ export default function POSSettingsScreen() {
                       styles.displayModeOption,
                       posViewMode === option.value && [
                         styles.displayModeOptionActive,
-                        { backgroundColor: colors.primaryContainer, borderColor: colors.primary }
+                        { backgroundColor: isDark ? 'rgba(74, 144, 217, 0.2)' : 'rgba(74, 144, 217, 0.15)', borderColor: BlueprintColors.azure }
                       ],
                       { opacity: pressed ? 0.8 : 1 }
                     ]}
                   >
                     <View style={[
                       styles.displayModeIconContainer,
-                      { backgroundColor: posViewMode === option.value ? colors.primary : theme.surfaceVariant }
+                      { backgroundColor: posViewMode === option.value ? BlueprintColors.azure : (isDark ? 'rgba(126, 200, 227, 0.15)' : 'rgba(74, 144, 217, 0.1)') }
                     ]}>
                       <Feather 
                         name={option.icon as any} 
                         size={20} 
-                        color={posViewMode === option.value ? colors.onPrimary : theme.textSecondary} 
+                        color={posViewMode === option.value ? BlueprintColors.paper : secondaryTextColor} 
                       />
                     </View>
-                    <ThemedText style={[
+                    <Text style={[
                       styles.displayModeLabel,
-                      posViewMode === option.value && { color: colors.primary, fontWeight: '600' }
+                      { color: posViewMode === option.value ? BlueprintColors.azure : primaryTextColor },
+                      posViewMode === option.value && { fontWeight: '600' }
                     ]}>
                       {option.label}
-                    </ThemedText>
-                    <ThemedText style={[
+                    </Text>
+                    <Text style={[
                       styles.displayModeDescription,
-                      { color: posViewMode === option.value ? colors.primary : theme.textSecondary }
+                      { color: posViewMode === option.value ? BlueprintColors.azure : secondaryTextColor }
                     ]}>
                       {option.description}
-                    </ThemedText>
+                    </Text>
                   </Pressable>
                 ))}
               </View>
             </View>
-          </Card>
+          </View>
         </View>
 
         {/* Badge NFT Selection */}
         <View style={styles.section}>
-          <ThemedText style={[styles.sectionTitle, { color: theme.textSecondary }]}>
+          <Text style={[styles.sectionTitle, { color: secondaryTextColor }]}>
             Badge NFT (Demo)
-          </ThemedText>
-          <Card elevation="small">
+          </Text>
+          <View style={[styles.glassCard, { backgroundColor: glassBackground, borderColor: glassBorder }]}>
             <View style={styles.themeOptionsContainer}>
-              <ThemedText style={[styles.accessLevelNote, { color: theme.textSecondary }]}>
+              <Text style={[styles.accessLevelNote, { color: secondaryTextColor }]}>
                 Badge NFTs grant authority via CashToken categories
-              </ThemedText>
+              </Text>
               <View style={styles.badgeOptionsRow}>
                 {badgeOptions.map((option) => (
                   <Pressable
@@ -284,59 +291,60 @@ export default function POSSettingsScreen() {
                       styles.badgeOption,
                       badgeType === option.value && [
                         styles.badgeOptionActive,
-                        { backgroundColor: option.color + '15', borderColor: option.color }
+                        { backgroundColor: option.color + '20', borderColor: option.color }
                       ],
                       { opacity: pressed ? 0.8 : 1 }
                     ]}
                   >
                     <View style={[
                       styles.badgeIconContainer,
-                      { backgroundColor: badgeType === option.value ? option.color : theme.surfaceVariant }
+                      { backgroundColor: badgeType === option.value ? option.color : (isDark ? 'rgba(126, 200, 227, 0.15)' : 'rgba(74, 144, 217, 0.1)') }
                     ]}>
                       <Feather 
                         name={option.icon as any} 
                         size={18} 
-                        color={badgeType === option.value ? '#FFFFFF' : theme.textSecondary} 
+                        color={badgeType === option.value ? BlueprintColors.paper : secondaryTextColor} 
                       />
                     </View>
-                    <ThemedText style={[
+                    <Text style={[
                       styles.badgeOptionLabel,
-                      badgeType === option.value && { color: option.color, fontWeight: '600' }
+                      { color: badgeType === option.value ? option.color : primaryTextColor },
+                      badgeType === option.value && { fontWeight: '600' }
                     ]}>
                       {option.label}
-                    </ThemedText>
-                    <ThemedText style={[
+                    </Text>
+                    <Text style={[
                       styles.badgeLimitText,
-                      { color: badgeType === option.value ? option.color : theme.textSecondary }
+                      { color: badgeType === option.value ? option.color : secondaryTextColor }
                     ]}>
                       {option.limit}
-                    </ThemedText>
+                    </Text>
                   </Pressable>
                 ))}
               </View>
             </View>
-          </Card>
+          </View>
         </View>
 
         {/* Settings Sections */}
         {settingSections.map((section, sectionIndex) => (
           <View key={sectionIndex} style={styles.section}>
-            <ThemedText style={[styles.sectionTitle, { color: theme.textSecondary }]}>
+            <Text style={[styles.sectionTitle, { color: secondaryTextColor }]}>
               {section.title}
-            </ThemedText>
-            <Card elevation="small">
+            </Text>
+            <View style={[styles.glassCard, { backgroundColor: glassBackground, borderColor: glassBorder }]}>
               {section.items.map((item: any, itemIndex) => (
                 <View key={itemIndex}>
                   {item.isToggle ? (
                     <View style={styles.settingItem}>
                       <View style={styles.settingLeft}>
-                        <Feather name={item.icon as any} size={20} color={theme.primary} />
-                        <ThemedText style={styles.settingLabel}>{item.label}</ThemedText>
+                        <Feather name={item.icon as any} size={20} color={BlueprintColors.azure} />
+                        <Text style={[styles.settingLabel, { color: primaryTextColor }]}>{item.label}</Text>
                       </View>
                       <Switch
                         value={item.value as boolean}
                         onValueChange={item.onToggle}
-                        trackColor={{ false: theme.border, true: theme.primary }}
+                        trackColor={{ false: glassBorder, true: BlueprintColors.azure }}
                       />
                     </View>
                   ) : (
@@ -348,34 +356,34 @@ export default function POSSettingsScreen() {
                       ]}
                     >
                       <View style={styles.settingLeft}>
-                        <Feather name={item.icon as any} size={20} color={theme.primary} />
-                        <ThemedText style={styles.settingLabel}>{item.label}</ThemedText>
+                        <Feather name={item.icon as any} size={20} color={BlueprintColors.azure} />
+                        <Text style={[styles.settingLabel, { color: primaryTextColor }]}>{item.label}</Text>
                       </View>
                       <View style={styles.settingRight}>
                         {item.value && typeof item.value === 'string' && (
-                          <ThemedText style={[styles.settingValue, { color: theme.textSecondary }]}>
+                          <Text style={[styles.settingValue, { color: secondaryTextColor }]}>
                             {item.value}
-                          </ThemedText>
+                          </Text>
                         )}
-                        <Feather name="chevron-right" size={20} color={theme.textSecondary} />
+                        <Feather name="chevron-right" size={20} color={secondaryTextColor} />
                       </View>
                     </Pressable>
                   )}
                   {itemIndex < section.items.length - 1 && (
-                    <View style={[styles.divider, { backgroundColor: theme.border }]} />
+                    <View style={[styles.divider, { backgroundColor: glassBorder }]} />
                   )}
                 </View>
               ))}
-            </Card>
+            </View>
           </View>
         ))}
 
         {/* Help & Tutorial */}
         <View style={styles.section}>
-          <ThemedText style={[styles.sectionTitle, { color: theme.textSecondary }]}>
+          <Text style={[styles.sectionTitle, { color: secondaryTextColor }]}>
             Help & Tutorial
-          </ThemedText>
-          <Card elevation="small">
+          </Text>
+          <View style={[styles.glassCard, { backgroundColor: glassBackground, borderColor: glassBorder }]}>
             <Pressable
               onPress={() => setShowOnboarding(true)}
               style={({ pressed }) => [
@@ -384,20 +392,20 @@ export default function POSSettingsScreen() {
               ]}
             >
               <View style={styles.modeButtonContent}>
-                <View style={[styles.modeIcon, { backgroundColor: colors.success }]}>
-                  <Feather name="book-open" size={20} color={colors.buttonText} />
+                <View style={[styles.modeIcon, { backgroundColor: BlueprintColors.success }]}>
+                  <Feather name="book-open" size={20} color={BlueprintColors.paper} />
                 </View>
                 <View style={styles.modeInfo}>
-                  <ThemedText style={styles.modeTitle}>POS Tutorial</ThemedText>
-                  <ThemedText style={[styles.modeDescription, { color: theme.textSecondary }]}>
+                  <Text style={[styles.modeTitle, { color: primaryTextColor }]}>POS Tutorial</Text>
+                  <Text style={[styles.modeDescription, { color: secondaryTextColor }]}>
                     Learn how to use the POS system
-                  </ThemedText>
+                  </Text>
                 </View>
-                <Feather name="arrow-right" size={20} color={theme.primary} />
+                <Feather name="arrow-right" size={20} color={BlueprintColors.azure} />
               </View>
             </Pressable>
 
-            <View style={[styles.divider, { backgroundColor: theme.border }]} />
+            <View style={[styles.divider, { backgroundColor: glassBorder }]} />
 
             <Pressable
               onPress={() => Alert.alert('Help Center', 'Contact support@moria.money for assistance')}
@@ -407,27 +415,27 @@ export default function POSSettingsScreen() {
               ]}
             >
               <View style={styles.modeButtonContent}>
-                <View style={[styles.modeIcon, { backgroundColor: colors.primary }]}>
-                  <Feather name="help-circle" size={20} color={colors.buttonText} />
+                <View style={[styles.modeIcon, { backgroundColor: BlueprintColors.azure }]}>
+                  <Feather name="help-circle" size={20} color={BlueprintColors.paper} />
                 </View>
                 <View style={styles.modeInfo}>
-                  <ThemedText style={styles.modeTitle}>Help Center</ThemedText>
-                  <ThemedText style={[styles.modeDescription, { color: theme.textSecondary }]}>
+                  <Text style={[styles.modeTitle, { color: primaryTextColor }]}>Help Center</Text>
+                  <Text style={[styles.modeDescription, { color: secondaryTextColor }]}>
                     Get support and answers
-                  </ThemedText>
+                  </Text>
                 </View>
-                <Feather name="arrow-right" size={20} color={theme.primary} />
+                <Feather name="arrow-right" size={20} color={BlueprintColors.azure} />
               </View>
             </Pressable>
-          </Card>
+          </View>
         </View>
 
         {/* App Mode Switcher */}
         <View style={styles.section}>
-          <ThemedText style={[styles.sectionTitle, { color: theme.textSecondary }]}>
+          <Text style={[styles.sectionTitle, { color: secondaryTextColor }]}>
             App Mode
-          </ThemedText>
-          <Card elevation="small">
+          </Text>
+          <View style={[styles.glassCard, { backgroundColor: glassBackground, borderColor: glassBorder }]}>
             <Pressable
               onPress={handleSwitchToWallet}
               style={({ pressed }) => [
@@ -436,20 +444,20 @@ export default function POSSettingsScreen() {
               ]}
             >
               <View style={styles.modeButtonContent}>
-                <View style={[styles.modeIcon, { backgroundColor: colors.primary }]}>
-                  <Feather name="credit-card" size={20} color={colors.buttonText} />
+                <View style={[styles.modeIcon, { backgroundColor: BlueprintColors.azure }]}>
+                  <Feather name="credit-card" size={20} color={BlueprintColors.paper} />
                 </View>
                 <View style={styles.modeInfo}>
-                  <ThemedText style={styles.modeTitle}>Switch to Wallet App</ThemedText>
-                  <ThemedText style={[styles.modeDescription, { color: theme.textSecondary }]}>
+                  <Text style={[styles.modeTitle, { color: primaryTextColor }]}>Switch to Wallet App</Text>
+                  <Text style={[styles.modeDescription, { color: secondaryTextColor }]}>
                     Access customer wallet features
-                  </ThemedText>
+                  </Text>
                 </View>
-                <Feather name="arrow-right" size={20} color={theme.primary} />
+                <Feather name="arrow-right" size={20} color={BlueprintColors.azure} />
               </View>
             </Pressable>
 
-            <View style={[styles.divider, { backgroundColor: theme.border }]} />
+            <View style={[styles.divider, { backgroundColor: glassBorder }]} />
 
             <Pressable
               onPress={handleClearAppMode}
@@ -459,26 +467,26 @@ export default function POSSettingsScreen() {
               ]}
             >
               <View style={styles.modeButtonContent}>
-                <View style={[styles.modeIcon, { backgroundColor: theme.error }]}>
-                  <Feather name="log-out" size={20} color={colors.buttonText} />
+                <View style={[styles.modeIcon, { backgroundColor: BlueprintColors.error }]}>
+                  <Feather name="log-out" size={20} color={BlueprintColors.paper} />
                 </View>
                 <View style={styles.modeInfo}>
-                  <ThemedText style={styles.modeTitle}>Logout</ThemedText>
-                  <ThemedText style={[styles.modeDescription, { color: theme.textSecondary }]}>
+                  <Text style={[styles.modeTitle, { color: primaryTextColor }]}>Logout</Text>
+                  <Text style={[styles.modeDescription, { color: secondaryTextColor }]}>
                     Exit POS app and return to mode selector
-                  </ThemedText>
+                  </Text>
                 </View>
-                <Feather name="arrow-right" size={20} color={theme.primary} />
+                <Feather name="arrow-right" size={20} color={BlueprintColors.azure} />
               </View>
             </Pressable>
-          </Card>
+          </View>
         </View>
 
         {/* Version Info */}
         <View style={styles.versionInfo}>
-          <ThemedText style={[styles.versionText, { color: theme.textSecondary }]}>
+          <Text style={[styles.versionText, { color: secondaryTextColor }]}>
             POS Version 1.0.0 (Prototype)
-          </ThemedText>
+          </Text>
         </View>
       </View>
 
@@ -498,6 +506,12 @@ export default function POSSettingsScreen() {
 const styles = StyleSheet.create({
   container: {
     padding: Spacing.lg,
+    backgroundColor: 'transparent',
+  },
+  glassCard: {
+    borderRadius: BorderRadius.md,
+    borderWidth: 1,
+    overflow: 'hidden',
   },
   storeHeader: {
     flexDirection: 'row',

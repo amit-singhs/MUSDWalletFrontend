@@ -1,12 +1,11 @@
 import React, { useState, useMemo } from 'react';
-import { View, StyleSheet, Pressable, Alert, TextInput } from 'react-native';
+import { View, StyleSheet, Pressable, Alert, TextInput, Text } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import { ThemedText } from '@/components/ThemedText';
-import { ThemedView } from '@/components/ThemedView';
 import { ScreenScrollView } from '@/components/ScreenScrollView';
 import { useTheme } from '@/hooks/useTheme';
 import { useApp } from '@/contexts/AppContext';
-import { Spacing, BorderRadius, Typography } from '@/constants/theme';
+import { Spacing, BorderRadius, Typography, BlueprintColors } from '@/constants/theme';
 import { MOCK_COUPONS } from '@/constants/mockData';
 
 interface PaymentScreenProps {
@@ -25,7 +24,7 @@ interface PaymentScreenProps {
 }
 
 export default function PaymentScreen({ route, navigation }: PaymentScreenProps) {
-  const { theme } = useTheme();
+  const { theme, isDark } = useTheme();
   const { viewMode } = useApp();
   const { qrData } = route.params;
   
@@ -33,14 +32,18 @@ export default function PaymentScreen({ route, navigation }: PaymentScreenProps)
   const [selectedCouponId, setSelectedCouponId] = useState<string | null>(null);
   const [isProcessing, setIsProcessing] = useState(false);
 
-  // Filter coupons for this merchant
+  const cardBackground = isDark ? 'rgba(26, 92, 149, 0.4)' : 'rgba(248, 251, 253, 0.85)';
+  const cardBorder = isDark ? 'rgba(126, 200, 227, 0.25)' : 'rgba(74, 144, 217, 0.2)';
+  const primaryTextColor = isDark ? BlueprintColors.paper : BlueprintColors.ink;
+  const secondaryTextColor = isDark ? BlueprintColors.frost : BlueprintColors.graphite;
+  const dividerColor = isDark ? 'rgba(126, 200, 227, 0.2)' : 'rgba(74, 144, 217, 0.15)';
+
   const merchantCoupons = useMemo(() => {
     return MOCK_COUPONS.filter(
       coupon => coupon.merchantName.toLowerCase() === qrData.merchantName.toLowerCase()
     );
   }, [qrData.merchantName]);
 
-  // Calculate discount
   const discountAmount = useMemo(() => {
     if (!selectedCouponId) return 0;
     
@@ -50,31 +53,27 @@ export default function PaymentScreen({ route, navigation }: PaymentScreenProps)
     const baseAmount = parseFloat(amount) || 0;
     const discountText = selectedCoupon.discount.toLowerCase();
     
-    // Handle "Free" items - 100% discount
     if (discountText.includes('free')) {
       return baseAmount;
     }
-    // Handle percentage discounts (e.g., "20% off")
     else if (discountText.includes('%')) {
       const percentage = parseFloat(discountText.replace(/[^0-9.]/g, ''));
       return (baseAmount * percentage) / 100;
     }
-    // Handle fixed dollar discounts (e.g., "$10 off")
     else if (discountText.includes('$')) {
       const dollarAmount = parseFloat(discountText.replace(/[^0-9.]/g, ''));
-      return Math.min(dollarAmount, baseAmount); // Don't exceed the total
+      return Math.min(dollarAmount, baseAmount);
     }
     
     return 0;
   }, [selectedCouponId, merchantCoupons, amount]);
 
   const finalAmount = Math.max(0, (parseFloat(amount) || 0) - discountAmount);
-  const bchAmount = (finalAmount / 500).toFixed(8); // Mock BCH conversion rate
+  const bchAmount = (finalAmount / 500).toFixed(8);
 
   const handlePayment = async () => {
     setIsProcessing(true);
     
-    // Simulate payment processing
     setTimeout(() => {
       setIsProcessing(false);
       Alert.alert(
@@ -84,7 +83,6 @@ export default function PaymentScreen({ route, navigation }: PaymentScreenProps)
           {
             text: 'OK',
             onPress: () => {
-              // Reset navigation stack and go to Home
               navigation.reset({
                 index: 0,
                 routes: [{ name: 'Home' }],
@@ -97,8 +95,7 @@ export default function PaymentScreen({ route, navigation }: PaymentScreenProps)
   };
 
   const getMerchantColor = () => {
-    // Generate a consistent color based on merchant name
-    const colors = ['#049FCE', '#10B981', '#F59E0B', '#EF4444', '#8B5CF6'];
+    const colors = [BlueprintColors.azure, theme.success, BlueprintColors.cyan, BlueprintColors.midnight, BlueprintColors.steel];
     const index = qrData.merchantName.charCodeAt(0) % colors.length;
     return colors[index];
   };
@@ -106,53 +103,49 @@ export default function PaymentScreen({ route, navigation }: PaymentScreenProps)
   return (
     <ScreenScrollView>
       <View style={styles.container}>
-        {/* Merchant Header */}
         <View style={styles.merchantHeader}>
           <View style={[styles.merchantIcon, { backgroundColor: getMerchantColor() }]}>
-            <ThemedText style={styles.merchantInitial}>
+            <Text style={styles.merchantInitial}>
               {qrData.merchantName.charAt(0)}
-            </ThemedText>
+            </Text>
           </View>
-          <ThemedText style={styles.merchantName}>{qrData.merchantName}</ThemedText>
+          <Text style={[styles.merchantName, { color: primaryTextColor }]}>{qrData.merchantName}</Text>
         </View>
 
-        {/* Amount Input */}
-        <ThemedView style={styles.amountCard}>
-          <ThemedText style={[styles.label, { color: theme.textSecondary }]}>
+        <View style={[styles.amountCard, { backgroundColor: cardBackground, borderWidth: 1, borderColor: cardBorder }]}>
+          <Text style={[styles.label, { color: secondaryTextColor }]}>
             Amount to Pay
-          </ThemedText>
+          </Text>
           <View style={styles.amountInputContainer}>
-            <ThemedText style={styles.currencySymbol}>$</ThemedText>
+            <Text style={[styles.currencySymbol, { color: primaryTextColor }]}>$</Text>
             <TextInput
-              style={[styles.amountInput, { color: theme.text }]}
+              style={[styles.amountInput, { color: primaryTextColor }]}
               value={amount}
               onChangeText={setAmount}
               keyboardType="decimal-pad"
               placeholder="0.00"
-              placeholderTextColor={theme.textSecondary}
+              placeholderTextColor={secondaryTextColor}
             />
           </View>
           {viewMode === 'advanced' && (
-            <ThemedText style={[styles.bchAmount, { color: theme.textSecondary }]}>
+            <Text style={[styles.bchAmount, { color: secondaryTextColor }]}>
               ≈ {(parseFloat(amount) / 500).toFixed(8)} BCH
-            </ThemedText>
+            </Text>
           )}
-        </ThemedView>
+        </View>
 
-        {/* NFT Support Banner */}
         {qrData.supportsNFT && (
-          <View style={[styles.banner, { backgroundColor: '#10B98120', borderColor: '#10B981' }]}>
-            <Feather name="award" size={16} color="#10B981" />
-            <ThemedText style={[styles.bannerText, { color: '#10B981' }]}>
+          <View style={[styles.banner, { backgroundColor: isDark ? 'rgba(45, 157, 120, 0.15)' : 'rgba(45, 157, 120, 0.1)', borderColor: theme.success }]}>
+            <Feather name="award" size={16} color={theme.success} />
+            <Text style={[styles.bannerText, { color: theme.success }]}>
               This merchant supports NFT receipts and rewards
-            </ThemedText>
+            </Text>
           </View>
         )}
 
-        {/* Discount NFT Selection */}
         {merchantCoupons.length > 0 && (
-          <ThemedView style={styles.discountSection}>
-            <ThemedText style={styles.sectionTitle}>Apply Discount NFT</ThemedText>
+          <View style={[styles.discountSection, { backgroundColor: cardBackground, borderWidth: 1, borderColor: cardBorder }]}>
+            <Text style={[styles.sectionTitle, { color: primaryTextColor }]}>Apply Discount NFT</Text>
             
             {merchantCoupons.map((coupon) => (
               <Pressable
@@ -163,77 +156,75 @@ export default function PaymentScreen({ route, navigation }: PaymentScreenProps)
                 style={[
                   styles.couponOption,
                   { 
-                    backgroundColor: theme.surface,
-                    borderColor: selectedCouponId === coupon.id ? '#049FCE' : theme.border
+                    backgroundColor: isDark ? 'rgba(10, 74, 125, 0.3)' : 'rgba(237, 244, 248, 0.9)',
+                    borderColor: selectedCouponId === coupon.id ? BlueprintColors.azure : cardBorder
                   }
                 ]}
               >
                 <View style={styles.radioContainer}>
                   <View style={[
                     styles.radio,
-                    { borderColor: selectedCouponId === coupon.id ? '#049FCE' : theme.border }
+                    { borderColor: selectedCouponId === coupon.id ? BlueprintColors.azure : cardBorder }
                   ]}>
                     {selectedCouponId === coupon.id && (
-                      <View style={styles.radioSelected} />
+                      <View style={[styles.radioSelected, { backgroundColor: BlueprintColors.azure }]} />
                     )}
                   </View>
                   <View style={styles.couponInfo}>
-                    <ThemedText style={styles.couponDiscount}>{coupon.discount} OFF</ThemedText>
-                    <ThemedText style={[styles.couponExpiry, { color: theme.textSecondary }]}>
+                    <Text style={[styles.couponDiscount, { color: primaryTextColor }]}>{coupon.discount} OFF</Text>
+                    <Text style={[styles.couponExpiry, { color: secondaryTextColor }]}>
                       Expires {coupon.expiresAt.toLocaleDateString()}
-                    </ThemedText>
+                    </Text>
                   </View>
                 </View>
-                <View style={[styles.rarityBadge, { backgroundColor: '#FFD70020' }]}>
-                  <ThemedText style={[styles.rarityText, { color: '#FFD700' }]}>
+                <View style={[styles.rarityBadge, { backgroundColor: isDark ? 'rgba(126, 200, 227, 0.2)' : 'rgba(74, 144, 217, 0.15)' }]}>
+                  <Text style={[styles.rarityText, { color: BlueprintColors.cyan }]}>
                     {coupon.rarity.toUpperCase()}
-                  </ThemedText>
+                  </Text>
                 </View>
               </Pressable>
             ))}
-          </ThemedView>
+          </View>
         )}
 
-        {/* Payment Summary */}
-        <ThemedView style={styles.summaryCard}>
+        <View style={[styles.summaryCard, { backgroundColor: cardBackground, borderWidth: 1, borderColor: cardBorder }]}>
           <View style={styles.summaryRow}>
-            <ThemedText style={[styles.summaryLabel, { color: theme.textSecondary }]}>
+            <Text style={[styles.summaryLabel, { color: secondaryTextColor }]}>
               Subtotal
-            </ThemedText>
-            <ThemedText style={styles.summaryValue}>
+            </Text>
+            <Text style={[styles.summaryValue, { color: primaryTextColor }]}>
               ${parseFloat(amount).toFixed(2)}
-            </ThemedText>
+            </Text>
           </View>
           
           {discountAmount > 0 && (
             <View style={styles.summaryRow}>
-              <ThemedText style={[styles.summaryLabel, { color: '#10B981' }]}>
+              <Text style={[styles.summaryLabel, { color: theme.success }]}>
                 Discount Applied
-              </ThemedText>
-              <ThemedText style={[styles.summaryValue, { color: '#10B981' }]}>
+              </Text>
+              <Text style={[styles.summaryValue, { color: theme.success }]}>
                 -${discountAmount.toFixed(2)}
-              </ThemedText>
+              </Text>
             </View>
           )}
           
-          <View style={[styles.summaryDivider, { backgroundColor: theme.border }]} />
+          <View style={[styles.summaryDivider, { backgroundColor: dividerColor }]} />
           
           <View style={styles.summaryRow}>
-            <ThemedText style={styles.totalLabel}>Total</ThemedText>
+            <Text style={[styles.totalLabel, { color: primaryTextColor }]}>Total</Text>
             <View style={styles.totalAmountContainer}>
-              <ThemedText style={styles.totalAmount}>
+              <Text style={[styles.totalAmount, { color: BlueprintColors.azure }]}>
                 ${finalAmount.toFixed(2)}
-              </ThemedText>
+              </Text>
               {viewMode === 'advanced' && (
-                <ThemedText style={[styles.bchTotal, { color: theme.textSecondary }]}>
+                <Text style={[styles.bchTotal, { color: secondaryTextColor }]}>
                   ≈ {bchAmount} BCH
-                </ThemedText>
+                </Text>
               )}
             </View>
           </View>
-        </ThemedView>
+        </View>
 
-        {/* Payment Buttons */}
         <View style={styles.buttonContainer}>
           <Pressable
             onPress={handlePayment}
@@ -241,7 +232,7 @@ export default function PaymentScreen({ route, navigation }: PaymentScreenProps)
             style={({ pressed }) => [
               styles.primaryButton,
               { 
-                backgroundColor: '#049FCE',
+                backgroundColor: BlueprintColors.azure,
                 opacity: pressed || isProcessing ? 0.7 : 1
               }
             ]}
@@ -249,14 +240,14 @@ export default function PaymentScreen({ route, navigation }: PaymentScreenProps)
             {isProcessing ? (
               <>
                 <Feather name="loader" size={20} color="#FFFFFF" />
-                <ThemedText style={styles.primaryButtonText}>Processing...</ThemedText>
+                <Text style={styles.primaryButtonText}>Processing...</Text>
               </>
             ) : (
               <>
                 <Feather name="dollar-sign" size={20} color="#FFFFFF" />
-                <ThemedText style={styles.primaryButtonText}>
+                <Text style={styles.primaryButtonText}>
                   Pay ${finalAmount.toFixed(2)} with MUSD
-                </ThemedText>
+                </Text>
               </>
             )}
           </Pressable>
@@ -273,14 +264,14 @@ export default function PaymentScreen({ route, navigation }: PaymentScreenProps)
               style={({ pressed }) => [
                 styles.secondaryButton,
                 { 
-                  borderColor: '#049FCE',
+                  borderColor: BlueprintColors.azure,
                   opacity: pressed ? 0.7 : 1
                 }
               ]}
             >
-              <ThemedText style={[styles.secondaryButtonText, { color: '#049FCE' }]}>
+              <Text style={[styles.secondaryButtonText, { color: BlueprintColors.azure }]}>
                 Pay with BCH
-              </ThemedText>
+              </Text>
             </Pressable>
           )}
         </View>
@@ -392,7 +383,6 @@ const styles = StyleSheet.create({
     width: 10,
     height: 10,
     borderRadius: 5,
-    backgroundColor: '#049FCE',
   },
   couponInfo: {
     flex: 1,
@@ -446,7 +436,6 @@ const styles = StyleSheet.create({
   totalAmount: {
     fontSize: Typography.h2.fontSize,
     fontWeight: '700',
-    color: '#049FCE',
   },
   bchTotal: {
     fontSize: Typography.caption.fontSize,

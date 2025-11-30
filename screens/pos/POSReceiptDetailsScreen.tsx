@@ -1,11 +1,9 @@
 import React, { useState } from 'react';
-import { View, StyleSheet, Alert, Pressable } from 'react-native';
+import { View, StyleSheet, Alert, Pressable, Text } from 'react-native';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import QRCode from 'react-native-qrcode-svg';
-import { ThemedText } from '@/components/ThemedText';
 import { Card } from '@/components/Card';
-import { Button } from '@/components/Button';
-import { Spacing, BorderRadius } from '@/constants/theme';
+import { Spacing, BorderRadius, Colors, BlueprintColors } from '@/constants/theme';
 import { useTheme } from '@/hooks/useTheme';
 import { Feather } from '@expo/vector-icons';
 import { ScreenScrollView } from '@/components/ScreenScrollView';
@@ -17,11 +15,17 @@ interface ReceiptDetailsParams {
 }
 
 export default function POSReceiptDetailsScreen() {
-  const { theme } = useTheme();
+  const { isDark } = useTheme();
   const navigation = useNavigation<any>();
   const route = useRoute();
   const params = route.params as ReceiptDetailsParams;
   const [nftIssued, setNftIssued] = useState(false);
+  const colors = isDark ? Colors.dark : Colors.light;
+
+  const primaryTextColor = isDark ? BlueprintColors.paper : BlueprintColors.ink;
+  const secondaryTextColor = isDark ? BlueprintColors.frost : BlueprintColors.graphite;
+  const cardBackground = isDark ? 'rgba(26, 92, 149, 0.4)' : 'rgba(248, 251, 253, 0.85)';
+  const cardBorder = isDark ? 'rgba(126, 200, 227, 0.25)' : 'rgba(74, 144, 217, 0.2)';
 
   const receiptData = {
     id: params?.transactionId || `RCPT_${Date.now()}`,
@@ -75,89 +79,83 @@ export default function POSReceiptDetailsScreen() {
   return (
     <ScreenScrollView>
       <View style={styles.container}>
-        {/* Receipt Header */}
-        <Card elevation="medium">
+        <Card elevation="medium" style={{ backgroundColor: cardBackground, borderColor: cardBorder, borderWidth: 1 }}>
           <View style={styles.receiptContainer}>
             <View style={styles.receiptHeader}>
-              <Feather name="file-text" size={32} color={theme.primary} />
-              <ThemedText style={styles.receiptTitle}>Receipt</ThemedText>
+              <Feather name="file-text" size={32} color={BlueprintColors.azure} />
+              <Text style={[styles.receiptTitle, { color: primaryTextColor }]}>Receipt</Text>
             </View>
 
-            <View style={[styles.divider, { borderColor: theme.border }]} />
+            <View style={[styles.divider, { borderColor: cardBorder }]} />
 
-            {/* Merchant Info */}
             <View style={styles.merchantSection}>
-              <ThemedText style={styles.merchantName}>{receiptData.merchantName}</ThemedText>
-              <ThemedText style={[styles.receiptDate, { color: theme.textSecondary }]}>
+              <Text style={[styles.merchantName, { color: primaryTextColor }]}>{receiptData.merchantName}</Text>
+              <Text style={[styles.receiptDate, { color: secondaryTextColor }]}>
                 {receiptData.date.toLocaleString()}
-              </ThemedText>
-              <ThemedText style={[styles.receiptId, { color: theme.textSecondary }]}>
+              </Text>
+              <Text style={[styles.receiptId, { color: secondaryTextColor }]}>
                 ID: {receiptData.id}
-              </ThemedText>
+              </Text>
             </View>
 
-            <View style={[styles.divider, { borderColor: theme.border }]} />
+            <View style={[styles.divider, { borderColor: cardBorder }]} />
 
-            {/* Items */}
             <View style={styles.itemsSection}>
               {receiptData.items.map((item, index) => (
                 <View key={index} style={styles.itemRow}>
                   <View style={styles.itemDetails}>
-                    <ThemedText style={styles.itemName}>{item.name}</ThemedText>
-                    <ThemedText style={[styles.itemQuantity, { color: theme.textSecondary }]}>
+                    <Text style={[styles.itemName, { color: primaryTextColor }]}>{item.name}</Text>
+                    <Text style={[styles.itemQuantity, { color: secondaryTextColor }]}>
                       Qty: {item.quantity}
-                    </ThemedText>
+                    </Text>
                   </View>
-                  <ThemedText style={styles.itemPrice}>
+                  <Text style={[styles.itemPrice, { color: primaryTextColor }]}>
                     ${item.price.toFixed(2)}
-                  </ThemedText>
+                  </Text>
                 </View>
               ))}
             </View>
 
-            <View style={[styles.divider, { borderColor: theme.border }]} />
+            <View style={[styles.divider, { borderColor: cardBorder }]} />
 
-            {/* Totals */}
             <View style={styles.totalsSection}>
               <View style={styles.totalRow}>
-                <ThemedText style={[styles.totalLabel, { color: theme.textSecondary }]}>
+                <Text style={[styles.totalLabel, { color: secondaryTextColor }]}>
                   Subtotal
-                </ThemedText>
-                <ThemedText style={styles.totalValue}>
+                </Text>
+                <Text style={[styles.totalValue, { color: primaryTextColor }]}>
                   ${receiptData.amount.toFixed(2)}
-                </ThemedText>
+                </Text>
               </View>
               <View style={styles.totalRow}>
-                <ThemedText style={[styles.totalLabel, { color: theme.textSecondary }]}>
+                <Text style={[styles.totalLabel, { color: secondaryTextColor }]}>
                   Tax (8.5%)
-                </ThemedText>
-                <ThemedText style={styles.totalValue}>
+                </Text>
+                <Text style={[styles.totalValue, { color: primaryTextColor }]}>
                   ${receiptData.tax.toFixed(2)}
-                </ThemedText>
+                </Text>
               </View>
-              <View style={[styles.divider, { borderColor: theme.border, marginVertical: Spacing.sm }]} />
+              <View style={[styles.divider, { borderColor: cardBorder, marginVertical: Spacing.sm }]} />
               <View style={styles.totalRow}>
-                <ThemedText style={styles.grandTotalLabel}>Total</ThemedText>
-                <ThemedText style={[styles.grandTotalValue, { color: theme.success }]}>
+                <Text style={[styles.grandTotalLabel, { color: primaryTextColor }]}>Total</Text>
+                <Text style={[styles.grandTotalValue, { color: colors.success }]}>
                   ${receiptData.total.toFixed(2)}
-                </ThemedText>
+                </Text>
               </View>
             </View>
 
-            <View style={[styles.divider, { borderColor: theme.border }]} />
+            <View style={[styles.divider, { borderColor: cardBorder }]} />
 
-            {/* Payment Method */}
             <View style={styles.paymentSection}>
-              <ThemedText style={[styles.paymentLabel, { color: theme.textSecondary }]}>
+              <Text style={[styles.paymentLabel, { color: secondaryTextColor }]}>
                 Paid with
-              </ThemedText>
+              </Text>
               <View style={styles.paymentMethod}>
-                <Feather name="dollar-sign" size={16} color={theme.primary} />
-                <ThemedText style={styles.paymentText}>{receiptData.paymentMethod}</ThemedText>
+                <Feather name="dollar-sign" size={16} color={BlueprintColors.azure} />
+                <Text style={[styles.paymentText, { color: primaryTextColor }]}>{receiptData.paymentMethod}</Text>
               </View>
             </View>
 
-            {/* QR Code */}
             <View style={styles.qrSection}>
               <QRCode
                 value={JSON.stringify({
@@ -168,44 +166,42 @@ export default function POSReceiptDetailsScreen() {
                   nft: nftIssued ? receiptData.nftTokenId : null,
                 })}
                 size={120}
-                color={theme.text}
+                color={isDark ? BlueprintColors.paper : BlueprintColors.ink}
                 backgroundColor="white"
               />
-              <ThemedText style={[styles.qrLabel, { color: theme.textSecondary }]}>
+              <Text style={[styles.qrLabel, { color: secondaryTextColor }]}>
                 Scan for digital copy
-              </ThemedText>
+              </Text>
             </View>
 
-            {/* Thank You Message */}
             <View style={styles.thankYouSection}>
-              <ThemedText style={styles.thankYouText}>Thank you for your purchase!</ThemedText>
+              <Text style={[styles.thankYouText, { color: primaryTextColor }]}>Thank you for your purchase!</Text>
             </View>
           </View>
         </Card>
 
-        {/* Action Buttons */}
         <View style={styles.actions}>
           <View style={styles.secondaryActions}>
             <Pressable
               onPress={handlePrintReceipt}
               style={({ pressed }) => [
                 styles.secondaryButton,
-                { borderColor: theme.border, opacity: pressed ? 0.8 : 1 }
+                { borderColor: cardBorder, backgroundColor: cardBackground, opacity: pressed ? 0.8 : 1 }
               ]}
             >
-              <Feather name="printer" size={20} color={theme.text} />
-              <ThemedText style={styles.secondaryButtonText}>Print</ThemedText>
+              <Feather name="printer" size={20} color={primaryTextColor} />
+              <Text style={[styles.secondaryButtonText, { color: primaryTextColor }]}>Print</Text>
             </Pressable>
 
             <Pressable
               onPress={handleEmailReceipt}
               style={({ pressed }) => [
                 styles.secondaryButton,
-                { borderColor: theme.border, opacity: pressed ? 0.8 : 1 }
+                { borderColor: cardBorder, backgroundColor: cardBackground, opacity: pressed ? 0.8 : 1 }
               ]}
             >
-              <Feather name="mail" size={20} color={theme.text} />
-              <ThemedText style={styles.secondaryButtonText}>Email</ThemedText>
+              <Feather name="mail" size={20} color={primaryTextColor} />
+              <Text style={[styles.secondaryButtonText, { color: primaryTextColor }]}>Email</Text>
             </Pressable>
           </View>
 
@@ -213,11 +209,11 @@ export default function POSReceiptDetailsScreen() {
             onPress={() => navigation.navigate('Payment')}
             style={({ pressed }) => [
               styles.newTransactionButton,
-              { backgroundColor: theme.success, opacity: pressed ? 0.8 : 1 }
+              { backgroundColor: colors.success, opacity: pressed ? 0.8 : 1 }
             ]}
           >
             <Feather name="plus" size={20} color="#FFFFFF" />
-            <ThemedText style={styles.newTransactionText}>New Transaction</ThemedText>
+            <Text style={styles.newTransactionText}>New Transaction</Text>
           </Pressable>
         </View>
       </View>
@@ -228,6 +224,7 @@ export default function POSReceiptDetailsScreen() {
 const styles = StyleSheet.create({
   container: {
     padding: Spacing.lg,
+    backgroundColor: 'transparent',
   },
   receiptContainer: {
     padding: Spacing.lg,

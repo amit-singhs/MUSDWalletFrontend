@@ -1,9 +1,7 @@
 import React, { useState, useEffect } from 'react';
-import { View, StyleSheet, Pressable, Dimensions, Alert } from 'react-native';
+import { View, StyleSheet, Pressable, Dimensions, Alert, Text } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
-import { ThemedText } from '@/components/ThemedText';
-import { Card } from '@/components/Card';
-import { Spacing, BorderRadius, Colors } from '@/constants/theme';
+import { Spacing, BorderRadius, Colors, BlueprintColors } from '@/constants/theme';
 import { useTheme } from '@/hooks/useTheme';
 import { Feather } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -53,6 +51,11 @@ export default function POSScanReceiptScreen() {
   const insets = useSafeAreaInsets();
   const [isScanning, setIsScanning] = useState(true);
 
+  const glassBackground = isDark ? 'rgba(26, 92, 149, 0.4)' : 'rgba(248, 251, 253, 0.85)';
+  const glassBorder = isDark ? 'rgba(126, 200, 227, 0.25)' : 'rgba(74, 144, 217, 0.2)';
+  const primaryText = isDark ? BlueprintColors.paper : BlueprintColors.ink;
+  const secondaryText = isDark ? BlueprintColors.frost : BlueprintColors.graphite;
+
   const scanLinePosition = useSharedValue(0);
 
   useEffect(() => {
@@ -86,72 +89,72 @@ export default function POSScanReceiptScreen() {
   };
 
   return (
-    <View style={[styles.container, { backgroundColor: '#000000' }]}>
+    <View style={styles.container}>
       <View style={styles.scannerArea}>
-        <View style={[styles.scannerFrame, { borderColor: colors.primary }]}>
-          <View style={[styles.cornerTL, { borderColor: colors.primary }]} />
-          <View style={[styles.cornerTR, { borderColor: colors.primary }]} />
-          <View style={[styles.cornerBL, { borderColor: colors.primary }]} />
-          <View style={[styles.cornerBR, { borderColor: colors.primary }]} />
+        <View style={[styles.scannerFrame, { borderColor: BlueprintColors.azure }]}>
+          <View style={[styles.cornerTL, { borderColor: BlueprintColors.azure }]} />
+          <View style={[styles.cornerTR, { borderColor: BlueprintColors.azure }]} />
+          <View style={[styles.cornerBL, { borderColor: BlueprintColors.azure }]} />
+          <View style={[styles.cornerBR, { borderColor: BlueprintColors.azure }]} />
           
           {isScanning ? (
-            <Animated.View style={[styles.scanLine, { backgroundColor: colors.primary }, scanLineStyle]} />
+            <Animated.View style={[styles.scanLine, { backgroundColor: BlueprintColors.cyan }, scanLineStyle]} />
           ) : null}
 
           <View style={styles.scannerOverlay}>
-            <Feather name="maximize" size={48} color={colors.primary} style={{ opacity: 0.5 }} />
+            <Feather name="maximize" size={48} color={BlueprintColors.azure} style={{ opacity: 0.5 }} />
           </View>
         </View>
 
-        <ThemedText style={[styles.instructionText, { color: '#FFFFFF' }]}>
+        <Text style={[styles.instructionText, { color: primaryText }]}>
           Point camera at customer's NFT receipt QR code
-        </ThemedText>
+        </Text>
       </View>
 
       <View style={[styles.controlsContainer, { paddingBottom: insets.bottom + Spacing.lg }]}>
-        <Card elevation="level2" style={styles.controlsCard}>
+        <View style={[styles.controlsCard, { backgroundColor: glassBackground, borderColor: glassBorder, borderWidth: 1, borderRadius: BorderRadius.sm }]}>
           <View style={styles.controlsHeader}>
-            <Feather name="info" size={20} color={colors.primary} />
-            <ThemedText style={[styles.controlsTitle, { color: theme.text }]}>
+            <Feather name="info" size={20} color={BlueprintColors.azure} />
+            <Text style={[styles.controlsTitle, { color: primaryText }]}>
               Scan NFT Receipt
-            </ThemedText>
+            </Text>
           </View>
           
-          <ThemedText style={[styles.controlsDescription, { color: theme.textSecondary }]}>
+          <Text style={[styles.controlsDescription, { color: secondaryText }]}>
             Ask the customer to show their NFT receipt QR code from their wallet app. 
             The receipt contains transaction details needed for the refund.
-          </ThemedText>
+          </Text>
 
           <View style={styles.buttonRow}>
             <Pressable
               onPress={handleSimulateScan}
               style={({ pressed }) => [
                 styles.simulateButton,
-                { backgroundColor: colors.primary },
+                { backgroundColor: BlueprintColors.azure },
                 pressed && { opacity: 0.8 }
               ]}
             >
-              <Feather name="zap" size={18} color={colors.onPrimary} />
-              <ThemedText style={[styles.buttonText, { color: colors.onPrimary }]}>
+              <Feather name="zap" size={18} color="#FFFFFF" />
+              <Text style={[styles.buttonText, { color: '#FFFFFF' }]}>
                 Simulate Scan
-              </ThemedText>
+              </Text>
             </Pressable>
 
             <Pressable
               onPress={handleManualEntry}
               style={({ pressed }) => [
                 styles.manualButton,
-                { borderColor: theme.border },
+                { borderColor: glassBorder },
                 pressed && { opacity: 0.8 }
               ]}
             >
-              <Feather name="edit-3" size={18} color={theme.text} />
-              <ThemedText style={[styles.manualButtonText, { color: theme.text }]}>
+              <Feather name="edit-3" size={18} color={primaryText} />
+              <Text style={[styles.manualButtonText, { color: primaryText }]}>
                 Manual Entry
-              </ThemedText>
+              </Text>
             </Pressable>
           </View>
-        </Card>
+        </View>
       </View>
     </View>
   );
@@ -160,6 +163,7 @@ export default function POSScanReceiptScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
+    backgroundColor: 'transparent',
   },
   scannerArea: {
     flex: 1,

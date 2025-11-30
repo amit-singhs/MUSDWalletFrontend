@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
-import { View, StyleSheet, Pressable } from 'react-native';
+import { View, StyleSheet, Pressable, Text } from 'react-native';
 import { ThemedText } from '@/components/ThemedText';
 import { Card } from '@/components/Card';
-import { Spacing, BorderRadius } from '@/constants/theme';
+import { Spacing, BorderRadius, BlueprintColors } from '@/constants/theme';
 import { useTheme } from '@/hooks/useTheme';
 import { Feather } from '@expo/vector-icons';
 import { ScreenScrollView } from '@/components/ScreenScrollView';
@@ -18,8 +18,13 @@ interface Transaction {
 }
 
 export default function POSTransactionsScreen() {
-  const { theme } = useTheme();
+  const { theme, isDark } = useTheme();
   const [selectedFilter, setSelectedFilter] = useState<'all' | 'today' | 'week' | 'month'>('today');
+  
+  const glassBackground = isDark ? 'rgba(26, 92, 149, 0.4)' : 'rgba(248, 251, 253, 0.85)';
+  const glassBorder = isDark ? 'rgba(126, 200, 227, 0.25)' : 'rgba(74, 144, 217, 0.2)';
+  const primaryTextColor = isDark ? BlueprintColors.paper : BlueprintColors.ink;
+  const secondaryTextColor = isDark ? BlueprintColors.frost : BlueprintColors.graphite;
 
   const transactions: Transaction[] = [
     {
@@ -92,13 +97,13 @@ export default function POSTransactionsScreen() {
   const getStatusColor = (status: string) => {
     switch (status) {
       case 'completed':
-        return theme.success;
+        return BlueprintColors.success;
       case 'pending':
-        return '#F59E0B';
+        return BlueprintColors.warning;
       case 'refunded':
-        return theme.error;
+        return BlueprintColors.error;
       default:
-        return theme.textSecondary;
+        return secondaryTextColor;
     }
   };
 
@@ -123,59 +128,59 @@ export default function POSTransactionsScreen() {
               onPress={() => setSelectedFilter(filter.id as any)}
               style={({ pressed }) => [
                 styles.filterTab,
-                { borderColor: theme.border },
-                selectedFilter === filter.id && { backgroundColor: theme.primary, borderColor: theme.primary },
+                { borderColor: glassBorder },
+                selectedFilter === filter.id && { backgroundColor: BlueprintColors.azure, borderColor: BlueprintColors.azure },
                 { opacity: pressed ? 0.8 : 1 }
               ]}
             >
-              <ThemedText style={[
+              <Text style={[
                 styles.filterText,
-                { color: theme.text },
-                selectedFilter === filter.id && { color: '#FFFFFF' }
+                { color: primaryTextColor },
+                selectedFilter === filter.id && { color: BlueprintColors.paper }
               ]}>
                 {filter.label}
-              </ThemedText>
+              </Text>
             </Pressable>
           ))}
         </View>
 
-        <Card elevation="level1">
+        <View style={[styles.statsCard, { backgroundColor: glassBackground, borderColor: glassBorder }]}>
           <View style={styles.statsContainer}>
             <View style={styles.statItem}>
-              <ThemedText style={[styles.statValue, { color: theme.success }]}>
+              <Text style={[styles.statValue, { color: BlueprintColors.success }]}>
                 ${transactions
                   .filter(t => t.status === 'completed')
                   .reduce((sum, t) => sum + t.amount, 0)
                   .toFixed(2)}
-              </ThemedText>
-              <ThemedText style={[styles.statLabel, { color: theme.textSecondary }]}>
+              </Text>
+              <Text style={[styles.statLabel, { color: secondaryTextColor }]}>
                 Total Sales
-              </ThemedText>
+              </Text>
             </View>
-            <View style={[styles.statDivider, { backgroundColor: theme.border }]} />
+            <View style={[styles.statDivider, { backgroundColor: glassBorder }]} />
             <View style={styles.statItem}>
-              <ThemedText style={[styles.statValue, { color: theme.primary }]}>
+              <Text style={[styles.statValue, { color: BlueprintColors.azure }]}>
                 {transactions.filter(t => t.status === 'completed').length}
-              </ThemedText>
-              <ThemedText style={[styles.statLabel, { color: theme.textSecondary }]}>
+              </Text>
+              <Text style={[styles.statLabel, { color: secondaryTextColor }]}>
                 Completed
-              </ThemedText>
+              </Text>
             </View>
-            <View style={[styles.statDivider, { backgroundColor: theme.border }]} />
+            <View style={[styles.statDivider, { backgroundColor: glassBorder }]} />
             <View style={styles.statItem}>
-              <ThemedText style={[styles.statValue, { color: theme.error }]}>
+              <Text style={[styles.statValue, { color: BlueprintColors.error }]}>
                 {transactions.filter(t => t.status === 'refunded').length}
-              </ThemedText>
-              <ThemedText style={[styles.statLabel, { color: theme.textSecondary }]}>
+              </Text>
+              <Text style={[styles.statLabel, { color: secondaryTextColor }]}>
                 Refunded
-              </ThemedText>
+              </Text>
             </View>
           </View>
-        </Card>
+        </View>
 
         <View style={styles.transactionsList}>
           {transactions.map((item) => (
-            <Card key={item.id} elevation="level1">
+            <View key={item.id} style={[styles.transactionCardContainer, { backgroundColor: glassBackground, borderColor: glassBorder }]}>
               <Pressable
                 style={({ pressed }) => [
                   styles.transactionCard,
@@ -184,30 +189,30 @@ export default function POSTransactionsScreen() {
               >
                 <View style={styles.transactionHeader}>
                   <View style={styles.customerInfo}>
-                    <View style={[styles.paymentIcon, { backgroundColor: theme.surface }]}>
+                    <View style={[styles.paymentIcon, { backgroundColor: isDark ? 'rgba(74, 144, 217, 0.2)' : 'rgba(74, 144, 217, 0.1)' }]}>
                       <Feather 
                         name={getPaymentIcon(item.paymentMethod) as any} 
                         size={20} 
-                        color={theme.primary} 
+                        color={BlueprintColors.azure} 
                       />
                     </View>
                     <View>
-                      <ThemedText style={styles.customerName}>{item.customerName}</ThemedText>
-                      <ThemedText style={[styles.description, { color: theme.textSecondary }]}>
+                      <Text style={[styles.customerName, { color: primaryTextColor }]}>{item.customerName}</Text>
+                      <Text style={[styles.description, { color: secondaryTextColor }]}>
                         {item.description}
-                      </ThemedText>
+                      </Text>
                     </View>
                   </View>
                   <View style={styles.amountInfo}>
-                    <ThemedText style={[
+                    <Text style={[
                       styles.amount,
-                      { color: item.status === 'refunded' ? theme.error : theme.text }
+                      { color: item.status === 'refunded' ? BlueprintColors.error : primaryTextColor }
                     ]}>
                       {item.status === 'refunded' ? '-' : '+'}${item.amount.toFixed(2)}
-                    </ThemedText>
-                    <ThemedText style={[styles.time, { color: theme.textSecondary }]}>
+                    </Text>
+                    <Text style={[styles.time, { color: secondaryTextColor }]}>
                       {formatTime(item.timestamp)}
-                    </ThemedText>
+                    </Text>
                   </View>
                 </View>
                 <View style={styles.transactionFooter}>
@@ -215,16 +220,16 @@ export default function POSTransactionsScreen() {
                     styles.statusBadge,
                     { backgroundColor: `${getStatusColor(item.status)}20` }
                   ]}>
-                    <ThemedText style={[styles.statusText, { color: getStatusColor(item.status) }]}>
+                    <Text style={[styles.statusText, { color: getStatusColor(item.status) }]}>
                       {item.status.toUpperCase()}
-                    </ThemedText>
+                    </Text>
                   </View>
-                  <ThemedText style={[styles.transactionId, { color: theme.textSecondary }]}>
+                  <Text style={[styles.transactionId, { color: secondaryTextColor }]}>
                     ID: {item.id}
-                  </ThemedText>
+                  </Text>
                 </View>
               </Pressable>
-            </Card>
+            </View>
           ))}
         </View>
       </View>
@@ -238,6 +243,17 @@ const styles = StyleSheet.create({
     paddingTop: Spacing.lg,
     paddingBottom: Spacing.lg,
     gap: Spacing.lg,
+    backgroundColor: 'transparent',
+  },
+  statsCard: {
+    borderRadius: BorderRadius.md,
+    borderWidth: 1,
+    overflow: 'hidden',
+  },
+  transactionCardContainer: {
+    borderRadius: BorderRadius.md,
+    borderWidth: 1,
+    overflow: 'hidden',
   },
   filterContainer: {
     flexDirection: 'row',

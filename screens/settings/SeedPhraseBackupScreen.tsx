@@ -1,11 +1,10 @@
 import React, { useState, useEffect } from 'react';
-import { View, StyleSheet, Pressable, Dimensions } from 'react-native';
+import { View, StyleSheet, Pressable, Dimensions, Text } from 'react-native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { Feather } from '@expo/vector-icons';
 import { ScreenScrollView } from '@/components/ScreenScrollView';
-import { ThemedText } from '@/components/ThemedText';
 import { useTheme } from '@/hooks/useTheme';
-import { Spacing, BorderRadius, Colors } from '@/constants/theme';
+import { Spacing, BorderRadius, Colors, BlueprintColors } from '@/constants/theme';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { SettingsStackParamList } from '@/navigation/SettingsStackNavigator';
 
@@ -23,6 +22,11 @@ export default function SeedPhraseBackupScreen({ navigation }: SeedPhraseBackupS
   const [isRevealed, setIsRevealed] = useState(false);
   const [hasConfirmed, setHasConfirmed] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
+
+  const primaryTextColor = isDark ? BlueprintColors.paper : BlueprintColors.ink;
+  const secondaryTextColor = isDark ? BlueprintColors.frost : BlueprintColors.graphite;
+  const cardBackground = isDark ? 'rgba(26, 92, 149, 0.4)' : 'rgba(248, 251, 253, 0.85)';
+  const cardBorder = isDark ? 'rgba(126, 200, 227, 0.25)' : 'rgba(74, 144, 217, 0.2)';
 
   useEffect(() => {
     loadSeedPhrase();
@@ -49,15 +53,15 @@ export default function SeedPhraseBackupScreen({ navigation }: SeedPhraseBackupS
       key={index} 
       style={[
         styles.seedWordContainer,
-        { backgroundColor: theme.surface, borderColor: theme.border }
+        { backgroundColor: cardBackground, borderColor: cardBorder }
       ]}
     >
-      <ThemedText style={[styles.seedWordNumber, { color: theme.textSecondary }]}>
+      <Text style={[styles.seedWordNumber, { color: secondaryTextColor }]}>
         {index + 1}.
-      </ThemedText>
-      <ThemedText style={styles.seedWord}>
+      </Text>
+      <Text style={[styles.seedWord, { color: primaryTextColor }]}>
         {isRevealed ? word : '••••••'}
-      </ThemedText>
+      </Text>
     </View>
   );
 
@@ -69,9 +73,9 @@ export default function SeedPhraseBackupScreen({ navigation }: SeedPhraseBackupS
 
   if (isLoading) {
     return (
-      <ScreenScrollView>
+      <ScreenScrollView style={styles.screenContainer}>
         <View style={styles.loadingContainer}>
-          <ThemedText>Loading...</ThemedText>
+          <Text style={{ color: primaryTextColor }}>Loading...</Text>
         </View>
       </ScreenScrollView>
     );
@@ -79,27 +83,27 @@ export default function SeedPhraseBackupScreen({ navigation }: SeedPhraseBackupS
 
   if (seedPhrase.length < 12) {
     return (
-      <ScreenScrollView>
+      <ScreenScrollView style={styles.screenContainer}>
         <View style={styles.container}>
           <View style={styles.iconContainer}>
             <View style={[styles.iconCircle, { backgroundColor: colors.error }]}>
               <Feather name="alert-circle" size={32} color="#FFFFFF" />
             </View>
           </View>
-          <ThemedText style={styles.title}>No Seed Phrase Found</ThemedText>
-          <ThemedText style={[styles.description, { color: theme.textSecondary }]}>
+          <Text style={[styles.title, { color: primaryTextColor }]}>No Seed Phrase Found</Text>
+          <Text style={[styles.description, { color: secondaryTextColor }]}>
             Your wallet doesn't have a valid seed phrase yet. This may happen if you haven't completed the initial setup.
-          </ThemedText>
+          </Text>
           <Pressable
             onPress={() => navigation.goBack()}
             style={({ pressed }) => [
               styles.continueButton,
-              { backgroundColor: colors.primary, opacity: pressed ? 0.8 : 1 }
+              { backgroundColor: BlueprintColors.azure, opacity: pressed ? 0.8 : 1 }
             ]}
           >
-            <ThemedText style={[styles.continueText, { color: colors.onPrimary }]}>
+            <Text style={[styles.continueText, { color: '#FFFFFF' }]}>
               Go Back
-            </ThemedText>
+            </Text>
           </Pressable>
         </View>
       </ScreenScrollView>
@@ -107,25 +111,25 @@ export default function SeedPhraseBackupScreen({ navigation }: SeedPhraseBackupS
   }
 
   return (
-    <ScreenScrollView>
+    <ScreenScrollView style={styles.screenContainer}>
       <View style={styles.container}>
         <View style={styles.iconContainer}>
-          <View style={[styles.iconCircle, { backgroundColor: colors.primary }]}>
-            <Feather name="shield" size={32} color={colors.onPrimary} />
+          <View style={[styles.iconCircle, { backgroundColor: BlueprintColors.azure }]}>
+            <Feather name="shield" size={32} color="#FFFFFF" />
           </View>
         </View>
 
-        <ThemedText style={styles.title}>Back Up Your Seed Phrase</ThemedText>
+        <Text style={[styles.title, { color: primaryTextColor }]}>Back Up Your Seed Phrase</Text>
         
-        <ThemedText style={[styles.description, { color: theme.textSecondary }]}>
+        <Text style={[styles.description, { color: secondaryTextColor }]}>
           Your seed phrase is the master key to your wallet. Write it down and store it safely.
-        </ThemedText>
+        </Text>
 
-        <View style={[styles.warningBox, { backgroundColor: colors.warningContainer, borderColor: colors.warning }]}>
+        <View style={[styles.warningBox, { backgroundColor: isDark ? BlueprintColors.warningMuted : colors.warningContainer, borderColor: colors.warning }]}>
           <Feather name="alert-triangle" size={20} color={colors.warning} />
-          <ThemedText style={[styles.warningText, { color: isDark ? '#FFF3CD' : '#856404' }]}>
+          <Text style={[styles.warningText, { color: isDark ? BlueprintColors.frost : BlueprintColors.ink }]}>
             Never share your seed phrase with anyone. Anyone with these words can access your funds.
-          </ThemedText>
+          </Text>
         </View>
 
         {!isRevealed ? (
@@ -133,26 +137,26 @@ export default function SeedPhraseBackupScreen({ navigation }: SeedPhraseBackupS
             onPress={() => setIsRevealed(true)}
             style={({ pressed }) => [
               styles.revealButton,
-              { backgroundColor: colors.primaryContainer, opacity: pressed ? 0.8 : 1 }
+              { backgroundColor: cardBackground, borderColor: cardBorder, opacity: pressed ? 0.8 : 1 }
             ]}
           >
             <View style={styles.revealContent}>
-              <Feather name="eye" size={24} color={colors.primary} />
-              <ThemedText style={[styles.revealText, { color: colors.primary }]}>
+              <Feather name="eye" size={24} color={BlueprintColors.azure} />
+              <Text style={[styles.revealText, { color: BlueprintColors.azure }]}>
                 Tap to Reveal Seed Phrase
-              </ThemedText>
-              <ThemedText style={[styles.revealSubtext, { color: theme.textSecondary }]}>
+              </Text>
+              <Text style={[styles.revealSubtext, { color: secondaryTextColor }]}>
                 Make sure no one is watching your screen
-              </ThemedText>
+              </Text>
             </View>
           </Pressable>
         ) : (
           <>
-            <View style={[styles.warningBox, { backgroundColor: '#FEE2E2', borderColor: '#EF4444' }]}>
-              <Feather name="camera-off" size={20} color="#991B1B" />
-              <ThemedText style={[styles.warningText, { color: '#991B1B' }]}>
+            <View style={[styles.warningBox, { backgroundColor: isDark ? BlueprintColors.errorMuted : colors.errorContainer, borderColor: colors.error }]}>
+              <Feather name="camera-off" size={20} color={colors.error} />
+              <Text style={[styles.warningText, { color: isDark ? BlueprintColors.frost : BlueprintColors.ink }]}>
                 Do not take a screenshot. Write these words down on paper.
-              </ThemedText>
+              </Text>
             </View>
 
             <View style={styles.seedPhraseGrid}>
@@ -163,10 +167,10 @@ export default function SeedPhraseBackupScreen({ navigation }: SeedPhraseBackupS
               onPress={() => setIsRevealed(false)}
               style={styles.hideButton}
             >
-              <Feather name="eye-off" size={16} color={colors.primary} />
-              <ThemedText style={[styles.hideText, { color: colors.primary }]}>
+              <Feather name="eye-off" size={16} color={BlueprintColors.azure} />
+              <Text style={[styles.hideText, { color: BlueprintColors.azure }]}>
                 Hide seed phrase
-              </ThemedText>
+              </Text>
             </Pressable>
 
             <Pressable
@@ -177,18 +181,18 @@ export default function SeedPhraseBackupScreen({ navigation }: SeedPhraseBackupS
                 style={[
                   styles.checkbox,
                   { 
-                    backgroundColor: hasConfirmed ? colors.primary : theme.surface,
-                    borderColor: hasConfirmed ? colors.primary : theme.border
+                    backgroundColor: hasConfirmed ? BlueprintColors.azure : cardBackground,
+                    borderColor: hasConfirmed ? BlueprintColors.azure : cardBorder
                   }
                 ]}
               >
                 {hasConfirmed ? (
-                  <Feather name="check" size={16} color={colors.onPrimary} />
+                  <Feather name="check" size={16} color="#FFFFFF" />
                 ) : null}
               </View>
-              <ThemedText style={styles.checkboxText}>
+              <Text style={[styles.checkboxText, { color: primaryTextColor }]}>
                 I have written down my seed phrase
-              </ThemedText>
+              </Text>
             </Pressable>
 
             <Pressable
@@ -197,15 +201,15 @@ export default function SeedPhraseBackupScreen({ navigation }: SeedPhraseBackupS
               style={({ pressed }) => [
                 styles.continueButton,
                 { 
-                  backgroundColor: colors.primary,
+                  backgroundColor: BlueprintColors.azure,
                   opacity: !hasConfirmed ? 0.5 : (pressed ? 0.8 : 1)
                 }
               ]}
             >
-              <ThemedText style={[styles.continueText, { color: colors.onPrimary }]}>
+              <Text style={[styles.continueText, { color: '#FFFFFF' }]}>
                 Verify Backup
-              </ThemedText>
-              <Feather name="arrow-right" size={20} color={colors.onPrimary} />
+              </Text>
+              <Feather name="arrow-right" size={20} color="#FFFFFF" />
             </Pressable>
           </>
         )}
@@ -215,6 +219,9 @@ export default function SeedPhraseBackupScreen({ navigation }: SeedPhraseBackupS
 }
 
 const styles = StyleSheet.create({
+  screenContainer: {
+    backgroundColor: 'transparent',
+  },
   container: {
     padding: Spacing.xl,
     alignItems: 'center',
@@ -267,6 +274,7 @@ const styles = StyleSheet.create({
     padding: Spacing.xl,
     borderRadius: BorderRadius.md,
     marginBottom: Spacing.lg,
+    borderWidth: 1,
   },
   revealContent: {
     alignItems: 'center',

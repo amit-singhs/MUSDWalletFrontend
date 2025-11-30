@@ -5,7 +5,7 @@ import * as Haptics from 'expo-haptics';
 import { ScreenKeyboardAwareScrollView } from "@/components/ScreenKeyboardAwareScrollView";
 import { ScreenScrollView } from "@/components/ScreenScrollView";
 import { PaymentSuccess } from "@/components/PaymentSuccess";
-import { Spacing, BorderRadius, Typography } from "@/constants/theme";
+import { Spacing, BorderRadius, Typography, BlueprintColors } from "@/constants/theme";
 import { useTheme } from "@/hooks/useTheme";
 import { useApp } from "@/contexts/AppContext";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
@@ -16,8 +16,11 @@ type SendScreenProps = {
 };
 
 export default function SendScreen({ navigation }: SendScreenProps) {
-  const { theme } = useTheme();
+  const { theme, isDark } = useTheme();
   const { viewMode, walletBalance, incomingFunds, mergeIncomingFunds, sendFunds } = useApp();
+
+  const glassCardBackground = isDark ? 'rgba(26, 92, 149, 0.4)' : 'rgba(248, 251, 253, 0.85)';
+  const glassCardBorder = isDark ? 'rgba(126, 200, 227, 0.25)' : 'rgba(74, 144, 217, 0.2)';
   const [address, setAddress] = useState("");
   const [amount, setAmount] = useState("");
   const [memo, setMemo] = useState("");
@@ -97,31 +100,31 @@ export default function SendScreen({ navigation }: SendScreenProps) {
       <View style={styles.container}>
         <View style={styles.form}>
           <View style={styles.inputGroup}>
-            <Text style={[styles.label, { color: theme.textSecondary }]}>
+            <Text style={[styles.label, { color: isDark ? BlueprintColors.frost : BlueprintColors.graphite }]}>
               Recipient Address
             </Text>
             <View
               style={[
                 styles.inputContainer,
-                { backgroundColor: theme.surface, borderColor: theme.border },
+                { backgroundColor: glassCardBackground, borderColor: glassCardBorder },
               ]}
             >
               <TextInput
-                style={[styles.input, { color: theme.text }]}
+                style={[styles.input, { color: isDark ? BlueprintColors.paper : BlueprintColors.ink }]}
                 placeholder="Enter or paste address"
-                placeholderTextColor={theme.textSecondary}
+                placeholderTextColor={isDark ? BlueprintColors.frost : BlueprintColors.graphite}
                 value={address}
                 onChangeText={setAddress}
               />
               <Pressable onPress={() => {}}>
-                <Feather name="clipboard" size={20} color={theme.primary} />
+                <Feather name="clipboard" size={20} color={BlueprintColors.azure} />
               </Pressable>
             </View>
           </View>
 
           <View style={styles.inputGroup}>
             <View style={styles.labelRow}>
-              <Text style={[styles.label, { color: theme.textSecondary }]}>
+              <Text style={[styles.label, { color: isDark ? BlueprintColors.frost : BlueprintColors.graphite }]}>
                 Amount
               </Text>
               {viewMode === "advanced" && (
@@ -129,36 +132,36 @@ export default function SendScreen({ navigation }: SendScreenProps) {
                   onPress={() => setUseBCH(!useBCH)}
                   style={({ pressed }) => [
                     styles.currencyToggle,
-                    { backgroundColor: theme.surface, borderColor: theme.primary },
+                    { backgroundColor: glassCardBackground, borderColor: BlueprintColors.azure },
                     pressed && styles.pressed,
                   ]}
                 >
-                  <Text style={[styles.currencyToggleText, { color: theme.primary }]}>
+                  <Text style={[styles.currencyToggleText, { color: BlueprintColors.azure }]}>
                     {useBCH ? "BCH" : "USD"}
                   </Text>
-                  <Feather name="refresh-cw" size={14} color={theme.primary} />
+                  <Feather name="refresh-cw" size={14} color={BlueprintColors.azure} />
                 </Pressable>
               )}
             </View>
             <View
               style={[
                 styles.amountContainer,
-                { backgroundColor: theme.surface, borderColor: theme.border },
+                { backgroundColor: glassCardBackground, borderColor: glassCardBorder },
               ]}
             >
-              <Text style={[styles.currencySymbol, { color: theme.text }]}>
+              <Text style={[styles.currencySymbol, { color: isDark ? BlueprintColors.paper : BlueprintColors.ink }]}>
                 {useBCH ? "BCH" : "$"}
               </Text>
               <TextInput
-                style={[styles.amountInput, { color: theme.text }]}
+                style={[styles.amountInput, { color: isDark ? BlueprintColors.paper : BlueprintColors.ink }]}
                 placeholder="0.00"
-                placeholderTextColor={theme.textSecondary}
+                placeholderTextColor={isDark ? BlueprintColors.frost : BlueprintColors.graphite}
                 value={amount}
                 onChangeText={setAmount}
                 keyboardType="decimal-pad"
               />
             </View>
-            <Text style={[styles.subtitle, { color: theme.textSecondary }]}>
+            <Text style={[styles.subtitle, { color: isDark ? BlueprintColors.frost : BlueprintColors.graphite }]}>
               {useBCH 
                 ? `≈ $${amount ? (parseFloat(amount) * 507).toFixed(2) : "0.00"} USD`
                 : `≈ ${amount ? (parseFloat(amount) / 507).toFixed(6) : "0.000000"} BCH`}
@@ -167,7 +170,7 @@ export default function SendScreen({ navigation }: SendScreenProps) {
 
           {viewMode === "advanced" && (
             <View style={styles.inputGroup}>
-              <Text style={[styles.label, { color: theme.textSecondary }]}>
+              <Text style={[styles.label, { color: isDark ? BlueprintColors.frost : BlueprintColors.graphite }]}>
                 Network Fee
               </Text>
               <View style={styles.feeOptions}>
@@ -179,27 +182,27 @@ export default function SendScreen({ navigation }: SendScreenProps) {
                       styles.feeOption,
                       selectedFee === fee && styles.feeOptionSelected,
                       { 
-                        backgroundColor: selectedFee === fee ? theme.primary : theme.surface,
-                        borderColor: theme.border,
+                        backgroundColor: selectedFee === fee ? BlueprintColors.azure : glassCardBackground,
+                        borderColor: selectedFee === fee ? BlueprintColors.azure : glassCardBorder,
                       },
                       pressed && styles.pressed,
                     ]}
                   >
                     <Text style={[
                       styles.feeOptionTitle,
-                      { color: selectedFee === fee ? "#FFFFFF" : theme.text }
+                      { color: selectedFee === fee ? "#FFFFFF" : (isDark ? BlueprintColors.paper : BlueprintColors.ink) }
                     ]}>
                       {fee.charAt(0).toUpperCase() + fee.slice(1)}
                     </Text>
                     <Text style={[
                       styles.feeOptionAmount,
-                      { color: selectedFee === fee ? "#FFFFFF" : theme.textSecondary }
+                      { color: selectedFee === fee ? "#FFFFFF" : (isDark ? BlueprintColors.frost : BlueprintColors.graphite) }
                     ]}>
                       {fee === "slow" ? "0.000010" : fee === "normal" ? "0.000021" : "0.000042"} BCH
                     </Text>
                     <Text style={[
                       styles.feeOptionTime,
-                      { color: selectedFee === fee ? "#FFFFFFCC" : theme.textSecondary }
+                      { color: selectedFee === fee ? "#FFFFFFCC" : (isDark ? BlueprintColors.frost : BlueprintColors.graphite) }
                     ]}>
                       {fee === "slow" ? "~60 min" : fee === "normal" ? "~10 min" : "~2 min"}
                     </Text>
@@ -210,19 +213,19 @@ export default function SendScreen({ navigation }: SendScreenProps) {
           )}
 
           <View style={styles.inputGroup}>
-            <Text style={[styles.label, { color: theme.textSecondary }]}>
+            <Text style={[styles.label, { color: isDark ? BlueprintColors.frost : BlueprintColors.graphite }]}>
               Memo (Optional)
             </Text>
             <View
               style={[
                 styles.inputContainer,
-                { backgroundColor: theme.surface, borderColor: theme.border },
+                { backgroundColor: glassCardBackground, borderColor: glassCardBorder },
               ]}
             >
               <TextInput
-                style={[styles.input, { color: theme.text }]}
+                style={[styles.input, { color: isDark ? BlueprintColors.paper : BlueprintColors.ink }]}
                 placeholder="Add a note"
-                placeholderTextColor={theme.textSecondary}
+                placeholderTextColor={isDark ? BlueprintColors.frost : BlueprintColors.graphite}
                 value={memo}
                 onChangeText={setMemo}
               />
@@ -231,25 +234,25 @@ export default function SendScreen({ navigation }: SendScreenProps) {
         </View>
 
         <View style={styles.balanceInfo}>
-          <Text style={[styles.balanceLabel, { color: theme.textSecondary }]}>
+          <Text style={[styles.balanceLabel, { color: isDark ? BlueprintColors.frost : BlueprintColors.graphite }]}>
             Available Balance
           </Text>
-          <Text style={[styles.balanceAmount, { color: theme.text }]}>
+          <Text style={[styles.balanceAmount, { color: isDark ? BlueprintColors.paper : BlueprintColors.ink }]}>
             ${effectiveBalance.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
           </Text>
         </View>
 
         {error ? (
-          <View style={[styles.errorContainer, { backgroundColor: `${theme.error}15` }]}>
-            <Feather name="alert-circle" size={16} color={theme.error} />
-            <Text style={[styles.errorText, { color: theme.error }]}>{error}</Text>
+          <View style={[styles.errorContainer, { backgroundColor: `${BlueprintColors.error}15` }]}>
+            <Feather name="alert-circle" size={16} color={BlueprintColors.error} />
+            <Text style={[styles.errorText, { color: BlueprintColors.error }]}>{error}</Text>
           </View>
         ) : null}
 
         {hasInsufficientBalance && parsedAmount > 0 ? (
-          <View style={[styles.errorContainer, { backgroundColor: `${theme.error}15` }]}>
-            <Feather name="alert-circle" size={16} color={theme.error} />
-            <Text style={[styles.errorText, { color: theme.error }]}>
+          <View style={[styles.errorContainer, { backgroundColor: `${BlueprintColors.error}15` }]}>
+            <Feather name="alert-circle" size={16} color={BlueprintColors.error} />
+            <Text style={[styles.errorText, { color: BlueprintColors.error }]}>
               Insufficient balance (need ${parsedAmount.toFixed(2)})
             </Text>
           </View>
@@ -260,7 +263,7 @@ export default function SendScreen({ navigation }: SendScreenProps) {
           disabled={!canSend}
           style={({ pressed }) => [
             styles.sendButton,
-            { backgroundColor: canSend ? theme.primary : theme.border },
+            { backgroundColor: canSend ? BlueprintColors.azure : (isDark ? 'rgba(126, 200, 227, 0.2)' : 'rgba(74, 144, 217, 0.3)') },
             pressed && canSend && styles.pressed,
           ]}
         >

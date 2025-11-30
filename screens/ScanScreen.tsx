@@ -1,10 +1,9 @@
 import React, { useState } from 'react';
-import { View, StyleSheet, Pressable, Dimensions, Alert } from 'react-native';
+import { View, StyleSheet, Pressable, Dimensions, Alert, Text } from 'react-native';
 import { Feather } from '@expo/vector-icons';
-import { ThemedText } from '@/components/ThemedText';
 import { ScreenScrollView } from '@/components/ScreenScrollView';
 import { useTheme } from '@/hooks/useTheme';
-import { Spacing, BorderRadius, Typography } from '@/constants/theme';
+import { Spacing, BorderRadius, Typography, BlueprintColors } from '@/constants/theme';
 import { LinearGradient } from 'expo-linear-gradient';
 
 const { width } = Dimensions.get('window');
@@ -14,17 +13,20 @@ interface ScanScreenProps {
 }
 
 export default function ScanScreen({ navigation }: ScanScreenProps) {
-  const { theme } = useTheme();
+  const { isDark } = useTheme();
   const [isScanning, setIsScanning] = useState(false);
+
+  const cardBackground = isDark ? 'rgba(26, 92, 149, 0.4)' : 'rgba(248, 251, 253, 0.85)';
+  const cardBorder = isDark ? 'rgba(126, 200, 227, 0.25)' : 'rgba(74, 144, 217, 0.2)';
+  const primaryText = isDark ? BlueprintColors.paper : BlueprintColors.ink;
+  const secondaryText = isDark ? BlueprintColors.frost : BlueprintColors.graphite;
 
   const handleSimulateScan = () => {
     setIsScanning(true);
     
-    // Simulate scanning delay
     setTimeout(() => {
       setIsScanning(false);
       
-      // Generate mock QR data
       const mockQRData = {
         type: "payment",
         merchantId: "starbucks",
@@ -33,7 +35,6 @@ export default function ScanScreen({ navigation }: ScanScreenProps) {
         supportsNFT: true
       };
       
-      // Navigate to PaymentScreen with the mock data
       navigation.navigate('Payment', { qrData: mockQRData });
     }, 1500);
   };
@@ -49,45 +50,41 @@ export default function ScanScreen({ navigation }: ScanScreenProps) {
   return (
     <ScreenScrollView>
       <View style={styles.container}>
-        {/* Camera View Placeholder */}
-        <View style={[styles.cameraContainer, { backgroundColor: theme.surface }]}>
+        <View style={[styles.cameraContainer, { backgroundColor: cardBackground, borderColor: cardBorder, borderWidth: 1 }]}>
           <LinearGradient
-            colors={['#000000', '#1a1a1a']}
+            colors={isDark ? [BlueprintColors.ink, BlueprintColors.navy] : ['#1a1a2e', '#16213e']}
             style={styles.cameraView}
           >
-            {/* QR Scanner Frame */}
             <View style={styles.scannerFrame}>
-              <View style={[styles.cornerBorder, styles.topLeft]} />
-              <View style={[styles.cornerBorder, styles.topRight]} />
-              <View style={[styles.cornerBorder, styles.bottomLeft]} />
-              <View style={[styles.cornerBorder, styles.bottomRight]} />
+              <View style={[styles.cornerBorder, styles.topLeft, { borderColor: BlueprintColors.azure }]} />
+              <View style={[styles.cornerBorder, styles.topRight, { borderColor: BlueprintColors.azure }]} />
+              <View style={[styles.cornerBorder, styles.bottomLeft, { borderColor: BlueprintColors.azure }]} />
+              <View style={[styles.cornerBorder, styles.bottomRight, { borderColor: BlueprintColors.azure }]} />
               
-              {isScanning && (
-                <View style={styles.scanLine} />
-              )}
+              {isScanning ? (
+                <View style={[styles.scanLine, { backgroundColor: BlueprintColors.cyan }]} />
+              ) : null}
             </View>
             
             <View style={styles.cameraOverlay}>
-              <Feather name="camera" size={48} color="#FFFFFF" style={{ opacity: 0.3 }} />
-              <ThemedText style={styles.cameraText}>
+              <Feather name="camera" size={48} color={BlueprintColors.frost} style={{ opacity: 0.3 }} />
+              <Text style={[styles.cameraText, { color: BlueprintColors.frost }]}>
                 Camera view not available in web
-              </ThemedText>
-              <ThemedText style={styles.cameraSubtext}>
+              </Text>
+              <Text style={[styles.cameraSubtext, { color: BlueprintColors.silver }]}>
                 Use the button below to simulate scanning
-              </ThemedText>
+              </Text>
             </View>
           </LinearGradient>
         </View>
 
-        {/* Instructions */}
         <View style={styles.instructionsContainer}>
-          <ThemedText style={styles.instructionsTitle}>Scan to Pay</ThemedText>
-          <ThemedText style={[styles.instructions, { color: theme.textSecondary }]}>
+          <Text style={[styles.instructionsTitle, { color: primaryText }]}>Scan to Pay</Text>
+          <Text style={[styles.instructions, { color: secondaryText }]}>
             Point your camera at a merchant QR code to pay instantly with MUSD
-          </ThemedText>
+          </Text>
         </View>
 
-        {/* Action Buttons */}
         <View style={styles.buttonContainer}>
           <Pressable
             onPress={handleSimulateScan}
@@ -95,15 +92,15 @@ export default function ScanScreen({ navigation }: ScanScreenProps) {
             style={({ pressed }) => [
               styles.primaryButton,
               { 
-                backgroundColor: '#049FCE',
+                backgroundColor: BlueprintColors.azure,
                 opacity: pressed || isScanning ? 0.8 : 1
               }
             ]}
           >
             <Feather name={isScanning ? 'loader' : 'camera'} size={20} color="#FFFFFF" />
-            <ThemedText style={styles.primaryButtonText}>
+            <Text style={styles.primaryButtonText}>
               {isScanning ? 'Scanning...' : 'Simulate Scan'}
-            </ThemedText>
+            </Text>
           </Pressable>
 
           <Pressable
@@ -111,38 +108,37 @@ export default function ScanScreen({ navigation }: ScanScreenProps) {
             style={({ pressed }) => [
               styles.secondaryButton,
               { 
-                borderColor: theme.border,
-                backgroundColor: theme.surface,
+                borderColor: BlueprintColors.azure,
+                backgroundColor: cardBackground,
                 opacity: pressed ? 0.8 : 1
               }
             ]}
           >
-            <Feather name="edit" size={20} color={theme.text} />
-            <ThemedText style={[styles.secondaryButtonText, { color: theme.text }]}>
+            <Feather name="edit" size={20} color={BlueprintColors.azure} />
+            <Text style={[styles.secondaryButtonText, { color: BlueprintColors.azure }]}>
               Enter Manually
-            </ThemedText>
+            </Text>
           </Pressable>
         </View>
 
-        {/* Features Info */}
-        <View style={[styles.featuresCard, { backgroundColor: theme.surface }]}>
+        <View style={[styles.featuresCard, { backgroundColor: cardBackground, borderColor: cardBorder, borderWidth: 1 }]}>
           <View style={styles.featureRow}>
-            <View style={[styles.featureIcon, { backgroundColor: '#049FCE20' }]}>
-              <Feather name="zap" size={16} color="#049FCE" />
+            <View style={[styles.featureIcon, { backgroundColor: `${BlueprintColors.azure}20` }]}>
+              <Feather name="zap" size={16} color={BlueprintColors.azure} />
             </View>
-            <ThemedText style={styles.featureText}>Instant payments with MUSD</ThemedText>
+            <Text style={[styles.featureText, { color: primaryText }]}>Instant payments with MUSD</Text>
           </View>
           <View style={styles.featureRow}>
-            <View style={[styles.featureIcon, { backgroundColor: '#10B98120' }]}>
-              <Feather name="award" size={16} color="#10B981" />
+            <View style={[styles.featureIcon, { backgroundColor: `${BlueprintColors.success}20` }]}>
+              <Feather name="award" size={16} color={BlueprintColors.success} />
             </View>
-            <ThemedText style={styles.featureText}>Automatic NFT receipts</ThemedText>
+            <Text style={[styles.featureText, { color: primaryText }]}>Automatic NFT receipts</Text>
           </View>
           <View style={styles.featureRow}>
-            <View style={[styles.featureIcon, { backgroundColor: '#F59E0B20' }]}>
-              <Feather name="tag" size={16} color="#F59E0B" />
+            <View style={[styles.featureIcon, { backgroundColor: `${BlueprintColors.cyan}20` }]}>
+              <Feather name="tag" size={16} color={BlueprintColors.cyan} />
             </View>
-            <ThemedText style={styles.featureText}>Apply discount NFTs at checkout</ThemedText>
+            <Text style={[styles.featureText, { color: primaryText }]}>Apply discount NFTs at checkout</Text>
           </View>
         </View>
       </View>
@@ -172,12 +168,10 @@ const styles = StyleSheet.create({
     gap: Spacing.sm,
   },
   cameraText: {
-    color: '#FFFFFF',
     fontSize: Typography.body.fontSize,
     opacity: 0.7,
   },
   cameraSubtext: {
-    color: '#FFFFFF',
     fontSize: Typography.caption.fontSize,
     opacity: 0.5,
   },
@@ -190,7 +184,6 @@ const styles = StyleSheet.create({
     position: 'absolute',
     width: 40,
     height: 40,
-    borderColor: '#049FCE',
   },
   topLeft: {
     top: 0,
@@ -220,7 +213,6 @@ const styles = StyleSheet.create({
     position: 'absolute',
     width: '100%',
     height: 2,
-    backgroundColor: '#049FCE',
     top: '50%',
     opacity: 0.7,
   },

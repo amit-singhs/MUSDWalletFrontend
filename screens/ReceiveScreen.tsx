@@ -14,7 +14,7 @@ import Animated, {
 import { ScreenScrollView } from "@/components/ScreenScrollView";
 import { Card } from "@/components/Card";
 import { Confetti } from "@/components/Confetti";
-import { Spacing, BorderRadius, Typography, Shadow, Colors } from "@/constants/theme";
+import { Spacing, BorderRadius, Typography, Shadow, Colors, BlueprintColors } from "@/constants/theme";
 import { useTheme } from "@/hooks/useTheme";
 import { useCelebration } from "@/hooks/useCelebration";
 import { useApp } from "@/contexts/AppContext";
@@ -29,6 +29,9 @@ export default function ReceiveScreen() {
   const navigation = useNavigation();
   const { showConfetti, celebrate, hideConfetti, reset: resetCelebration } = useCelebration();
   const colors = isDark ? Colors.dark : Colors.light;
+
+  const glassCardBackground = isDark ? 'rgba(26, 92, 149, 0.4)' : 'rgba(248, 251, 253, 0.85)';
+  const glassCardBorder = isDark ? 'rgba(126, 200, 227, 0.25)' : 'rgba(74, 144, 217, 0.2)';
   
   const [requestAmount, setRequestAmount] = useState("");
   const [receiveState, setReceiveState] = useState<ReceiveState>('waiting');
@@ -124,22 +127,22 @@ export default function ReceiveScreen() {
     return (
       <ScreenScrollView>
         <View style={styles.stateContainer}>
-          <View style={[styles.stateIcon, { backgroundColor: colors.primaryContainer }]}>
+          <View style={[styles.stateIcon, { backgroundColor: isDark ? 'rgba(26, 92, 149, 0.5)' : 'rgba(74, 144, 217, 0.15)' }]}>
             <View style={styles.pulsingDot}>
               <Animated.View 
                 style={[
                   styles.pulseRing, 
-                  { borderColor: colors.primary },
+                  { borderColor: BlueprintColors.azure },
                   pulseAnimatedStyle
                 ]} 
               />
-              <View style={[styles.pulseDot, { backgroundColor: colors.primary }]} />
+              <View style={[styles.pulseDot, { backgroundColor: BlueprintColors.azure }]} />
             </View>
           </View>
-          <Text style={[styles.stateTitle, { color: theme.text }]}>
+          <Text style={[styles.stateTitle, { color: isDark ? BlueprintColors.paper : BlueprintColors.ink }]}>
             Receiving Payment...
           </Text>
-          <Text style={[styles.stateSubtitle, { color: theme.textSecondary }]}>
+          <Text style={[styles.stateSubtitle, { color: isDark ? BlueprintColors.frost : BlueprintColors.graphite }]}>
             ${receivedAmount?.toFixed(2)} incoming
           </Text>
           <View style={styles.loadingDots}>
@@ -147,7 +150,7 @@ export default function ReceiveScreen() {
               <Animated.View
                 key={i}
                 entering={FadeIn.delay(i * 200).duration(300)}
-                style={[styles.loadingDot, { backgroundColor: colors.primary }]}
+                style={[styles.loadingDot, { backgroundColor: BlueprintColors.azure }]}
               />
             ))}
           </View>
@@ -163,55 +166,55 @@ export default function ReceiveScreen() {
         <View style={styles.stateContainer}>
           <Animated.View 
             entering={FadeIn.duration(300)}
-            style={[styles.stateIcon, { backgroundColor: colors.successContainer }]}
+            style={[styles.stateIcon, { backgroundColor: isDark ? 'rgba(45, 157, 120, 0.2)' : 'rgba(45, 157, 120, 0.15)' }]}
           >
             <Animated.View style={checkAnimatedStyle}>
-              <Feather name="check" size={48} color={colors.success} />
+              <Feather name="check" size={48} color={BlueprintColors.success} />
             </Animated.View>
           </Animated.View>
-          <Text style={[styles.stateTitle, { color: theme.text }]}>
+          <Text style={[styles.stateTitle, { color: isDark ? BlueprintColors.paper : BlueprintColors.ink }]}>
             Payment Received!
           </Text>
-          <Card elevation="level1" style={styles.receivedCard}>
+          <Card elevation="level1" style={[styles.receivedCard, { backgroundColor: glassCardBackground, borderColor: glassCardBorder, borderWidth: 1 }]}>
             <View style={styles.receivedRow}>
-              <Text style={[styles.receivedLabel, { color: theme.textSecondary }]}>
+              <Text style={[styles.receivedLabel, { color: isDark ? BlueprintColors.frost : BlueprintColors.graphite }]}>
                 Amount
               </Text>
-              <Text style={[styles.receivedValue, { color: colors.success }]}>
+              <Text style={[styles.receivedValue, { color: BlueprintColors.success }]}>
                 +${receivedAmount?.toFixed(2)}
               </Text>
             </View>
-            <View style={[styles.receivedDivider, { backgroundColor: theme.border }]} />
+            <View style={[styles.receivedDivider, { backgroundColor: glassCardBorder }]} />
             <View style={styles.receivedRow}>
-              <Text style={[styles.receivedLabel, { color: theme.textSecondary }]}>
+              <Text style={[styles.receivedLabel, { color: isDark ? BlueprintColors.frost : BlueprintColors.graphite }]}>
                 Type
               </Text>
               <View style={styles.refundBadge}>
-                <Feather name="rotate-ccw" size={12} color={colors.primary} />
-                <Text style={[styles.refundBadgeText, { color: colors.primary }]}>
+                <Feather name="rotate-ccw" size={12} color={BlueprintColors.azure} />
+                <Text style={[styles.refundBadgeText, { color: BlueprintColors.azure }]}>
                   Refund
                 </Text>
               </View>
             </View>
-            <View style={[styles.receivedDivider, { backgroundColor: theme.border }]} />
+            <View style={[styles.receivedDivider, { backgroundColor: glassCardBorder }]} />
             <View style={styles.receivedRow}>
-              <Text style={[styles.receivedLabel, { color: theme.textSecondary }]}>
+              <Text style={[styles.receivedLabel, { color: isDark ? BlueprintColors.frost : BlueprintColors.graphite }]}>
                 Status
               </Text>
-              <View style={[styles.confirmedBadge, { backgroundColor: colors.successContainer }]}>
-                <Feather name="shield" size={12} color={colors.success} />
-                <Text style={[styles.confirmedText, { color: colors.success }]}>
+              <View style={[styles.confirmedBadge, { backgroundColor: isDark ? 'rgba(45, 157, 120, 0.2)' : 'rgba(45, 157, 120, 0.15)' }]}>
+                <Feather name="shield" size={12} color={BlueprintColors.success} />
+                <Text style={[styles.confirmedText, { color: BlueprintColors.success }]}>
                   Confirmed
                 </Text>
               </View>
             </View>
           </Card>
-          <Text style={[styles.stateSubtitle, { color: theme.textSecondary }]}>
+          <Text style={[styles.stateSubtitle, { color: isDark ? BlueprintColors.frost : BlueprintColors.graphite }]}>
             Your wallet balance has been updated
           </Text>
           <Pressable
             onPress={handleDone}
-            style={[styles.doneButton, { backgroundColor: colors.success }]}
+            style={[styles.doneButton, { backgroundColor: BlueprintColors.success }]}
           >
             <Text style={styles.doneButtonText}>Done</Text>
           </Pressable>
@@ -226,8 +229,7 @@ export default function ReceiveScreen() {
         <View
           style={[
             styles.qrContainer,
-            { backgroundColor: theme.surface },
-            Shadow.medium,
+            { backgroundColor: glassCardBackground, borderColor: glassCardBorder, borderWidth: 1 },
           ]}
         >
           <View style={styles.qrCode}>
@@ -265,64 +267,64 @@ export default function ReceiveScreen() {
         </View>
 
         <View style={styles.addressSection}>
-          <Text style={[styles.label, { color: theme.textSecondary }]}>
+          <Text style={[styles.label, { color: isDark ? BlueprintColors.frost : BlueprintColors.graphite }]}>
             {viewMode === "advanced" ? "BCH Address (CashAddr Format)" : "Your Address"}
           </Text>
           <Pressable
             style={({ pressed }) => [
               styles.addressContainer,
-              { backgroundColor: theme.surface, borderColor: theme.border },
+              { backgroundColor: glassCardBackground, borderColor: glassCardBorder },
               pressed && styles.pressed,
             ]}
             onPress={() => {}}
           >
-            <Text style={[styles.address, { color: theme.text }]} numberOfLines={viewMode === "advanced" ? 2 : 1}>
+            <Text style={[styles.address, { color: isDark ? BlueprintColors.paper : BlueprintColors.ink }]} numberOfLines={viewMode === "advanced" ? 2 : 1}>
               {mockAddress}
             </Text>
-            <Feather name="copy" size={20} color={theme.primary} />
+            <Feather name="copy" size={20} color={BlueprintColors.azure} />
           </Pressable>
 
           {viewMode === "advanced" ? (
             <>
-              <Text style={[styles.label, { color: theme.textSecondary, marginTop: Spacing.md }]}>
+              <Text style={[styles.label, { color: isDark ? BlueprintColors.frost : BlueprintColors.graphite, marginTop: Spacing.md }]}>
                 Legacy Address Format
               </Text>
               <Pressable
                 style={({ pressed }) => [
                   styles.addressContainer,
-                  { backgroundColor: theme.surface, borderColor: theme.border },
+                  { backgroundColor: glassCardBackground, borderColor: glassCardBorder },
                   pressed && styles.pressed,
                 ]}
                 onPress={() => {}}
               >
-                <Text style={[styles.address, { color: theme.text }]} numberOfLines={1}>
+                <Text style={[styles.address, { color: isDark ? BlueprintColors.paper : BlueprintColors.ink }]} numberOfLines={1}>
                   {mockLegacyAddress}
                 </Text>
-                <Feather name="copy" size={20} color={theme.primary} />
+                <Feather name="copy" size={20} color={BlueprintColors.azure} />
               </Pressable>
               
-              <View style={styles.techInfoContainer}>
+              <View style={[styles.techInfoContainer, { backgroundColor: isDark ? 'rgba(26, 92, 149, 0.3)' : 'rgba(74, 144, 217, 0.1)' }]}>
                 <View style={styles.techInfoRow}>
-                  <Text style={[styles.techInfoLabel, { color: theme.textSecondary }]}>
+                  <Text style={[styles.techInfoLabel, { color: isDark ? BlueprintColors.frost : BlueprintColors.graphite }]}>
                     Address Type:
                   </Text>
-                  <Text style={[styles.techInfoValue, { color: theme.text }]}>
+                  <Text style={[styles.techInfoValue, { color: isDark ? BlueprintColors.paper : BlueprintColors.ink }]}>
                     P2PKH (Pay-to-Public-Key-Hash)
                   </Text>
                 </View>
                 <View style={styles.techInfoRow}>
-                  <Text style={[styles.techInfoLabel, { color: theme.textSecondary }]}>
+                  <Text style={[styles.techInfoLabel, { color: isDark ? BlueprintColors.frost : BlueprintColors.graphite }]}>
                     Network:
                   </Text>
-                  <Text style={[styles.techInfoValue, { color: theme.text }]}>
+                  <Text style={[styles.techInfoValue, { color: isDark ? BlueprintColors.paper : BlueprintColors.ink }]}>
                     Bitcoin Cash Mainnet
                   </Text>
                 </View>
                 <View style={styles.techInfoRow}>
-                  <Text style={[styles.techInfoLabel, { color: theme.textSecondary }]}>
+                  <Text style={[styles.techInfoLabel, { color: isDark ? BlueprintColors.frost : BlueprintColors.graphite }]}>
                     Derivation Path:
                   </Text>
-                  <Text style={[styles.techInfoValue, { color: theme.text }]}>
+                  <Text style={[styles.techInfoValue, { color: isDark ? BlueprintColors.paper : BlueprintColors.ink }]}>
                     m/44'/145'/0'/0/0
                   </Text>
                 </View>
@@ -331,8 +333,8 @@ export default function ReceiveScreen() {
           ) : null}
 
           <View style={styles.privacyBadge}>
-            <Feather name="shield" size={16} color={theme.success} />
-            <Text style={[styles.privacyText, { color: theme.success }]}>
+            <Feather name="shield" size={16} color={BlueprintColors.success} />
+            <Text style={[styles.privacyText, { color: BlueprintColors.success }]}>
               {viewMode === "advanced" 
                 ? "SRPA Enhanced Privacy Protocol Active" 
                 : "Enhanced privacy enabled"}
@@ -341,22 +343,22 @@ export default function ReceiveScreen() {
         </View>
 
         <View style={styles.inputGroup}>
-          <Text style={[styles.label, { color: theme.textSecondary }]}>
+          <Text style={[styles.label, { color: isDark ? BlueprintColors.frost : BlueprintColors.graphite }]}>
             Request Amount (Optional)
           </Text>
           <View
             style={[
               styles.amountContainer,
-              { backgroundColor: theme.surface, borderColor: theme.border },
+              { backgroundColor: glassCardBackground, borderColor: glassCardBorder },
             ]}
           >
-            <Text style={[styles.currencySymbol, { color: theme.text }]}>
+            <Text style={[styles.currencySymbol, { color: isDark ? BlueprintColors.paper : BlueprintColors.ink }]}>
               $
             </Text>
             <TextInput
-              style={[styles.amountInput, { color: theme.text }]}
+              style={[styles.amountInput, { color: isDark ? BlueprintColors.paper : BlueprintColors.ink }]}
               placeholder="0.00"
-              placeholderTextColor={theme.textSecondary}
+              placeholderTextColor={isDark ? BlueprintColors.frost : BlueprintColors.graphite}
               value={requestAmount}
               onChangeText={setRequestAmount}
               keyboardType="decimal-pad"
@@ -364,16 +366,16 @@ export default function ReceiveScreen() {
           </View>
         </View>
 
-        <View style={styles.divider} />
+        <View style={[styles.divider, { backgroundColor: glassCardBorder }]} />
 
         <View style={styles.simulateSection}>
-          <Text style={[styles.simulateLabel, { color: colors.warning }]}>
+          <Text style={[styles.simulateLabel, { color: BlueprintColors.warning }]}>
             Demo: Simulate Receiving Money
           </Text>
           <Pressable
             style={({ pressed }) => [
               styles.receiveMoneyButton,
-              { backgroundColor: colors.warning },
+              { backgroundColor: BlueprintColors.warning },
               pressed && styles.pressed,
             ]}
             onPress={() => {
@@ -388,15 +390,15 @@ export default function ReceiveScreen() {
               }, 2000);
             }}
           >
-            <Feather name="arrow-down" size={20} color="#000000" />
-            <Text style={[styles.receiveMoneyButtonText, { color: '#000000' }]}>Receive $17</Text>
+            <Feather name="arrow-down" size={20} color={BlueprintColors.ink} />
+            <Text style={[styles.receiveMoneyButtonText, { color: BlueprintColors.ink }]}>Receive $17</Text>
           </Pressable>
         </View>
 
         <Pressable
           style={({ pressed }) => [
             styles.shareButton,
-            { backgroundColor: theme.primary },
+            { backgroundColor: BlueprintColors.azure },
             pressed && styles.pressed,
           ]}
           onPress={() => {}}
@@ -633,7 +635,6 @@ const styles = StyleSheet.create({
   techInfoContainer: {
     marginTop: Spacing.md,
     padding: Spacing.md,
-    backgroundColor: "#049FCE10",
     borderRadius: BorderRadius.xs,
   },
   techInfoRow: {
@@ -654,7 +655,6 @@ const styles = StyleSheet.create({
   },
   divider: {
     height: 1,
-    backgroundColor: "rgba(0,0,0,0.1)",
     marginVertical: Spacing.xl,
   },
   simulateSection: {

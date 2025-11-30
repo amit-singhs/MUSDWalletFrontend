@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { View, StyleSheet, Pressable, TextInput } from 'react-native';
+import { View, StyleSheet, Pressable, TextInput, Text } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import * as Haptics from 'expo-haptics';
 import { ThemedText } from '@/components/ThemedText';
@@ -7,14 +7,14 @@ import { Card } from '@/components/Card';
 import { Button } from '@/components/Button';
 import { PaymentSuccess } from '@/components/PaymentSuccess';
 import { AnimatedQRCode } from '@/components/AnimatedQRCode';
-import { Spacing, BorderRadius } from '@/constants/theme';
+import { Spacing, BorderRadius, BlueprintColors } from '@/constants/theme';
 import { useTheme } from '@/hooks/useTheme';
 import { Feather } from '@expo/vector-icons';
 import { ScreenKeyboardAwareScrollView } from '@/components/ScreenKeyboardAwareScrollView';
 import { ScreenScrollView } from '@/components/ScreenScrollView';
 
 export default function POSPaymentScreen() {
-  const { theme } = useTheme();
+  const { theme, isDark } = useTheme();
   const navigation = useNavigation<any>();
   const [amount, setAmount] = useState('');
   const [description, setDescription] = useState('');
@@ -82,18 +82,18 @@ export default function POSPaymentScreen() {
         {!qrGenerated ? (
           <>
             <View style={styles.header}>
-              <Feather name="dollar-sign" size={32} color={theme.primary} />
-              <ThemedText style={styles.title}>New Payment</ThemedText>
-              <ThemedText style={[styles.subtitle, { color: theme.textSecondary }]}>
+              <Feather name="dollar-sign" size={32} color={BlueprintColors.azure} />
+              <Text style={[styles.title, { color: isDark ? BlueprintColors.paper : BlueprintColors.ink }]}>New Payment</Text>
+              <Text style={[styles.subtitle, { color: isDark ? BlueprintColors.frost : BlueprintColors.graphite }]}>
                 Enter amount and generate payment QR
-              </ThemedText>
+              </Text>
             </View>
 
-            <Card elevation="small">
+            <Card elevation="small" style={{ backgroundColor: isDark ? 'rgba(26, 92, 149, 0.4)' : 'rgba(248, 251, 253, 0.85)', borderWidth: 1, borderColor: isDark ? 'rgba(126, 200, 227, 0.25)' : 'rgba(74, 144, 217, 0.2)' }}>
               <View style={styles.inputCard}>
-                <ThemedText style={styles.inputLabel}>Amount (USD)</ThemedText>
+                <Text style={[styles.inputLabel, { color: isDark ? BlueprintColors.paper : BlueprintColors.ink }]}>Amount (USD)</Text>
                 <View style={styles.amountInputWrapper}>
-                  <ThemedText style={styles.currencySymbol}>$</ThemedText>
+                  <Text style={[styles.currencySymbol, { color: BlueprintColors.success }]}>$</Text>
                   <TextInput
                     style={[styles.amountInput, { color: theme.text }]}
                     value={amount}
@@ -106,9 +106,9 @@ export default function POSPaymentScreen() {
               </View>
             </Card>
 
-            <Card elevation="small">
+            <Card elevation="small" style={{ backgroundColor: isDark ? 'rgba(26, 92, 149, 0.4)' : 'rgba(248, 251, 253, 0.85)', borderWidth: 1, borderColor: isDark ? 'rgba(126, 200, 227, 0.25)' : 'rgba(74, 144, 217, 0.2)' }}>
               <View style={styles.inputCard}>
-                <ThemedText style={styles.inputLabel}>Description (Optional)</ThemedText>
+                <Text style={[styles.inputLabel, { color: isDark ? BlueprintColors.paper : BlueprintColors.ink }]}>Description (Optional)</Text>
                 <TextInput
                   style={[styles.descriptionInput, { 
                     color: theme.text, 
@@ -124,7 +124,7 @@ export default function POSPaymentScreen() {
             </Card>
 
             <View style={styles.quickAmounts}>
-              <ThemedText style={styles.quickAmountsLabel}>Quick Add:</ThemedText>
+              <Text style={[styles.quickAmountsLabel, { color: isDark ? BlueprintColors.frost : BlueprintColors.graphite }]}>Quick Add:</Text>
               <View style={styles.quickAmountButtons}>
                 {['5', '10', '20', '50'].map((quickAmount) => (
                   <Pressable
@@ -136,12 +136,14 @@ export default function POSPaymentScreen() {
                     style={({ pressed }) => [
                       styles.quickAmountButton,
                       { 
-                        backgroundColor: theme.surface,
+                        backgroundColor: isDark ? 'rgba(26, 92, 149, 0.4)' : 'rgba(248, 251, 253, 0.85)',
+                        borderWidth: 1,
+                        borderColor: isDark ? 'rgba(126, 200, 227, 0.25)' : 'rgba(74, 144, 217, 0.2)',
                         opacity: pressed ? 0.8 : 1 
                       }
                     ]}
                   >
-                    <ThemedText style={styles.quickAmountText}>+${quickAmount}</ThemedText>
+                    <Text style={[styles.quickAmountText, { color: isDark ? BlueprintColors.paper : BlueprintColors.ink }]}>+${quickAmount}</Text>
                   </Pressable>
                 ))}
               </View>
@@ -149,35 +151,35 @@ export default function POSPaymentScreen() {
 
             <Button
               onPress={handleGenerateQR}
-              style={{ backgroundColor: theme.success }}
+              style={{ backgroundColor: BlueprintColors.success }}
             >
-              <Feather name="smartphone" size={20} color="#FFFFFF" />
-              <ThemedText style={styles.generateButtonText}>
+              <Feather name="smartphone" size={20} color={BlueprintColors.paper} />
+              <Text style={styles.generateButtonText}>
                 Generate Payment QR
-              </ThemedText>
+              </Text>
             </Button>
           </>
         ) : !paymentComplete ? (
           <>
             <View style={styles.header}>
-              <Feather name="check-circle" size={32} color={theme.success} />
-              <ThemedText style={styles.title}>Payment QR Ready</ThemedText>
-              <ThemedText style={[styles.subtitle, { color: theme.textSecondary }]}>
+              <Feather name="check-circle" size={32} color={BlueprintColors.success} />
+              <Text style={[styles.title, { color: isDark ? BlueprintColors.paper : BlueprintColors.ink }]}>Payment QR Ready</Text>
+              <Text style={[styles.subtitle, { color: isDark ? BlueprintColors.frost : BlueprintColors.graphite }]}>
                 Show to customer for payment
-              </ThemedText>
+              </Text>
             </View>
 
-            <Card elevation="medium">
+            <Card elevation="medium" style={{ backgroundColor: isDark ? 'rgba(26, 92, 149, 0.4)' : 'rgba(248, 251, 253, 0.85)', borderWidth: 1, borderColor: isDark ? 'rgba(126, 200, 227, 0.25)' : 'rgba(74, 144, 217, 0.2)' }}>
               <View style={styles.qrCard}>
                 <View style={styles.amountDisplay}>
-                  <ThemedText style={styles.amountLabel}>Amount Due</ThemedText>
-                  <ThemedText style={[styles.amountValue, { color: theme.success }]}>
+                  <Text style={[styles.amountLabel, { color: isDark ? BlueprintColors.frost : BlueprintColors.graphite }]}>Amount Due</Text>
+                  <Text style={[styles.amountValue, { color: BlueprintColors.success }]}>
                     ${parseFloat(amount).toFixed(2)}
-                  </ThemedText>
+                  </Text>
                   {description && (
-                    <ThemedText style={[styles.descriptionDisplay, { color: theme.textSecondary }]}>
+                    <Text style={[styles.descriptionDisplay, { color: isDark ? BlueprintColors.frost : BlueprintColors.graphite }]}>
                       {description}
-                    </ThemedText>
+                    </Text>
                   )}
                 </View>
 
@@ -188,9 +190,9 @@ export default function POSPaymentScreen() {
                   showScanPulse={true}
                 />
 
-                <ThemedText style={[styles.transactionIdText, { color: theme.textSecondary }]}>
+                <Text style={[styles.transactionIdText, { color: isDark ? BlueprintColors.frost : BlueprintColors.graphite }]}>
                   Transaction ID: {transactionId.slice(0, 16)}...
-                </ThemedText>
+                </Text>
               </View>
             </Card>
 
@@ -201,19 +203,19 @@ export default function POSPaymentScreen() {
                   style={({ pressed }) => [
                     styles.demoButton,
                     { 
-                      backgroundColor: '#FFA500',
+                      backgroundColor: BlueprintColors.warning,
                       opacity: pressed ? 0.8 : 1,
                     }
                   ]}
                 >
-                  <Feather name="alert-circle" size={18} color="#FFFFFF" />
-                  <ThemedText style={styles.demoButtonText}>
+                  <Feather name="alert-circle" size={18} color={BlueprintColors.paper} />
+                  <Text style={styles.demoButtonText}>
                     DEMO: Mark Paid
-                  </ThemedText>
+                  </Text>
                 </Pressable>
-                <ThemedText style={[styles.demoBadgeLabel, { color: theme.textSecondary }]}>
+                <Text style={[styles.demoBadgeLabel, { color: isDark ? BlueprintColors.frost : BlueprintColors.graphite }]}>
                   Demo only - in real app, payment comes from customer QR scan
-                </ThemedText>
+                </Text>
               </View>
 
               <Button
@@ -221,13 +223,13 @@ export default function POSPaymentScreen() {
                 style={{ 
                   backgroundColor: 'transparent',
                   borderWidth: 1,
-                  borderColor: theme.border 
+                  borderColor: isDark ? 'rgba(126, 200, 227, 0.25)' : 'rgba(74, 144, 217, 0.2)'
                 }}
               >
-                <Feather name="x" size={20} color={theme.text} />
-                <ThemedText style={{ color: theme.text, fontWeight: '600' }}>
+                <Feather name="x" size={20} color={isDark ? BlueprintColors.paper : BlueprintColors.ink} />
+                <Text style={{ color: isDark ? BlueprintColors.paper : BlueprintColors.ink, fontWeight: '600' }}>
                   Cancel Payment
-                </ThemedText>
+                </Text>
               </Button>
             </View>
           </>
@@ -272,7 +274,7 @@ const styles = StyleSheet.create({
   currencySymbol: {
     fontSize: 32,
     fontWeight: '600',
-    color: '#22C55E',
+    color: BlueprintColors.success,
     lineHeight: 42,
   },
   amountInput: {
@@ -368,7 +370,7 @@ const styles = StyleSheet.create({
     borderRadius: BorderRadius.md,
     borderWidth: 2,
     borderStyle: 'dashed',
-    borderColor: '#FFA500',
+    borderColor: BlueprintColors.warning,
   },
   demoButtonText: {
     color: '#FFFFFF',

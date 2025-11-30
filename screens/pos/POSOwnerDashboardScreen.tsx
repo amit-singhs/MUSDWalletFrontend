@@ -1,9 +1,9 @@
 import React, { useState } from 'react';
-import { View, StyleSheet, Pressable, Alert, Modal, TextInput } from 'react-native';
+import { View, StyleSheet, Pressable, Alert, Modal, TextInput, Text } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { ThemedText } from '@/components/ThemedText';
 import { Card } from '@/components/Card';
-import { Spacing, BorderRadius, Colors } from '@/constants/theme';
+import { Spacing, BorderRadius, Colors, BlueprintColors } from '@/constants/theme';
 import { useTheme } from '@/hooks/useTheme';
 import { useRefund } from '@/contexts/RefundContext';
 import { Feather } from '@expo/vector-icons';
@@ -165,154 +165,154 @@ export default function POSOwnerDashboardScreen() {
   return (
     <ScreenScrollView>
       <View style={styles.container}>
-        <Card elevation="level2" style={styles.headerCard}>
+        <Card elevation="level2" style={[styles.headerCard, { backgroundColor: isDark ? 'rgba(26, 92, 149, 0.4)' : 'rgba(248, 251, 253, 0.85)', borderWidth: 1, borderColor: isDark ? 'rgba(126, 200, 227, 0.25)' : 'rgba(74, 144, 217, 0.2)' }]}>
           <View style={styles.headerContent}>
-            <View style={[styles.ownerBadge, { backgroundColor: colors.primaryContainer }]}>
-              <Feather name="shield" size={20} color={colors.primary} />
-              <ThemedText style={[styles.ownerBadgeText, { color: colors.primary }]}>
+            <View style={[styles.ownerBadge, { backgroundColor: isDark ? 'rgba(74, 144, 217, 0.2)' : 'rgba(74, 144, 217, 0.15)' }]}>
+              <Feather name="shield" size={20} color={BlueprintColors.azure} />
+              <Text style={[styles.ownerBadgeText, { color: BlueprintColors.azure }]}>
                 Owner Access
-              </ThemedText>
+              </Text>
             </View>
-            <ThemedText style={[styles.totalLabel, { color: theme.textSecondary }]}>
+            <Text style={[styles.totalLabel, { color: isDark ? BlueprintColors.frost : BlueprintColors.graphite }]}>
               Total Store Balance
-            </ThemedText>
-            <ThemedText style={[styles.totalValue, { color: theme.text }]}>
+            </Text>
+            <Text style={[styles.totalValue, { color: isDark ? BlueprintColors.paper : BlueprintColors.ink }]}>
               ${totalBalance.toLocaleString('en-US', { minimumFractionDigits: 2 })}
-            </ThemedText>
+            </Text>
           </View>
         </Card>
 
         {requiresPinSetup ? (
-          <Card elevation="level1" style={[styles.criticalWarningCard, { backgroundColor: colors.errorContainer }]}>
+          <Card elevation="level1" style={[styles.criticalWarningCard, { backgroundColor: isDark ? 'rgba(199, 91, 91, 0.2)' : 'rgba(199, 91, 91, 0.1)' }]}>
             <View style={styles.warningContent}>
-              <Feather name="alert-octagon" size={28} color={colors.error} />
+              <Feather name="alert-octagon" size={28} color={BlueprintColors.error} />
               <View style={styles.warningTextContainer}>
-                <ThemedText style={[styles.warningTitle, { color: colors.error }]}>
+                <Text style={[styles.warningTitle, { color: BlueprintColors.error }]}>
                   Security Setup Required
-                </ThemedText>
-                <ThemedText style={[styles.warningDescription, { color: theme.text }]}>
+                </Text>
+                <Text style={[styles.warningDescription, { color: isDark ? BlueprintColors.paper : BlueprintColors.ink }]}>
                   You must set a manager PIN before you can use refund features. This protects your store from unauthorized refunds.
-                </ThemedText>
+                </Text>
               </View>
             </View>
             <Pressable
               onPress={() => setShowSetPinModal(true)}
-              style={[styles.setNowButton, { backgroundColor: colors.error }]}
+              style={[styles.setNowButton, { backgroundColor: BlueprintColors.error }]}
             >
-              <Feather name="lock" size={18} color="#FFFFFF" />
-              <ThemedText style={styles.setNowButtonText}>Set PIN Now</ThemedText>
+              <Feather name="lock" size={18} color={BlueprintColors.paper} />
+              <Text style={styles.setNowButtonText}>Set PIN Now</Text>
             </Pressable>
           </Card>
         ) : null}
 
-        <ThemedText style={[styles.sectionTitle, { color: theme.text }]}>
+        <Text style={[styles.sectionTitle, { color: isDark ? BlueprintColors.paper : BlueprintColors.ink }]}>
           Cash Register Distribution
-        </ThemedText>
+        </Text>
 
         <View style={styles.vaultCards}>
-          <Card elevation="level1" style={styles.vaultCard}>
-            <View style={[styles.vaultIcon, { backgroundColor: colors.warningContainer }]}>
-              <Feather name="zap" size={24} color={colors.warning} />
+          <Card elevation="level1" style={[styles.vaultCard, { backgroundColor: isDark ? 'rgba(26, 92, 149, 0.4)' : 'rgba(248, 251, 253, 0.85)', borderWidth: 1, borderColor: isDark ? 'rgba(126, 200, 227, 0.25)' : 'rgba(74, 144, 217, 0.2)' }]}>
+            <View style={[styles.vaultIcon, { backgroundColor: isDark ? 'rgba(212, 168, 83, 0.2)' : 'rgba(212, 168, 83, 0.15)' }]}>
+              <Feather name="zap" size={24} color={BlueprintColors.warning} />
             </View>
-            <ThemedText style={[styles.vaultLabel, { color: theme.textSecondary }]}>
+            <Text style={[styles.vaultLabel, { color: isDark ? BlueprintColors.frost : BlueprintColors.graphite }]}>
               Cash Register
-            </ThemedText>
-            <ThemedText style={[styles.vaultSubLabel, { color: theme.textSecondary }]}>
+            </Text>
+            <Text style={[styles.vaultSubLabel, { color: isDark ? BlueprintColors.frost : BlueprintColors.graphite }]}>
               (Hot Wallet)
-            </ThemedText>
-            <ThemedText style={[styles.vaultValue, { color: colors.warning }]}>
+            </Text>
+            <Text style={[styles.vaultValue, { color: BlueprintColors.warning }]}>
               ${vault.hotWalletBalance.toFixed(2)}
-            </ThemedText>
+            </Text>
             <View style={styles.vaultMeta}>
-              <ThemedText style={[styles.vaultPercent, { color: theme.textSecondary }]}>
+              <Text style={[styles.vaultPercent, { color: isDark ? BlueprintColors.frost : BlueprintColors.graphite }]}>
                 {hotWalletPercent.toFixed(1)}% of total
-              </ThemedText>
+              </Text>
             </View>
           </Card>
 
-          <Card elevation="level1" style={styles.vaultCard}>
-            <View style={[styles.vaultIcon, { backgroundColor: colors.successContainer }]}>
-              <Feather name="lock" size={24} color={colors.success} />
+          <Card elevation="level1" style={[styles.vaultCard, { backgroundColor: isDark ? 'rgba(26, 92, 149, 0.4)' : 'rgba(248, 251, 253, 0.85)', borderWidth: 1, borderColor: isDark ? 'rgba(126, 200, 227, 0.25)' : 'rgba(74, 144, 217, 0.2)' }]}>
+            <View style={[styles.vaultIcon, { backgroundColor: isDark ? 'rgba(45, 157, 120, 0.2)' : 'rgba(45, 157, 120, 0.15)' }]}>
+              <Feather name="lock" size={24} color={BlueprintColors.success} />
             </View>
-            <ThemedText style={[styles.vaultLabel, { color: theme.textSecondary }]}>
+            <Text style={[styles.vaultLabel, { color: isDark ? BlueprintColors.frost : BlueprintColors.graphite }]}>
               Secure Storage
-            </ThemedText>
-            <ThemedText style={[styles.vaultSubLabel, { color: theme.textSecondary }]}>
+            </Text>
+            <Text style={[styles.vaultSubLabel, { color: isDark ? BlueprintColors.frost : BlueprintColors.graphite }]}>
               (Cold Wallet)
-            </ThemedText>
-            <ThemedText style={[styles.vaultValue, { color: colors.success }]}>
+            </Text>
+            <Text style={[styles.vaultValue, { color: BlueprintColors.success }]}>
               ${vault.coldWalletBalance.toLocaleString('en-US', { minimumFractionDigits: 2 })}
-            </ThemedText>
+            </Text>
             <View style={styles.vaultMeta}>
-              <ThemedText style={[styles.vaultPercent, { color: theme.textSecondary }]}>
+              <Text style={[styles.vaultPercent, { color: isDark ? BlueprintColors.frost : BlueprintColors.graphite }]}>
                 {(100 - hotWalletPercent).toFixed(1)}% of total
-              </ThemedText>
+              </Text>
             </View>
           </Card>
         </View>
 
-        <View style={[styles.distributionBar, { backgroundColor: theme.surfaceVariant }]}>
+        <View style={[styles.distributionBar, { backgroundColor: isDark ? 'rgba(126, 200, 227, 0.15)' : 'rgba(74, 144, 217, 0.1)' }]}>
           <View 
             style={[
               styles.hotWalletBar, 
-              { backgroundColor: colors.warning, width: `${hotWalletPercent}%` }
+              { backgroundColor: BlueprintColors.warning, width: `${hotWalletPercent}%` }
             ]} 
           />
         </View>
         <View style={styles.distributionLegend}>
           <View style={styles.legendItem}>
-            <View style={[styles.legendDot, { backgroundColor: colors.warning }]} />
-            <ThemedText style={[styles.legendText, { color: theme.textSecondary }]}>
+            <View style={[styles.legendDot, { backgroundColor: BlueprintColors.warning }]} />
+            <Text style={[styles.legendText, { color: isDark ? BlueprintColors.frost : BlueprintColors.graphite }]}>
               Cash Register
-            </ThemedText>
+            </Text>
           </View>
           <View style={styles.legendItem}>
-            <View style={[styles.legendDot, { backgroundColor: colors.success }]} />
-            <ThemedText style={[styles.legendText, { color: theme.textSecondary }]}>
+            <View style={[styles.legendDot, { backgroundColor: BlueprintColors.success }]} />
+            <Text style={[styles.legendText, { color: isDark ? BlueprintColors.frost : BlueprintColors.graphite }]}>
               Secure Storage
-            </ThemedText>
+            </Text>
           </View>
         </View>
 
-        <ThemedText style={[styles.sectionTitle, { color: theme.text }]}>
+        <Text style={[styles.sectionTitle, { color: isDark ? BlueprintColors.paper : BlueprintColors.ink }]}>
           Daily Allowance Status
-        </ThemedText>
+        </Text>
 
-        <Card elevation="level1" style={styles.allowanceCard}>
+        <Card elevation="level1" style={[styles.allowanceCard, { backgroundColor: isDark ? 'rgba(26, 92, 149, 0.4)' : 'rgba(248, 251, 253, 0.85)', borderWidth: 1, borderColor: isDark ? 'rgba(126, 200, 227, 0.25)' : 'rgba(74, 144, 217, 0.2)' }]}>
           <View style={styles.allowanceRow}>
             <View style={styles.allowanceItem}>
-              <ThemedText style={[styles.allowanceLabel, { color: theme.textSecondary }]}>
+              <Text style={[styles.allowanceLabel, { color: isDark ? BlueprintColors.frost : BlueprintColors.graphite }]}>
                 Daily Limit
-              </ThemedText>
-              <ThemedText style={[styles.allowanceValue, { color: theme.text }]}>
+              </Text>
+              <Text style={[styles.allowanceValue, { color: isDark ? BlueprintColors.paper : BlueprintColors.ink }]}>
                 ${vault.dailyRefundAllowance.toFixed(2)}
-              </ThemedText>
+              </Text>
             </View>
-            <View style={[styles.allowanceDivider, { backgroundColor: theme.border }]} />
+            <View style={[styles.allowanceDivider, { backgroundColor: isDark ? 'rgba(126, 200, 227, 0.25)' : 'rgba(74, 144, 217, 0.2)' }]} />
             <View style={styles.allowanceItem}>
-              <ThemedText style={[styles.allowanceLabel, { color: theme.textSecondary }]}>
+              <Text style={[styles.allowanceLabel, { color: isDark ? BlueprintColors.frost : BlueprintColors.graphite }]}>
                 Used Today
-              </ThemedText>
-              <ThemedText style={[styles.allowanceValue, { color: colors.warning }]}>
+              </Text>
+              <Text style={[styles.allowanceValue, { color: BlueprintColors.warning }]}>
                 ${vault.todaysRefundsTotal.toFixed(2)}
-              </ThemedText>
+              </Text>
             </View>
-            <View style={[styles.allowanceDivider, { backgroundColor: theme.border }]} />
+            <View style={[styles.allowanceDivider, { backgroundColor: isDark ? 'rgba(126, 200, 227, 0.25)' : 'rgba(74, 144, 217, 0.2)' }]} />
             <View style={styles.allowanceItem}>
-              <ThemedText style={[styles.allowanceLabel, { color: theme.textSecondary }]}>
+              <Text style={[styles.allowanceLabel, { color: isDark ? BlueprintColors.frost : BlueprintColors.graphite }]}>
                 Remaining
-              </ThemedText>
-              <ThemedText style={[styles.allowanceValue, { color: remainingAllowance > 0 ? colors.success : colors.error }]}>
+              </Text>
+              <Text style={[styles.allowanceValue, { color: remainingAllowance > 0 ? BlueprintColors.success : BlueprintColors.error }]}>
                 ${remainingAllowance.toFixed(2)}
-              </ThemedText>
+              </Text>
             </View>
           </View>
-          <View style={[styles.progressBar, { backgroundColor: theme.surfaceVariant }]}>
+          <View style={[styles.progressBar, { backgroundColor: isDark ? 'rgba(126, 200, 227, 0.15)' : 'rgba(74, 144, 217, 0.1)' }]}>
             <View 
               style={[
                 styles.progressFill, 
                 { 
-                  backgroundColor: remainingAllowance > 100 ? colors.success : remainingAllowance > 0 ? colors.warning : colors.error,
+                  backgroundColor: remainingAllowance > 100 ? BlueprintColors.success : remainingAllowance > 0 ? BlueprintColors.warning : BlueprintColors.error,
                   width: `${(remainingAllowance / vault.dailyRefundAllowance) * 100}%` 
                 }
               ]} 
@@ -320,31 +320,31 @@ export default function POSOwnerDashboardScreen() {
           </View>
         </Card>
 
-        <ThemedText style={[styles.sectionTitle, { color: theme.text }]}>
+        <Text style={[styles.sectionTitle, { color: isDark ? BlueprintColors.paper : BlueprintColors.ink }]}>
           Vault Actions
-        </ThemedText>
+        </Text>
 
         <Pressable
           onPress={handleSweep}
           disabled={vault.hotWalletBalance <= 0 || isLockedOut || !isPinSet}
           style={({ pressed }) => [
             styles.actionButton,
-            { backgroundColor: colors.primary },
+            { backgroundColor: BlueprintColors.azure },
             (vault.hotWalletBalance <= 0 || isLockedOut || !isPinSet) && styles.buttonDisabled,
             pressed && styles.buttonPressed,
           ]}
         >
           <View style={styles.actionButtonContent}>
             <View style={[styles.actionIcon, { backgroundColor: 'rgba(255,255,255,0.2)' }]}>
-              <Feather name="download" size={22} color="#FFFFFF" />
+              <Feather name="download" size={22} color={BlueprintColors.paper} />
             </View>
             <View style={styles.actionTextContainer}>
-              <ThemedText style={styles.actionButtonTitle}>
+              <Text style={styles.actionButtonTitle}>
                 Sweep to Secure Storage
-              </ThemedText>
-              <ThemedText style={styles.actionButtonSubtitle}>
+              </Text>
+              <Text style={styles.actionButtonSubtitle}>
                 Move ${vault.hotWalletBalance.toFixed(2)} to cold wallet
-              </ThemedText>
+              </Text>
             </View>
           </View>
           <Feather name="chevron-right" size={20} color="rgba(255,255,255,0.7)" />
@@ -355,55 +355,55 @@ export default function POSOwnerDashboardScreen() {
           disabled={isLockedOut || !isPinSet}
           style={({ pressed }) => [
             styles.actionButton,
-            { backgroundColor: colors.success },
+            { backgroundColor: BlueprintColors.success },
             (isLockedOut || !isPinSet) && styles.buttonDisabled,
             pressed && styles.buttonPressed,
           ]}
         >
           <View style={styles.actionButtonContent}>
             <View style={[styles.actionIcon, { backgroundColor: 'rgba(255,255,255,0.2)' }]}>
-              <Feather name="refresh-cw" size={22} color="#FFFFFF" />
+              <Feather name="refresh-cw" size={22} color={BlueprintColors.paper} />
             </View>
             <View style={styles.actionTextContainer}>
-              <ThemedText style={styles.actionButtonTitle}>
+              <Text style={styles.actionButtonTitle}>
                 Reset Daily Allowance
-              </ThemedText>
-              <ThemedText style={styles.actionButtonSubtitle}>
+              </Text>
+              <Text style={styles.actionButtonSubtitle}>
                 Restore to ${vault.dailyRefundAllowance.toFixed(2)}
-              </ThemedText>
+              </Text>
             </View>
           </View>
           <Feather name="chevron-right" size={20} color="rgba(255,255,255,0.7)" />
         </Pressable>
 
-        <Card elevation="level1" style={styles.settingsCard}>
+        <Card elevation="level1" style={[styles.settingsCard, { backgroundColor: isDark ? 'rgba(26, 92, 149, 0.4)' : 'rgba(248, 251, 253, 0.85)', borderWidth: 1, borderColor: isDark ? 'rgba(126, 200, 227, 0.25)' : 'rgba(74, 144, 217, 0.2)' }]}>
           <View style={styles.settingRow}>
             <View style={styles.settingInfo}>
-              <Feather name="user" size={20} color={theme.primary} />
-              <ThemedText style={[styles.settingLabel, { color: theme.text }]}>
+              <Feather name="user" size={20} color={BlueprintColors.azure} />
+              <Text style={[styles.settingLabel, { color: isDark ? BlueprintColors.paper : BlueprintColors.ink }]}>
                 Employee Limit
-              </ThemedText>
+              </Text>
             </View>
-            <ThemedText style={[styles.settingValue, { color: theme.textSecondary }]}>
+            <Text style={[styles.settingValue, { color: isDark ? BlueprintColors.frost : BlueprintColors.graphite }]}>
               ${vault.employeeLimit.toFixed(2)}
-            </ThemedText>
+            </Text>
           </View>
-          <View style={[styles.divider, { backgroundColor: theme.border }]} />
+          <View style={[styles.divider, { backgroundColor: isDark ? 'rgba(126, 200, 227, 0.25)' : 'rgba(74, 144, 217, 0.2)' }]} />
           <Pressable 
             style={styles.settingRow}
             onPress={() => setShowSetPinModal(true)}
           >
             <View style={styles.settingInfo}>
-              <Feather name="key" size={20} color={isPinSet ? theme.primary : colors.error} />
-              <ThemedText style={[styles.settingLabel, { color: theme.text }]}>
+              <Feather name="key" size={20} color={isPinSet ? BlueprintColors.azure : BlueprintColors.error} />
+              <Text style={[styles.settingLabel, { color: isDark ? BlueprintColors.paper : BlueprintColors.ink }]}>
                 Manager PIN
-              </ThemedText>
+              </Text>
             </View>
             <View style={styles.settingAction}>
-              <ThemedText style={[styles.settingValue, { color: isPinSet ? theme.textSecondary : colors.error }]}>
+              <Text style={[styles.settingValue, { color: isPinSet ? (isDark ? BlueprintColors.frost : BlueprintColors.graphite) : BlueprintColors.error }]}>
                 {isPinSet ? 'Change' : 'Not Set'}
-              </ThemedText>
-              <Feather name="chevron-right" size={16} color={isPinSet ? theme.textSecondary : colors.error} />
+              </Text>
+              <Feather name="chevron-right" size={16} color={isPinSet ? (isDark ? BlueprintColors.frost : BlueprintColors.graphite) : BlueprintColors.error} />
             </View>
           </Pressable>
         </Card>
@@ -422,27 +422,27 @@ export default function POSOwnerDashboardScreen() {
           }}
         >
           <View style={styles.modalOverlay}>
-            <View style={[styles.modalContent, { backgroundColor: theme.surface }]}>
+            <View style={[styles.modalContent, { backgroundColor: isDark ? 'rgba(26, 92, 149, 0.95)' : 'rgba(248, 251, 253, 0.98)', borderWidth: 1, borderColor: isDark ? 'rgba(126, 200, 227, 0.25)' : 'rgba(74, 144, 217, 0.2)' }]}>
               <View style={styles.modalHeader}>
-                <View style={[styles.modalIcon, { backgroundColor: colors.primaryContainer }]}>
-                  <Feather name="lock" size={28} color={colors.primary} />
+                <View style={[styles.modalIcon, { backgroundColor: isDark ? 'rgba(74, 144, 217, 0.2)' : 'rgba(74, 144, 217, 0.15)' }]}>
+                  <Feather name="lock" size={28} color={BlueprintColors.azure} />
                 </View>
-                <ThemedText style={[styles.modalTitle, { color: theme.text }]}>
+                <Text style={[styles.modalTitle, { color: isDark ? BlueprintColors.paper : BlueprintColors.ink }]}>
                   Owner Authorization
-                </ThemedText>
-                <ThemedText style={[styles.modalSubtitle, { color: theme.textSecondary }]}>
+                </Text>
+                <Text style={[styles.modalSubtitle, { color: isDark ? BlueprintColors.frost : BlueprintColors.graphite }]}>
                   Enter PIN to confirm {pendingAction === 'sweep' ? `sweep of $${vault.hotWalletBalance.toFixed(2)}` : 'allowance reset'}
-                </ThemedText>
+                </Text>
               </View>
 
               <View style={[
                 styles.pinInputContainer, 
-                { backgroundColor: theme.backgroundRoot, borderColor: pinError ? colors.error : theme.border }
+                { backgroundColor: isDark ? 'rgba(10, 22, 40, 0.5)' : 'rgba(248, 251, 253, 0.8)', borderColor: pinError ? BlueprintColors.error : (isDark ? 'rgba(126, 200, 227, 0.25)' : 'rgba(74, 144, 217, 0.2)') }
               ]}>
                 <TextInput
-                  style={[styles.pinInput, { color: theme.text }]}
+                  style={[styles.pinInput, { color: isDark ? BlueprintColors.paper : BlueprintColors.ink }]}
                   placeholder="Enter PIN"
-                  placeholderTextColor={theme.textSecondary}
+                  placeholderTextColor={isDark ? BlueprintColors.frost : BlueprintColors.graphite}
                   value={pin}
                   onChangeText={(text) => {
                     setPin(text);
@@ -456,9 +456,9 @@ export default function POSOwnerDashboardScreen() {
               </View>
 
               {pinError ? (
-                <ThemedText style={[styles.pinErrorText, { color: colors.error }]}>
+                <Text style={[styles.pinErrorText, { color: BlueprintColors.error }]}>
                   {pinError}
-                </ThemedText>
+                </Text>
               ) : null}
 
               <View style={styles.modalButtons}>
@@ -471,11 +471,11 @@ export default function POSOwnerDashboardScreen() {
                     setPendingAuthToken(null);
                     clearAuthToken();
                   }}
-                  style={[styles.modalButton, styles.cancelButton, { borderColor: theme.border }]}
+                  style={[styles.modalButton, styles.cancelButton, { borderColor: isDark ? 'rgba(126, 200, 227, 0.25)' : 'rgba(74, 144, 217, 0.2)' }]}
                 >
-                  <ThemedText style={[styles.cancelButtonText, { color: theme.text }]}>
+                  <Text style={[styles.cancelButtonText, { color: isDark ? BlueprintColors.paper : BlueprintColors.ink }]}>
                     Cancel
-                  </ThemedText>
+                  </Text>
                 </Pressable>
                 <Pressable
                   onPress={handlePinSubmit}
@@ -483,13 +483,13 @@ export default function POSOwnerDashboardScreen() {
                   style={[
                     styles.modalButton, 
                     styles.confirmButton, 
-                    { backgroundColor: colors.primary },
+                    { backgroundColor: BlueprintColors.azure },
                     pin.length < 4 && { opacity: 0.5 }
                   ]}
                 >
-                  <ThemedText style={styles.confirmButtonText}>
+                  <Text style={styles.confirmButtonText}>
                     Confirm
-                  </ThemedText>
+                  </Text>
                 </Pressable>
               </View>
             </View>
@@ -510,33 +510,33 @@ export default function POSOwnerDashboardScreen() {
           }}
         >
           <View style={styles.modalOverlay}>
-            <View style={[styles.modalContent, { backgroundColor: theme.surface }]}>
+            <View style={[styles.modalContent, { backgroundColor: isDark ? 'rgba(26, 92, 149, 0.95)' : 'rgba(248, 251, 253, 0.98)', borderWidth: 1, borderColor: isDark ? 'rgba(126, 200, 227, 0.25)' : 'rgba(74, 144, 217, 0.2)' }]}>
               <View style={styles.modalHeader}>
-                <View style={[styles.modalIcon, { backgroundColor: requiresPinSetup ? colors.errorContainer : colors.primaryContainer }]}>
-                  <Feather name="key" size={28} color={requiresPinSetup ? colors.error : colors.primary} />
+                <View style={[styles.modalIcon, { backgroundColor: requiresPinSetup ? (isDark ? 'rgba(199, 91, 91, 0.2)' : 'rgba(199, 91, 91, 0.1)') : (isDark ? 'rgba(74, 144, 217, 0.2)' : 'rgba(74, 144, 217, 0.15)') }]}>
+                  <Feather name="key" size={28} color={requiresPinSetup ? BlueprintColors.error : BlueprintColors.azure} />
                 </View>
-                <ThemedText style={[styles.modalTitle, { color: theme.text }]}>
+                <Text style={[styles.modalTitle, { color: isDark ? BlueprintColors.paper : BlueprintColors.ink }]}>
                   {isPinSet ? 'Change Manager PIN' : 'Set Manager PIN'}
-                </ThemedText>
-                <ThemedText style={[styles.modalSubtitle, { color: theme.textSecondary }]}>
+                </Text>
+                <Text style={[styles.modalSubtitle, { color: isDark ? BlueprintColors.frost : BlueprintColors.graphite }]}>
                   {requiresPinSetup 
                     ? 'A secure PIN is required before using refund features' 
                     : 'Enter a 4-6 digit PIN to secure refund operations'}
-                </ThemedText>
+                </Text>
               </View>
 
               <View style={styles.pinInputGroup}>
-                <ThemedText style={[styles.pinLabel, { color: theme.textSecondary }]}>
+                <Text style={[styles.pinLabel, { color: isDark ? BlueprintColors.frost : BlueprintColors.graphite }]}>
                   New PIN
-                </ThemedText>
+                </Text>
                 <View style={[
                   styles.pinInputContainer, 
-                  { backgroundColor: theme.backgroundRoot, borderColor: theme.border }
+                  { backgroundColor: isDark ? 'rgba(10, 22, 40, 0.5)' : 'rgba(248, 251, 253, 0.8)', borderColor: isDark ? 'rgba(126, 200, 227, 0.25)' : 'rgba(74, 144, 217, 0.2)' }
                 ]}>
                   <TextInput
-                    style={[styles.pinInput, { color: theme.text }]}
+                    style={[styles.pinInput, { color: isDark ? BlueprintColors.paper : BlueprintColors.ink }]}
                     placeholder="Enter new PIN"
-                    placeholderTextColor={theme.textSecondary}
+                    placeholderTextColor={isDark ? BlueprintColors.frost : BlueprintColors.graphite}
                     value={newPin}
                     onChangeText={setNewPin}
                     keyboardType="number-pad"
@@ -548,17 +548,17 @@ export default function POSOwnerDashboardScreen() {
               </View>
 
               <View style={styles.pinInputGroup}>
-                <ThemedText style={[styles.pinLabel, { color: theme.textSecondary }]}>
+                <Text style={[styles.pinLabel, { color: isDark ? BlueprintColors.frost : BlueprintColors.graphite }]}>
                   Confirm PIN
-                </ThemedText>
+                </Text>
                 <View style={[
                   styles.pinInputContainer, 
-                  { backgroundColor: theme.backgroundRoot, borderColor: pinError ? colors.error : theme.border }
+                  { backgroundColor: isDark ? 'rgba(10, 22, 40, 0.5)' : 'rgba(248, 251, 253, 0.8)', borderColor: pinError ? BlueprintColors.error : (isDark ? 'rgba(126, 200, 227, 0.25)' : 'rgba(74, 144, 217, 0.2)') }
                 ]}>
                   <TextInput
-                    style={[styles.pinInput, { color: theme.text }]}
+                    style={[styles.pinInput, { color: isDark ? BlueprintColors.paper : BlueprintColors.ink }]}
                     placeholder="Confirm PIN"
-                    placeholderTextColor={theme.textSecondary}
+                    placeholderTextColor={isDark ? BlueprintColors.frost : BlueprintColors.graphite}
                     value={confirmPin}
                     onChangeText={(text) => {
                       setConfirmPin(text);
@@ -571,17 +571,17 @@ export default function POSOwnerDashboardScreen() {
                 </View>
               </View>
 
-              <View style={[styles.pinHintContainer, { backgroundColor: theme.surfaceVariant }]}>
-                <Feather name="info" size={14} color={theme.textSecondary} />
-                <ThemedText style={[styles.pinHint, { color: theme.textSecondary }]}>
+              <View style={[styles.pinHintContainer, { backgroundColor: isDark ? 'rgba(126, 200, 227, 0.1)' : 'rgba(74, 144, 217, 0.08)' }]}>
+                <Feather name="info" size={14} color={isDark ? BlueprintColors.frost : BlueprintColors.graphite} />
+                <Text style={[styles.pinHint, { color: isDark ? BlueprintColors.frost : BlueprintColors.graphite }]}>
                   Avoid simple PINs like 0000, 1234, or repeated digits
-                </ThemedText>
+                </Text>
               </View>
 
               {pinError ? (
-                <ThemedText style={[styles.pinErrorText, { color: colors.error }]}>
+                <Text style={[styles.pinErrorText, { color: BlueprintColors.error }]}>
                   {pinError}
-                </ThemedText>
+                </Text>
               ) : null}
 
               <View style={styles.modalButtons}>
@@ -593,11 +593,11 @@ export default function POSOwnerDashboardScreen() {
                       setConfirmPin('');
                       setPinError(null);
                     }}
-                    style={[styles.modalButton, styles.cancelButton, { borderColor: theme.border }]}
+                    style={[styles.modalButton, styles.cancelButton, { borderColor: isDark ? 'rgba(126, 200, 227, 0.25)' : 'rgba(74, 144, 217, 0.2)' }]}
                   >
-                    <ThemedText style={[styles.cancelButtonText, { color: theme.text }]}>
+                    <Text style={[styles.cancelButtonText, { color: isDark ? BlueprintColors.paper : BlueprintColors.ink }]}>
                       Cancel
-                    </ThemedText>
+                    </Text>
                   </Pressable>
                 ) : null}
                 <Pressable
@@ -606,13 +606,13 @@ export default function POSOwnerDashboardScreen() {
                   style={[
                     styles.modalButton, 
                     styles.confirmButton, 
-                    { backgroundColor: colors.primary, flex: requiresPinSetup ? 1 : undefined },
+                    { backgroundColor: BlueprintColors.azure, flex: requiresPinSetup ? 1 : undefined },
                     (newPin.length < 4 || confirmPin.length < 4) && { opacity: 0.5 }
                   ]}
                 >
-                  <ThemedText style={styles.confirmButtonText}>
+                  <Text style={styles.confirmButtonText}>
                     Save PIN
-                  </ThemedText>
+                  </Text>
                 </Pressable>
               </View>
             </View>

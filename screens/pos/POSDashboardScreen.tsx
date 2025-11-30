@@ -1,9 +1,9 @@
 import React from 'react';
-import { View, StyleSheet, Pressable, Alert } from 'react-native';
+import { View, StyleSheet, Pressable, Alert, Text } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { ThemedText } from '@/components/ThemedText';
 import { Card } from '@/components/Card';
-import { Spacing, BorderRadius, Colors, Elevation } from '@/constants/theme';
+import { Spacing, BorderRadius, Colors, Elevation, BlueprintColors } from '@/constants/theme';
 import { useTheme } from '@/hooks/useTheme';
 import { Feather } from '@expo/vector-icons';
 import { ScreenScrollView } from '@/components/ScreenScrollView';
@@ -31,7 +31,7 @@ export default function POSDashboardScreen() {
 
   const secondaryActions = [
     { id: 'orders', label: 'Orders', icon: 'clipboard', color: colors.primary },
-    { id: 'inventory', label: 'Inventory', icon: 'package', color: '#7C3AED' },
+    { id: 'inventory', label: 'Inventory', icon: 'package', color: BlueprintColors.azure },
     { id: 'customers', label: 'Customers', icon: 'users', color: colors.warning },
   ];
 
@@ -64,26 +64,26 @@ export default function POSDashboardScreen() {
         <View style={styles.headerRow}>
           <View style={styles.headerTopRow}>
             <View style={styles.storeInfo}>
-              <View style={[styles.statusDot, { backgroundColor: colors.success }]} />
-              <ThemedText style={[styles.storeStatus, { color: theme.textSecondary }]}>
+              <View style={[styles.statusDot, { backgroundColor: BlueprintColors.success }]} />
+              <Text style={[styles.storeStatus, { color: isDark ? BlueprintColors.frost : BlueprintColors.graphite }]}>
                 Online
-              </ThemedText>
+              </Text>
             </View>
             <View style={[styles.badgeContainer, { backgroundColor: badgeConfig.color + '15' }]}>
               <View style={[styles.badgeNFTIcon, { backgroundColor: badgeConfig.color }]}>
-                <Feather name={badgeConfig.icon as any} size={12} color="#FFFFFF" />
+                <Feather name={badgeConfig.icon as any} size={12} color={BlueprintColors.paper} />
               </View>
               <View style={styles.badgeTextContainer}>
-                <ThemedText style={[styles.badgeLabel, { color: badgeConfig.color }]}>
+                <Text style={[styles.badgeLabel, { color: badgeConfig.color }]}>
                   {badgeConfig.label}
-                </ThemedText>
-                <ThemedText style={[styles.badgeLimit, { color: theme.textSecondary }]}>
+                </Text>
+                <Text style={[styles.badgeLimit, { color: isDark ? BlueprintColors.frost : BlueprintColors.graphite }]}>
                   {badgeType === 'owner' ? 'Full Access' : `Up to $${badgeConfig.refundLimit}`}
-                </ThemedText>
+                </Text>
               </View>
             </View>
           </View>
-          <ThemedText style={[styles.storeName, { color: theme.text }]}>BlueDolla</ThemedText>
+          <Text style={[styles.storeName, { color: isDark ? BlueprintColors.paper : BlueprintColors.ink }]}>BlueDolla</Text>
         </View>
 
         {/* Primary Action - New Sale Circular Button */}
@@ -95,12 +95,12 @@ export default function POSDashboardScreen() {
               { opacity: pressed ? 0.9 : 1, transform: [{ scale: pressed ? 0.95 : 1 }] }
             ]}
           >
-            <View style={[styles.primaryActionCircle, { backgroundColor: colors.primary }, Elevation.level4]}>
-              <Feather name="plus" size={36} color="#FFFFFF" />
+            <View style={[styles.primaryActionCircle, { backgroundColor: BlueprintColors.azure }, Elevation.level4]}>
+              <Feather name="plus" size={36} color={BlueprintColors.paper} />
             </View>
-            <ThemedText style={[styles.primaryActionLabel, { color: theme.text }]}>
+            <Text style={[styles.primaryActionLabel, { color: isDark ? BlueprintColors.paper : BlueprintColors.ink }]}>
               New Sale
-            </ThemedText>
+            </Text>
           </Pressable>
         </View>
 
@@ -115,130 +115,130 @@ export default function POSDashboardScreen() {
                 { opacity: pressed ? 0.85 : 1, transform: [{ scale: pressed ? 0.97 : 1 }] }
               ]}
             >
-              <Card elevation="level1" style={styles.quickActionCard}>
+              <Card elevation="level1" style={[styles.quickActionCard, { backgroundColor: isDark ? 'rgba(26, 92, 149, 0.4)' : 'rgba(248, 251, 253, 0.85)', borderWidth: 1, borderColor: isDark ? 'rgba(126, 200, 227, 0.25)' : 'rgba(74, 144, 217, 0.2)' }]}>
                 <View style={styles.quickActionContent}>
                   <View style={[styles.quickActionIcon, { backgroundColor: action.color + '15' }]}>
                     <Feather name={action.icon as any} size={22} color={action.color} />
                   </View>
-                  <ThemedText style={[styles.quickActionLabel, { color: theme.text }]}>
+                  <Text style={[styles.quickActionLabel, { color: isDark ? BlueprintColors.paper : BlueprintColors.ink }]}>
                     {action.label}
-                  </ThemedText>
+                  </Text>
                 </View>
               </Card>
             </Pressable>
           ))}
         </View>
 
-        <Card elevation="level1" style={styles.statsCard}>
+        <Card elevation="level1" style={[styles.statsCard, { backgroundColor: isDark ? 'rgba(26, 92, 149, 0.4)' : 'rgba(248, 251, 253, 0.85)', borderWidth: 1, borderColor: isDark ? 'rgba(126, 200, 227, 0.25)' : 'rgba(74, 144, 217, 0.2)' }]}>
           <View style={styles.statsRow}>
             <View style={styles.statItem}>
-              <ThemedText style={[styles.statValue, { color: colors.success }]}>
+              <Text style={[styles.statValue, { color: BlueprintColors.success }]}>
                 ${todayStats.totalSales.toLocaleString('en-US', { minimumFractionDigits: 2 })}
-              </ThemedText>
-              <ThemedText style={[styles.statLabel, { color: theme.textSecondary }]}>
+              </Text>
+              <Text style={[styles.statLabel, { color: isDark ? BlueprintColors.frost : BlueprintColors.graphite }]}>
                 Today's Sales
-              </ThemedText>
+              </Text>
             </View>
-            <View style={[styles.statDivider, { backgroundColor: theme.border }]} />
+            <View style={[styles.statDivider, { backgroundColor: isDark ? 'rgba(126, 200, 227, 0.25)' : 'rgba(74, 144, 217, 0.2)' }]} />
             <View style={styles.statItem}>
-              <ThemedText style={[styles.statValue, { color: theme.text }]}>
+              <Text style={[styles.statValue, { color: isDark ? BlueprintColors.paper : BlueprintColors.ink }]}>
                 {todayStats.transactions}
-              </ThemedText>
-              <ThemedText style={[styles.statLabel, { color: theme.textSecondary }]}>
+              </Text>
+              <Text style={[styles.statLabel, { color: isDark ? BlueprintColors.frost : BlueprintColors.graphite }]}>
                 Transactions
-              </ThemedText>
+              </Text>
             </View>
-            <View style={[styles.statDivider, { backgroundColor: theme.border }]} />
+            <View style={[styles.statDivider, { backgroundColor: isDark ? 'rgba(126, 200, 227, 0.25)' : 'rgba(74, 144, 217, 0.2)' }]} />
             <View style={styles.statItem}>
-              <ThemedText style={[styles.statValue, { color: theme.text }]}>
+              <Text style={[styles.statValue, { color: isDark ? BlueprintColors.paper : BlueprintColors.ink }]}>
                 ${todayStats.averageOrder.toFixed(0)}
-              </ThemedText>
-              <ThemedText style={[styles.statLabel, { color: theme.textSecondary }]}>
+              </Text>
+              <Text style={[styles.statLabel, { color: isDark ? BlueprintColors.frost : BlueprintColors.graphite }]}>
                 Avg. Order
-              </ThemedText>
+              </Text>
             </View>
           </View>
         </Card>
 
-        <Card elevation="level1" style={styles.vaultCard}>
+        <Card elevation="level1" style={[styles.vaultCard, { backgroundColor: isDark ? 'rgba(26, 92, 149, 0.4)' : 'rgba(248, 251, 253, 0.85)', borderWidth: 1, borderColor: isDark ? 'rgba(126, 200, 227, 0.25)' : 'rgba(74, 144, 217, 0.2)' }]}>
           <View style={styles.vaultHeader}>
-            <View style={[styles.vaultIcon, { backgroundColor: colors.primaryContainer }]}>
-              <Feather name="lock" size={18} color={colors.primary} />
+            <View style={[styles.vaultIcon, { backgroundColor: isDark ? 'rgba(74, 144, 217, 0.2)' : 'rgba(74, 144, 217, 0.15)' }]}>
+              <Feather name="lock" size={18} color={BlueprintColors.azure} />
             </View>
             <View style={styles.vaultInfo}>
-              <ThemedText style={[styles.vaultTitle, { color: theme.text }]}>
+              <Text style={[styles.vaultTitle, { color: isDark ? BlueprintColors.paper : BlueprintColors.ink }]}>
                 Cash Register
-              </ThemedText>
-              <ThemedText style={[styles.vaultSubtitle, { color: theme.textSecondary }]}>
+              </Text>
+              <Text style={[styles.vaultSubtitle, { color: isDark ? BlueprintColors.frost : BlueprintColors.graphite }]}>
                 {posViewMode === 'beginner' ? 'Secure Funds' : 'P2SH Protected Balance'}
-              </ThemedText>
+              </Text>
             </View>
             <View style={styles.vaultBalanceContainer}>
-              <ThemedText style={[styles.vaultBalance, { color: colors.success }]}>
+              <Text style={[styles.vaultBalance, { color: BlueprintColors.success }]}>
                 ${vaultState.balance.toLocaleString('en-US', { minimumFractionDigits: 2 })}
-              </ThemedText>
-              <ThemedText style={[styles.vaultBalanceLabel, { color: theme.textSecondary }]}>
+              </Text>
+              <Text style={[styles.vaultBalanceLabel, { color: isDark ? BlueprintColors.frost : BlueprintColors.graphite }]}>
                 Available
-              </ThemedText>
+              </Text>
             </View>
           </View>
           
-          <View style={[styles.vaultDivider, { backgroundColor: theme.border }]} />
+          <View style={[styles.vaultDivider, { backgroundColor: isDark ? 'rgba(126, 200, 227, 0.25)' : 'rgba(74, 144, 217, 0.2)' }]} />
           
           {posViewMode === 'advanced' ? (
             <View style={styles.vaultDetailsRow}>
               <View style={styles.vaultDetailItem}>
-                <Feather name="shield" size={14} color={colors.primary} />
-                <ThemedText style={[styles.vaultDetailText, { color: theme.textSecondary }]}>
+                <Feather name="shield" size={14} color={BlueprintColors.azure} />
+                <Text style={[styles.vaultDetailText, { color: isDark ? BlueprintColors.frost : BlueprintColors.graphite }]}>
                   Covenant Protected
-                </ThemedText>
+                </Text>
               </View>
               <View style={styles.vaultDetailItem}>
-                <Feather name="box" size={14} color={colors.primary} />
-                <ThemedText style={[styles.vaultDetailText, { color: theme.textSecondary }]}>
+                <Feather name="box" size={14} color={BlueprintColors.azure} />
+                <Text style={[styles.vaultDetailText, { color: isDark ? BlueprintColors.frost : BlueprintColors.graphite }]}>
                   Block #{vaultState.currentBlockHeight.toLocaleString()}
-                </ThemedText>
+                </Text>
               </View>
             </View>
           ) : (
             <View style={styles.vaultDetailsRow}>
               <View style={styles.vaultDetailItem}>
-                <Feather name="shield" size={14} color={colors.primary} />
-                <ThemedText style={[styles.vaultDetailText, { color: theme.textSecondary }]}>
+                <Feather name="shield" size={14} color={BlueprintColors.azure} />
+                <Text style={[styles.vaultDetailText, { color: isDark ? BlueprintColors.frost : BlueprintColors.graphite }]}>
                   Protected
-                </ThemedText>
+                </Text>
               </View>
               <View style={styles.vaultDetailItem}>
-                <Feather name="check-circle" size={14} color={colors.success} />
-                <ThemedText style={[styles.vaultDetailText, { color: theme.textSecondary }]}>
+                <Feather name="check-circle" size={14} color={BlueprintColors.success} />
+                <Text style={[styles.vaultDetailText, { color: isDark ? BlueprintColors.frost : BlueprintColors.graphite }]}>
                   Verified
-                </ThemedText>
+                </Text>
               </View>
             </View>
           )}
           
           {badgeType === 'employee' && velocityCooldown.blocksRemaining > 0 ? (
-            <View style={[styles.velocityWarning, { backgroundColor: colors.warningContainer }]}>
-              <Feather name="clock" size={14} color={colors.warning} />
-              <ThemedText style={[styles.velocityText, { color: colors.warning }]}>
+            <View style={[styles.velocityWarning, { backgroundColor: isDark ? 'rgba(212, 168, 83, 0.15)' : 'rgba(212, 168, 83, 0.1)' }]}>
+              <Feather name="clock" size={14} color={BlueprintColors.warning} />
+              <Text style={[styles.velocityText, { color: BlueprintColors.warning }]}>
                 {posViewMode === 'beginner' 
                   ? `Cooldown: ~${velocityCooldown.estimatedMinutes} minutes remaining`
                   : `Velocity Lock: ${velocityCooldown.blocksRemaining} blocks (~${velocityCooldown.estimatedMinutes}min)`}
-              </ThemedText>
+              </Text>
             </View>
           ) : badgeType === 'employee' ? (
-            <View style={[styles.velocityReady, { backgroundColor: colors.successContainer }]}>
-              <Feather name="check-circle" size={14} color={colors.success} />
-              <ThemedText style={[styles.velocityText, { color: colors.success }]}>
+            <View style={[styles.velocityReady, { backgroundColor: isDark ? 'rgba(45, 157, 120, 0.15)' : 'rgba(45, 157, 120, 0.1)' }]}>
+              <Feather name="check-circle" size={14} color={BlueprintColors.success} />
+              <Text style={[styles.velocityText, { color: BlueprintColors.success }]}>
                 Ready to process refunds
-              </ThemedText>
+              </Text>
             </View>
           ) : null}
         </Card>
 
-        <ThemedText style={[styles.sectionTitle, { color: theme.text }]}>
+        <Text style={[styles.sectionTitle, { color: isDark ? BlueprintColors.paper : BlueprintColors.ink }]}>
           More Actions
-        </ThemedText>
+        </Text>
 
         <View style={styles.tilesGrid}>
           {secondaryActions.map((action) => (
@@ -250,57 +250,57 @@ export default function POSDashboardScreen() {
                 { opacity: pressed ? 0.85 : 1, transform: [{ scale: pressed ? 0.97 : 1 }] }
               ]}
             >
-              <Card elevation="level1" style={styles.tileCard}>
+              <Card elevation="level1" style={[styles.tileCard, { backgroundColor: isDark ? 'rgba(26, 92, 149, 0.4)' : 'rgba(248, 251, 253, 0.85)', borderWidth: 1, borderColor: isDark ? 'rgba(126, 200, 227, 0.25)' : 'rgba(74, 144, 217, 0.2)' }]}>
                 <View style={styles.tile}>
                   <View style={[styles.tileIcon, { backgroundColor: action.color + '15' }]}>
                     <Feather name={action.icon as any} size={22} color={action.color} />
                   </View>
-                  <ThemedText style={[styles.tileLabel, { color: theme.text }]}>
+                  <Text style={[styles.tileLabel, { color: isDark ? BlueprintColors.paper : BlueprintColors.ink }]}>
                     {action.label}
-                  </ThemedText>
+                  </Text>
                 </View>
               </Card>
             </Pressable>
           ))}
         </View>
 
-        <Card elevation="level1" style={styles.activityCard}>
+        <Card elevation="level1" style={[styles.activityCard, { backgroundColor: isDark ? 'rgba(26, 92, 149, 0.4)' : 'rgba(248, 251, 253, 0.85)', borderWidth: 1, borderColor: isDark ? 'rgba(126, 200, 227, 0.25)' : 'rgba(74, 144, 217, 0.2)' }]}>
           <View style={styles.liveActivityHeader}>
-            <View style={[styles.liveIndicator, { backgroundColor: colors.successContainer }]}>
-              <View style={[styles.liveDot, { backgroundColor: colors.success }]} />
-              <ThemedText style={[styles.liveText, { color: colors.success }]}>LIVE</ThemedText>
+            <View style={[styles.liveIndicator, { backgroundColor: isDark ? 'rgba(45, 157, 120, 0.15)' : 'rgba(45, 157, 120, 0.1)' }]}>
+              <View style={[styles.liveDot, { backgroundColor: BlueprintColors.success }]} />
+              <Text style={[styles.liveText, { color: BlueprintColors.success }]}>LIVE</Text>
             </View>
-            <ThemedText style={[styles.liveActivityTitle, { color: theme.text }]}>
+            <Text style={[styles.liveActivityTitle, { color: isDark ? BlueprintColors.paper : BlueprintColors.ink }]}>
               Recent Activity
-            </ThemedText>
+            </Text>
           </View>
           <View style={styles.activityList}>
             <View style={styles.activityItem}>
-              <View style={[styles.activityDot, { backgroundColor: colors.success }]} />
-              <ThemedText style={[styles.activityText, { color: theme.textSecondary }]}>
+              <View style={[styles.activityDot, { backgroundColor: BlueprintColors.success }]} />
+              <Text style={[styles.activityText, { color: isDark ? BlueprintColors.frost : BlueprintColors.graphite }]}>
                 Sale completed - $45.50
-              </ThemedText>
-              <ThemedText style={[styles.activityTime, { color: theme.textSecondary }]}>
+              </Text>
+              <Text style={[styles.activityTime, { color: isDark ? BlueprintColors.frost : BlueprintColors.graphite }]}>
                 2m ago
-              </ThemedText>
+              </Text>
             </View>
             <View style={styles.activityItem}>
-              <View style={[styles.activityDot, { backgroundColor: colors.success }]} />
-              <ThemedText style={[styles.activityText, { color: theme.textSecondary }]}>
+              <View style={[styles.activityDot, { backgroundColor: BlueprintColors.success }]} />
+              <Text style={[styles.activityText, { color: isDark ? BlueprintColors.frost : BlueprintColors.graphite }]}>
                 {posViewMode === 'beginner' ? 'Digital Receipt issued' : 'NFT Receipt issued'}
-              </ThemedText>
-              <ThemedText style={[styles.activityTime, { color: theme.textSecondary }]}>
+              </Text>
+              <Text style={[styles.activityTime, { color: isDark ? BlueprintColors.frost : BlueprintColors.graphite }]}>
                 5m ago
-              </ThemedText>
+              </Text>
             </View>
             <View style={styles.activityItem}>
-              <View style={[styles.activityDot, { backgroundColor: colors.warning }]} />
-              <ThemedText style={[styles.activityText, { color: theme.textSecondary }]}>
+              <View style={[styles.activityDot, { backgroundColor: BlueprintColors.warning }]} />
+              <Text style={[styles.activityText, { color: isDark ? BlueprintColors.frost : BlueprintColors.graphite }]}>
                 New customer registered
-              </ThemedText>
-              <ThemedText style={[styles.activityTime, { color: theme.textSecondary }]}>
+              </Text>
+              <Text style={[styles.activityTime, { color: isDark ? BlueprintColors.frost : BlueprintColors.graphite }]}>
                 12m ago
-              </ThemedText>
+              </Text>
             </View>
           </View>
           <Pressable
@@ -310,10 +310,10 @@ export default function POSDashboardScreen() {
               { opacity: pressed ? 0.7 : 1 }
             ]}
           >
-            <ThemedText style={[styles.viewAllText, { color: colors.primary }]}>
+            <Text style={[styles.viewAllText, { color: BlueprintColors.azure }]}>
               View all activity
-            </ThemedText>
-            <Feather name="arrow-right" size={16} color={colors.primary} />
+            </Text>
+            <Feather name="arrow-right" size={16} color={BlueprintColors.azure} />
           </Pressable>
         </Card>
       </View>

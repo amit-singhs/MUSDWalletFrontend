@@ -1,11 +1,9 @@
-import React, { useState, useEffect } from 'react';
-import { View, StyleSheet, Alert, Dimensions, Pressable } from 'react-native';
+import React, { useState } from 'react';
+import { View, StyleSheet, Alert, Dimensions, Pressable, Text } from 'react-native';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import { ThemedText } from '@/components/ThemedText';
-import { ThemedView } from '@/components/ThemedView';
 import { Button } from '@/components/Button';
-import { Card } from '@/components/Card';
-import { Spacing, BorderRadius } from '@/constants/theme';
+import { Spacing, BorderRadius, BlueprintColors } from '@/constants/theme';
 import { useTheme } from '@/hooks/useTheme';
 import { useApp } from '@/contexts/AppContext';
 import { Feather } from '@expo/vector-icons';
@@ -31,25 +29,27 @@ interface RefundScanParams {
 export const RefundScanScreen = () => {
   const [isScanning, setIsScanning] = useState(false);
   const [refundData, setRefundData] = useState<RefundQRData | null>(null);
-  const { theme } = useTheme();
+  const { theme, isDark } = useTheme();
   const navigation = useNavigation();
   const route = useRoute<any>();
   const { processRefundTransaction, completeRefund, receipts, refundSession } = useApp();
   const insets = useSafeAreaInsets();
   
-  // Check if we're in merchant confirmation mode
+  const cardBackground = isDark ? 'rgba(26, 92, 149, 0.4)' : 'rgba(248, 251, 253, 0.85)';
+  const cardBorder = isDark ? 'rgba(126, 200, 227, 0.25)' : 'rgba(74, 144, 217, 0.2)';
+  const primaryTextColor = isDark ? BlueprintColors.paper : BlueprintColors.ink;
+  const secondaryTextColor = isDark ? BlueprintColors.frost : BlueprintColors.graphite;
+  const dividerColor = isDark ? 'rgba(126, 200, 227, 0.2)' : 'rgba(74, 144, 217, 0.15)';
+  
   const isMerchantConfirmationMode = (route.params as RefundScanParams)?.mode === 'merchant_confirmation';
 
-  // Simulate scanning after a delay
   const simulateScan = () => {
     setIsScanning(true);
     
-    // Simulate scanning delay
     setTimeout(() => {
       let mockData: RefundQRData;
       
       if (isMerchantConfirmationMode) {
-        // Scanning merchant's confirmation QR in customer-initiated flow
         const params = route.params as RefundScanParams;
         mockData = {
           type: 'REFUND_TRANSACTION',
@@ -61,7 +61,6 @@ export const RefundScanScreen = () => {
           transactionId: `TXN${Date.now()}`
         };
       } else {
-        // Regular merchant-initiated refund flow
         mockData = {
           type: 'REFUND_TRANSACTION',
           merchantId: 'merchant_001',
@@ -73,7 +72,6 @@ export const RefundScanScreen = () => {
         };
       }
       
-      // Check if we have a valid receipt to refund
       const receipt = receipts.find(r => r.id === mockData.receiptId);
       
       if (!receipt) {
@@ -113,7 +111,6 @@ export const RefundScanScreen = () => {
           style: 'default',
           onPress: () => {
             if (isMerchantConfirmationMode) {
-              // Customer-initiated flow - use completeRefund
               completeRefund();
               
               Alert.alert(
@@ -123,7 +120,6 @@ export const RefundScanScreen = () => {
                   {
                     text: 'OK',
                     onPress: () => {
-                      // Close the RefundScanScreen and return to home
                       setRefundData(null);
                       setIsScanning(false);
                       navigation.goBack();
@@ -132,7 +128,6 @@ export const RefundScanScreen = () => {
                 ]
               );
             } else {
-              // Regular merchant-initiated flow
               processRefundTransaction(refundData.receiptId, refundData.refundAmount);
               
               Alert.alert(
@@ -157,10 +152,9 @@ export const RefundScanScreen = () => {
   };
 
   return (
-    <View style={[styles.container, { backgroundColor: theme.background }]}>
+    <View style={styles.container}>
       {!refundData ? (
         <View style={[styles.overlay, { paddingTop: insets.top + Spacing.xl }]}>
-          {/* Mock camera view */}
           <View style={styles.mockCameraView}>
             <View style={styles.cameraBackground}>
               <Feather name="camera" size={64} color="rgba(255, 255, 255, 0.3)" />
@@ -168,22 +162,22 @@ export const RefundScanScreen = () => {
           </View>
           
           <View style={styles.scannerContent}>
-            <ThemedView style={styles.header}>
-              <ThemedText style={styles.title}>Scan Refund QR Code</ThemedText>
-              <ThemedText style={styles.instructions}>
+            <View style={styles.header}>
+              <Text style={styles.title}>Scan Refund QR Code</Text>
+              <Text style={styles.instructions}>
                 Ask the merchant to generate a refund QR code at the point of sale
-              </ThemedText>
-            </ThemedView>
+              </Text>
+            </View>
 
             <View style={styles.scanArea}>
-              <View style={[styles.corner, styles.topLeft]} />
-              <View style={[styles.corner, styles.topRight]} />
-              <View style={[styles.corner, styles.bottomLeft]} />
-              <View style={[styles.corner, styles.bottomRight]} />
+              <View style={[styles.corner, styles.topLeft, { borderColor: BlueprintColors.azure }]} />
+              <View style={[styles.corner, styles.topRight, { borderColor: BlueprintColors.azure }]} />
+              <View style={[styles.corner, styles.bottomLeft, { borderColor: BlueprintColors.azure }]} />
+              <View style={[styles.corner, styles.bottomRight, { borderColor: BlueprintColors.azure }]} />
               
               {isScanning && (
-                <View style={styles.scanningIndicator}>
-                  <ThemedText style={styles.scanningText}>Scanning...</ThemedText>
+                <View style={[styles.scanningIndicator, { backgroundColor: `${BlueprintColors.azure}E6` }]}>
+                  <Text style={styles.scanningText}>Scanning...</Text>
                 </View>
               )}
             </View>
@@ -194,71 +188,77 @@ export const RefundScanScreen = () => {
                   style={({ pressed }) => [
                     styles.scanButton,
                     { 
-                      backgroundColor: '#4F92FD',
+                      backgroundColor: BlueprintColors.azure,
                       opacity: pressed ? 0.8 : 1 
                     }
                   ]}
                   onPress={simulateScan}
                 >
                   <Feather name="camera" size={20} color="#FFFFFF" />
-                  <ThemedText style={styles.scanButtonText}>Tap to Simulate Scan</ThemedText>
+                  <Text style={styles.scanButtonText}>Tap to Simulate Scan</Text>
                 </Pressable>
               ) : (
-                <ThemedText style={styles.waitText}>Point at QR code...</ThemedText>
+                <Text style={styles.waitText}>Point at QR code...</Text>
               )}
             </View>
           </View>
         </View>
       ) : (
         <View style={[styles.confirmContainer, { paddingTop: insets.top + Spacing.xl }]}>
-          <Card elevation="medium">
+          <View style={[styles.refundCard, { backgroundColor: cardBackground, borderWidth: 1, borderColor: cardBorder }]}>
             <View style={styles.refundDetails}>
               <View style={styles.merchantInfo}>
-                <Feather name="shopping-bag" size={32} color={theme.primary} />
-                <ThemedText style={styles.merchantName}>{refundData.merchantName}</ThemedText>
+                <Feather name="shopping-bag" size={32} color={BlueprintColors.azure} />
+                <Text style={[styles.merchantName, { color: primaryTextColor }]}>{refundData.merchantName}</Text>
               </View>
 
-              <View style={styles.divider} />
+              <View style={[styles.divider, { backgroundColor: dividerColor }]} />
 
               <View style={styles.detailRow}>
-                <ThemedText style={styles.detailLabel}>Receipt ID</ThemedText>
-                <ThemedText style={styles.detailValue}>#{refundData.receiptId.slice(0, 8)}</ThemedText>
+                <Text style={[styles.detailLabel, { color: secondaryTextColor }]}>Receipt ID</Text>
+                <Text style={[styles.detailValue, { color: primaryTextColor }]}>#{refundData.receiptId.slice(0, 8)}</Text>
               </View>
 
               <View style={styles.detailRow}>
-                <ThemedText style={styles.detailLabel}>Refund Amount</ThemedText>
-                <ThemedText style={[styles.detailValue, styles.refundAmount]}>
+                <Text style={[styles.detailLabel, { color: secondaryTextColor }]}>Refund Amount</Text>
+                <Text style={[styles.refundAmount, { color: theme.success }]}>
                   ${refundData.refundAmount.toFixed(2)}
-                </ThemedText>
+                </Text>
               </View>
 
               <View style={styles.detailRow}>
-                <ThemedText style={styles.detailLabel}>Transaction ID</ThemedText>
-                <ThemedText style={styles.detailValue}>
+                <Text style={[styles.detailLabel, { color: secondaryTextColor }]}>Transaction ID</Text>
+                <Text style={[styles.detailValue, { color: primaryTextColor }]}>
                   {refundData.transactionId.slice(0, 12)}...
-                </ThemedText>
+                </Text>
               </View>
             </View>
-          </Card>
+          </View>
 
           <View style={styles.actionButtons}>
-            <Button
+            <Pressable
               onPress={handleConfirmRefund}
-              style={[styles.confirmButton, { backgroundColor: theme.success }]}
+              style={({ pressed }) => [
+                styles.confirmButton,
+                { backgroundColor: theme.success, opacity: pressed ? 0.8 : 1 }
+              ]}
             >
               <Feather name="check-circle" size={20} color="#FFFFFF" />
-              <ThemedText style={styles.confirmButtonText}>Transfer NFT & Complete Refund</ThemedText>
-            </Button>
+              <Text style={styles.confirmButtonText}>Transfer NFT & Complete Refund</Text>
+            </Pressable>
 
-            <Button
+            <Pressable
               onPress={() => {
                 setIsScanning(false);
                 setRefundData(null);
               }}
-              style={[styles.cancelButton, { borderColor: theme.border }]}
+              style={({ pressed }) => [
+                styles.cancelButton,
+                { borderColor: cardBorder, opacity: pressed ? 0.7 : 1 }
+              ]}
             >
-              <ThemedText style={[styles.cancelButtonText, { color: theme.text }]}>Cancel</ThemedText>
-            </Button>
+              <Text style={[styles.cancelButtonText, { color: primaryTextColor }]}>Cancel</Text>
+            </Pressable>
           </View>
         </View>
       )}
@@ -269,6 +269,7 @@ export const RefundScanScreen = () => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
+    backgroundColor: 'transparent',
   },
   overlay: {
     flex: 1,
@@ -300,7 +301,6 @@ const styles = StyleSheet.create({
     position: 'absolute',
     width: 40,
     height: 40,
-    borderColor: '#4F92FD',
     borderWidth: 3,
   },
   topLeft: {
@@ -355,7 +355,6 @@ const styles = StyleSheet.create({
     top: '50%',
     left: '50%',
     transform: [{ translateX: -50 }, { translateY: -20 }],
-    backgroundColor: 'rgba(79, 146, 253, 0.9)',
     paddingHorizontal: Spacing.lg,
     paddingVertical: Spacing.sm,
     borderRadius: BorderRadius.md,
@@ -386,33 +385,14 @@ const styles = StyleSheet.create({
     color: 'rgba(255, 255, 255, 0.8)',
     fontSize: 16,
   },
-  rescanContainer: {
-    paddingBottom: Spacing['3xl'],
-  },
-  rescanText: {
-    color: '#FFFFFF',
-    fontSize: 16,
-    fontWeight: '600',
-  },
-  errorContainer: {
-    padding: Spacing['2xl'],
-    alignItems: 'center',
-  },
-  errorTitle: {
-    fontSize: 18,
-    fontWeight: '600',
-    marginTop: Spacing.lg,
-    marginBottom: Spacing.sm,
-  },
-  errorText: {
-    fontSize: 14,
-    textAlign: 'center',
-    lineHeight: 20,
-  },
   confirmContainer: {
     flex: 1,
     paddingHorizontal: Spacing.xl,
     justifyContent: 'center',
+  },
+  refundCard: {
+    borderRadius: BorderRadius.lg,
+    overflow: 'hidden',
   },
   refundDetails: {
     padding: Spacing.xl,
@@ -429,7 +409,6 @@ const styles = StyleSheet.create({
   },
   divider: {
     height: 1,
-    backgroundColor: 'rgba(0, 0, 0, 0.1)',
     marginVertical: Spacing.lg,
   },
   detailRow: {
@@ -440,7 +419,6 @@ const styles = StyleSheet.create({
   },
   detailLabel: {
     fontSize: 14,
-    opacity: 0.7,
   },
   detailValue: {
     fontSize: 14,
@@ -448,7 +426,7 @@ const styles = StyleSheet.create({
   },
   refundAmount: {
     fontSize: 18,
-    color: '#22C55E',
+    fontWeight: '700',
   },
   actionButtons: {
     marginTop: Spacing['2xl'],

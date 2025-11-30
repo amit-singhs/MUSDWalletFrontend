@@ -1,11 +1,10 @@
 import React from "react";
-import { View, StyleSheet, Alert, Pressable, Platform } from "react-native";
+import { View, StyleSheet, Alert, Pressable, Platform, Text } from "react-native";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { ScreenScrollView } from "@/components/ScreenScrollView";
 import { SettingsSection, SettingItem } from "@/components/SettingsSection";
 import { Card } from "@/components/Card";
-import { ThemedText } from "@/components/ThemedText";
-import { Spacing, BorderRadius, Colors } from "@/constants/theme";
+import { Spacing, BorderRadius, Colors, BlueprintColors } from "@/constants/theme";
 import { useApp, ThemePreference } from "@/contexts/AppContext";
 import { useTheme } from "@/hooks/useTheme";
 import { Feather } from "@expo/vector-icons";
@@ -19,8 +18,14 @@ type SettingsScreenProps = {
 };
 
 export default function SettingsScreen({ navigation }: SettingsScreenProps) {
-  const { theme, isDark } = useTheme();
+  const { isDark } = useTheme();
   const colors = isDark ? Colors.dark : Colors.light;
+
+  const cardBackground = isDark ? 'rgba(26, 92, 149, 0.4)' : 'rgba(248, 251, 253, 0.85)';
+  const cardBorder = isDark ? 'rgba(126, 200, 227, 0.25)' : 'rgba(74, 144, 217, 0.2)';
+  const primaryText = isDark ? BlueprintColors.paper : BlueprintColors.ink;
+  const secondaryText = isDark ? BlueprintColors.frost : BlueprintColors.graphite;
+
   const { 
     viewMode, 
     setViewMode, 
@@ -137,27 +142,27 @@ export default function SettingsScreen({ navigation }: SettingsScreenProps) {
   return (
     <ScreenScrollView>
       <View style={styles.container}>
-        <Card elevation="level1" style={styles.profileCard}>
+        <Card elevation="level1" style={[styles.profileCard, { backgroundColor: cardBackground, borderColor: cardBorder, borderWidth: 1 }]}>
           <View style={styles.profileContent}>
-            <View style={[styles.avatar, { backgroundColor: colors.primary }]}>
-              <Feather name="user" size={24} color={colors.onPrimary} />
+            <View style={[styles.avatar, { backgroundColor: BlueprintColors.azure }]}>
+              <Feather name="user" size={24} color="#FFFFFF" />
             </View>
             <View style={styles.profileInfo}>
-              <ThemedText style={styles.profileName}>BlueDolla User</ThemedText>
+              <Text style={[styles.profileName, { color: primaryText }]}>BlueDolla User</Text>
               {!isBeginnerMode ? (
-                <ThemedText style={[styles.profileId, { color: theme.textSecondary }]}>
+                <Text style={[styles.profileId, { color: secondaryText }]}>
                   Wallet ID: USR_001
-                </ThemedText>
+                </Text>
               ) : null}
             </View>
           </View>
         </Card>
 
         <View style={styles.appearanceSection}>
-          <ThemedText style={[styles.sectionTitle, { color: theme.textSecondary }]}>
+          <Text style={[styles.sectionTitle, { color: secondaryText }]}>
             Appearance
-          </ThemedText>
-          <Card elevation="level1" style={styles.themeCard}>
+          </Text>
+          <Card elevation="level1" style={[styles.themeCard, { backgroundColor: cardBackground, borderColor: cardBorder, borderWidth: 1 }]}>
             <View style={styles.themeOptionsRow}>
               {themeOptions.map((option) => (
                 <Pressable
@@ -167,27 +172,28 @@ export default function SettingsScreen({ navigation }: SettingsScreenProps) {
                     styles.themeOption,
                     themePreference === option.value && [
                       styles.themeOptionActive,
-                      { backgroundColor: colors.primaryContainer, borderColor: colors.primary }
+                      { backgroundColor: `${BlueprintColors.azure}20`, borderColor: BlueprintColors.azure }
                     ],
                     { opacity: pressed ? 0.8 : 1 }
                   ]}
                 >
                   <View style={[
                     styles.themeIconContainer,
-                    { backgroundColor: themePreference === option.value ? colors.primary : theme.surfaceVariant }
+                    { backgroundColor: themePreference === option.value ? BlueprintColors.azure : (isDark ? 'rgba(126, 200, 227, 0.15)' : 'rgba(74, 144, 217, 0.1)') }
                   ]}>
                     <Feather 
                       name={option.icon as any} 
                       size={20} 
-                      color={themePreference === option.value ? colors.onPrimary : theme.textSecondary} 
+                      color={themePreference === option.value ? '#FFFFFF' : secondaryText} 
                     />
                   </View>
-                  <ThemedText style={[
+                  <Text style={[
                     styles.themeLabel,
-                    themePreference === option.value && { color: colors.primary, fontWeight: '600' }
+                    { color: themePreference === option.value ? BlueprintColors.azure : primaryText },
+                    themePreference === option.value && { fontWeight: '600' }
                   ]}>
                     {option.label}
-                  </ThemedText>
+                  </Text>
                 </Pressable>
               ))}
             </View>
@@ -303,10 +309,10 @@ export default function SettingsScreen({ navigation }: SettingsScreenProps) {
         )}
 
         <View style={styles.appModeSection}>
-          <ThemedText style={[styles.sectionTitle, { color: theme.textSecondary }]}>
+          <Text style={[styles.sectionTitle, { color: secondaryText }]}>
             App Mode
-          </ThemedText>
-          <Card elevation="level1" style={styles.appModeCard}>
+          </Text>
+          <Card elevation="level1" style={[styles.appModeCard, { backgroundColor: cardBackground, borderColor: cardBorder, borderWidth: 1 }]}>
             <Pressable
               onPress={handleSwitchToPOS}
               style={({ pressed }) => [
@@ -315,22 +321,22 @@ export default function SettingsScreen({ navigation }: SettingsScreenProps) {
               ]}
             >
               <View style={styles.modeButtonContent}>
-                <View style={[styles.modeIcon, { backgroundColor: colors.primary }]}>
-                  <Feather name="shopping-bag" size={20} color={colors.onPrimary} />
+                <View style={[styles.modeIcon, { backgroundColor: BlueprintColors.azure }]}>
+                  <Feather name="shopping-bag" size={20} color="#FFFFFF" />
                 </View>
                 <View style={styles.modeInfo}>
-                  <ThemedText style={styles.modeTitle}>Switch to Merchant App</ThemedText>
-                  <ThemedText style={[styles.modeDescription, { color: theme.textSecondary }]}>
+                  <Text style={[styles.modeTitle, { color: primaryText }]}>Switch to Merchant App</Text>
+                  <Text style={[styles.modeDescription, { color: secondaryText }]}>
                     Accept payments from customers
-                  </ThemedText>
+                  </Text>
                 </View>
-                <Feather name="arrow-right" size={20} color={colors.primary} />
+                <Feather name="arrow-right" size={20} color={BlueprintColors.azure} />
               </View>
             </Pressable>
 
             {!isBeginnerMode ? (
               <>
-                <View style={[styles.divider, { backgroundColor: theme.border }]} />
+                <View style={[styles.divider, { backgroundColor: cardBorder }]} />
                 <Pressable
                   onPress={handleResetAppMode}
                   style={({ pressed }) => [
@@ -339,16 +345,16 @@ export default function SettingsScreen({ navigation }: SettingsScreenProps) {
                   ]}
                 >
                   <View style={styles.modeButtonContent}>
-                    <View style={[styles.modeIcon, { backgroundColor: colors.error }]}>
+                    <View style={[styles.modeIcon, { backgroundColor: BlueprintColors.error }]}>
                       <Feather name="refresh-cw" size={20} color="#FFFFFF" />
                     </View>
                     <View style={styles.modeInfo}>
-                      <ThemedText style={styles.modeTitle}>Reset App Mode</ThemedText>
-                      <ThemedText style={[styles.modeDescription, { color: theme.textSecondary }]}>
+                      <Text style={[styles.modeTitle, { color: primaryText }]}>Reset App Mode</Text>
+                      <Text style={[styles.modeDescription, { color: secondaryText }]}>
                         Return to mode selector
-                      </ThemedText>
+                      </Text>
                     </View>
-                    <Feather name="arrow-right" size={20} color={colors.primary} />
+                    <Feather name="arrow-right" size={20} color={BlueprintColors.azure} />
                   </View>
                 </Pressable>
               </>
@@ -360,21 +366,21 @@ export default function SettingsScreen({ navigation }: SettingsScreenProps) {
           onPress={handleLogout}
           style={({ pressed }) => [
             styles.logoutButton,
-            { backgroundColor: colors.error, opacity: pressed ? 0.9 : 1 }
+            { backgroundColor: BlueprintColors.error, opacity: pressed ? 0.9 : 1 }
           ]}
         >
           <Feather name="log-out" size={20} color="#FFFFFF" />
-          <ThemedText style={styles.logoutButtonText}>Log Out</ThemedText>
+          <Text style={styles.logoutButtonText}>Log Out</Text>
         </Pressable>
 
-        <ThemedText style={[styles.logoutWarning, { color: theme.textSecondary }]}>
+        <Text style={[styles.logoutWarning, { color: secondaryText }]}>
           Make sure you have your seed phrase backed up
-        </ThemedText>
+        </Text>
 
         <View style={styles.versionInfo}>
-          <ThemedText style={[styles.versionText, { color: theme.textSecondary }]}>
+          <Text style={[styles.versionText, { color: secondaryText }]}>
             BlueDolla v1.0.0
-          </ThemedText>
+          </Text>
         </View>
       </View>
     </ScreenScrollView>

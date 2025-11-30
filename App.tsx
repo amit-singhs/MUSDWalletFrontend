@@ -7,7 +7,7 @@ import { StatusBar } from "expo-status-bar";
 
 import RootNavigator from "@/navigation/RootNavigator";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
-import { BlueprintGrid } from "@/components/BlueprintGrid";
+import { BlueprintBackground } from "@/components/BlueprintBackground";
 import { AppProvider } from "@/contexts/AppContext";
 import { RefundProvider } from "@/contexts/RefundContext";
 import { hasCompletedOnboarding } from "@/utils/onboarding";
@@ -58,13 +58,13 @@ export default function App() {
           <RefundProvider>
             <GestureHandlerRootView style={styles.root}>
               <KeyboardProvider>
-                <BlueprintGrid>
+                <BlueprintBackground intensity="subtle">
                   <RootNavigator 
                     showOnboarding={showOnboarding}
                     onOnboardingComplete={handleOnboardingComplete}
                   />
                   <StatusBar style="auto" />
-                </BlueprintGrid>
+                </BlueprintBackground>
               </KeyboardProvider>
             </GestureHandlerRootView>
           </RefundProvider>

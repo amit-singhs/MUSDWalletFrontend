@@ -1,9 +1,7 @@
 import React, { useState, useEffect } from 'react';
-import { View, StyleSheet, Pressable, TextInput, Alert } from 'react-native';
+import { View, StyleSheet, Pressable, TextInput, Alert, Text } from 'react-native';
 import { useNavigation, useRoute, RouteProp } from '@react-navigation/native';
-import { ThemedText } from '@/components/ThemedText';
-import { Card } from '@/components/Card';
-import { Spacing, BorderRadius, Colors } from '@/constants/theme';
+import { Spacing, BorderRadius, Colors, BlueprintColors } from '@/constants/theme';
 import { useTheme } from '@/hooks/useTheme';
 import { useRefund } from '@/contexts/RefundContext';
 import { useApp, BADGE_CONFIG } from '@/contexts/AppContext';
@@ -45,6 +43,11 @@ export default function POSRefundDetailsScreen() {
   const { badgeType, badgeConfig, isManagerOrAbove, getVelocityCooldown, posViewMode } = useApp();
   
   const velocityCooldown = getVelocityCooldown();
+
+  const glassBackground = isDark ? 'rgba(26, 92, 149, 0.4)' : 'rgba(248, 251, 253, 0.85)';
+  const glassBorder = isDark ? 'rgba(126, 200, 227, 0.25)' : 'rgba(74, 144, 217, 0.2)';
+  const primaryText = isDark ? BlueprintColors.paper : BlueprintColors.ink;
+  const secondaryText = isDark ? BlueprintColors.frost : BlueprintColors.graphite;
 
   const [amount, setAmount] = useState(receiptData.transactionAmount.toFixed(2));
   const [refundPath, setRefundPath] = useState<RefundPath>(null);
@@ -166,11 +169,11 @@ export default function POSRefundDetailsScreen() {
 
   const getButtonState = () => {
     if (isProcessing) {
-      return { disabled: true, label: 'Processing...', color: theme.border };
+      return { disabled: true, label: 'Processing...', color: glassBorder };
     }
     
     if (parsedAmount <= 0) {
-      return { disabled: true, label: 'Enter Amount', color: theme.border };
+      return { disabled: true, label: 'Enter Amount', color: glassBorder };
     }
     
     switch (refundPath) {
@@ -191,7 +194,7 @@ export default function POSRefundDetailsScreen() {
       case 'blocked':
         return { disabled: true, label: 'Insufficient Vault Funds', color: colors.error, icon: 'x-circle' as const };
       default:
-        return { disabled: true, label: 'Enter Amount', color: theme.border, icon: 'check' as const };
+        return { disabled: true, label: 'Enter Amount', color: glassBorder, icon: 'check' as const };
     }
   };
 
@@ -200,88 +203,88 @@ export default function POSRefundDetailsScreen() {
   return (
     <ScreenKeyboardAwareScrollView>
       <View style={styles.container}>
-        <Card elevation="level1" style={[styles.receiptCard, { borderLeftColor: colors.primary, borderLeftWidth: 4 }]}>
+        <View style={[styles.receiptCard, { backgroundColor: glassBackground, borderColor: glassBorder, borderWidth: 1, borderLeftColor: BlueprintColors.azure, borderLeftWidth: 4, borderRadius: BorderRadius.sm }]}>
           <View style={[styles.receiptHeader, { flexDirection: 'row', alignItems: 'flex-start', gap: Spacing.md }]}>
             <View style={styles.headerLeft}>
-              <View style={[styles.merchantAvatar, { backgroundColor: colors.primary }]}>
-                <ThemedText style={styles.merchantInitial}>
+              <View style={[styles.merchantAvatar, { backgroundColor: BlueprintColors.azure }]}>
+                <Text style={styles.merchantInitial}>
                   {receiptData.merchantName.charAt(0).toUpperCase()}
-                </ThemedText>
+                </Text>
               </View>
               <View style={styles.merchantInfo}>
-                <ThemedText style={[styles.merchantName, { color: theme.text }]}>
+                <Text style={[styles.merchantName, { color: primaryText }]}>
                   {receiptData.merchantName}
-                </ThemedText>
-                <ThemedText style={[styles.purchaseDate, { color: theme.textSecondary }]}>
+                </Text>
+                <Text style={[styles.purchaseDate, { color: secondaryText }]}>
                   {formatDate(receiptData.purchaseDate).split(',')[0]}
-                </ThemedText>
+                </Text>
               </View>
             </View>
             <View style={styles.headerRight}>
-              <ThemedText style={[styles.amountLabel, { color: theme.textSecondary }]}>
+              <Text style={[styles.amountLabel, { color: secondaryText }]}>
                 Amount
-              </ThemedText>
-              <ThemedText style={[styles.amountValue, { color: theme.text }]}>
+              </Text>
+              <Text style={[styles.amountValue, { color: primaryText }]}>
                 ${receiptData.transactionAmount.toFixed(2)}
-              </ThemedText>
+              </Text>
             </View>
           </View>
 
           <View style={styles.receiptDetails}>
             <View style={styles.detailRow}>
-              <ThemedText style={[styles.detailLabel, { color: theme.textSecondary }]}>
+              <Text style={[styles.detailLabel, { color: secondaryText }]}>
                 Original Purchase
-              </ThemedText>
-              <ThemedText style={[styles.detailValue, { color: theme.text }]}>
+              </Text>
+              <Text style={[styles.detailValue, { color: primaryText }]}>
                 ${receiptData.transactionAmount.toFixed(2)}
-              </ThemedText>
+              </Text>
             </View>
             <View style={styles.detailRow}>
-              <ThemedText style={[styles.detailLabel, { color: theme.textSecondary }]}>
+              <Text style={[styles.detailLabel, { color: secondaryText }]}>
                 Items
-              </ThemedText>
-              <ThemedText style={[styles.detailValue, { color: theme.text }]}>
+              </Text>
+              <Text style={[styles.detailValue, { color: primaryText }]}>
                 {receiptData.items.join(', ')}
-              </ThemedText>
+              </Text>
             </View>
           </View>
 
-          <View style={[styles.customerSection, { borderTopColor: theme.border }]}>
-            <Feather name="user" size={16} color={theme.textSecondary} />
+          <View style={[styles.customerSection, { borderTopColor: glassBorder }]}>
+            <Feather name="user" size={16} color={secondaryText} />
             <View style={styles.customerInfo}>
-              <ThemedText style={[styles.customerLabel, { color: theme.textSecondary }]}>
+              <Text style={[styles.customerLabel, { color: secondaryText }]}>
                 Refund To
-              </ThemedText>
+              </Text>
               {posViewMode === 'advanced' ? (
-                <ThemedText style={[styles.customerAddress, { color: theme.text }]} numberOfLines={1}>
+                <Text style={[styles.customerAddress, { color: primaryText }]} numberOfLines={1}>
                   {receiptData.customerAddress.slice(0, 24)}...
-                </ThemedText>
+                </Text>
               ) : (
-                <ThemedText style={[styles.customerName, { color: theme.text }]}>
+                <Text style={[styles.customerName, { color: primaryText }]}>
                   Customer Wallet
-                </ThemedText>
+                </Text>
               )}
             </View>
           </View>
-        </Card>
+        </View>
 
         <View style={styles.inputSection}>
           <View style={styles.labelRow}>
-            <ThemedText style={[styles.label, { color: theme.textSecondary }]}>
+            <Text style={[styles.label, { color: secondaryText }]}>
               Refund Amount
-            </ThemedText>
+            </Text>
             <Pressable onPress={() => setAmount(maxRefundAmount.toFixed(2))}>
-              <ThemedText style={[styles.maxButton, { color: colors.primary }]}>
+              <Text style={[styles.maxButton, { color: BlueprintColors.azure }]}>
                 Max: ${maxRefundAmount.toFixed(2)}
-              </ThemedText>
+              </Text>
             </Pressable>
           </View>
-          <View style={[styles.amountContainer, { backgroundColor: theme.surface, borderColor: refundPath === 'blocked' ? colors.error : theme.border }]}>
-            <ThemedText style={[styles.currencySymbol, { color: theme.text }]}>$</ThemedText>
+          <View style={[styles.amountContainer, { backgroundColor: glassBackground, borderColor: refundPath === 'blocked' ? colors.error : glassBorder }]}>
+            <Text style={[styles.currencySymbol, { color: primaryText }]}>$</Text>
             <TextInput
-              style={[styles.amountInput, { color: theme.text }]}
+              style={[styles.amountInput, { color: primaryText }]}
               placeholder="0.00"
-              placeholderTextColor={theme.textSecondary}
+              placeholderTextColor={secondaryText}
               value={amount}
               onChangeText={handleAmountChange}
               keyboardType="decimal-pad"
@@ -290,50 +293,50 @@ export default function POSRefundDetailsScreen() {
 
           {isPartialRefund ? (
             <View style={[styles.infoBanner, { backgroundColor: colors.primaryContainer }]}>
-              <Feather name="info" size={16} color={colors.primary} />
-              <ThemedText style={[styles.infoText, { color: colors.primary }]}>
+              <Feather name="info" size={16} color={BlueprintColors.azure} />
+              <Text style={[styles.infoText, { color: BlueprintColors.azure }]}>
                 Partial refund: ${(maxRefundAmount - parsedAmount).toFixed(2)} will remain on original receipt
-              </ThemedText>
+              </Text>
             </View>
           ) : null}
 
           {refundPath === 'blocked' ? (
             <View style={[styles.errorBanner, { backgroundColor: colors.errorContainer }]}>
               <Feather name="alert-triangle" size={16} color={colors.error} />
-              <ThemedText style={[styles.errorText, { color: colors.error }]}>
+              <Text style={[styles.errorText, { color: colors.error }]}>
                 Amount exceeds available vault funds (${remainingAllowance.toFixed(2)})
-              </ThemedText>
+              </Text>
             </View>
           ) : null}
 
           {refundPath === 'manager_override' ? (
             <View style={[styles.warningBanner, { backgroundColor: colors.warningContainer }]}>
               <Feather name="shield" size={16} color={colors.warning} />
-              <ThemedText style={[styles.warningText, { color: colors.warning }]}>
+              <Text style={[styles.warningText, { color: colors.warning }]}>
                 {posViewMode === 'beginner' 
                   ? `Exceeds your $${badgeConfig.refundLimit} limit. Manager approval required.`
                   : `Exceeds ${badgeConfig.label} limit ($${badgeConfig.refundLimit}). Manager Badge required.`}
-              </ThemedText>
+              </Text>
             </View>
           ) : null}
 
           {refundPath === 'standard' && parsedAmount > 0 ? (
             <View style={[styles.successBanner, { backgroundColor: colors.successContainer }]}>
               <Feather name="check-circle" size={16} color={colors.success} />
-              <ThemedText style={[styles.successText, { color: colors.success }]}>
+              <Text style={[styles.successText, { color: colors.success }]}>
                 Within {badgeConfig.label} limit. Ready to process.
-              </ThemedText>
+              </Text>
             </View>
           ) : null}
 
           {badgeType === 'employee' && velocityCooldown.isLocked ? (
             <View style={[styles.velocityBanner, { backgroundColor: colors.warningContainer }]}>
               <Feather name="clock" size={16} color={colors.warning} />
-              <ThemedText style={[styles.velocityText, { color: colors.warning }]}>
+              <Text style={[styles.velocityText, { color: colors.warning }]}>
                 {posViewMode === 'beginner' 
                   ? `Please wait ~${velocityCooldown.estimatedMinutes} minutes before next refund`
                   : `Velocity lock: ${velocityCooldown.blocksRemaining} blocks (~${velocityCooldown.estimatedMinutes}min) until next refund`}
-              </ThemedText>
+              </Text>
             </View>
           ) : null}
         </View>
@@ -353,7 +356,7 @@ export default function POSRefundDetailsScreen() {
             size={20} 
             color="#FFFFFF" 
           />
-          <ThemedText style={styles.buttonText}>{buttonState.label}</ThemedText>
+          <Text style={styles.buttonText}>{buttonState.label}</Text>
         </Pressable>
       </View>
     </ScreenKeyboardAwareScrollView>
@@ -364,6 +367,7 @@ const styles = StyleSheet.create({
   container: {
     padding: Spacing.lg,
     gap: Spacing.lg,
+    backgroundColor: 'transparent',
   },
   receiptCard: {
     padding: Spacing.lg,

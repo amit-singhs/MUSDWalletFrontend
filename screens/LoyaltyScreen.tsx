@@ -5,7 +5,7 @@ import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { ScreenScrollView } from "@/components/ScreenScrollView";
 import { MembershipCard } from "@/components/MembershipCard";
 import { CouponCard } from "@/components/CouponCard";
-import { Spacing, Typography, BorderRadius } from "@/constants/theme";
+import { Spacing, Typography, BorderRadius, BlueprintColors } from "@/constants/theme";
 import { useTheme } from "@/hooks/useTheme";
 import { useApp } from "@/contexts/AppContext";
 import { MOCK_MERCHANT_LOYALTY } from "@/constants/mockData";
@@ -16,8 +16,13 @@ type LoyaltyScreenProps = {
 };
 
 export default function LoyaltyScreen({ navigation }: LoyaltyScreenProps) {
-  const { theme } = useTheme();
+  const { isDark } = useTheme();
   const { viewMode } = useApp();
+
+  const cardBackground = isDark ? 'rgba(26, 92, 149, 0.4)' : 'rgba(248, 251, 253, 0.85)';
+  const cardBorder = isDark ? 'rgba(126, 200, 227, 0.25)' : 'rgba(74, 144, 217, 0.2)';
+  const primaryText = isDark ? BlueprintColors.paper : BlueprintColors.ink;
+  const secondaryText = isDark ? BlueprintColors.frost : BlueprintColors.graphite;
 
   const totalMembershipNFTs = MOCK_MERCHANT_LOYALTY.filter(m => m.membershipNFT).length;
   const totalCouponNFTs = MOCK_MERCHANT_LOYALTY.reduce((acc, m) => acc + m.coupons.length, 0);
@@ -25,62 +30,58 @@ export default function LoyaltyScreen({ navigation }: LoyaltyScreenProps) {
   return (
     <ScreenScrollView>
       <View style={styles.container}>
-        {/* Header Section */}
         <View style={styles.headerSection}>
           <View style={styles.headerTitle}>
-            <Feather name="award" size={24} color={theme.primary} />
-            <Text style={[styles.mainTitle, { color: theme.text }]}>
+            <Feather name="award" size={24} color={BlueprintColors.azure} />
+            <Text style={[styles.mainTitle, { color: primaryText }]}>
               Merchant Loyalty NFTs
             </Text>
           </View>
-          <Text style={[styles.description, { color: theme.textSecondary }]}>
+          <Text style={[styles.description, { color: secondaryText }]}>
             Your decentralized loyalty memberships and rewards. Each merchant independently
             manages their loyalty program through NFT airdrops to your wallet.
           </Text>
-          {viewMode === "advanced" && (
-            <View style={[styles.technicalInfo, { backgroundColor: theme.surface }]}>
-              <Feather name="shield" size={14} color={theme.textSecondary} />
-              <Text style={[styles.technicalText, { color: theme.textSecondary }]}>
+          {viewMode === "advanced" ? (
+            <View style={[styles.technicalInfo, { backgroundColor: cardBackground, borderColor: cardBorder, borderWidth: 1 }]}>
+              <Feather name="shield" size={14} color={secondaryText} />
+              <Text style={[styles.technicalText, { color: secondaryText }]}>
                 Non-custodial • On-chain verified • ERC-721 & ERC-1155
               </Text>
             </View>
-          )}
+          ) : null}
         </View>
 
-        {/* Overview Stats */}
-        <View style={[styles.statsContainer, { backgroundColor: theme.surface }]}>
+        <View style={[styles.statsContainer, { backgroundColor: cardBackground, borderColor: cardBorder, borderWidth: 1 }]}>
           <View style={styles.statItem}>
-            <Text style={[styles.statValue, { color: theme.primary }]}>
+            <Text style={[styles.statValue, { color: BlueprintColors.azure }]}>
               {totalMembershipNFTs}
             </Text>
-            <Text style={[styles.statLabel, { color: theme.textSecondary }]}>
+            <Text style={[styles.statLabel, { color: secondaryText }]}>
               Memberships
             </Text>
           </View>
-          <View style={[styles.statDivider, { backgroundColor: theme.border }]} />
+          <View style={[styles.statDivider, { backgroundColor: cardBorder }]} />
           <View style={styles.statItem}>
-            <Text style={[styles.statValue, { color: theme.primary }]}>
+            <Text style={[styles.statValue, { color: BlueprintColors.azure }]}>
               {totalCouponNFTs}
             </Text>
-            <Text style={[styles.statLabel, { color: theme.textSecondary }]}>
+            <Text style={[styles.statLabel, { color: secondaryText }]}>
               Active Offers
             </Text>
           </View>
-          <View style={[styles.statDivider, { backgroundColor: theme.border }]} />
+          <View style={[styles.statDivider, { backgroundColor: cardBorder }]} />
           <View style={styles.statItem}>
-            <Text style={[styles.statValue, { color: theme.primary }]}>
+            <Text style={[styles.statValue, { color: BlueprintColors.azure }]}>
               {MOCK_MERCHANT_LOYALTY.length}
             </Text>
-            <Text style={[styles.statLabel, { color: theme.textSecondary }]}>
+            <Text style={[styles.statLabel, { color: secondaryText }]}>
               Merchants
             </Text>
           </View>
         </View>
 
-        {/* Merchant Collections */}
         {MOCK_MERCHANT_LOYALTY.map((collection) => (
           <View key={collection.merchantId} style={styles.merchantSection}>
-            {/* Merchant Header */}
             <View style={styles.merchantHeader}>
               <View
                 style={[
@@ -93,21 +94,20 @@ export default function LoyaltyScreen({ navigation }: LoyaltyScreenProps) {
                 </Text>
               </View>
               <View style={styles.merchantInfo}>
-                <Text style={[styles.merchantName, { color: theme.text }]}>
+                <Text style={[styles.merchantName, { color: primaryText }]}>
                   {collection.merchantName}
                 </Text>
-                <Text style={[styles.merchantStats, { color: theme.textSecondary }]}>
+                <Text style={[styles.merchantStats, { color: secondaryText }]}>
                   {collection.membershipNFT ? "Member" : "No membership"} • {collection.coupons.length} offers
                 </Text>
               </View>
-              {collection.membershipNFT && (
+              {collection.membershipNFT ? (
                 <View style={[styles.memberBadge, { backgroundColor: collection.merchantColor + "20" }]}>
                   <Feather name="check-circle" size={16} color={collection.merchantColor} />
                 </View>
-              )}
+              ) : null}
             </View>
 
-            {/* Membership NFT Card */}
             {collection.membershipNFT ? (
               <MembershipCard 
                 membership={collection.membershipNFT} 
@@ -119,21 +119,20 @@ export default function LoyaltyScreen({ navigation }: LoyaltyScreenProps) {
                 }
               />
             ) : (
-              <View style={[styles.noMembershipCard, { backgroundColor: theme.surface, borderColor: theme.border }]}>
-                <Feather name="lock" size={20} color={theme.textSecondary} />
-                <Text style={[styles.noMembershipText, { color: theme.textSecondary }]}>
+              <View style={[styles.noMembershipCard, { backgroundColor: cardBackground, borderColor: cardBorder }]}>
+                <Feather name="lock" size={20} color={secondaryText} />
+                <Text style={[styles.noMembershipText, { color: secondaryText }]}>
                   No membership NFT from this merchant yet
                 </Text>
-                <Text style={[styles.noMembershipSubtext, { color: theme.textSecondary }]}>
+                <Text style={[styles.noMembershipSubtext, { color: secondaryText }]}>
                   Shop to earn membership rewards
                 </Text>
               </View>
             )}
 
-            {/* Coupon NFTs */}
-            {collection.coupons.length > 0 && (
+            {collection.coupons.length > 0 ? (
               <View style={styles.couponsSection}>
-                <Text style={[styles.couponsTitle, { color: theme.text }]}>
+                <Text style={[styles.couponsTitle, { color: primaryText }]}>
                   Active Coupon NFTs
                 </Text>
                 <ScrollView
@@ -155,25 +154,24 @@ export default function LoyaltyScreen({ navigation }: LoyaltyScreenProps) {
                   ))}
                 </ScrollView>
               </View>
-            )}
+            ) : null}
           </View>
         ))}
 
-        {/* Advanced Mode: Portfolio Overview */}
-        {viewMode === "advanced" && (
-          <View style={[styles.portfolioCard, { backgroundColor: theme.surface }]}>
+        {viewMode === "advanced" ? (
+          <View style={[styles.portfolioCard, { backgroundColor: cardBackground, borderColor: cardBorder, borderWidth: 1 }]}>
             <View style={styles.portfolioHeader}>
-              <Feather name="database" size={20} color={theme.primary} />
-              <Text style={[styles.portfolioTitle, { color: theme.text }]}>
+              <Feather name="database" size={20} color={BlueprintColors.azure} />
+              <Text style={[styles.portfolioTitle, { color: primaryText }]}>
                 On-Chain Portfolio
               </Text>
             </View>
             <View style={styles.portfolioGrid}>
               <View style={styles.portfolioItem}>
-                <Text style={[styles.portfolioLabel, { color: theme.textSecondary }]}>
+                <Text style={[styles.portfolioLabel, { color: secondaryText }]}>
                   Membership Contracts
                 </Text>
-                <Text style={[styles.portfolioValue, { color: theme.text }]}>
+                <Text style={[styles.portfolioValue, { color: primaryText }]}>
                   {new Set(MOCK_MERCHANT_LOYALTY
                     .filter(m => m.membershipNFT)
                     .map(m => m.membershipNFT?.contractAddress?.split('...')[0])
@@ -181,10 +179,10 @@ export default function LoyaltyScreen({ navigation }: LoyaltyScreenProps) {
                 </Text>
               </View>
               <View style={styles.portfolioItem}>
-                <Text style={[styles.portfolioLabel, { color: theme.textSecondary }]}>
+                <Text style={[styles.portfolioLabel, { color: secondaryText }]}>
                   Coupon Contracts
                 </Text>
-                <Text style={[styles.portfolioValue, { color: theme.text }]}>
+                <Text style={[styles.portfolioValue, { color: primaryText }]}>
                   {new Set(MOCK_MERCHANT_LOYALTY
                     .flatMap(m => m.coupons)
                     .map(c => c.contractAddress?.split('...')[0])
@@ -192,27 +190,27 @@ export default function LoyaltyScreen({ navigation }: LoyaltyScreenProps) {
                 </Text>
               </View>
               <View style={styles.portfolioItem}>
-                <Text style={[styles.portfolioLabel, { color: theme.textSecondary }]}>
+                <Text style={[styles.portfolioLabel, { color: secondaryText }]}>
                   Token Standards
                 </Text>
-                <Text style={[styles.portfolioValue, { color: theme.text }]}>
+                <Text style={[styles.portfolioValue, { color: primaryText }]}>
                   ERC-721, ERC-1155
                 </Text>
               </View>
               <View style={styles.portfolioItem}>
-                <Text style={[styles.portfolioLabel, { color: theme.textSecondary }]}>
+                <Text style={[styles.portfolioLabel, { color: secondaryText }]}>
                   Wallet Type
                 </Text>
-                <Text style={[styles.portfolioValue, { color: theme.text }]}>
+                <Text style={[styles.portfolioValue, { color: primaryText }]}>
                   Non-custodial
                 </Text>
               </View>
             </View>
-            <Text style={[styles.portfolioNote, { color: theme.textSecondary }]}>
+            <Text style={[styles.portfolioNote, { color: secondaryText }]}>
               All NFTs are verifiable on the blockchain and fully owned by your wallet address
             </Text>
           </View>
-        )}
+        ) : null}
       </View>
     </ScreenScrollView>
   );

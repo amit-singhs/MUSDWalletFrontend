@@ -1,9 +1,8 @@
-import React, { useState, useEffect, useRef } from 'react';
-import { View, StyleSheet, Pressable, Alert } from 'react-native';
+import React, { useState, useEffect } from 'react';
+import { View, StyleSheet, Pressable, Alert, Text } from 'react-native';
 import { useNavigation, useRoute, RouteProp } from '@react-navigation/native';
-import { ThemedText } from '@/components/ThemedText';
 import { Card } from '@/components/Card';
-import { Spacing, BorderRadius, Colors } from '@/constants/theme';
+import { Spacing, BorderRadius, Colors, BlueprintColors } from '@/constants/theme';
 import { useTheme } from '@/hooks/useTheme';
 import { useRefund } from '@/contexts/RefundContext';
 import { useApp, BADGE_CONFIG } from '@/contexts/AppContext';
@@ -28,16 +27,22 @@ type RouteParams = {
 };
 
 export default function POSManagerApprovalScreen() {
-  const { theme, isDark } = useTheme();
+  const { isDark } = useTheme();
   const navigation = useNavigation<any>();
   const route = useRoute<RouteProp<RouteParams, 'POSManagerApproval'>>();
   const colors = isDark ? Colors.dark : Colors.light;
   
   const { refundData } = route.params;
   const { processRefund, setPendingRefund } = useRefund();
-  const { badgeType, badgeConfig, posViewMode } = useApp();
+  const { badgeConfig, posViewMode } = useApp();
   
   const managerBadgeConfig = BADGE_CONFIG['manager'];
+
+  const primaryTextColor = isDark ? BlueprintColors.paper : BlueprintColors.ink;
+  const secondaryTextColor = isDark ? BlueprintColors.frost : BlueprintColors.graphite;
+  const cardBackground = isDark ? 'rgba(26, 92, 149, 0.4)' : 'rgba(248, 251, 253, 0.85)';
+  const cardBorder = isDark ? 'rgba(126, 200, 227, 0.25)' : 'rgba(74, 144, 217, 0.2)';
+  const surfaceVariant = isDark ? 'rgba(26, 92, 149, 0.3)' : 'rgba(237, 244, 248, 0.9)';
 
   const [approvalId, setApprovalId] = useState('');
   const [isWaiting, setIsWaiting] = useState(true);
@@ -154,58 +159,58 @@ export default function POSManagerApprovalScreen() {
   return (
     <ScreenScrollView>
       <View style={styles.container}>
-        <Card elevation="level1" style={styles.instructionCard}>
+        <Card elevation="level1" style={[styles.instructionCard, { backgroundColor: cardBackground, borderColor: cardBorder, borderWidth: 1 }]}>
           <View style={styles.instructionHeader}>
             <View style={[styles.instructionIcon, { backgroundColor: managerBadgeConfig.color + '20' }]}>
               <Feather name="shield" size={24} color={managerBadgeConfig.color} />
             </View>
             <View style={styles.instructionText}>
-              <ThemedText style={[styles.instructionTitle, { color: theme.text }]}>
+              <Text style={[styles.instructionTitle, { color: primaryTextColor }]}>
                 {posViewMode === 'beginner' ? 'Manager Approval Required' : 'Manager Badge Required'}
-              </ThemedText>
-              <ThemedText style={[styles.instructionSubtitle, { color: theme.textSecondary }]}>
+              </Text>
+              <Text style={[styles.instructionSubtitle, { color: secondaryTextColor }]}>
                 {posViewMode === 'beginner' 
                   ? 'A manager must approve this refund request' 
                   : 'Manager must contribute their Auth UTXO to authorize'}
-              </ThemedText>
+              </Text>
             </View>
           </View>
           
           {posViewMode === 'advanced' ? (
-            <View style={[styles.utxoExplainer, { backgroundColor: theme.surfaceVariant }]}>
+            <View style={[styles.utxoExplainer, { backgroundColor: surfaceVariant }]}>
               <View style={styles.utxoRow}>
                 <View style={[styles.utxoBadge, { backgroundColor: badgeConfig.color }]}>
                   <Feather name={badgeConfig.icon as any} size={12} color="#FFFFFF" />
                 </View>
-                <ThemedText style={[styles.utxoLabel, { color: theme.textSecondary }]}>
+                <Text style={[styles.utxoLabel, { color: secondaryTextColor }]}>
                   Your Badge: {badgeConfig.label}
-                </ThemedText>
+                </Text>
               </View>
               <View style={styles.utxoArrow}>
-                <Feather name="plus" size={16} color={theme.textSecondary} />
+                <Feather name="plus" size={16} color={secondaryTextColor} />
               </View>
               <View style={styles.utxoRow}>
                 <View style={[styles.utxoBadge, { backgroundColor: managerBadgeConfig.color }]}>
                   <Feather name={managerBadgeConfig.icon as any} size={12} color="#FFFFFF" />
                 </View>
-                <ThemedText style={[styles.utxoLabel, { color: theme.textSecondary }]}>
+                <Text style={[styles.utxoLabel, { color: secondaryTextColor }]}>
                   Required: {managerBadgeConfig.label}
-                </ThemedText>
+                </Text>
               </View>
             </View>
           ) : (
-            <View style={[styles.simpleExplainer, { backgroundColor: theme.surfaceVariant }]}>
+            <View style={[styles.simpleExplainer, { backgroundColor: surfaceVariant }]}>
               <View style={[styles.pendingIcon, { backgroundColor: colors.warning + '20' }]}>
                 <Feather name="clock" size={16} color={colors.warning} />
               </View>
-              <ThemedText style={[styles.pendingText, { color: theme.textSecondary }]}>
+              <Text style={[styles.pendingText, { color: secondaryTextColor }]}>
                 Waiting for manager to scan the QR code below
-              </ThemedText>
+              </Text>
             </View>
           )}
         </Card>
 
-        <Card elevation="level2" style={styles.qrCard}>
+        <Card elevation="level2" style={[styles.qrCard, { backgroundColor: cardBackground, borderColor: cardBorder, borderWidth: 1 }]}>
           <View style={styles.qrContainer}>
             {approvalId ? (
               <View style={[styles.qrWrapper, { backgroundColor: '#FFFFFF' }]}>
@@ -217,91 +222,91 @@ export default function POSManagerApprovalScreen() {
                 />
               </View>
             ) : (
-              <View style={[styles.qrPlaceholder, { backgroundColor: theme.surface }]}>
-                <Feather name="loader" size={32} color={theme.textSecondary} />
+              <View style={[styles.qrPlaceholder, { backgroundColor: surfaceVariant }]}>
+                <Feather name="loader" size={32} color={secondaryTextColor} />
               </View>
             )}
 
             {isApproved ? (
               <View style={[styles.statusBadge, { backgroundColor: colors.successContainer }]}>
                 <Feather name="check-circle" size={16} color={colors.success} />
-                <ThemedText style={[styles.statusText, { color: colors.success }]}>
+                <Text style={[styles.statusText, { color: colors.success }]}>
                   Approved
-                </ThemedText>
+                </Text>
               </View>
             ) : countdown > 0 ? (
               <View style={[styles.statusBadge, { backgroundColor: colors.warningContainer }]}>
                 <Feather name="clock" size={16} color={colors.warning} />
-                <ThemedText style={[styles.statusText, { color: colors.warning }]}>
+                <Text style={[styles.statusText, { color: colors.warning }]}>
                   Expires in {formatTime(countdown)}
-                </ThemedText>
+                </Text>
               </View>
             ) : (
               <View style={[styles.statusBadge, { backgroundColor: colors.errorContainer }]}>
                 <Feather name="x-circle" size={16} color={colors.error} />
-                <ThemedText style={[styles.statusText, { color: colors.error }]}>
+                <Text style={[styles.statusText, { color: colors.error }]}>
                   Expired
-                </ThemedText>
+                </Text>
               </View>
             )}
           </View>
 
-          <View style={[styles.refundSummary, { borderTopColor: theme.border }]}>
+          <View style={[styles.refundSummary, { borderTopColor: cardBorder }]}>
             <View style={styles.summaryRow}>
-              <ThemedText style={[styles.summaryLabel, { color: theme.textSecondary }]}>
+              <Text style={[styles.summaryLabel, { color: secondaryTextColor }]}>
                 Refund Amount
-              </ThemedText>
-              <ThemedText style={[styles.summaryValue, { color: theme.text }]}>
+              </Text>
+              <Text style={[styles.summaryValue, { color: primaryTextColor }]}>
                 ${refundData.amount.toFixed(2)}
-              </ThemedText>
+              </Text>
             </View>
             <View style={styles.summaryRow}>
-              <ThemedText style={[styles.summaryLabel, { color: theme.textSecondary }]}>
+              <Text style={[styles.summaryLabel, { color: secondaryTextColor }]}>
                 Receipt ID
-              </ThemedText>
-              <ThemedText style={[styles.summaryValue, { color: theme.text }]}>
+              </Text>
+              <Text style={[styles.summaryValue, { color: primaryTextColor }]}>
                 {refundData.receiptId}
-              </ThemedText>
+              </Text>
             </View>
             <View style={styles.summaryRow}>
-              <ThemedText style={[styles.summaryLabel, { color: theme.textSecondary }]}>
+              <Text style={[styles.summaryLabel, { color: secondaryTextColor }]}>
                 Approval ID
-              </ThemedText>
-              <ThemedText style={[styles.summaryValue, { color: colors.primary, fontFamily: 'monospace' }]}>
+              </Text>
+              <Text style={[styles.summaryValue, { color: BlueprintColors.azure, fontFamily: 'monospace' }]}>
                 {approvalId || '...'}
-              </ThemedText>
+              </Text>
             </View>
           </View>
         </Card>
 
-        <Card elevation="level1" style={[styles.howItWorks, { backgroundColor: theme.surfaceVariant }]}>
-          <ThemedText style={[styles.howItWorksTitle, { color: theme.text }]}>
+        <Card elevation="level1" style={[styles.howItWorks, { backgroundColor: surfaceVariant, borderColor: cardBorder, borderWidth: 1 }]}>
+          <Text style={[styles.howItWorksTitle, { color: primaryTextColor }]}>
             How it works
-          </ThemedText>
+          </Text>
           <View style={styles.stepsList}>
             <View style={styles.step}>
-              <View style={[styles.stepNumber, { backgroundColor: colors.primary }]}>
-                <ThemedText style={[styles.stepNumberText, { color: colors.onPrimary }]}>1</ThemedText>
+              <View style={[styles.stepNumber, { backgroundColor: BlueprintColors.azure }]}>
+                <Text style={[styles.stepNumberText, { color: '#FFFFFF' }]}>1</Text>
               </View>
-              <ThemedText style={[styles.stepText, { color: theme.textSecondary }]}>
+              <Text style={[styles.stepText, { color: secondaryTextColor }]}>
                 {posViewMode === 'beginner' ? 'Show the QR code to a manager' : 'Manager opens their wallet app'}
-              </ThemedText>
+              </Text>
             </View>
             <View style={styles.step}>
-              <View style={[styles.stepNumber, { backgroundColor: colors.primary }]}>
-                <ThemedText style={[styles.stepNumberText, { color: colors.onPrimary }]}>2</ThemedText>
+              <View style={[styles.stepNumber, { backgroundColor: BlueprintColors.azure }]}>
+                <Text style={[styles.stepNumberText, { color: '#FFFFFF' }]}>2</Text>
               </View>
-              <ThemedText style={[styles.stepText, { color: theme.textSecondary }]}>
+              <Text style={[styles.stepText, { color: secondaryTextColor }]}>
                 {posViewMode === 'beginner' ? 'Manager scans to approve' : 'Scans this QR with their private key'}
-              </ThemedText>
+              </Text>
             </View>
             <View style={styles.step}>
-              <View style={[styles.stepNumber, { backgroundColor: colors.primary }]}>
-                <ThemedText style={[styles.stepNumberText, { color: colors.onPrimary }]}>3</ThemedText>
+              <View style={[styles.stepNumber, { backgroundColor: BlueprintColors.azure }]}>
+                <Text style={[styles.stepNumberText, { color: '#FFFFFF' }]}>3</Text>
               </View>
-              <ThemedText style={[styles.stepText, { color: theme.textSecondary }]}>
+              <Text style={[styles.stepText, { color: secondaryTextColor }]}>
                 {posViewMode === 'beginner' ? 'Refund is processed automatically' : 'Authorization signature is broadcast'}
-              </ThemedText>
+              </Text>
             </View>
           </View>
         </Card>
@@ -319,9 +324,9 @@ export default function POSManagerApprovalScreen() {
               ]}
             >
               <Feather name="check" size={20} color="#FFFFFF" />
-              <ThemedText style={styles.buttonText}>
+              <Text style={styles.buttonText}>
                 {isProcessing ? 'Processing...' : 'Process Refund'}
-              </ThemedText>
+              </Text>
             </Pressable>
           ) : (
             <Pressable
@@ -335,9 +340,9 @@ export default function POSManagerApprovalScreen() {
               ]}
             >
               <Feather name="zap" size={20} color="#FFFFFF" />
-              <ThemedText style={styles.buttonText}>
+              <Text style={styles.buttonText}>
                 Simulate Manager Scan
-              </ThemedText>
+              </Text>
             </Pressable>
           )}
         </View>
@@ -346,13 +351,13 @@ export default function POSManagerApprovalScreen() {
           onPress={handleCancel}
           style={({ pressed }) => [
             styles.cancelButton,
-            { borderColor: theme.border },
+            { borderColor: cardBorder },
             pressed && { opacity: 0.8 },
           ]}
         >
-          <ThemedText style={[styles.cancelButtonText, { color: theme.text }]}>
+          <Text style={[styles.cancelButtonText, { color: primaryTextColor }]}>
             Cancel Request
-          </ThemedText>
+          </Text>
         </Pressable>
       </View>
     </ScreenScrollView>
@@ -363,6 +368,7 @@ const styles = StyleSheet.create({
   container: {
     padding: Spacing.lg,
     gap: Spacing.lg,
+    backgroundColor: 'transparent',
   },
   instructionCard: {
     padding: Spacing.lg,

@@ -3,13 +3,18 @@ import { View, StyleSheet, Text, Pressable } from "react-native";
 import { Feather } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
 import { ScreenScrollView } from "@/components/ScreenScrollView";
-import { Spacing, BorderRadius, Typography, Shadow } from "@/constants/theme";
+import { Spacing, BorderRadius, Typography, BlueprintColors } from "@/constants/theme";
 import { useTheme } from "@/hooks/useTheme";
 import { MOCK_RECEIPTS } from "@/constants/mockData";
 
 export default function ReceiptDetailScreen() {
-  const { theme } = useTheme();
+  const { theme, isDark } = useTheme();
   const receipt = MOCK_RECEIPTS[0];
+
+  const cardBackground = isDark ? 'rgba(26, 92, 149, 0.4)' : 'rgba(248, 251, 253, 0.85)';
+  const cardBorder = isDark ? 'rgba(126, 200, 227, 0.25)' : 'rgba(74, 144, 217, 0.2)';
+  const primaryTextColor = isDark ? BlueprintColors.paper : BlueprintColors.ink;
+  const secondaryTextColor = isDark ? BlueprintColors.frost : BlueprintColors.graphite;
 
   const formattedDate = new Intl.DateTimeFormat("en-US", {
     year: "numeric",
@@ -28,7 +33,7 @@ export default function ReceiptDetailScreen() {
           colors={[receipt.merchantColor + "60", receipt.merchantColor + "30"]}
           start={{ x: 0, y: 0 }}
           end={{ x: 1, y: 1 }}
-          style={[styles.nftCard, Shadow.medium]}
+          style={styles.nftCard}
         >
           <Text style={styles.nftText}>{receipt.merchantName.charAt(0)}</Text>
           <View style={styles.verifiedBadge}>
@@ -42,25 +47,33 @@ export default function ReceiptDetailScreen() {
         <View
           style={[
             styles.detailsCard,
-            { backgroundColor: theme.surface },
+            { backgroundColor: cardBackground, borderWidth: 1, borderColor: cardBorder },
           ]}
         >
           <DetailRow
             label="Merchant"
             value={receipt.merchantName}
-            theme={theme}
+            primaryTextColor={primaryTextColor}
+            secondaryTextColor={secondaryTextColor}
           />
           <DetailRow
             label="Amount"
             value={`$${receipt.amount.toFixed(2)}`}
-            theme={theme}
+            primaryTextColor={primaryTextColor}
+            secondaryTextColor={secondaryTextColor}
             valueStyle={{ fontWeight: "700" }}
           />
-          <DetailRow label="Date" value={formattedDate} theme={theme} />
+          <DetailRow 
+            label="Date" 
+            value={formattedDate} 
+            primaryTextColor={primaryTextColor}
+            secondaryTextColor={secondaryTextColor}
+          />
           <DetailRow
             label="Transaction ID"
             value={truncatedHash}
-            theme={theme}
+            primaryTextColor={primaryTextColor}
+            secondaryTextColor={secondaryTextColor}
             copyable
           />
         </View>
@@ -69,12 +82,12 @@ export default function ReceiptDetailScreen() {
           <Pressable
             style={({ pressed }) => [
               styles.actionButton,
-              { backgroundColor: theme.surface, borderColor: theme.border },
+              { backgroundColor: cardBackground, borderColor: cardBorder },
               pressed && styles.pressed,
             ]}
           >
-            <Feather name="download" size={20} color={theme.primary} />
-            <Text style={[styles.actionText, { color: theme.primary }]}>
+            <Feather name="download" size={20} color={BlueprintColors.azure} />
+            <Text style={[styles.actionText, { color: BlueprintColors.azure }]}>
               Export
             </Text>
           </Pressable>
@@ -82,12 +95,12 @@ export default function ReceiptDetailScreen() {
           <Pressable
             style={({ pressed }) => [
               styles.actionButton,
-              { backgroundColor: theme.surface, borderColor: theme.border },
+              { backgroundColor: cardBackground, borderColor: cardBorder },
               pressed && styles.pressed,
             ]}
           >
-            <Feather name="mail" size={20} color={theme.primary} />
-            <Text style={[styles.actionText, { color: theme.primary }]}>
+            <Feather name="mail" size={20} color={BlueprintColors.azure} />
+            <Text style={[styles.actionText, { color: BlueprintColors.azure }]}>
               Contact
             </Text>
           </Pressable>
@@ -95,7 +108,7 @@ export default function ReceiptDetailScreen() {
           <Pressable
             style={({ pressed }) => [
               styles.actionButton,
-              { backgroundColor: theme.surface, borderColor: theme.border },
+              { backgroundColor: cardBackground, borderColor: cardBorder },
               pressed && styles.pressed,
             ]}
           >
@@ -113,20 +126,28 @@ export default function ReceiptDetailScreen() {
 function DetailRow({
   label,
   value,
-  theme,
+  primaryTextColor,
+  secondaryTextColor,
   copyable = false,
   valueStyle = {},
-}: any) {
+}: {
+  label: string;
+  value: string;
+  primaryTextColor: string;
+  secondaryTextColor: string;
+  copyable?: boolean;
+  valueStyle?: object;
+}) {
   return (
     <View style={styles.detailRow}>
-      <Text style={[styles.detailLabel, { color: theme.textSecondary }]}>
+      <Text style={[styles.detailLabel, { color: secondaryTextColor }]}>
         {label}
       </Text>
       <View style={styles.detailValueContainer}>
         <Text
           style={[
             styles.detailValue,
-            { color: theme.text },
+            { color: primaryTextColor },
             valueStyle,
           ]}
         >
@@ -134,7 +155,7 @@ function DetailRow({
         </Text>
         {copyable && (
           <Pressable onPress={() => {}}>
-            <Feather name="copy" size={16} color={theme.primary} />
+            <Feather name="copy" size={16} color={BlueprintColors.azure} />
           </Pressable>
         )}
       </View>
@@ -164,7 +185,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: Spacing.xs,
-    backgroundColor: "#FFFFFF",
+    backgroundColor: "rgba(255, 255, 255, 0.95)",
     paddingHorizontal: Spacing.md,
     paddingVertical: Spacing.sm,
     borderRadius: BorderRadius.full,

@@ -1,12 +1,11 @@
 import React from 'react';
-import { View, StyleSheet, Pressable, Alert } from 'react-native';
+import { View, StyleSheet, Pressable, Alert, Text } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import { ThemedText } from '@/components/ThemedText';
-import { ThemedView } from '@/components/ThemedView';
 import { ScreenScrollView } from '@/components/ScreenScrollView';
 import { useTheme } from '@/hooks/useTheme';
 import { useApp } from '@/contexts/AppContext';
-import { Spacing, BorderRadius, Typography } from '@/constants/theme';
+import { Spacing, BorderRadius, Typography, BlueprintColors } from '@/constants/theme';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Receipt, MembershipNFT, Coupon, RefundStatus } from '@/constants/mockData';
 
@@ -21,14 +20,19 @@ interface NFTDetailScreenProps {
 }
 
 export default function NFTDetailScreen({ route, navigation }: NFTDetailScreenProps) {
-  const { theme } = useTheme();
+  const { theme, isDark } = useTheme();
   const { viewMode, receipts } = useApp();
   const { type, data } = route.params;
   
-  // Get the latest receipt data from shared state if it's a receipt
   const currentData = type === 'receipt' 
     ? receipts.find(r => r.id === (data as Receipt).id) || data
     : data;
+
+  const cardBackground = isDark ? 'rgba(26, 92, 149, 0.4)' : 'rgba(248, 251, 253, 0.85)';
+  const cardBorder = isDark ? 'rgba(126, 200, 227, 0.25)' : 'rgba(74, 144, 217, 0.2)';
+  const primaryTextColor = isDark ? BlueprintColors.paper : BlueprintColors.ink;
+  const secondaryTextColor = isDark ? BlueprintColors.frost : BlueprintColors.graphite;
+  const dividerColor = isDark ? 'rgba(126, 200, 227, 0.2)' : 'rgba(74, 144, 217, 0.15)';
 
   const handleViewOnBlockchain = () => {
     Alert.alert(
@@ -51,9 +55,9 @@ export default function NFTDetailScreen({ route, navigation }: NFTDetailScreenPr
       case 'expired':
         return theme.error;
       case 'processing':
-        return theme.primary;
+        return BlueprintColors.azure;
       default:
-        return theme.textSecondary;
+        return secondaryTextColor;
     }
   };
 
@@ -93,125 +97,122 @@ export default function NFTDetailScreen({ route, navigation }: NFTDetailScreenPr
 
     return (
       <>
-        <View style={[styles.receiptCard, { backgroundColor: theme.surface }]}>
+        <View style={[styles.receiptCard, { backgroundColor: cardBackground, borderWidth: 1, borderColor: cardBorder }]}>
           <View style={styles.receiptHeader}>
             <View style={[styles.merchantIcon, { backgroundColor: receipt.merchantColor }]}>
-              <ThemedText style={styles.merchantInitial}>
+              <Text style={styles.merchantInitial}>
                 {receipt.merchantName.charAt(0)}
-              </ThemedText>
+              </Text>
             </View>
             <View style={styles.receiptInfo}>
-              <ThemedText style={styles.merchantName}>
+              <Text style={[styles.merchantName, { color: primaryTextColor }]}>
                 {receipt.merchantName}
-              </ThemedText>
-              <ThemedText style={[styles.receiptDate, { color: theme.textSecondary }]}>
+              </Text>
+              <Text style={[styles.receiptDate, { color: secondaryTextColor }]}>
                 {formattedDate}
-              </ThemedText>
+              </Text>
             </View>
             <View style={styles.amountContainer}>
-              <ThemedText style={styles.amountLabel}>Amount</ThemedText>
-              <ThemedText style={styles.amountValue}>
+              <Text style={[styles.amountLabel, { color: secondaryTextColor }]}>Amount</Text>
+              <Text style={[styles.amountValue, { color: BlueprintColors.azure }]}>
                 ${receipt.amount.toFixed(2)}
-              </ThemedText>
+              </Text>
             </View>
           </View>
 
-          <View style={styles.receiptDivider} />
+          <View style={[styles.receiptDivider, { backgroundColor: dividerColor }]} />
 
           <View style={styles.receiptDetails}>
             <View style={styles.detailRow}>
-              <ThemedText style={[styles.detailLabel, { color: theme.textSecondary }]}>
+              <Text style={[styles.detailLabel, { color: secondaryTextColor }]}>
                 Transaction Type
-              </ThemedText>
-              <ThemedText style={styles.detailValue}>Purchase</ThemedText>
+              </Text>
+              <Text style={[styles.detailValue, { color: primaryTextColor }]}>Purchase</Text>
             </View>
             <View style={styles.detailRow}>
-              <ThemedText style={[styles.detailLabel, { color: theme.textSecondary }]}>
+              <Text style={[styles.detailLabel, { color: secondaryTextColor }]}>
                 Payment Method
-              </ThemedText>
-              <ThemedText style={styles.detailValue}>MUSD Wallet</ThemedText>
+              </Text>
+              <Text style={[styles.detailValue, { color: primaryTextColor }]}>MUSD Wallet</Text>
             </View>
             <View style={styles.detailRow}>
-              <ThemedText style={[styles.detailLabel, { color: theme.textSecondary }]}>
+              <Text style={[styles.detailLabel, { color: secondaryTextColor }]}>
                 Receipt Status
-              </ThemedText>
+              </Text>
               <View style={styles.statusBadge}>
-                <Feather name="check-circle" size={14} color="#10B981" />
-                <ThemedText style={[styles.statusText, { color: '#10B981' }]}>
+                <Feather name="check-circle" size={14} color={theme.success} />
+                <Text style={[styles.statusText, { color: theme.success }]}>
                   Verified
-                </ThemedText>
+                </Text>
               </View>
             </View>
             {hasRefundStatus && (
               <View style={styles.detailRow}>
-                <ThemedText style={[styles.detailLabel, { color: theme.textSecondary }]}>
+                <Text style={[styles.detailLabel, { color: secondaryTextColor }]}>
                   Refund Status
-                </ThemedText>
+                </Text>
                 <View style={styles.statusBadge}>
                   <Feather 
                     name={getRefundStatusIcon(receipt.refundStatus)} 
                     size={14} 
                     color={getRefundStatusColor(receipt.refundStatus)} 
                   />
-                  <ThemedText 
+                  <Text 
                     style={[styles.statusText, { color: getRefundStatusColor(receipt.refundStatus) }]}
                   >
                     {receipt.refundStatus.charAt(0).toUpperCase() + receipt.refundStatus.slice(1)}
-                  </ThemedText>
+                  </Text>
                 </View>
               </View>
             )}
           </View>
         </View>
 
-        {/* Refund Information Card */}
         {receipt.refundRequest && (
-          <ThemedView style={[styles.refundInfoCard, { backgroundColor: theme.surface }]}>
-            <ThemedText style={styles.refundTitle}>Refund Information</ThemedText>
+          <View style={[styles.refundInfoCard, { backgroundColor: cardBackground, borderWidth: 1, borderColor: cardBorder }]}>
+            <Text style={[styles.refundTitle, { color: primaryTextColor }]}>Refund Information</Text>
             <View style={styles.refundDetails}>
               <View style={styles.detailRow}>
-                <ThemedText style={[styles.detailLabel, { color: theme.textSecondary }]}>
+                <Text style={[styles.detailLabel, { color: secondaryTextColor }]}>
                   Request Date
-                </ThemedText>
-                <ThemedText style={styles.detailValue}>
+                </Text>
+                <Text style={[styles.detailValue, { color: primaryTextColor }]}>
                   {receipt.refundRequest.requestDate.toLocaleDateString()}
-                </ThemedText>
+                </Text>
               </View>
               <View style={styles.detailRow}>
-                <ThemedText style={[styles.detailLabel, { color: theme.textSecondary }]}>
+                <Text style={[styles.detailLabel, { color: secondaryTextColor }]}>
                   Reason
-                </ThemedText>
-                <ThemedText style={styles.detailValue}>
+                </Text>
+                <Text style={[styles.detailValue, { color: primaryTextColor }]}>
                   {receipt.refundRequest.reason}
-                </ThemedText>
+                </Text>
               </View>
               <View style={styles.detailRow}>
-                <ThemedText style={[styles.detailLabel, { color: theme.textSecondary }]}>
+                <Text style={[styles.detailLabel, { color: secondaryTextColor }]}>
                   Refund Amount
-                </ThemedText>
-                <ThemedText style={styles.detailValue}>
+                </Text>
+                <Text style={[styles.detailValue, { color: primaryTextColor }]}>
                   ${receipt.refundRequest.amount.toFixed(2)}
-                </ThemedText>
+                </Text>
               </View>
               {receipt.refundRequest.merchantNote && (
-                <View style={[styles.merchantNoteCard, { backgroundColor: theme.background }]}>
-                  <ThemedText style={[styles.noteTitle, { color: theme.textSecondary }]} type="caption">
+                <View style={[styles.merchantNoteCard, { backgroundColor: isDark ? 'rgba(10, 74, 125, 0.3)' : 'rgba(237, 244, 248, 0.9)' }]}>
+                  <Text style={[styles.noteTitle, { color: secondaryTextColor }]}>
                     Merchant Response:
-                  </ThemedText>
-                  <ThemedText style={styles.noteText} type="body">
+                  </Text>
+                  <Text style={[styles.noteText, { color: primaryTextColor }]}>
                     {receipt.refundRequest.merchantNote}
-                  </ThemedText>
+                  </Text>
                 </View>
               )}
             </View>
-          </ThemedView>
+          </View>
         )}
 
-        {/* Refund Action Button */}
         {!hasRefundStatus && isEligibleForRefund && (
           <Pressable
             onPress={() => {
-              // Navigate to CustomerRefundQRScreen for customer-initiated refund
               navigation.navigate('CustomerRefundQR', {
                 receiptId: receipt.id,
               });
@@ -219,15 +220,15 @@ export default function NFTDetailScreen({ route, navigation }: NFTDetailScreenPr
             style={({ pressed }) => [
               styles.refundButton,
               { 
-                backgroundColor: theme.primary,
+                backgroundColor: BlueprintColors.azure,
                 opacity: pressed ? 0.8 : 1
               }
             ]}
           >
             <Feather name="rotate-ccw" size={20} color="#FFFFFF" />
-            <ThemedText style={styles.refundButtonText}>
+            <Text style={styles.refundButtonText}>
               Request Refund
-            </ThemedText>
+            </Text>
           </Pressable>
         )}
       </>
@@ -242,7 +243,7 @@ export default function NFTDetailScreen({ route, navigation }: NFTDetailScreenPr
     return (
       <>
         <LinearGradient
-          colors={['#049FCE', '#037FA8']}
+          colors={[BlueprintColors.azure, BlueprintColors.midnight]}
           style={styles.membershipCard}
         >
           <View style={styles.membershipHeader}>
@@ -250,36 +251,36 @@ export default function NFTDetailScreen({ route, navigation }: NFTDetailScreenPr
               <Feather name="award" size={40} color="#FFFFFF" />
             </View>
             <View style={styles.membershipInfo}>
-              <ThemedText style={styles.membershipMerchant}>
+              <Text style={styles.membershipMerchant}>
                 {membership.merchantName}
-              </ThemedText>
-              <ThemedText style={styles.membershipLevel}>
+              </Text>
+              <Text style={styles.membershipLevel}>
                 {membership.levelName}
-              </ThemedText>
-              <ThemedText style={styles.membershipSince}>
+              </Text>
+              <Text style={styles.membershipSince}>
                 Member since {daysAgoAirdropped} days ago
-              </ThemedText>
+              </Text>
             </View>
           </View>
         </LinearGradient>
 
-        <ThemedView style={styles.benefitsCard}>
-          <ThemedText style={styles.sectionTitle}>Member Benefits</ThemedText>
+        <View style={[styles.benefitsCard, { backgroundColor: cardBackground, borderWidth: 1, borderColor: cardBorder }]}>
+          <Text style={[styles.sectionTitle, { color: primaryTextColor }]}>Member Benefits</Text>
           {membership.benefits.map((benefit, index) => (
             <View key={index} style={styles.benefitRow}>
-              <Feather name="star" size={16} color="#FFD700" />
-              <ThemedText style={styles.benefitText}>{benefit}</ThemedText>
+              <Feather name="star" size={16} color={BlueprintColors.cyan} />
+              <Text style={[styles.benefitText, { color: primaryTextColor }]}>{benefit}</Text>
             </View>
           ))}
-        </ThemedView>
+        </View>
 
         {membership.expiryDate && (
-          <ThemedView style={[styles.expiryCard, { borderColor: '#F59E0B' }]}>
-            <Feather name="clock" size={16} color="#F59E0B" />
-            <ThemedText style={[styles.expiryText, { color: '#F59E0B' }]}>
+          <View style={[styles.expiryCard, { borderColor: theme.warning, backgroundColor: isDark ? 'rgba(212, 168, 83, 0.15)' : 'rgba(212, 168, 83, 0.1)' }]}>
+            <Feather name="clock" size={16} color={theme.warning} />
+            <Text style={[styles.expiryText, { color: theme.warning }]}>
               Expires on {membership.expiryDate.toLocaleDateString()}
-            </ThemedText>
-          </ThemedView>
+            </Text>
+          </View>
         )}
       </>
     );
@@ -292,10 +293,10 @@ export default function NFTDetailScreen({ route, navigation }: NFTDetailScreenPr
 
     const getRarityColor = () => {
       switch (coupon.rarity) {
-        case "legendary": return "#FFD700";
-        case "rare": return "#C77DFF";
-        case "uncommon": return "#7FB069";
-        default: return "#CCCCCC";
+        case "legendary": return BlueprintColors.cyan;
+        case "rare": return BlueprintColors.azure;
+        case "uncommon": return theme.success;
+        default: return secondaryTextColor;
       }
     };
 
@@ -308,45 +309,45 @@ export default function NFTDetailScreen({ route, navigation }: NFTDetailScreenPr
           <View style={styles.couponHeader}>
             <Feather name="tag" size={40} color="#FFFFFF" />
             <View style={styles.couponInfo}>
-              <ThemedText style={styles.couponDiscount}>{coupon.discount}</ThemedText>
-              <ThemedText style={styles.couponMerchant}>{coupon.merchantName}</ThemedText>
+              <Text style={styles.couponDiscount}>{coupon.discount}</Text>
+              <Text style={styles.couponMerchant}>{coupon.merchantName}</Text>
             </View>
           </View>
           
           <View style={styles.couponRarity}>
             <View style={[styles.rarityDot, { backgroundColor: getRarityColor() }]} />
-            <ThemedText style={styles.rarityText}>
+            <Text style={styles.rarityText}>
               {coupon.rarity.toUpperCase()} COUPON
-            </ThemedText>
+            </Text>
           </View>
         </LinearGradient>
 
-        <ThemedView style={styles.couponDetailsCard}>
+        <View style={[styles.couponDetailsCard, { backgroundColor: cardBackground, borderWidth: 1, borderColor: cardBorder }]}>
           <View style={styles.detailRow}>
-            <ThemedText style={[styles.detailLabel, { color: theme.textSecondary }]}>
+            <Text style={[styles.detailLabel, { color: secondaryTextColor }]}>
               Valid Until
-            </ThemedText>
-            <ThemedText style={styles.detailValue}>
+            </Text>
+            <Text style={[styles.detailValue, { color: primaryTextColor }]}>
               {coupon.expiresAt.toLocaleDateString()} ({daysUntilExpiry} days)
-            </ThemedText>
+            </Text>
           </View>
           <View style={styles.detailRow}>
-            <ThemedText style={[styles.detailLabel, { color: theme.textSecondary }]}>
+            <Text style={[styles.detailLabel, { color: secondaryTextColor }]}>
               Airdropped
-            </ThemedText>
-            <ThemedText style={styles.detailValue}>
+            </Text>
+            <Text style={[styles.detailValue, { color: primaryTextColor }]}>
               {coupon.airdropDate.toLocaleDateString()}
-            </ThemedText>
+            </Text>
           </View>
           <View style={styles.detailRow}>
-            <ThemedText style={[styles.detailLabel, { color: theme.textSecondary }]}>
+            <Text style={[styles.detailLabel, { color: secondaryTextColor }]}>
               Status
-            </ThemedText>
-            <ThemedText style={[styles.detailValue, { color: '#10B981' }]}>
+            </Text>
+            <Text style={[styles.detailValue, { color: theme.success }]}>
               Active
-            </ThemedText>
+            </Text>
           </View>
-        </ThemedView>
+        </View>
       </>
     );
   };
@@ -389,54 +390,54 @@ export default function NFTDetailScreen({ route, navigation }: NFTDetailScreenPr
     }
 
     return (
-      <ThemedView style={styles.metadataCard}>
-        <ThemedText style={styles.sectionTitle}>NFT Metadata</ThemedText>
+      <View style={[styles.metadataCard, { backgroundColor: cardBackground, borderWidth: 1, borderColor: cardBorder }]}>
+        <Text style={[styles.sectionTitle, { color: primaryTextColor }]}>NFT Metadata</Text>
         
         <View style={styles.metadataRow}>
-          <ThemedText style={[styles.metadataLabel, { color: theme.textSecondary }]}>
+          <Text style={[styles.metadataLabel, { color: secondaryTextColor }]}>
             Token ID
-          </ThemedText>
-          <ThemedText style={styles.metadataValue} numberOfLines={1}>
+          </Text>
+          <Text style={[styles.metadataValue, { color: primaryTextColor }]} numberOfLines={1}>
             {tokenId}
-          </ThemedText>
+          </Text>
         </View>
 
         <View style={styles.metadataRow}>
-          <ThemedText style={[styles.metadataLabel, { color: theme.textSecondary }]}>
+          <Text style={[styles.metadataLabel, { color: secondaryTextColor }]}>
             Contract
-          </ThemedText>
-          <ThemedText style={styles.metadataValue} numberOfLines={1}>
+          </Text>
+          <Text style={[styles.metadataValue, { color: primaryTextColor }]} numberOfLines={1}>
             {contractAddress}
-          </ThemedText>
+          </Text>
         </View>
 
         <View style={styles.metadataRow}>
-          <ThemedText style={[styles.metadataLabel, { color: theme.textSecondary }]}>
+          <Text style={[styles.metadataLabel, { color: secondaryTextColor }]}>
             Collection
-          </ThemedText>
-          <ThemedText style={styles.metadataValue} numberOfLines={1}>
+          </Text>
+          <Text style={[styles.metadataValue, { color: primaryTextColor }]} numberOfLines={1}>
             {collectionName}
-          </ThemedText>
+          </Text>
         </View>
 
         <View style={styles.metadataRow}>
-          <ThemedText style={[styles.metadataLabel, { color: theme.textSecondary }]}>
+          <Text style={[styles.metadataLabel, { color: secondaryTextColor }]}>
             Edition
-          </ThemedText>
-          <ThemedText style={styles.metadataValue}>
+          </Text>
+          <Text style={[styles.metadataValue, { color: primaryTextColor }]}>
             #{mintNumber} / {totalSupply}
-          </ThemedText>
+          </Text>
         </View>
 
         <View style={styles.metadataRow}>
-          <ThemedText style={[styles.metadataLabel, { color: theme.textSecondary }]}>
+          <Text style={[styles.metadataLabel, { color: secondaryTextColor }]}>
             Standard
-          </ThemedText>
-          <ThemedText style={styles.metadataValue}>
+          </Text>
+          <Text style={[styles.metadataValue, { color: primaryTextColor }]}>
             {tokenStandard}
-          </ThemedText>
+          </Text>
         </View>
-      </ThemedView>
+      </View>
     );
   };
 
@@ -454,16 +455,16 @@ export default function NFTDetailScreen({ route, navigation }: NFTDetailScreenPr
           style={({ pressed }) => [
             styles.blockchainButton,
             { 
-              backgroundColor: theme.surface,
-              borderColor: theme.border,
+              backgroundColor: cardBackground,
+              borderColor: cardBorder,
               opacity: pressed ? 0.8 : 1
             }
           ]}
         >
-          <Feather name="external-link" size={20} color="#049FCE" />
-          <ThemedText style={[styles.blockchainButtonText, { color: '#049FCE' }]}>
+          <Feather name="external-link" size={20} color={BlueprintColors.azure} />
+          <Text style={[styles.blockchainButtonText, { color: BlueprintColors.azure }]}>
             View on Blockchain
-          </ThemedText>
+          </Text>
         </Pressable>
       </View>
     </ScreenScrollView>
@@ -513,17 +514,14 @@ const styles = StyleSheet.create({
   },
   amountLabel: {
     fontSize: Typography.caption.fontSize,
-    opacity: 0.7,
     marginBottom: 2,
   },
   amountValue: {
     fontSize: Typography.h2.fontSize,
     fontWeight: '700',
-    color: '#049FCE',
   },
   receiptDivider: {
     height: 1,
-    backgroundColor: '#E5E7EB',
     marginVertical: Spacing.md,
   },
   receiptDetails: {
@@ -720,11 +718,12 @@ const styles = StyleSheet.create({
     gap: Spacing.sm,
   },
   merchantNoteCard: {
+    borderRadius: BorderRadius.sm,
     padding: Spacing.md,
-    borderRadius: BorderRadius.xs,
     marginTop: Spacing.md,
   },
   noteTitle: {
+    fontSize: Typography.caption.fontSize,
     marginBottom: Spacing.xs,
   },
   noteText: {

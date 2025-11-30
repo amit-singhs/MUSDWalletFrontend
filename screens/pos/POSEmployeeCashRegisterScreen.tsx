@@ -1,9 +1,8 @@
 import React from 'react';
-import { View, StyleSheet } from 'react-native';
+import { View, StyleSheet, Text } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
-import { ThemedText } from '@/components/ThemedText';
 import { Card } from '@/components/Card';
-import { Spacing, BorderRadius, Colors } from '@/constants/theme';
+import { Spacing, BorderRadius, Colors, BlueprintColors } from '@/constants/theme';
 import { useTheme } from '@/hooks/useTheme';
 import { useApp, BADGE_CONFIG } from '@/contexts/AppContext';
 import { useRefund } from '@/contexts/RefundContext';
@@ -11,7 +10,7 @@ import { Feather } from '@expo/vector-icons';
 import { ScreenScrollView } from '@/components/ScreenScrollView';
 
 export default function POSEmployeeCashRegisterScreen() {
-  const { theme, isDark } = useTheme();
+  const { isDark } = useTheme();
   const navigation = useNavigation<any>();
   const colors = isDark ? Colors.dark : Colors.light;
   const { badgeType, badgeConfig, vaultState, getVelocityCooldown, posViewMode } = useApp();
@@ -20,6 +19,11 @@ export default function POSEmployeeCashRegisterScreen() {
   const velocityCooldown = getVelocityCooldown();
   const employeeConfig = BADGE_CONFIG['employee'];
   const isOnCooldown = velocityCooldown.blocksRemaining > 0;
+
+  const primaryTextColor = isDark ? BlueprintColors.paper : BlueprintColors.ink;
+  const secondaryTextColor = isDark ? BlueprintColors.frost : BlueprintColors.graphite;
+  const cardBackground = isDark ? 'rgba(26, 92, 149, 0.4)' : 'rgba(248, 251, 253, 0.85)';
+  const cardBorder = isDark ? 'rgba(126, 200, 227, 0.25)' : 'rgba(74, 144, 217, 0.2)';
 
   const recentRefunds = [
     { id: '1', amount: 25.50, time: '2m ago', customer: 'Jane D.' },
@@ -30,142 +34,136 @@ export default function POSEmployeeCashRegisterScreen() {
   return (
     <ScreenScrollView>
       <View style={styles.container}>
-        {/* Employee Status Card */}
-        <Card elevation="level1" style={styles.statusCard}>
+        <Card elevation="level1" style={[styles.statusCard, { backgroundColor: cardBackground, borderColor: cardBorder, borderWidth: 1 }]}>
           <View style={styles.statusHeader}>
             <View style={[styles.badgeIcon, { backgroundColor: employeeConfig.color }]}>
               <Feather name={employeeConfig.icon as any} size={24} color="#FFFFFF" />
             </View>
             <View style={styles.statusInfo}>
-              <ThemedText style={[styles.statusTitle, { color: theme.text }]}>
+              <Text style={[styles.statusTitle, { color: primaryTextColor }]}>
                 {badgeConfig.label}
-              </ThemedText>
-              <ThemedText style={[styles.statusSubtitle, { color: theme.textSecondary }]}>
+              </Text>
+              <Text style={[styles.statusSubtitle, { color: secondaryTextColor }]}>
                 Refund Authority
-              </ThemedText>
+              </Text>
             </View>
           </View>
         </Card>
 
-        {/* Vault Balance Overview */}
-        <Card elevation="level1" style={styles.vaultCard}>
+        <Card elevation="level1" style={[styles.vaultCard, { backgroundColor: cardBackground, borderColor: cardBorder, borderWidth: 1 }]}>
           <View style={styles.vaultRow}>
             <View style={styles.vaultItem}>
-              <ThemedText style={[styles.vaultLabel, { color: theme.textSecondary }]}>
+              <Text style={[styles.vaultLabel, { color: secondaryTextColor }]}>
                 {posViewMode === 'beginner' ? 'Available Funds' : 'Vault Balance'}
-              </ThemedText>
-              <ThemedText style={[styles.vaultValue, { color: colors.success }]}>
+              </Text>
+              <Text style={[styles.vaultValue, { color: colors.success }]}>
                 ${vaultState.balance.toLocaleString('en-US', { minimumFractionDigits: 2 })}
-              </ThemedText>
+              </Text>
             </View>
-            <View style={[styles.vaultDivider, { backgroundColor: theme.border }]} />
+            <View style={[styles.vaultDivider, { backgroundColor: cardBorder }]} />
             <View style={styles.vaultItem}>
-              <ThemedText style={[styles.vaultLabel, { color: theme.textSecondary }]}>
+              <Text style={[styles.vaultLabel, { color: secondaryTextColor }]}>
                 Your Daily Allowance
-              </ThemedText>
-              <ThemedText style={[styles.vaultValue, { color: colors.primary }]}>
+              </Text>
+              <Text style={[styles.vaultValue, { color: BlueprintColors.azure }]}>
                 ${remainingAllowance.toLocaleString('en-US', { minimumFractionDigits: 2 })}
-              </ThemedText>
+              </Text>
             </View>
           </View>
         </Card>
 
-        {/* Refund Limits */}
-        <Card elevation="level1" style={styles.limitsCard}>
+        <Card elevation="level1" style={[styles.limitsCard, { backgroundColor: cardBackground, borderColor: cardBorder, borderWidth: 1 }]}>
           <View style={styles.limitItem}>
             <View style={styles.limitHeader}>
               <Feather name="shield" size={18} color={employeeConfig.color} />
-              <ThemedText style={[styles.limitTitle, { color: theme.text }]}>
+              <Text style={[styles.limitTitle, { color: primaryTextColor }]}>
                 Per-Transaction Limit
-              </ThemedText>
+              </Text>
             </View>
-            <ThemedText style={[styles.limitValue, { color: employeeConfig.color }]}>
+            <Text style={[styles.limitValue, { color: employeeConfig.color }]}>
               ${employeeConfig.refundLimit}
-            </ThemedText>
+            </Text>
           </View>
 
-          <View style={[styles.limitDivider, { backgroundColor: theme.border }]} />
+          <View style={[styles.limitDivider, { backgroundColor: cardBorder }]} />
 
           <View style={styles.limitItem}>
             <View style={styles.limitHeader}>
               <Feather name="clock" size={18} color={colors.warning} />
-              <ThemedText style={[styles.limitTitle, { color: theme.text }]}>
+              <Text style={[styles.limitTitle, { color: primaryTextColor }]}>
                 {posViewMode === 'beginner' ? 'Time Between Refunds' : 'Velocity Protection'}
-              </ThemedText>
+              </Text>
             </View>
-            <ThemedText style={[styles.limitValue, { color: colors.warning }]}>
+            <Text style={[styles.limitValue, { color: colors.warning }]}>
               {posViewMode === 'beginner' ? '~10 minutes' : '10 block minimum'}
-            </ThemedText>
+            </Text>
           </View>
         </Card>
 
-        {/* Cooldown Status */}
         {isOnCooldown ? (
-          <Card elevation="level1" style={[styles.statusMessageCard, { backgroundColor: colors.warningContainer }]}>
+          <Card elevation="level1" style={[styles.statusMessageCard, { backgroundColor: colors.warningContainer, borderColor: cardBorder, borderWidth: 1 }]}>
             <View style={styles.statusMessageContent}>
               <Feather name="alert-circle" size={20} color={colors.warning} />
               <View style={styles.statusMessageText}>
-                <ThemedText style={[styles.statusMessageTitle, { color: colors.warning }]}>
+                <Text style={[styles.statusMessageTitle, { color: colors.warning }]}>
                   Cooldown Active
-                </ThemedText>
-                <ThemedText style={[styles.statusMessageSubtitle, { color: colors.warning }]}>
+                </Text>
+                <Text style={[styles.statusMessageSubtitle, { color: colors.warning }]}>
                   {posViewMode === 'beginner' 
                     ? `Available in ~${velocityCooldown.estimatedMinutes} minutes`
                     : `${velocityCooldown.blocksRemaining} blocks remaining`}
-                </ThemedText>
+                </Text>
               </View>
             </View>
           </Card>
         ) : (
-          <Card elevation="level1" style={[styles.statusMessageCard, { backgroundColor: colors.successContainer }]}>
+          <Card elevation="level1" style={[styles.statusMessageCard, { backgroundColor: colors.successContainer, borderColor: cardBorder, borderWidth: 1 }]}>
             <View style={styles.statusMessageContent}>
               <Feather name="check-circle" size={20} color={colors.success} />
               <View style={styles.statusMessageText}>
-                <ThemedText style={[styles.statusMessageTitle, { color: colors.success }]}>
+                <Text style={[styles.statusMessageTitle, { color: colors.success }]}>
                   Ready to Process
-                </ThemedText>
-                <ThemedText style={[styles.statusMessageSubtitle, { color: colors.success }]}>
+                </Text>
+                <Text style={[styles.statusMessageSubtitle, { color: colors.success }]}>
                   You can process refunds now
-                </ThemedText>
+                </Text>
               </View>
             </View>
           </Card>
         )}
 
-        {/* Recent Refunds */}
         <View style={styles.sectionContainer}>
-          <ThemedText style={[styles.sectionTitle, { color: theme.text }]}>
+          <Text style={[styles.sectionTitle, { color: primaryTextColor }]}>
             Your Recent Refunds
-          </ThemedText>
-          <Card elevation="level1" style={styles.refundsCard}>
+          </Text>
+          <Card elevation="level1" style={[styles.refundsCard, { backgroundColor: cardBackground, borderColor: cardBorder, borderWidth: 1 }]}>
             {recentRefunds.map((refund, index) => (
               <View key={refund.id}>
-                {index > 0 && <View style={[styles.refundDivider, { backgroundColor: theme.border }]} />}
+                {index > 0 && <View style={[styles.refundDivider, { backgroundColor: cardBorder }]} />}
                 <View style={styles.refundItem}>
                   <View style={styles.refundInfo}>
-                    <ThemedText style={[styles.refundCustomer, { color: theme.text }]}>
+                    <Text style={[styles.refundCustomer, { color: primaryTextColor }]}>
                       {refund.customer}
-                    </ThemedText>
-                    <ThemedText style={[styles.refundTime, { color: theme.textSecondary }]}>
+                    </Text>
+                    <Text style={[styles.refundTime, { color: secondaryTextColor }]}>
                       {refund.time}
-                    </ThemedText>
+                    </Text>
                   </View>
-                  <ThemedText style={[styles.refundAmount, { color: colors.success }]}>
+                  <Text style={[styles.refundAmount, { color: colors.success }]}>
                     ${refund.amount.toFixed(2)}
-                  </ThemedText>
+                  </Text>
                 </View>
               </View>
             ))}
           </Card>
         </View>
 
-        {/* Info Card */}
-        <Card elevation="level1" style={[styles.infoCard, { backgroundColor: colors.primaryContainer }]}>
+        <Card elevation="level1" style={[styles.infoCard, { backgroundColor: isDark ? 'rgba(26, 92, 149, 0.3)' : 'rgba(232, 244, 252, 0.9)', borderColor: cardBorder, borderWidth: 1 }]}>
           <View style={styles.infoContent}>
-            <Feather name="info" size={18} color={colors.primary} />
-            <ThemedText style={[styles.infoText, { color: colors.primary }]}>
+            <Feather name="info" size={18} color={BlueprintColors.azure} />
+            <Text style={[styles.infoText, { color: BlueprintColors.azure }]}>
               Need to process a refund beyond your limit? Ask a manager to override.
-            </ThemedText>
+            </Text>
           </View>
         </Card>
       </View>
@@ -178,6 +176,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: Spacing.lg,
     paddingVertical: Spacing.lg,
     gap: Spacing.lg,
+    backgroundColor: 'transparent',
   },
   statusCard: {
     paddingVertical: Spacing.md,

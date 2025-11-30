@@ -1,12 +1,11 @@
 import React, { useState, useEffect } from 'react';
-import { View, StyleSheet, Pressable, Alert, TextInput, Platform } from 'react-native';
+import { View, StyleSheet, Pressable, Alert, TextInput, Platform, Text } from 'react-native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { Feather } from '@expo/vector-icons';
 import { ScreenKeyboardAwareScrollView } from '@/components/ScreenKeyboardAwareScrollView';
-import { ThemedText } from '@/components/ThemedText';
 import { useTheme } from '@/hooks/useTheme';
 import { useApp } from '@/contexts/AppContext';
-import { Spacing, BorderRadius, Colors } from '@/constants/theme';
+import { Spacing, BorderRadius, Colors, BlueprintColors } from '@/constants/theme';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { SettingsStackParamList } from '@/navigation/SettingsStackNavigator';
 
@@ -28,6 +27,11 @@ export default function SeedPhraseVerifyBackupScreen({ navigation }: SeedPhraseV
   const [hasError, setHasError] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState(false);
+
+  const primaryTextColor = isDark ? BlueprintColors.paper : BlueprintColors.ink;
+  const secondaryTextColor = isDark ? BlueprintColors.frost : BlueprintColors.graphite;
+  const cardBackground = isDark ? 'rgba(26, 92, 149, 0.4)' : 'rgba(248, 251, 253, 0.85)';
+  const cardBorder = isDark ? 'rgba(126, 200, 227, 0.25)' : 'rgba(74, 144, 217, 0.2)';
 
   useEffect(() => {
     loadSeedPhraseAndGenerateIndices();
@@ -153,9 +157,9 @@ export default function SeedPhraseVerifyBackupScreen({ navigation }: SeedPhraseV
 
   if (isLoading) {
     return (
-      <ScreenKeyboardAwareScrollView>
+      <ScreenKeyboardAwareScrollView style={styles.screenContainer}>
         <View style={styles.container}>
-          <ThemedText>Loading...</ThemedText>
+          <Text style={{ color: primaryTextColor }}>Loading...</Text>
         </View>
       </ScreenKeyboardAwareScrollView>
     );
@@ -163,52 +167,52 @@ export default function SeedPhraseVerifyBackupScreen({ navigation }: SeedPhraseV
 
   if (loadError || seedPhrase.length < 12 || verificationIndices.length < 3) {
     return (
-      <ScreenKeyboardAwareScrollView>
+      <ScreenKeyboardAwareScrollView style={styles.screenContainer}>
         <View style={styles.container}>
-          <ThemedText style={[styles.description, { color: theme.textSecondary }]}>
+          <Text style={[styles.description, { color: secondaryTextColor }]}>
             Redirecting...
-          </ThemedText>
+          </Text>
         </View>
       </ScreenKeyboardAwareScrollView>
     );
   }
 
   return (
-    <ScreenKeyboardAwareScrollView>
+    <ScreenKeyboardAwareScrollView style={styles.screenContainer}>
       <View style={styles.container}>
         <View style={styles.iconContainer}>
-          <View style={[styles.iconCircle, { backgroundColor: colors.primary }]}>
-            <Feather name="check-circle" size={32} color={colors.onPrimary} />
+          <View style={[styles.iconCircle, { backgroundColor: BlueprintColors.azure }]}>
+            <Feather name="check-circle" size={32} color="#FFFFFF" />
           </View>
         </View>
 
-        <ThemedText style={styles.title}>Verify Your Backup</ThemedText>
+        <Text style={[styles.title, { color: primaryTextColor }]}>Verify Your Backup</Text>
         
-        <ThemedText style={[styles.description, { color: theme.textSecondary }]}>
+        <Text style={[styles.description, { color: secondaryTextColor }]}>
           Enter the following words from your seed phrase to confirm you saved it correctly
-        </ThemedText>
+        </Text>
 
         <View style={styles.inputsContainer}>
           {verificationIndices.map((wordIndex, i) => (
             <View key={i} style={styles.inputRow}>
-              <View style={[styles.labelContainer, { backgroundColor: colors.primaryContainer }]}>
-                <ThemedText style={[styles.labelText, { color: colors.primary }]}>
+              <View style={[styles.labelContainer, { backgroundColor: cardBackground, borderColor: cardBorder }]}>
+                <Text style={[styles.labelText, { color: BlueprintColors.azure }]}>
                   Word #{wordIndex + 1}
-                </ThemedText>
+                </Text>
               </View>
               <TextInput
                 style={[
                   styles.input,
                   { 
-                    backgroundColor: theme.surface,
-                    color: theme.text,
-                    borderColor: hasError ? colors.error : theme.border
+                    backgroundColor: cardBackground,
+                    color: primaryTextColor,
+                    borderColor: hasError ? colors.error : cardBorder
                   }
                 ]}
                 value={userInputs[i]}
                 onChangeText={(text) => handleInputChange(i, text)}
                 placeholder="Enter word"
-                placeholderTextColor={theme.textSecondary}
+                placeholderTextColor={secondaryTextColor}
                 autoCapitalize="none"
                 autoCorrect={false}
                 autoComplete="off"
@@ -217,14 +221,14 @@ export default function SeedPhraseVerifyBackupScreen({ navigation }: SeedPhraseV
           ))}
         </View>
 
-        {hasError && (
-          <View style={[styles.errorBox, { backgroundColor: '#FEE2E2', borderColor: colors.error }]}>
+        {hasError ? (
+          <View style={[styles.errorBox, { backgroundColor: isDark ? BlueprintColors.errorMuted : colors.errorContainer, borderColor: colors.error }]}>
             <Feather name="alert-circle" size={16} color={colors.error} />
-            <ThemedText style={[styles.errorText, { color: '#991B1B' }]}>
+            <Text style={[styles.errorText, { color: isDark ? BlueprintColors.frost : BlueprintColors.ink }]}>
               Incorrect words. Please check your seed phrase and try again.
-            </ThemedText>
+            </Text>
           </View>
-        )}
+        ) : null}
 
         <Pressable
           onPress={handleVerify}
@@ -232,30 +236,30 @@ export default function SeedPhraseVerifyBackupScreen({ navigation }: SeedPhraseV
           style={({ pressed }) => [
             styles.verifyButton,
             { 
-              backgroundColor: colors.primary,
+              backgroundColor: BlueprintColors.azure,
               opacity: isButtonDisabled ? 0.5 : (pressed ? 0.8 : 1)
             }
           ]}
         >
           {isVerifying ? (
             <>
-              <Feather name="loader" size={20} color={colors.onPrimary} />
-              <ThemedText style={[styles.verifyText, { color: colors.onPrimary }]}>
+              <Feather name="loader" size={20} color="#FFFFFF" />
+              <Text style={[styles.verifyText, { color: '#FFFFFF' }]}>
                 Verifying...
-              </ThemedText>
+              </Text>
             </>
           ) : (
-            <ThemedText style={[styles.verifyText, { color: colors.onPrimary }]}>
+            <Text style={[styles.verifyText, { color: '#FFFFFF' }]}>
               Verify and Complete Backup
-            </ThemedText>
+            </Text>
           )}
         </Pressable>
 
-        <View style={[styles.tipBox, { backgroundColor: theme.surface }]}>
-          <Feather name="info" size={16} color={theme.textSecondary} />
-          <ThemedText style={[styles.tipText, { color: theme.textSecondary }]}>
+        <View style={[styles.tipBox, { backgroundColor: cardBackground, borderColor: cardBorder }]}>
+          <Feather name="info" size={16} color={secondaryTextColor} />
+          <Text style={[styles.tipText, { color: secondaryTextColor }]}>
             If you lose your seed phrase, you will not be able to recover your wallet. Store it in a safe place.
-          </ThemedText>
+          </Text>
         </View>
       </View>
     </ScreenKeyboardAwareScrollView>
@@ -263,6 +267,9 @@ export default function SeedPhraseVerifyBackupScreen({ navigation }: SeedPhraseV
 }
 
 const styles = StyleSheet.create({
+  screenContainer: {
+    backgroundColor: 'transparent',
+  },
   container: {
     padding: Spacing.xl,
     alignItems: 'center',
@@ -305,6 +312,7 @@ const styles = StyleSheet.create({
     borderRadius: BorderRadius.sm,
     minWidth: 90,
     alignItems: 'center',
+    borderWidth: 1,
   },
   labelText: {
     fontSize: 14,
@@ -355,6 +363,7 @@ const styles = StyleSheet.create({
     borderRadius: BorderRadius.sm,
     width: '100%',
     gap: Spacing.sm,
+    borderWidth: 1,
   },
   tipText: {
     flex: 1,

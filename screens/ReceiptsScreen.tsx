@@ -1,12 +1,11 @@
 import React, { useState, useMemo } from "react";
-import { View, StyleSheet, TextInput, Pressable } from "react-native";
+import { View, StyleSheet, TextInput, Pressable, Text } from "react-native";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { Feather } from "@expo/vector-icons";
 import { ScreenScrollView } from "@/components/ScreenScrollView";
 import { ReceiptCard } from "@/components/ReceiptCard";
 import { ActivityRow } from "@/components/ActivityRow";
-import { ThemedText } from "@/components/ThemedText";
-import { Spacing, BorderRadius, Typography } from "@/constants/theme";
+import { Spacing, BorderRadius, Typography, BlueprintColors } from "@/constants/theme";
 import { useTheme } from "@/hooks/useTheme";
 import { useApp, WalletTransaction } from "@/contexts/AppContext";
 import { ReceiptsStackParamList } from "@/navigation/ReceiptsStackNavigator";
@@ -23,10 +22,13 @@ type ActivityItem = {
 };
 
 export default function ReceiptsScreen({ navigation }: ReceiptsScreenProps) {
-  const { theme } = useTheme();
+  const { theme, isDark } = useTheme();
   const { receipts, transactions, viewMode } = useApp();
   const [searchQuery, setSearchQuery] = useState("");
   const isBeginnerMode = viewMode === 'beginner';
+
+  const glassCardBackground = isDark ? 'rgba(26, 92, 149, 0.4)' : 'rgba(248, 251, 253, 0.85)';
+  const glassCardBorder = isDark ? 'rgba(126, 200, 227, 0.25)' : 'rgba(74, 144, 217, 0.2)';
 
   const allActivity = useMemo(() => {
     const activity: ActivityItem[] = [];
@@ -73,22 +75,22 @@ export default function ReceiptsScreen({ navigation }: ReceiptsScreenProps) {
           style={[
             styles.searchContainer,
             {
-              backgroundColor: theme.surface,
-              borderColor: theme.border,
+              backgroundColor: glassCardBackground,
+              borderColor: glassCardBorder,
             },
           ]}
         >
-          <Feather name="search" size={20} color={theme.textSecondary} />
+          <Feather name="search" size={20} color={isDark ? BlueprintColors.frost : BlueprintColors.graphite} />
           <TextInput
-            style={[styles.searchInput, { color: theme.text }]}
+            style={[styles.searchInput, { color: isDark ? BlueprintColors.paper : BlueprintColors.ink }]}
             placeholder={isBeginnerMode ? "Search activity..." : "Search receipts..."}
-            placeholderTextColor={theme.textSecondary}
+            placeholderTextColor={isDark ? BlueprintColors.frost : BlueprintColors.graphite}
             value={searchQuery}
             onChangeText={setSearchQuery}
           />
           {searchQuery.length > 0 ? (
             <Pressable onPress={() => setSearchQuery("")}>
-              <Feather name="x" size={20} color={theme.textSecondary} />
+              <Feather name="x" size={20} color={isDark ? BlueprintColors.frost : BlueprintColors.graphite} />
             </Pressable>
           ) : null}
         </View>
@@ -135,19 +137,17 @@ export default function ReceiptsScreen({ navigation }: ReceiptsScreenProps) {
           
           {filteredActivity.length === 0 && isBeginnerMode ? (
             <View style={styles.emptyState}>
-              <Feather name="inbox" size={48} color={theme.textSecondary} />
-              <ThemedText
-                type="bodyLarge"
-                style={[styles.emptyText, { color: theme.textSecondary }]}
+              <Feather name="inbox" size={48} color={isDark ? BlueprintColors.frost : BlueprintColors.graphite} />
+              <Text
+                style={[styles.emptyText, { color: isDark ? BlueprintColors.frost : BlueprintColors.graphite }]}
               >
                 No activity yet
-              </ThemedText>
-              <ThemedText
-                type="body"
-                style={[styles.emptySubtext, { color: theme.textSecondary }]}
+              </Text>
+              <Text
+                style={[styles.emptySubtext, { color: isDark ? BlueprintColors.frost : BlueprintColors.graphite }]}
               >
                 Your transactions will appear here
-              </ThemedText>
+              </Text>
             </View>
           ) : null}
           
@@ -155,13 +155,12 @@ export default function ReceiptsScreen({ navigation }: ReceiptsScreenProps) {
             receipt.merchantName.toLowerCase().includes(searchQuery.toLowerCase())
           ).length === 0 && !isBeginnerMode ? (
             <View style={styles.emptyState}>
-              <Feather name="inbox" size={48} color={theme.textSecondary} />
-              <ThemedText
-                type="bodyLarge"
-                style={[styles.emptyText, { color: theme.textSecondary }]}
+              <Feather name="inbox" size={48} color={isDark ? BlueprintColors.frost : BlueprintColors.graphite} />
+              <Text
+                style={[styles.emptyText, { color: isDark ? BlueprintColors.frost : BlueprintColors.graphite }]}
               >
                 No receipts found
-              </ThemedText>
+              </Text>
             </View>
           ) : null}
         </View>
@@ -203,8 +202,11 @@ const styles = StyleSheet.create({
   },
   emptyText: {
     textAlign: "center",
+    fontSize: Typography.bodyLarge.fontSize,
+    fontWeight: "500",
   },
   emptySubtext: {
     textAlign: "center",
+    fontSize: Typography.body.fontSize,
   },
 });

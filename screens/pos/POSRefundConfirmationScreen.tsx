@@ -1,9 +1,8 @@
-import React, { useEffect } from 'react';
-import { View, StyleSheet, Pressable } from 'react-native';
+import React from 'react';
+import { View, StyleSheet, Pressable, Text } from 'react-native';
 import { useNavigation, useRoute, RouteProp } from '@react-navigation/native';
-import { ThemedText } from '@/components/ThemedText';
 import { Card } from '@/components/Card';
-import { Spacing, BorderRadius, Colors, Elevation } from '@/constants/theme';
+import { Spacing, BorderRadius, Colors, Elevation, BlueprintColors } from '@/constants/theme';
 import { useTheme } from '@/hooks/useTheme';
 import { Feather } from '@expo/vector-icons';
 import { ScreenScrollView } from '@/components/ScreenScrollView';
@@ -24,12 +23,17 @@ type RouteParams = {
 };
 
 export default function POSRefundConfirmationScreen() {
-  const { theme, isDark } = useTheme();
+  const { isDark } = useTheme();
   const navigation = useNavigation<any>();
   const route = useRoute<RouteProp<RouteParams, 'POSRefundConfirmation'>>();
   const colors = isDark ? Colors.dark : Colors.light;
 
   const { refundData } = route.params;
+
+  const primaryTextColor = isDark ? BlueprintColors.paper : BlueprintColors.ink;
+  const secondaryTextColor = isDark ? BlueprintColors.frost : BlueprintColors.graphite;
+  const cardBackground = isDark ? 'rgba(26, 92, 149, 0.4)' : 'rgba(248, 251, 253, 0.85)';
+  const cardBorder = isDark ? 'rgba(126, 200, 227, 0.25)' : 'rgba(74, 144, 217, 0.2)';
 
   const formatDate = (timestamp: number) => {
     const date = new Date(timestamp);
@@ -54,60 +58,60 @@ export default function POSRefundConfirmationScreen() {
             <View style={[styles.successIcon, { backgroundColor: colors.successContainer }]}>
               <Feather name="check-circle" size={48} color={colors.success} />
             </View>
-            <ThemedText style={[styles.successTitle, { color: colors.success }]}>
+            <Text style={[styles.successTitle, { color: colors.success }]}>
               Refund Processed
-            </ThemedText>
-            <ThemedText style={[styles.successSubtitle, { color: theme.textSecondary }]}>
+            </Text>
+            <Text style={[styles.successSubtitle, { color: secondaryTextColor }]}>
               Transaction completed successfully
-            </ThemedText>
+            </Text>
           </View>
         </Animated.View>
 
         <Animated.View entering={SlideInUp.delay(200).duration(400)}>
-          <Card elevation="level1" style={styles.confirmationCard}>
+          <Card elevation="level1" style={[styles.confirmationCard, { backgroundColor: cardBackground, borderColor: cardBorder, borderWidth: 1 }]}>
             <View style={styles.confirmationRow}>
-              <ThemedText style={[styles.confirmationLabel, { color: theme.textSecondary }]}>
+              <Text style={[styles.confirmationLabel, { color: secondaryTextColor }]}>
                 Refund Amount
-              </ThemedText>
-              <ThemedText style={[styles.confirmationValue, { color: colors.success }]}>
+              </Text>
+              <Text style={[styles.confirmationValue, { color: colors.success }]}>
                 ${refundData.amount.toFixed(2)}
-              </ThemedText>
+              </Text>
             </View>
-            <View style={[styles.divider, { backgroundColor: theme.border }]} />
+            <View style={[styles.divider, { backgroundColor: cardBorder }]} />
             <View style={styles.confirmationRow}>
-              <ThemedText style={[styles.confirmationLabel, { color: theme.textSecondary }]}>
+              <Text style={[styles.confirmationLabel, { color: secondaryTextColor }]}>
                 Transaction ID
-              </ThemedText>
-              <ThemedText style={[styles.confirmationValue, { color: theme.text }]} numberOfLines={1}>
+              </Text>
+              <Text style={[styles.confirmationValue, { color: primaryTextColor }]} numberOfLines={1}>
                 {refundData.receiptId}
-              </ThemedText>
+              </Text>
             </View>
-            <View style={[styles.divider, { backgroundColor: theme.border }]} />
+            <View style={[styles.divider, { backgroundColor: cardBorder }]} />
             <View style={styles.confirmationRow}>
-              <ThemedText style={[styles.confirmationLabel, { color: theme.textSecondary }]}>
+              <Text style={[styles.confirmationLabel, { color: secondaryTextColor }]}>
                 Processed Time
-              </ThemedText>
-              <ThemedText style={[styles.confirmationValue, { color: theme.text }]}>
+              </Text>
+              <Text style={[styles.confirmationValue, { color: primaryTextColor }]}>
                 {formatDate(refundData.timestamp)}
-              </ThemedText>
+              </Text>
             </View>
-            <View style={[styles.divider, { backgroundColor: theme.border }]} />
+            <View style={[styles.divider, { backgroundColor: cardBorder }]} />
             <View style={styles.confirmationRow}>
-              <ThemedText style={[styles.confirmationLabel, { color: theme.textSecondary }]}>
+              <Text style={[styles.confirmationLabel, { color: secondaryTextColor }]}>
                 Merchant
-              </ThemedText>
-              <ThemedText style={[styles.confirmationValue, { color: theme.text }]}>
+              </Text>
+              <Text style={[styles.confirmationValue, { color: primaryTextColor }]}>
                 {refundData.merchantName}
-              </ThemedText>
+              </Text>
             </View>
           </Card>
 
-          <Card elevation="level1" style={[styles.statusCard, { backgroundColor: colors.successContainer }]}>
+          <Card elevation="level1" style={[styles.statusCard, { backgroundColor: colors.successContainer, borderColor: cardBorder, borderWidth: 1 }]}>
             <View style={styles.statusContent}>
               <Feather name="check-circle" size={20} color={colors.success} />
-              <ThemedText style={[styles.statusText, { color: colors.success }]}>
+              <Text style={[styles.statusText, { color: colors.success }]}>
                 Customer wallet has been credited
-              </ThemedText>
+              </Text>
             </View>
           </Card>
 
@@ -124,9 +128,9 @@ export default function POSRefundConfirmationScreen() {
             ]}
           >
             <Feather name="arrow-left" size={24} color="#FFFFFF" />
-            <ThemedText style={[styles.doneButtonText, { color: '#FFFFFF' }]}>
+            <Text style={[styles.doneButtonText, { color: '#FFFFFF' }]}>
               Back to Dashboard
-            </ThemedText>
+            </Text>
           </Pressable>
         </Animated.View>
       </View>
@@ -139,6 +143,7 @@ const styles = StyleSheet.create({
     flex: 1,
     padding: Spacing.lg,
     gap: Spacing.lg,
+    backgroundColor: 'transparent',
   },
   successContainer: {
     alignItems: 'center',

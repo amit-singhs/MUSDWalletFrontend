@@ -1,15 +1,14 @@
 import React, { useState, useEffect } from 'react';
-import { View, StyleSheet, Alert, Pressable, Dimensions } from 'react-native';
+import { View, StyleSheet, Alert, Pressable, Dimensions, Text } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import QRCode from 'react-native-qrcode-svg';
 import { ThemedText } from '@/components/ThemedText';
 import { Card } from '@/components/Card';
 import { Button } from '@/components/Button';
-import { Spacing, BorderRadius } from '@/constants/theme';
+import { Spacing, BorderRadius, BlueprintColors } from '@/constants/theme';
 import { useTheme } from '@/hooks/useTheme';
 import { useApp } from '@/contexts/AppContext';
 import { Feather } from '@expo/vector-icons';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ScreenScrollView } from '@/components/ScreenScrollView';
 
 const { width } = Dimensions.get('window');
@@ -23,7 +22,7 @@ interface CustomerRefundQRScreenProps {
 }
 
 export default function CustomerRefundQRScreen({ route }: CustomerRefundQRScreenProps) {
-  const { theme } = useTheme();
+  const { theme, isDark } = useTheme();
   const navigation = useNavigation<any>();
   const { 
     refundSession, 
@@ -36,6 +35,11 @@ export default function CustomerRefundQRScreen({ route }: CustomerRefundQRScreen
   const [isSimulating, setIsSimulating] = useState(false);
   
   const receipt = receipts.find(r => r.id === route.params.receiptId);
+
+  const cardBackground = isDark ? 'rgba(26, 92, 149, 0.4)' : 'rgba(248, 251, 253, 0.85)';
+  const cardBorder = isDark ? 'rgba(126, 200, 227, 0.25)' : 'rgba(74, 144, 217, 0.2)';
+  const primaryTextColor = isDark ? BlueprintColors.paper : BlueprintColors.ink;
+  const secondaryTextColor = isDark ? BlueprintColors.frost : BlueprintColors.graphite;
 
   useEffect(() => {
     if (route.params.receiptId) {
@@ -98,8 +102,8 @@ export default function CustomerRefundQRScreen({ route }: CustomerRefundQRScreen
   if (!receipt) {
     return (
       <ScreenScrollView>
-        <View style={[styles.container, { backgroundColor: theme.background }]}>
-          <ThemedText style={styles.errorText}>Receipt not found</ThemedText>
+        <View style={styles.container}>
+          <Text style={[styles.errorText, { color: primaryTextColor }]}>Receipt not found</Text>
         </View>
       </ScreenScrollView>
     );
@@ -118,122 +122,127 @@ export default function CustomerRefundQRScreen({ route }: CustomerRefundQRScreen
     <ScreenScrollView>
       <View style={styles.container}>
         <View style={styles.header}>
-          <Feather name="refresh-cw" size={32} color={theme.primary} />
-          <ThemedText style={styles.title}>Refund Request</ThemedText>
-          <ThemedText style={[styles.subtitle, { color: theme.textSecondary }]}>
+          <Feather name="refresh-cw" size={32} color={BlueprintColors.azure} />
+          <Text style={[styles.title, { color: primaryTextColor }]}>Refund Request</Text>
+          <Text style={[styles.subtitle, { color: secondaryTextColor }]}>
             {viewMode === 'beginner' 
               ? 'Show this QR code to the merchant'
               : 'Customer-initiated refund'}
-          </ThemedText>
+          </Text>
         </View>
 
-        <Card elevation="small">
+        <View style={[styles.receiptCard, { backgroundColor: cardBackground, borderWidth: 1, borderColor: cardBorder }]}>
           <View style={styles.receiptHeader}>
             <View style={[styles.merchantIcon, { backgroundColor: receipt.merchantColor }]}>
-              <ThemedText style={styles.merchantInitial}>
+              <Text style={styles.merchantInitial}>
                 {receipt.merchantName.charAt(0)}
-              </ThemedText>
+              </Text>
             </View>
             <View style={styles.receiptInfo}>
-              <ThemedText style={styles.merchantName}>{receipt.merchantName}</ThemedText>
-              <ThemedText style={[styles.receiptDate, { color: theme.textSecondary }]}>
+              <Text style={[styles.merchantName, { color: primaryTextColor }]}>{receipt.merchantName}</Text>
+              <Text style={[styles.receiptDate, { color: secondaryTextColor }]}>
                 {receipt.date.toLocaleDateString()}
-              </ThemedText>
+              </Text>
             </View>
             <View style={styles.amountContainer}>
-              <ThemedText style={[styles.amountLabel, { color: theme.textSecondary }]}>
+              <Text style={[styles.amountLabel, { color: secondaryTextColor }]}>
                 Amount
-              </ThemedText>
-              <ThemedText style={styles.amountValue}>
+              </Text>
+              <Text style={[styles.amountValue, { color: BlueprintColors.azure }]}>
                 ${receipt.amount.toFixed(2)}
-              </ThemedText>
+              </Text>
             </View>
           </View>
-        </Card>
+        </View>
 
-        <Card elevation="medium">
+        <View style={[styles.qrCard, { backgroundColor: cardBackground, borderWidth: 1, borderColor: cardBorder }]}>
           <View style={styles.qrContent}>
-            <ThemedText style={styles.qrTitle}>Your Refund QR</ThemedText>
-            <ThemedText style={[styles.qrInstruction, { color: theme.textSecondary }]}>
+            <Text style={[styles.qrTitle, { color: primaryTextColor }]}>Your Refund QR</Text>
+            <Text style={[styles.qrInstruction, { color: secondaryTextColor }]}>
               Show to merchant
-            </ThemedText>
+            </Text>
             
             <View style={styles.qrContainer}>
               <QRCode
                 value={JSON.stringify(qrData)}
                 size={width * 0.6}
-                color={theme.text}
+                color={BlueprintColors.ink}
                 backgroundColor="white"
               />
             </View>
 
             {viewMode === 'advanced' && (
-              <View style={[styles.tokenInfo, { backgroundColor: theme.surface }]}>
-                <ThemedText style={[styles.tokenLabel, { color: theme.textSecondary }]}>
+              <View style={[styles.tokenInfo, { backgroundColor: isDark ? 'rgba(10, 74, 125, 0.3)' : 'rgba(237, 244, 248, 0.9)' }]}>
+                <Text style={[styles.tokenLabel, { color: secondaryTextColor }]}>
                   Token
-                </ThemedText>
-                <ThemedText style={styles.tokenValue}>
+                </Text>
+                <Text style={[styles.tokenValue, { color: primaryTextColor }]}>
                   {refundSession.customerToken?.slice(0, 20)}...
-                </ThemedText>
+                </Text>
               </View>
             )}
           </View>
-        </Card>
+        </View>
 
         <View style={styles.actionButtons}>
-          <Button
+          <Pressable
             onPress={handleScanMerchantQR}
-            style={{ backgroundColor: theme.primary }}
+            style={({ pressed }) => [
+              styles.primaryButton,
+              { backgroundColor: BlueprintColors.azure, opacity: pressed ? 0.8 : 1 }
+            ]}
           >
             <Feather name="camera" size={20} color="white" />
-            <ThemedText style={styles.scanButtonText}>
+            <Text style={styles.scanButtonText}>
               Scan Merchant QR
-            </ThemedText>
-          </Button>
+            </Text>
+          </Pressable>
 
-          <Button
+          <Pressable
             onPress={handleSimulateMerchantScan}
             disabled={isSimulating}
-            style={{ 
-              backgroundColor: 'transparent',
-              borderWidth: 2,
-              borderColor: theme.primary 
-            }}
+            style={({ pressed }) => [
+              styles.secondaryButton,
+              { 
+                borderColor: BlueprintColors.azure,
+                opacity: pressed || isSimulating ? 0.7 : 1
+              }
+            ]}
           >
             {isSimulating ? (
               <>
-                <Feather name="loader" size={16} color={theme.primary} />
-                <ThemedText style={{ color: theme.primary }}>
+                <Feather name="loader" size={16} color={BlueprintColors.azure} />
+                <Text style={[styles.secondaryButtonText, { color: BlueprintColors.azure }]}>
                   Simulating...
-                </ThemedText>
+                </Text>
               </>
             ) : (
               <>
-                <Feather name="zap" size={16} color={theme.primary} />
-                <ThemedText style={{ color: theme.primary }}>
+                <Feather name="zap" size={16} color={BlueprintColors.azure} />
+                <Text style={[styles.secondaryButtonText, { color: BlueprintColors.azure }]}>
                   Simulate Scan
-                </ThemedText>
+                </Text>
               </>
             )}
-          </Button>
+          </Pressable>
 
           <Pressable onPress={handleCancel} style={styles.cancelButton}>
-            <ThemedText style={[styles.cancelButtonText, { color: theme.error }]}>
+            <Text style={[styles.cancelButtonText, { color: theme.error }]}>
               Cancel
-            </ThemedText>
+            </Text>
           </Pressable>
         </View>
 
         {refundSession.status && refundSession.status !== 'customer_qr_generated' && (
-          <Card elevation="small">
+          <View style={[styles.statusCard, { backgroundColor: cardBackground, borderWidth: 1, borderColor: cardBorder }]}>
             <View style={styles.statusContent}>
               <Feather name="check-circle" size={20} color={theme.success} />
-              <ThemedText style={[styles.statusText, { color: theme.success }]}>
+              <Text style={[styles.statusText, { color: theme.success }]}>
                 {refundSession.status === 'merchant_scanned' && 'Merchant scanned your QR'}
                 {refundSession.status === 'merchant_qr_generated' && 'Ready to scan merchant QR'}
-              </ThemedText>
+              </Text>
             </View>
-          </Card>
+          </View>
         )}
       </View>
     </ScreenScrollView>
@@ -258,6 +267,10 @@ const styles = StyleSheet.create({
     fontSize: 14,
     marginTop: Spacing.xs,
     textAlign: 'center',
+  },
+  receiptCard: {
+    borderRadius: BorderRadius.md,
+    padding: Spacing.lg,
   },
   receiptHeader: {
     flexDirection: 'row',
@@ -298,6 +311,10 @@ const styles = StyleSheet.create({
     fontWeight: '600',
     marginTop: 2,
   },
+  qrCard: {
+    borderRadius: BorderRadius.md,
+    padding: Spacing.lg,
+  },
   qrContent: {
     alignItems: 'center',
     gap: Spacing.md,
@@ -330,8 +347,29 @@ const styles = StyleSheet.create({
   actionButtons: {
     gap: Spacing.md,
   },
+  primaryButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingVertical: Spacing.md,
+    borderRadius: BorderRadius.md,
+    gap: Spacing.sm,
+  },
   scanButtonText: {
     color: 'white',
+    fontSize: 14,
+    fontWeight: '600',
+  },
+  secondaryButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingVertical: Spacing.md,
+    borderRadius: BorderRadius.md,
+    borderWidth: 2,
+    gap: Spacing.sm,
+  },
+  secondaryButtonText: {
     fontSize: 14,
     fontWeight: '600',
   },
@@ -341,6 +379,10 @@ const styles = StyleSheet.create({
   },
   cancelButtonText: {
     fontSize: 14,
+  },
+  statusCard: {
+    borderRadius: BorderRadius.md,
+    padding: Spacing.lg,
   },
   statusContent: {
     flexDirection: 'row',
