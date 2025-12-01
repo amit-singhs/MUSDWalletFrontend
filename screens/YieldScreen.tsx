@@ -326,13 +326,6 @@ export default function YieldScreen() {
                         </ThemedText>
                       </View>
                     </View>
-                    
-                    <View style={[styles.bankComparisonPill, { backgroundColor: `${colors.primary}10` }]}>
-                      <Feather name="award" size={12} color={colors.primary} />
-                      <ThemedText style={[styles.bankComparisonText, { color: colors.primary }]}>
-                        9x more than a typical savings account
-                      </ThemedText>
-                    </View>
                   </View>
 
                   <View style={styles.beginnerHeroActions}>
@@ -399,6 +392,18 @@ export default function YieldScreen() {
                 {hasSavings ? 'Add More to Savings' : 'Start Saving'}
               </Text>
             </Pressable>
+          </Animated.View>
+
+          <Animated.View 
+            entering={FadeInUp.delay(250).springify()}
+            style={styles.bankComparisonSection}
+          >
+            <View style={[styles.bankComparisonPill, { backgroundColor: `${colors.primary}10` }]}>
+              <Feather name="award" size={14} color={colors.primary} />
+              <ThemedText style={[styles.bankComparisonText, { color: colors.primary }]}>
+                9x more than a typical savings account
+              </ThemedText>
+            </View>
           </Animated.View>
 
           {!hasSavings ? (
@@ -1466,6 +1471,10 @@ const styles = StyleSheet.create({
     width: 1,
     height: 32,
   },
+  bankComparisonSection: {
+    alignItems: 'center',
+    paddingVertical: Spacing.sm,
+  },
   bankComparisonPill: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -1475,7 +1484,7 @@ const styles = StyleSheet.create({
     borderRadius: BorderRadius.full,
   },
   bankComparisonText: {
-    fontSize: 11,
+    fontSize: 12,
     fontWeight: '500',
   },
   beginnerHeroActions: {
