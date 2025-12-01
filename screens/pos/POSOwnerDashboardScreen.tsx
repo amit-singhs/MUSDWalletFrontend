@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
-import { View, StyleSheet, Pressable, Alert, Modal, TextInput, Text } from 'react-native';
+import { View, StyleSheet, Pressable, Modal, TextInput, Text } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { ThemedText } from '@/components/ThemedText';
 import { Card } from '@/components/Card';
+import { useConfirmationDialog } from '@/components/ConfirmationDialog';
 import { Spacing, BorderRadius, Colors, BlueprintColors } from '@/constants/theme';
 import { useTheme } from '@/hooks/useTheme';
 import { useRefund } from '@/contexts/RefundContext';
@@ -13,6 +14,7 @@ export default function POSOwnerDashboardScreen() {
   const { theme, isDark } = useTheme();
   const navigation = useNavigation<any>();
   const colors = isDark ? Colors.dark : Colors.light;
+  const { DialogComponent, showSuccess, showError, showInfo, showWarning } = useConfirmationDialog();
   const { 
     vault, 
     remainingAllowance,
@@ -47,18 +49,17 @@ export default function POSOwnerDashboardScreen() {
 
   const handleSweep = () => {
     if (vault.hotWalletBalance <= 0) {
-      Alert.alert('No Funds', 'There are no funds in the cash register to sweep.');
+      showInfo('No Funds', 'There are no funds in the cash register to sweep.');
       return;
     }
     
     if (!isPinSet) {
-      Alert.alert('PIN Required', 'Please set up a manager PIN first.');
-      setShowSetPinModal(true);
+      showWarning('PIN Required', 'Please set up a manager PIN first.', () => setShowSetPinModal(true));
       return;
     }
     
     if (isLockedOut) {
-      Alert.alert('Account Locked', `Too many failed PIN attempts. Please wait ${formatLockoutTime(lockoutTimeRemaining)}.`);
+      showWarning('Account Locked', `Too many failed PIN attempts. Please wait ${formatLockoutTime(lockoutTimeRemaining)}.`);
       return;
     }
     
@@ -68,13 +69,12 @@ export default function POSOwnerDashboardScreen() {
 
   const handleResetAllowance = () => {
     if (!isPinSet) {
-      Alert.alert('PIN Required', 'Please set up a manager PIN first.');
-      setShowSetPinModal(true);
+      showWarning('PIN Required', 'Please set up a manager PIN first.', () => setShowSetPinModal(true));
       return;
     }
     
     if (isLockedOut) {
-      Alert.alert('Account Locked', `Too many failed PIN attempts. Please wait ${formatLockoutTime(lockoutTimeRemaining)}.`);
+      showWarning('Account Locked', `Too many failed PIN attempts. Please wait ${formatLockoutTime(lockoutTimeRemaining)}.`);
       return;
     }
     
@@ -96,22 +96,22 @@ export default function POSOwnerDashboardScreen() {
       if (pendingAction === 'sweep') {
         const { success, amountSwept } = sweepToColdstorage(result.authToken);
         if (success) {
-          Alert.alert(
+          showSuccess(
             'Sweep Complete',
             `$${amountSwept.toFixed(2)} has been moved to Secure Storage. Note: The daily refund allowance remains unchanged.`
           );
         } else {
-          Alert.alert('Sweep Failed', 'Authorization expired. Please try again.');
+          showError('Sweep Failed', 'Authorization expired. Please try again.');
         }
       } else if (pendingAction === 'reset') {
         const success = resetDailyAllowance(result.authToken);
         if (success) {
-          Alert.alert(
+          showSuccess(
             'Allowance Reset',
             `Daily refund allowance has been reset. Available: $${vault.dailyRefundAllowance.toFixed(2)}`
           );
         } else {
-          Alert.alert('Reset Failed', 'Authorization expired. Please try again.');
+          showError('Reset Failed', 'Authorization expired. Please try again.');
         }
       }
       setPendingAction(null);
@@ -156,7 +156,7 @@ export default function POSOwnerDashboardScreen() {
       setNewPin('');
       setConfirmPin('');
       setPinError(null);
-      Alert.alert('PIN Set', 'Your manager PIN has been set successfully.');
+      showSuccess('PIN Set', 'Your manager PIN has been set successfully.');
     } else {
       setPinError('Failed to set PIN. Please choose a different PIN.');
     }
@@ -618,6 +618,7 @@ export default function POSOwnerDashboardScreen() {
             </View>
           </View>
         </Modal>
+        <DialogComponent />
       </View>
     </ScreenScrollView>
   );

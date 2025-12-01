@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
-import { View, StyleSheet, Pressable, TextInput, Alert, Modal, Text } from 'react-native';
+import { View, StyleSheet, Pressable, TextInput, Modal, Text } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { ThemedText } from '@/components/ThemedText';
 import { Card } from '@/components/Card';
@@ -8,6 +8,7 @@ import { useTheme } from '@/hooks/useTheme';
 import { useRefund } from '@/contexts/RefundContext';
 import { Feather } from '@expo/vector-icons';
 import { ScreenKeyboardAwareScrollView } from '@/components/ScreenKeyboardAwareScrollView';
+import { useConfirmationDialog } from '@/components/ConfirmationDialog';
 
 type RefundPath = 'standard' | 'manager_override' | 'blocked' | null;
 
@@ -29,6 +30,7 @@ export default function POSRefundScreen() {
     setPendingRefund,
     clearAuthToken
   } = useRefund();
+  const { DialogComponent, showSuccess, showError, showInfo, showWarning } = useConfirmationDialog();
 
   const [amount, setAmount] = useState('');
   const [refundPath, setRefundPath] = useState<RefundPath>(null);
@@ -94,16 +96,15 @@ export default function POSRefundScreen() {
         processManagerRefund();
       } else {
         if (!isPinSet) {
-          Alert.alert(
+          showInfo(
             'PIN Required',
-            'A manager PIN must be set before processing overrides. Please set up a PIN in the Owner Dashboard.',
-            [{ text: 'OK' }]
+            'A manager PIN must be set before processing overrides. Please set up a PIN in the Owner Dashboard.'
           );
           return;
         }
         
         if (isLockedOut) {
-          Alert.alert(
+          showWarning(
             'Account Locked',
             `Too many failed PIN attempts. Please wait ${formatLockoutTime(lockoutTimeRemaining)} before trying again.`
           );
@@ -116,7 +117,7 @@ export default function POSRefundScreen() {
 
   const processStandardRefund = () => {
     if (!canEmployeeRefund(parsedAmount)) {
-      Alert.alert('Refund Failed', 'This refund exceeds your employee limit. Manager authorization required.');
+      showError('Refund Failed', 'This refund exceeds your employee limit. Manager authorization required.');
       return;
     }
 
@@ -142,14 +143,14 @@ export default function POSRefundScreen() {
           status: 'completed',
         });
 
-        Alert.alert(
+        showSuccess(
           'Refund Processed',
           `$${parsedAmount.toFixed(2)} has been refunded successfully.`,
-          [{ text: 'Done', onPress: () => navigation.goBack() }]
+          () => navigation.goBack()
         );
       } else {
         setPendingRefund(null);
-        Alert.alert('Refund Failed', 'Unable to process refund. Please check vault balance and try again.');
+        showError('Refund Failed', 'Unable to process refund. Please check vault balance and try again.');
       }
       
       setIsProcessing(false);
@@ -158,14 +159,14 @@ export default function POSRefundScreen() {
 
   const processManagerRefund = () => {
     if (!canManagerRefund(parsedAmount)) {
-      Alert.alert('Refund Failed', 'Amount exceeds available vault funds.');
+      showError('Refund Failed', 'Amount exceeds available vault funds.');
       setAuthToken(null);
       setAuthorizedAmount(null);
       return;
     }
 
     if (!authToken || authorizedAmount !== parsedAmount) {
-      Alert.alert('Authorization Required', 'Manager authorization is required for this refund.');
+      showInfo('Authorization Required', 'Manager authorization is required for this refund.');
       return;
     }
 
@@ -191,14 +192,14 @@ export default function POSRefundScreen() {
           status: 'completed',
         });
 
-        Alert.alert(
+        showSuccess(
           'Refund Processed',
           `$${parsedAmount.toFixed(2)} has been refunded with manager authorization.`,
-          [{ text: 'Done', onPress: () => navigation.goBack() }]
+          () => navigation.goBack()
         );
       } else {
         setPendingRefund(null);
-        Alert.alert('Refund Failed', 'Unable to process refund. Authorization may have expired.');
+        showError('Refund Failed', 'Unable to process refund. Authorization may have expired.');
       }
       
       setIsProcessing(false);
@@ -514,6 +515,7 @@ export default function POSRefundScreen() {
             </View>
           </View>
         </Modal>
+        <DialogComponent />
       </View>
     </ScreenKeyboardAwareScrollView>
   );

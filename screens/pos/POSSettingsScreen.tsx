@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { View, StyleSheet, Switch, Pressable, Alert, Modal, Text } from 'react-native';
+import { View, StyleSheet, Switch, Pressable, Modal, Text } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { ThemedText } from '@/components/ThemedText';
 import { Card } from '@/components/Card';
@@ -10,6 +10,7 @@ import { Feather } from '@expo/vector-icons';
 import { ScreenScrollView } from '@/components/ScreenScrollView';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import POSOnboardingNavigator from '@/navigation/POSOnboardingNavigator';
+import { useConfirmationDialog } from '@/components/ConfirmationDialog';
 
 export default function POSSettingsScreen() {
   const { theme, isDark } = useTheme();
@@ -17,6 +18,7 @@ export default function POSSettingsScreen() {
   const navigation = useNavigation<any>();
   const { setAppMode, autoNFTReceipts, setAutoNFTReceipts, themePreference, setThemePreference, badgeType, setBadgeType, posViewMode, setPosViewMode } = useApp();
   const [showOnboarding, setShowOnboarding] = useState(false);
+  const { DialogComponent, showInfo, showConfirm } = useConfirmationDialog();
   
   const glassBackground = isDark ? 'rgba(26, 92, 149, 0.4)' : 'rgba(248, 251, 253, 0.85)';
   const glassBorder = isDark ? 'rgba(126, 200, 227, 0.25)' : 'rgba(74, 144, 217, 0.2)';
@@ -41,36 +43,30 @@ export default function POSSettingsScreen() {
   ];
 
   const handleSwitchToWallet = () => {
-    Alert.alert(
+    showConfirm(
       'Switch to Wallet App',
       'Are you sure you want to switch to the Customer Wallet app?',
-      [
-        { text: 'Cancel', style: 'cancel' },
-        {
-          text: 'Switch',
-          onPress: async () => {
-            await AsyncStorage.removeItem('@musd_app_mode');
-            setAppMode('wallet');
-          }
-        }
-      ]
+      async () => {
+        await AsyncStorage.removeItem('@musd_app_mode');
+        setAppMode('wallet');
+      },
+      undefined,
+      'Switch',
+      'Cancel'
     );
   };
 
   const handleClearAppMode = () => {
-    Alert.alert(
+    showConfirm(
       'Reset App Mode',
       'This will return you to the app mode selector',
-      [
-        { text: 'Cancel', style: 'cancel' },
-        {
-          text: 'Reset',
-          onPress: async () => {
-            await AsyncStorage.removeItem('@musd_app_mode');
-            setAppMode(null);
-          }
-        }
-      ]
+      async () => {
+        await AsyncStorage.removeItem('@musd_app_mode');
+        setAppMode(null);
+      },
+      undefined,
+      'Reset',
+      'Cancel'
     );
   };
 
@@ -82,19 +78,19 @@ export default function POSSettingsScreen() {
           icon: 'shopping-bag',
           label: 'Store Name',
           value: 'Moria.money Store',
-          onPress: () => Alert.alert('Edit Store Name', 'This is a prototype feature'),
+          onPress: () => showInfo('Edit Store Name', 'This is a prototype feature'),
         },
         {
           icon: 'map-pin',
           label: 'Store Location',
           value: 'Main Street',
-          onPress: () => Alert.alert('Edit Location', 'This is a prototype feature'),
+          onPress: () => showInfo('Edit Location', 'This is a prototype feature'),
         },
         {
           icon: 'clock',
           label: 'Business Hours',
           value: '7AM - 10PM',
-          onPress: () => Alert.alert('Edit Hours', 'This is a prototype feature'),
+          onPress: () => showInfo('Edit Hours', 'This is a prototype feature'),
         },
       ],
     },
@@ -105,13 +101,13 @@ export default function POSSettingsScreen() {
           icon: 'credit-card',
           label: 'Accepted Payment Methods',
           value: 'MUSD, BCH, Cash',
-          onPress: () => Alert.alert('Payment Methods', 'This is a prototype feature'),
+          onPress: () => showInfo('Payment Methods', 'This is a prototype feature'),
         },
         {
           icon: 'percent',
           label: 'Tax Rate',
           value: '8.5%',
-          onPress: () => Alert.alert('Edit Tax Rate', 'This is a prototype feature'),
+          onPress: () => showInfo('Edit Tax Rate', 'This is a prototype feature'),
         },
       ],
     },
@@ -129,7 +125,7 @@ export default function POSSettingsScreen() {
           icon: 'printer',
           label: 'Print Settings',
           value: 'Thermal Printer',
-          onPress: () => Alert.alert('Printer Settings', 'This is a prototype feature'),
+          onPress: () => showInfo('Printer Settings', 'This is a prototype feature'),
         },
       ],
     },
@@ -139,17 +135,17 @@ export default function POSSettingsScreen() {
         {
           icon: 'bar-chart',
           label: 'Sales Reports',
-          onPress: () => Alert.alert('Sales Reports', 'This is a prototype feature'),
+          onPress: () => showInfo('Sales Reports', 'This is a prototype feature'),
         },
         {
           icon: 'trending-up',
           label: 'Performance Metrics',
-          onPress: () => Alert.alert('Metrics', 'This is a prototype feature'),
+          onPress: () => showInfo('Metrics', 'This is a prototype feature'),
         },
         {
           icon: 'download',
           label: 'Export Data',
-          onPress: () => Alert.alert('Export', 'This is a prototype feature'),
+          onPress: () => showInfo('Export', 'This is a prototype feature'),
         },
       ],
     },
@@ -408,7 +404,7 @@ export default function POSSettingsScreen() {
             <View style={[styles.divider, { backgroundColor: glassBorder }]} />
 
             <Pressable
-              onPress={() => Alert.alert('Help Center', 'Contact support@moria.money for assistance')}
+              onPress={() => showInfo('Help Center', 'Contact support@moria.money for assistance')}
               style={({ pressed }) => [
                 styles.modeButton,
                 { opacity: pressed ? 0.8 : 1 }
@@ -499,6 +495,8 @@ export default function POSSettingsScreen() {
       >
         <POSOnboardingNavigator onComplete={() => setShowOnboarding(false)} />
       </Modal>
+
+      <DialogComponent />
     </ScreenScrollView>
   );
 }

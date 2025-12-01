@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { View, StyleSheet, Pressable, TextInput, Alert, Text } from 'react-native';
+import { View, StyleSheet, Pressable, TextInput, Text } from 'react-native';
 import { useNavigation, useRoute, RouteProp } from '@react-navigation/native';
 import { Spacing, BorderRadius, Colors, BlueprintColors } from '@/constants/theme';
 import { useTheme } from '@/hooks/useTheme';
@@ -7,6 +7,7 @@ import { useRefund } from '@/contexts/RefundContext';
 import { useApp, BADGE_CONFIG } from '@/contexts/AppContext';
 import { Feather } from '@expo/vector-icons';
 import { ScreenKeyboardAwareScrollView } from '@/components/ScreenKeyboardAwareScrollView';
+import { useConfirmationDialog } from '@/components/ConfirmationDialog';
 
 type ReceiptData = {
   receiptId: string;
@@ -30,6 +31,7 @@ export default function POSRefundDetailsScreen() {
   const navigation = useNavigation<any>();
   const route = useRoute<RouteProp<RouteParams, 'POSRefundDetails'>>();
   const colors = isDark ? Colors.dark : Colors.light;
+  const { DialogComponent, showError } = useConfirmationDialog();
   
   const { receiptData } = route.params;
   const { 
@@ -123,7 +125,7 @@ export default function POSRefundDetailsScreen() {
 
   const processStandardRefund = () => {
     if (!canEmployeeRefund(parsedAmount) && !isManagerOrAbove) {
-      Alert.alert('Refund Failed', 'This refund exceeds your employee limit.');
+      showError('Refund Failed', 'This refund exceeds your employee limit.');
       return;
     }
 
@@ -160,7 +162,7 @@ export default function POSRefundDetailsScreen() {
         });
       } else {
         setPendingRefund(null);
-        Alert.alert('Refund Failed', 'Unable to process refund. Please try again.');
+        showError('Refund Failed', 'Unable to process refund. Please try again.');
       }
       
       setIsProcessing(false);
@@ -359,6 +361,7 @@ export default function POSRefundDetailsScreen() {
           <Text style={styles.buttonText}>{buttonState.label}</Text>
         </Pressable>
       </View>
+      <DialogComponent />
     </ScreenKeyboardAwareScrollView>
   );
 }

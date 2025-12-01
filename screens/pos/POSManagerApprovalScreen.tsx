@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { View, StyleSheet, Pressable, Alert, Text } from 'react-native';
+import { View, StyleSheet, Pressable, Text } from 'react-native';
 import { useNavigation, useRoute, RouteProp } from '@react-navigation/native';
 import { Card } from '@/components/Card';
 import { Spacing, BorderRadius, Colors, BlueprintColors } from '@/constants/theme';
@@ -10,6 +10,7 @@ import { Feather } from '@expo/vector-icons';
 import { ScreenScrollView } from '@/components/ScreenScrollView';
 import QRCode from 'react-native-qrcode-svg';
 import * as Crypto from 'expo-crypto';
+import { useConfirmationDialog } from '@/components/ConfirmationDialog';
 
 type RefundData = {
   receiptId: string;
@@ -31,6 +32,7 @@ export default function POSManagerApprovalScreen() {
   const navigation = useNavigation<any>();
   const route = useRoute<RouteProp<RouteParams, 'POSManagerApproval'>>();
   const colors = isDark ? Colors.dark : Colors.light;
+  const { DialogComponent, showSuccess, showError, showConfirm, showInfo } = useConfirmationDialog();
   
   const { refundData } = route.params;
   const { processRefund, setPendingRefund, registerExternalAuth } = useRefund();
@@ -102,16 +104,15 @@ export default function POSManagerApprovalScreen() {
     setIsApproved(true);
     setIsWaiting(false);
     
-    Alert.alert(
+    showSuccess(
       'Manager Approval Received',
-      'Manager scanned QR with private key. Authorization approved.',
-      [{ text: 'OK' }]
+      'Manager scanned QR with private key. Authorization approved.'
     );
   };
 
   const handleProcessRefund = () => {
     if (!isApproved || !authToken) {
-      Alert.alert('Not Authorized', 'Please wait for manager to scan QR with their private key.');
+      showInfo('Not Authorized', 'Please wait for manager to scan QR with their private key.');
       return;
     }
 
@@ -137,14 +138,14 @@ export default function POSManagerApprovalScreen() {
           status: 'completed',
         });
 
-        Alert.alert(
+        showSuccess(
           'Refund Processed',
           `$${refundData.amount.toFixed(2)} has been refunded with manager approval.`,
-          [{ text: 'Done', onPress: () => navigation.popToTop() }]
+          () => navigation.popToTop()
         );
       } else {
         setPendingRefund(null);
-        Alert.alert('Refund Failed', 'Unable to process refund. Please try again.');
+        showError('Refund Failed', 'Unable to process refund. Please try again.');
       }
       
       setIsProcessing(false);
@@ -152,13 +153,14 @@ export default function POSManagerApprovalScreen() {
   };
 
   const handleCancel = () => {
-    Alert.alert(
+    showConfirm(
       'Cancel Refund',
       'Are you sure you want to cancel this refund request?',
-      [
-        { text: 'No, Keep Waiting', style: 'cancel' },
-        { text: 'Yes, Cancel', style: 'destructive', onPress: () => navigation.goBack() },
-      ]
+      () => navigation.goBack(),
+      undefined,
+      'Yes, Cancel',
+      'No, Keep Waiting',
+      true
     );
   };
 
@@ -366,6 +368,7 @@ export default function POSManagerApprovalScreen() {
           </Text>
         </Pressable>
       </View>
+      <DialogComponent />
     </ScreenScrollView>
   );
 }

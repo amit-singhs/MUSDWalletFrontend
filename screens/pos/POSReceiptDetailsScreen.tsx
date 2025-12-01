@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
-import { View, StyleSheet, Alert, Pressable, Text } from 'react-native';
+import { View, StyleSheet, Pressable, Text } from 'react-native';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import QRCode from 'react-native-qrcode-svg';
 import { Card } from '@/components/Card';
+import { useConfirmationDialog } from '@/components/ConfirmationDialog';
 import { Spacing, BorderRadius, Colors, BlueprintColors } from '@/constants/theme';
 import { useTheme } from '@/hooks/useTheme';
 import { Feather } from '@expo/vector-icons';
@@ -21,6 +22,7 @@ export default function POSReceiptDetailsScreen() {
   const params = route.params as ReceiptDetailsParams;
   const [nftIssued, setNftIssued] = useState(false);
   const colors = isDark ? Colors.dark : Colors.light;
+  const { DialogComponent, showInfo, showConfirm, showSuccess } = useConfirmationDialog();
 
   const primaryTextColor = isDark ? BlueprintColors.paper : BlueprintColors.ink;
   const secondaryTextColor = isDark ? BlueprintColors.frost : BlueprintColors.graphite;
@@ -43,37 +45,29 @@ export default function POSReceiptDetailsScreen() {
   };
 
   const handleIssueNFT = () => {
-    Alert.alert(
+    showConfirm(
       'Issue NFT Receipt',
       'Generate an NFT receipt for this transaction?',
-      [
-        { text: 'Cancel', style: 'cancel' },
-        {
-          text: 'Issue NFT',
-          onPress: () => {
-            setNftIssued(true);
-            Alert.alert(
-              'NFT Issued Successfully',
-              'The customer can now view this receipt in their wallet',
-              [
-                {
-                  text: 'OK',
-                  onPress: () => navigation.goBack()
-                }
-              ]
-            );
-          }
-        }
-      ]
+      () => {
+        setNftIssued(true);
+        showSuccess(
+          'NFT Issued Successfully',
+          'The customer can now view this receipt in their wallet',
+          () => navigation.goBack()
+        );
+      },
+      undefined,
+      'Issue NFT',
+      'Cancel'
     );
   };
 
   const handlePrintReceipt = () => {
-    Alert.alert('Print Receipt', 'This would send the receipt to the thermal printer');
+    showInfo('Print Receipt', 'This would send the receipt to the thermal printer');
   };
 
   const handleEmailReceipt = () => {
-    Alert.alert('Email Receipt', 'Enter customer email (prototype feature)');
+    showInfo('Email Receipt', 'Enter customer email (prototype feature)');
   };
 
   return (
@@ -217,6 +211,7 @@ export default function POSReceiptDetailsScreen() {
           </Pressable>
         </View>
       </View>
+      <DialogComponent />
     </ScreenScrollView>
   );
 }
