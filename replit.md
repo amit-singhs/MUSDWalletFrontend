@@ -70,7 +70,8 @@ Preferred communication style: Simple, everyday language.
 
 **Balance & Transactions**: Gradient balance card, recent transaction list with merchant categorization, NFT receipt badges, and quick actions (Receive, Send, Scan).
 **NFT Receipts**: On-chain receipt generation, searchable history, detailed views, and verification badges.
-**Loyalty & Rewards**: Tiered loyalty system, progress tracking, merchant-specific coupons, and points-based programs.
+**Yield & Staking**: Three yield pools (Stable Yield 4.5% APY, Growth Pool 8.2% APY, Alpha Vault 15.5% APY) with risk-based categorization, staking lifecycle management, earnings tracking, and first-time risk acknowledgment modal. Pools feature lock periods (none, 7 days, 30 days) and real-time yield accrual.
+**Loyalty & Rewards**: Tiered loyalty system, progress tracking, merchant-specific coupons, and points-based programs (accessible from Settings).
 **Settings & Preferences**: Profile customization, mode switching, feature toggles, and display preferences.
 **Onboarding Flow**: Two distinct flows based on user preference:
   - **Simple Mode ("Digital Dollars")**: Story-driven narrative onboarding with 5 illustrated question/answer screens:
