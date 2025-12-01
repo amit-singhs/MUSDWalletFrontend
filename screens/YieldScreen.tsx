@@ -408,7 +408,7 @@ export default function YieldScreen() {
             <Feather name="info" size={14} color={secondaryTextColor} />
             <View style={{ flex: 1 }}>
               <ThemedText style={[styles.beginnerNoteText, { color: secondaryTextColor }]}>
-                Your savings may vary in value. Only save money you're comfortable with.
+                Your savings may vary in value. There are no risk-free investments. Only put money in the vault you're comfortable losing.
               </ThemedText>
             </View>
           </View>
