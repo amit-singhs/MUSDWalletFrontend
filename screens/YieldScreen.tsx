@@ -406,9 +406,11 @@ export default function YieldScreen() {
 
           <View style={[styles.beginnerNote, { borderColor: cardBorder }]}>
             <Feather name="info" size={14} color={secondaryTextColor} />
-            <ThemedText style={[styles.beginnerNoteText, { color: secondaryTextColor }]}>
-              Your savings may vary in value. Only save money you're comfortable with.
-            </ThemedText>
+            <View style={{ flex: 1 }}>
+              <ThemedText style={[styles.beginnerNoteText, { color: secondaryTextColor }]}>
+                Your savings may vary in value. Only save money you're comfortable with.
+              </ThemedText>
+            </View>
           </View>
         </View>
 
@@ -1509,10 +1511,8 @@ const styles = StyleSheet.create({
     borderTopWidth: 1,
   },
   beginnerNoteText: {
-    flex: 1,
     fontSize: 12,
     lineHeight: 18,
-    flexWrap: 'wrap',
   },
   beginnerSaveModalContent: {
     width: '100%',
