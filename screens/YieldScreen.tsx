@@ -303,6 +303,43 @@ export default function YieldScreen() {
                       </ThemedText>
                     </View>
                   ) : null}
+                  <View style={styles.beginnerHeroActions}>
+                    {totalEarnings >= 0.01 ? (
+                      <Pressable
+                        onPress={() => {
+                          const position = stakedPositions[0];
+                          if (position) handleClaimYield(position.id);
+                        }}
+                        style={({ pressed }) => [
+                          styles.beginnerHeroActionButton,
+                          { backgroundColor: `${colors.success}15`, borderColor: colors.success },
+                          pressed && { opacity: 0.8 },
+                        ]}
+                      >
+                        <Feather name="download" size={14} color={colors.success} />
+                        <Text style={[styles.beginnerHeroActionText, { color: colors.success }]}>
+                          Collect
+                        </Text>
+                      </Pressable>
+                    ) : null}
+                    <Pressable
+                      onPress={() => {
+                        const position = stakedPositions[0];
+                        const pool = position ? getPoolById(position.poolId) : null;
+                        if (position && pool) handleUnstake(position.id, pool.name);
+                      }}
+                      style={({ pressed }) => [
+                        styles.beginnerHeroActionButton,
+                        { backgroundColor: `${colors.primary}15`, borderColor: colors.primary },
+                        pressed && { opacity: 0.8 },
+                      ]}
+                    >
+                      <Feather name="arrow-left" size={14} color={colors.primary} />
+                      <Text style={[styles.beginnerHeroActionText, { color: colors.primary }]}>
+                        Withdraw
+                      </Text>
+                    </Pressable>
+                  </View>
                 </>
               ) : (
                 <>
@@ -332,85 +369,7 @@ export default function YieldScreen() {
             </Pressable>
           </Animated.View>
 
-          {hasSavings ? (
-            <View style={styles.beginnerPositionsSection}>
-              <ThemedText style={[styles.beginnerSectionTitle, { color: primaryTextColor }]}>
-                Your Savings
-              </ThemedText>
-              {stakedPositions.map((position, index) => {
-                const pool = getPoolById(position.poolId);
-                if (!pool) return null;
-                const isUnlocked = new Date() >= position.unlockDate;
-                
-                return (
-                  <Animated.View
-                    key={position.id}
-                    entering={FadeInDown.delay(300 + index * 50).springify()}
-                    style={[
-                      styles.beginnerPositionCard,
-                      {
-                        backgroundColor: glassStyle.backgroundColor,
-                        borderColor: cardBorder,
-                      },
-                    ]}
-                  >
-                    <View style={styles.beginnerPositionHeader}>
-                      <View style={[styles.beginnerPositionIcon, { backgroundColor: `${colors.success}15` }]}>
-                        <Feather name="trending-up" size={20} color={colors.success} />
-                      </View>
-                      <View style={styles.beginnerPositionInfo}>
-                        <ThemedText style={[styles.beginnerPositionAmount, { color: primaryTextColor }]}>
-                          ${position.amount.toFixed(2)}
-                        </ThemedText>
-                        {position.earnedYield > 0.001 ? (
-                          <ThemedText style={[styles.beginnerPositionEarnings, { color: colors.success }]}>
-                            +${position.earnedYield.toFixed(2)} earned
-                          </ThemedText>
-                        ) : (
-                          <ThemedText style={[styles.beginnerPositionEarnings, { color: secondaryTextColor }]}>
-                            Growing...
-                          </ThemedText>
-                        )}
-                      </View>
-                    </View>
-
-                    <View style={styles.beginnerPositionActions}>
-                      {position.earnedYield >= 0.01 ? (
-                        <Pressable
-                          onPress={() => handleClaimYield(position.id)}
-                          style={({ pressed }) => [
-                            styles.beginnerActionButton,
-                            { backgroundColor: `${colors.success}15`, borderColor: colors.success },
-                            pressed && { opacity: 0.8 },
-                          ]}
-                        >
-                          <Feather name="download" size={16} color={colors.success} />
-                          <Text style={[styles.beginnerActionText, { color: colors.success }]}>
-                            Collect Earnings
-                          </Text>
-                        </Pressable>
-                      ) : null}
-                      {isUnlocked ? (
-                        <Pressable
-                          onPress={() => handleUnstake(position.id, pool.name)}
-                          style={({ pressed }) => [
-                            styles.beginnerActionButton,
-                            { backgroundColor: `${colors.primary}15`, borderColor: colors.primary },
-                            pressed && { opacity: 0.8 },
-                          ]}
-                        >
-                          <Feather name="arrow-left" size={16} color={colors.primary} />
-                          <Text style={[styles.beginnerActionText, { color: colors.primary }]}>
-                            Withdraw
-                          </Text>
-                        </Pressable>
-                      ) : null}
-                    </View>
-                  </Animated.View>
-                );
-              })}
-            </View>
-          ) : (
+          {!hasSavings ? (
             <Animated.View 
               entering={FadeInUp.delay(300).springify()}
               style={styles.beginnerFeatures}
@@ -457,7 +416,7 @@ export default function YieldScreen() {
                 </View>
               </View>
             </Animated.View>
-          )}
+          ) : null}
 
           <View style={[styles.beginnerNote, { borderColor: cardBorder }]}>
             <Feather name="info" size={14} color={secondaryTextColor} />
@@ -1440,6 +1399,24 @@ const styles = StyleSheet.create({
   },
   earningsText: {
     fontSize: 14,
+    fontWeight: '600',
+  },
+  beginnerHeroActions: {
+    flexDirection: 'row',
+    gap: Spacing.sm,
+    marginTop: Spacing.md,
+  },
+  beginnerHeroActionButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    paddingHorizontal: Spacing.md,
+    paddingVertical: Spacing.sm,
+    borderRadius: BorderRadius.md,
+    borderWidth: 1,
+  },
+  beginnerHeroActionText: {
+    fontSize: 12,
     fontWeight: '600',
   },
   beginnerCTAButton: {
