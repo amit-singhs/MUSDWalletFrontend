@@ -5,7 +5,6 @@ import {
   Modal,
   Pressable,
   TextInput,
-  Alert,
   KeyboardAvoidingView,
   Platform,
 } from "react-native";
@@ -15,6 +14,7 @@ import { ThemedView } from "@/components/ThemedView";
 import { Button } from "@/components/Button";
 import { useTheme } from "@/hooks/useTheme";
 import { useApp } from "@/contexts/AppContext";
+import { useConfirmationDialog } from "@/components/ConfirmationDialog";
 import {
   Spacing,
   BorderRadius,
@@ -47,6 +47,7 @@ export function RefundRequestModal({
 }: RefundRequestModalProps) {
   const { theme, isDark } = useTheme();
   const { viewMode, submitRefundRequest } = useApp();
+  const { DialogComponent, showSuccess, showError, showConfirm } = useConfirmationDialog();
   const [selectedReason, setSelectedReason] = useState("");
   const [customReason, setCustomReason] = useState("");
   const [refundAmount, setRefundAmount] = useState(receipt.amount.toString());
@@ -57,41 +58,37 @@ export function RefundRequestModal({
     const amount = parseFloat(refundAmount);
 
     if (!reason) {
-      Alert.alert("Required", "Please select or enter a reason for the refund");
+      showError("Required", "Please select or enter a reason for the refund");
       return;
     }
 
     if (isNaN(amount) || amount <= 0 || amount > receipt.amount) {
-      Alert.alert("Invalid Amount", "Please enter a valid refund amount");
+      showError("Invalid Amount", "Please enter a valid refund amount");
       return;
     }
 
-    Alert.alert(
+    const confirmMessage = viewMode === "beginner"
+      ? `Request a refund of $${amount.toFixed(2)} from ${receipt.merchantName}?`
+      : `This will send your NFT receipt back to ${receipt.merchantName} as proof of purchase. Request refund of $${amount.toFixed(2)} MUSD?`;
+
+    showConfirm(
       "Confirm Refund Request",
-      viewMode === "beginner"
-        ? `Request a refund of $${amount.toFixed(2)} from ${receipt.merchantName}?`
-        : `This will send your NFT receipt back to ${receipt.merchantName} as proof of purchase. Request refund of $${amount.toFixed(2)} MUSD?`,
-      [
-        { text: "Cancel", style: "cancel" },
-        {
-          text: "Request Refund",
-          style: "default",
-          onPress: () => {
-            // Update the shared state
-            submitRefundRequest(receipt.id, reason, amount);
-            // Call the original callback if provided (for backward compatibility)
-            if (onSubmit) {
-              onSubmit(reason, amount);
-            }
-            onClose();
-            Alert.alert(
-              "Request Sent",
-              `Your refund request has been sent to ${receipt.merchantName}. You'll be notified when they respond.`,
-              [{ text: "OK" }]
-            );
-          },
-        },
-      ]
+      confirmMessage,
+      () => {
+        submitRefundRequest(receipt.id, reason, amount);
+        if (onSubmit) {
+          onSubmit(reason, amount);
+        }
+        onClose();
+        showSuccess(
+          "Request Sent",
+          `Your refund request has been sent to ${receipt.merchantName}. You'll be notified when they respond.`
+        );
+      },
+      undefined,
+      "Request Refund",
+      "Cancel",
+      false
     );
   };
 
@@ -392,6 +389,7 @@ export function RefundRequestModal({
               </ThemedText>
             </Pressable>
           </View>
+          <DialogComponent />
         </ThemedView>
       </KeyboardAvoidingView>
     </Modal>

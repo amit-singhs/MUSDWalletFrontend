@@ -1,8 +1,9 @@
 import React, { useState, useEffect } from 'react';
-import { View, Text, StyleSheet, Pressable, Alert, TextInput, Dimensions } from 'react-native';
+import { View, Text, StyleSheet, Pressable, TextInput, Dimensions } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import { useTheme } from '@/hooks/useTheme';
 import { Spacing, BorderRadius, Typography, BlueprintColors } from '@/constants/theme';
+import { useConfirmationDialog } from '@/components/ConfirmationDialog';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
@@ -20,6 +21,7 @@ interface SeedPhraseVerifyScreenProps {
 export default function SeedPhraseVerifyScreen({ onVerified, topPadding = 0, footerProps }: SeedPhraseVerifyScreenProps) {
   const { isDark } = useTheme();
   const insets = useSafeAreaInsets();
+  const { DialogComponent, showSuccess, showError } = useConfirmationDialog();
   const [seedPhrase, setSeedPhrase] = useState<string[]>([]);
   const [verificationIndices, setVerificationIndices] = useState<number[]>([]);
   const [userInputs, setUserInputs] = useState<string[]>(['', '', '']);
@@ -54,7 +56,7 @@ export default function SeedPhraseVerifyScreen({ onVerified, topPadding = 0, foo
       }
     } catch (error) {
       console.error('Error loading seed phrase:', error);
-      Alert.alert('Error', 'Could not load seed phrase. Please go back and try again.');
+      showError('Error', 'Could not load seed phrase. Please go back and try again.');
     }
   };
 
@@ -69,7 +71,7 @@ export default function SeedPhraseVerifyScreen({ onVerified, topPadding = 0, foo
     setIsVerifying(true);
     
     if (userInputs.some(input => input === '')) {
-      Alert.alert('Missing Words', 'Please enter all requested words from your seed phrase.');
+      showError('Missing Words', 'Please enter all requested words from your seed phrase.');
       setIsVerifying(false);
       return;
     }
@@ -91,10 +93,9 @@ export default function SeedPhraseVerifyScreen({ onVerified, topPadding = 0, foo
         }
       } else {
         setHasError(true);
-        Alert.alert(
+        showError(
           'Incorrect Words',
-          'The words you entered do not match your seed phrase. Please check your written backup and try again.',
-          [{ text: 'OK', style: 'default' }]
+          'The words you entered do not match your seed phrase. Please check your written backup and try again.'
         );
       }
     }, 500);
@@ -204,6 +205,7 @@ export default function SeedPhraseVerifyScreen({ onVerified, topPadding = 0, foo
           </View>
         )}
       </View>
+      <DialogComponent />
     </KeyboardAwareScrollView>
   );
 }

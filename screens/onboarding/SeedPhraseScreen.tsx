@@ -1,10 +1,11 @@
 import React, { useState, useEffect } from 'react';
-import { View, Text, StyleSheet, Pressable, Alert, Dimensions, ScrollView } from 'react-native';
+import { View, Text, StyleSheet, Pressable, Dimensions, ScrollView } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import { useTheme } from '@/hooks/useTheme';
 import { Spacing, BorderRadius, BlueprintColors } from '@/constants/theme';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import type { FooterProps } from '@/navigation/OnboardingNavigator';
+import { useConfirmationDialog } from '@/components/ConfirmationDialog';
 
 const { width } = Dimensions.get('window');
 
@@ -34,6 +35,7 @@ interface SeedPhraseScreenProps {
 
 export default function SeedPhraseScreen({ onContinue, topPadding = 0, footerProps }: SeedPhraseScreenProps) {
   const { isDark } = useTheme();
+  const { DialogComponent, showInfo } = useConfirmationDialog();
   const [seedPhrase, setSeedPhrase] = useState<string[]>([]);
   const [hasConfirmed, setHasConfirmed] = useState(false);
   const [isReady, setIsReady] = useState(false);
@@ -69,11 +71,7 @@ export default function SeedPhraseScreen({ onContinue, topPadding = 0, footerPro
   };
 
   const handleCopyToClipboard = () => {
-    Alert.alert(
-      'Seed Phrase',
-      seedPhrase.join(' '),
-      [{ text: 'OK', style: 'default' }]
-    );
+    showInfo('Seed Phrase', seedPhrase.join(' '));
   };
 
   const renderSeedWord = (word: string, index: number) => (
@@ -91,12 +89,15 @@ export default function SeedPhraseScreen({ onContinue, topPadding = 0, footerPro
 
   if (!isReady) {
     return (
-      <View style={styles.container}>
-        <View style={{ height: topPadding }} />
-        <View style={styles.content}>
-          <Text style={[styles.title, { color: primaryTextColor }]}>Generating Seed Phrase...</Text>
+      <>
+        <View style={styles.container}>
+          <View style={{ height: topPadding }} />
+          <View style={styles.content}>
+            <Text style={[styles.title, { color: primaryTextColor }]}>Generating Seed Phrase...</Text>
+          </View>
         </View>
-      </View>
+        <DialogComponent />
+      </>
     );
   }
 
@@ -207,6 +208,7 @@ export default function SeedPhraseScreen({ onContinue, topPadding = 0, footerPro
           {footerProps.renderNextButton && footerProps.renderNextButton()}
         </View>
       )}
+      <DialogComponent />
     </ScrollView>
   );
 }
