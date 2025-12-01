@@ -1,9 +1,10 @@
 import React, { useState, useMemo } from 'react';
-import { View, StyleSheet, Pressable, Alert, TextInput, Text } from 'react-native';
+import { View, StyleSheet, Pressable, TextInput, Text } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import { ThemedText } from '@/components/ThemedText';
 import { ScreenScrollView } from '@/components/ScreenScrollView';
 import { BlueprintBackground } from '@/components/BlueprintBackground';
+import { useConfirmationDialog } from '@/components/ConfirmationDialog';
 import { useTheme } from '@/hooks/useTheme';
 import { useApp } from '@/contexts/AppContext';
 import { Spacing, BorderRadius, Typography, BlueprintColors } from '@/constants/theme';
@@ -28,6 +29,7 @@ export default function PaymentScreen({ route, navigation }: PaymentScreenProps)
   const { theme, isDark } = useTheme();
   const { viewMode } = useApp();
   const { qrData } = route.params;
+  const { DialogComponent, showSuccess, showInfo } = useConfirmationDialog();
   
   const [amount, setAmount] = useState(qrData.amount.toFixed(2));
   const [selectedCouponId, setSelectedCouponId] = useState<string | null>(null);
@@ -78,20 +80,15 @@ export default function PaymentScreen({ route, navigation }: PaymentScreenProps)
     
     setTimeout(() => {
       setIsProcessing(false);
-      Alert.alert(
+      showSuccess(
         'Payment Successful!',
         `Payment of $${finalAmount.toFixed(2)} to ${qrData.merchantName} completed.\n\nPlease request the NFT receipt from the vendor.`,
-        [
-          {
-            text: 'OK',
-            onPress: () => {
-              navigation.reset({
-                index: 0,
-                routes: [{ name: 'Home' }],
-              });
-            }
-          }
-        ]
+        () => {
+          navigation.reset({
+            index: 0,
+            routes: [{ name: 'Home' }],
+          });
+        }
       );
     }, 2000);
   };
@@ -258,10 +255,9 @@ export default function PaymentScreen({ route, navigation }: PaymentScreenProps)
           {viewMode === 'advanced' && (
             <Pressable
               onPress={() => {
-                Alert.alert(
+                showInfo(
                   'BCH Payment',
-                  'BCH payment functionality coming soon.',
-                  [{ text: 'OK' }]
+                  'BCH payment functionality coming soon.'
                 );
               }}
               style={({ pressed }) => [
@@ -279,6 +275,7 @@ export default function PaymentScreen({ route, navigation }: PaymentScreenProps)
           )}
           </View>
         </View>
+        <DialogComponent />
       </ScreenScrollView>
     </BlueprintBackground>
   );

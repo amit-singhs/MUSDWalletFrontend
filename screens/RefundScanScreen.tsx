@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { View, StyleSheet, Alert, Dimensions, Pressable, Text } from 'react-native';
+import { View, StyleSheet, Dimensions, Pressable, Text } from 'react-native';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import { ThemedText } from '@/components/ThemedText';
 import { Button } from '@/components/Button';
@@ -8,6 +8,7 @@ import { useTheme } from '@/hooks/useTheme';
 import { useApp } from '@/contexts/AppContext';
 import { Feather } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useConfirmationDialog } from '@/components/ConfirmationDialog';
 
 const { width } = Dimensions.get('window');
 
@@ -34,6 +35,7 @@ export const RefundScanScreen = () => {
   const route = useRoute<any>();
   const { processRefundTransaction, completeRefund, receipts, refundSession } = useApp();
   const insets = useSafeAreaInsets();
+  const { DialogComponent, showSuccess, showError, showInfo, showConfirm, showWarning } = useConfirmationDialog();
   
   const cardBackground = isDark ? 'rgba(26, 92, 149, 0.4)' : 'rgba(248, 251, 253, 0.85)';
   const cardBorder = isDark ? 'rgba(126, 200, 227, 0.25)' : 'rgba(74, 144, 217, 0.2)';
@@ -76,13 +78,13 @@ export const RefundScanScreen = () => {
       const receipt = receipts.find(r => r.id === mockData.receiptId);
       
       if (!receipt) {
-        Alert.alert('No Receipts', 'You need at least one receipt to test the refund flow.');
+        showInfo('No Receipts', 'You need at least one receipt to test the refund flow.');
         setIsScanning(false);
         return;
       }
 
       if (receipt.refundStatus === 'refunded') {
-        Alert.alert('Already Refunded', 'This receipt has already been refunded. Try another one.');
+        showWarning('Already Refunded', 'This receipt has already been refunded. Try another one.');
         setIsScanning(false);
         return;
       }
@@ -95,60 +97,42 @@ export const RefundScanScreen = () => {
   const handleConfirmRefund = () => {
     if (!refundData) return;
 
-    Alert.alert(
+    showConfirm(
       'Transfer NFT & Complete Refund',
       `Transfer your receipt NFT back to ${refundData.merchantName} to complete the refund of $${refundData.refundAmount.toFixed(2)}?\n\nNote: If you need a receipt for this refund, please request one from the merchant.`,
-      [
-        {
-          text: 'Cancel',
-          style: 'cancel',
-          onPress: () => {
-            setIsScanning(false);
-            setRefundData(null);
-          }
-        },
-        {
-          text: 'Transfer & Refund',
-          style: 'default',
-          onPress: () => {
-            if (isMerchantConfirmationMode) {
-              completeRefund();
-              
-              Alert.alert(
-                'Refund Complete',
-                `Your receipt has been transferred and $${refundData.refundAmount.toFixed(2)} has been refunded to your wallet.\n\nIf you need a receipt for this refund, please ask the merchant.`,
-                [
-                  {
-                    text: 'OK',
-                    onPress: () => {
-                      setRefundData(null);
-                      setIsScanning(false);
-                      navigation.goBack();
-                    }
-                  }
-                ]
-              );
-            } else {
-              processRefundTransaction(refundData.receiptId, refundData.refundAmount);
-              
-              Alert.alert(
-                'Refund Complete',
-                `Your receipt has been transferred and $${refundData.refundAmount.toFixed(2)} has been refunded to your wallet.`,
-                [
-                  {
-                    text: 'OK',
-                    onPress: () => {
-                      setRefundData(null);
-                      setIsScanning(false);
-                      navigation.goBack();
-                    }
-                  }
-                ]
-              );
+      () => {
+        if (isMerchantConfirmationMode) {
+          completeRefund();
+          
+          showSuccess(
+            'Refund Complete',
+            `Your receipt has been transferred and $${refundData.refundAmount.toFixed(2)} has been refunded to your wallet.\n\nIf you need a receipt for this refund, please ask the merchant.`,
+            () => {
+              setRefundData(null);
+              setIsScanning(false);
+              navigation.goBack();
             }
-          }
+          );
+        } else {
+          processRefundTransaction(refundData.receiptId, refundData.refundAmount);
+          
+          showSuccess(
+            'Refund Complete',
+            `Your receipt has been transferred and $${refundData.refundAmount.toFixed(2)} has been refunded to your wallet.`,
+            () => {
+              setRefundData(null);
+              setIsScanning(false);
+              navigation.goBack();
+            }
+          );
         }
-      ]
+      },
+      () => {
+        setIsScanning(false);
+        setRefundData(null);
+      },
+      'Transfer & Refund',
+      'Cancel'
     );
   };
 
@@ -263,6 +247,7 @@ export const RefundScanScreen = () => {
           </View>
         </View>
       )}
+      <DialogComponent />
     </View>
   );
 };

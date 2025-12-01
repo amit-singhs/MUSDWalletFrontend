@@ -1,9 +1,10 @@
 import React from "react";
-import { View, StyleSheet, Alert, Pressable, Platform, Text } from "react-native";
+import { View, StyleSheet, Pressable, Platform, Text } from "react-native";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { ScreenScrollView } from "@/components/ScreenScrollView";
 import { SettingsSection, SettingItem } from "@/components/SettingsSection";
 import { Card } from "@/components/Card";
+import { useConfirmationDialog } from "@/components/ConfirmationDialog";
 import { Spacing, BorderRadius, Colors, BlueprintColors } from "@/constants/theme";
 import { useApp, ThemePreference } from "@/contexts/AppContext";
 import { useTheme } from "@/hooks/useTheme";
@@ -20,6 +21,7 @@ type SettingsScreenProps = {
 export default function SettingsScreen({ navigation }: SettingsScreenProps) {
   const { isDark } = useTheme();
   const colors = isDark ? Colors.dark : Colors.light;
+  const { DialogComponent, showSuccess, showError, showInfo, showConfirm } = useConfirmationDialog();
 
   const cardBackground = isDark ? 'rgba(26, 92, 149, 0.4)' : 'rgba(248, 251, 253, 0.85)';
   const cardBorder = isDark ? 'rgba(126, 200, 227, 0.25)' : 'rgba(74, 144, 217, 0.2)';
@@ -46,7 +48,7 @@ export default function SettingsScreen({ navigation }: SettingsScreenProps) {
     { label: 'System', value: 'system', icon: 'smartphone' },
   ];
 
-  const handleLogout = async () => {
+  const handleLogout = () => {
     const performLogout = async () => {
       try {
         await AsyncStorage.clear();
@@ -60,81 +62,51 @@ export default function SettingsScreen({ navigation }: SettingsScreenProps) {
         }
       } catch (error) {
         console.error('Error during logout:', error);
-        if (Platform.OS === 'web') {
-          alert('Failed to log out. Please try again.');
-        } else {
-          Alert.alert('Error', 'Failed to log out. Please try again.');
-        }
+        showError('Error', 'Failed to log out. Please try again.');
       }
     };
 
-    if (Platform.OS === 'web') {
-      const confirmed = window.confirm(
-        'Log Out\n\nThis will delete your wallet data. Make sure you have your seed phrase backed up.'
-      );
-      if (confirmed) {
-        await performLogout();
-      }
-    } else {
-      Alert.alert(
-        "Log Out",
-        "This will delete your wallet data. Make sure you have your seed phrase backed up.",
-        [
-          { text: "Cancel", style: "cancel" },
-          {
-            text: "Log Out",
-            style: "destructive",
-            onPress: performLogout
-          }
-        ]
-      );
-    }
+    showConfirm(
+      "Log Out",
+      "This will delete your wallet data. Make sure you have your seed phrase backed up.",
+      performLogout,
+      undefined,
+      "Log Out",
+      "Cancel",
+      true
+    );
   };
 
-  const handleSwitchToPOS = async () => {
+  const handleSwitchToPOS = () => {
     const performSwitch = async () => {
       await AsyncStorage.removeItem('@musd_app_mode');
       setAppMode('pos');
     };
 
-    if (Platform.OS === 'web') {
-      const confirmed = window.confirm('Switch to POS App?\n\nAre you sure you want to switch to the Merchant POS app?');
-      if (confirmed) {
-        await performSwitch();
-      }
-    } else {
-      Alert.alert(
-        'Switch to POS App',
-        'Are you sure you want to switch to the Merchant POS app?',
-        [
-          { text: 'Cancel', style: 'cancel' },
-          { text: 'Switch', onPress: performSwitch }
-        ]
-      );
-    }
+    showConfirm(
+      'Switch to POS App',
+      'Are you sure you want to switch to the Merchant POS app?',
+      performSwitch,
+      undefined,
+      'Switch',
+      'Cancel'
+    );
   };
 
-  const handleResetAppMode = async () => {
+  const handleResetAppMode = () => {
     const performReset = async () => {
       await AsyncStorage.removeItem('@musd_app_mode');
       setAppMode(null);
     };
 
-    if (Platform.OS === 'web') {
-      const confirmed = window.confirm('Reset App Mode?\n\nThis will return you to the app mode selector');
-      if (confirmed) {
-        await performReset();
-      }
-    } else {
-      Alert.alert(
-        'Reset App Mode',
-        'This will return you to the app mode selector',
-        [
-          { text: 'Cancel', style: 'cancel' },
-          { text: 'Reset', onPress: performReset }
-        ]
-      );
-    }
+    showConfirm(
+      'Reset App Mode',
+      'This will return you to the app mode selector',
+      performReset,
+      undefined,
+      'Reset',
+      'Cancel'
+    );
   };
 
   const isBeginnerMode = viewMode === 'beginner';
@@ -383,6 +355,7 @@ export default function SettingsScreen({ navigation }: SettingsScreenProps) {
           </Text>
         </View>
       </View>
+      <DialogComponent />
     </ScreenScrollView>
   );
 }

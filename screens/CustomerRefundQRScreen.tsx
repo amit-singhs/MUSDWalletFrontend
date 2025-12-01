@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { View, StyleSheet, Alert, Pressable, Dimensions, Text } from 'react-native';
+import { View, StyleSheet, Pressable, Dimensions, Text } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import QRCode from 'react-native-qrcode-svg';
 import { ThemedText } from '@/components/ThemedText';
@@ -10,6 +10,7 @@ import { useTheme } from '@/hooks/useTheme';
 import { useApp } from '@/contexts/AppContext';
 import { Feather } from '@expo/vector-icons';
 import { ScreenScrollView } from '@/components/ScreenScrollView';
+import { useConfirmationDialog } from '@/components/ConfirmationDialog';
 
 const { width } = Dimensions.get('window');
 
@@ -31,6 +32,7 @@ export default function CustomerRefundQRScreen({ route }: CustomerRefundQRScreen
     receipts,
     viewMode 
   } = useApp();
+  const { DialogComponent, showSuccess, showInfo, showConfirm } = useConfirmationDialog();
   
   const [isSimulating, setIsSimulating] = useState(false);
   
@@ -57,14 +59,9 @@ export default function CustomerRefundQRScreen({ route }: CustomerRefundQRScreen
     setIsSimulating(true);
     
     setTimeout(() => {
-      Alert.alert(
+      showInfo(
         'Merchant Scanned QR',
-        'The merchant has scanned your refund request. They are now configuring the refund amount.',
-        [
-          {
-            text: 'OK'
-          }
-        ]
+        'The merchant has scanned your refund request. They are now configuring the refund amount.'
       );
       
       setIsSimulating(false);
@@ -82,20 +79,17 @@ export default function CustomerRefundQRScreen({ route }: CustomerRefundQRScreen
   };
 
   const handleCancel = () => {
-    Alert.alert(
+    showConfirm(
       'Cancel Refund Request',
       'Are you sure you want to cancel this refund request?',
-      [
-        { text: 'No', style: 'cancel' },
-        {
-          text: 'Yes, Cancel',
-          style: 'destructive',
-          onPress: () => {
-            resetRefundSession();
-            navigation.goBack();
-          }
-        }
-      ]
+      () => {
+        resetRefundSession();
+        navigation.goBack();
+      },
+      undefined,
+      'Yes, Cancel',
+      'No',
+      true
     );
   };
 
@@ -244,6 +238,7 @@ export default function CustomerRefundQRScreen({ route }: CustomerRefundQRScreen
             </View>
           </View>
         )}
+        <DialogComponent />
       </View>
     </ScreenScrollView>
   );

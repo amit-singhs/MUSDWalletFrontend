@@ -1,10 +1,11 @@
 import React from 'react';
-import { View, StyleSheet, Pressable, Alert, Text } from 'react-native';
+import { View, StyleSheet, Pressable, Text } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import { ThemedText } from '@/components/ThemedText';
 import { ScreenScrollView } from '@/components/ScreenScrollView';
 import { useTheme } from '@/hooks/useTheme';
 import { useApp } from '@/contexts/AppContext';
+import { useConfirmationDialog } from '@/components/ConfirmationDialog';
 import { Spacing, BorderRadius, Typography, BlueprintColors } from '@/constants/theme';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Receipt, MembershipNFT, Coupon, RefundStatus } from '@/constants/mockData';
@@ -22,6 +23,7 @@ interface NFTDetailScreenProps {
 export default function NFTDetailScreen({ route, navigation }: NFTDetailScreenProps) {
   const { theme, isDark } = useTheme();
   const { viewMode, receipts } = useApp();
+  const { DialogComponent, showConfirm, showInfo } = useConfirmationDialog();
   const { type, data } = route.params;
   
   const currentData = type === 'receipt' 
@@ -35,10 +37,9 @@ export default function NFTDetailScreen({ route, navigation }: NFTDetailScreenPr
   const dividerColor = isDark ? 'rgba(126, 200, 227, 0.2)' : 'rgba(74, 144, 217, 0.15)';
 
   const handleViewOnBlockchain = () => {
-    Alert.alert(
+    showInfo(
       'View on Blockchain',
-      'This would open the blockchain explorer to view this NFT. (Mock functionality)',
-      [{ text: 'OK', style: 'default' }]
+      'This would open the blockchain explorer to view this NFT. (Mock functionality)'
     );
   };
 
@@ -467,6 +468,7 @@ export default function NFTDetailScreen({ route, navigation }: NFTDetailScreenPr
           </Text>
         </Pressable>
       </View>
+      <DialogComponent />
     </ScreenScrollView>
   );
 }

@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
-import { View, StyleSheet, Pressable, Dimensions, Alert, Text } from 'react-native';
+import { View, StyleSheet, Pressable, Dimensions, Text } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import { ScreenScrollView } from '@/components/ScreenScrollView';
 import { useTheme } from '@/hooks/useTheme';
+import { useConfirmationDialog } from '@/components/ConfirmationDialog';
 import { Spacing, BorderRadius, Typography, BlueprintColors } from '@/constants/theme';
 import { LinearGradient } from 'expo-linear-gradient';
 
@@ -15,6 +16,7 @@ interface ScanScreenProps {
 export default function ScanScreen({ navigation }: ScanScreenProps) {
   const { isDark } = useTheme();
   const [isScanning, setIsScanning] = useState(false);
+  const { DialogComponent, showInfo } = useConfirmationDialog();
 
   const cardBackground = isDark ? 'rgba(26, 92, 149, 0.4)' : 'rgba(248, 251, 253, 0.85)';
   const cardBorder = isDark ? 'rgba(126, 200, 227, 0.25)' : 'rgba(74, 144, 217, 0.2)';
@@ -40,10 +42,9 @@ export default function ScanScreen({ navigation }: ScanScreenProps) {
   };
 
   const handleManualInput = () => {
-    Alert.alert(
+    showInfo(
       'Manual Payment',
-      'This would allow you to manually enter a payment address or amount.',
-      [{ text: 'OK', style: 'default' }]
+      'This would allow you to manually enter a payment address or amount.'
     );
   };
 
@@ -142,6 +143,7 @@ export default function ScanScreen({ navigation }: ScanScreenProps) {
           </View>
         </View>
       </View>
+      <DialogComponent />
     </ScreenScrollView>
   );
 }
