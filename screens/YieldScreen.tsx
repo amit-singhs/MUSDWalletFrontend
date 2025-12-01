@@ -255,7 +255,10 @@ export default function YieldScreen() {
       <ScreenScrollView>
         <View style={styles.container}>
           <View style={styles.header}>
-            <ThemedText style={[styles.title, { color: colors.primary }]}>
+            <ThemedText 
+              style={[styles.title, { color: colors.primary }]}
+              numberOfLines={1}
+            >
               Savings
             </ThemedText>
             <ThemedText style={[styles.subtitle, { color: secondaryTextColor }]}>
@@ -286,7 +289,10 @@ export default function YieldScreen() {
                   <ThemedText style={[styles.beginnerHeroLabel, { color: secondaryTextColor }]}>
                     YOUR SAVINGS
                   </ThemedText>
-                  <ThemedText style={[styles.beginnerHeroAmount, { color: primaryTextColor }]}>
+                  <ThemedText 
+                    style={[styles.beginnerHeroAmount, { color: primaryTextColor }]}
+                    numberOfLines={1}
+                  >
                     ${totalStaked.toFixed(2)}
                   </ThemedText>
                   {totalEarnings > 0 ? (
@@ -987,9 +993,9 @@ const styles = StyleSheet.create({
     gap: Spacing.xs,
   },
   title: {
-    fontSize: 24,
+    fontSize: 22,
     fontWeight: '300',
-    letterSpacing: -0.3,
+    letterSpacing: 0,
   },
   subtitle: {
     fontSize: 15,
@@ -1393,6 +1399,7 @@ const styles = StyleSheet.create({
     padding: Spacing.xl,
     alignItems: 'center',
     gap: Spacing.md,
+    paddingHorizontal: Spacing.lg,
   },
   beginnerIconCircle: {
     width: 72,
@@ -1408,9 +1415,9 @@ const styles = StyleSheet.create({
     marginTop: Spacing.xs,
   },
   beginnerHeroAmount: {
-    fontSize: 28,
+    fontSize: 24,
     fontWeight: '300',
-    letterSpacing: -0.5,
+    letterSpacing: 0,
   },
   beginnerHeroTitle: {
     fontSize: 20,
