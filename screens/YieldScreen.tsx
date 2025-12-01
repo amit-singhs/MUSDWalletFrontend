@@ -80,14 +80,8 @@ export default function YieldScreen() {
   const [selectedPool, setSelectedPool] = useState<YieldPool | null>(null);
   const [stakeAmount, setStakeAmount] = useState('');
   
-  // Progress-to-next-cent tracking for honest growth visualization
-  const [progressToNextCent, setProgressToNextCent] = useState(0);
-  const [timeToNextCent, setTimeToNextCent] = useState('');
-  const [lastCelebratedAmount, setLastCelebratedAmount] = useState(0);
-  const progressRef = useRef(0);
+  // Growth rate for stable savings pool
   const STABLE_APY = 0.045; // 4.5% APY for stable pool
-  const SECONDS_PER_YEAR = 365 * 24 * 60 * 60;
-  const UPDATE_INTERVAL_MS = 100; // Update progress bar every 100ms
 
   const primaryTextColor = isDark ? BlueprintColors.paper : BlueprintColors.ink;
   const secondaryTextColor = isDark ? BlueprintColors.frost : BlueprintColors.graphite;
@@ -119,61 +113,6 @@ export default function YieldScreen() {
       return () => clearTimeout(timer);
     }
   }, [hasAcknowledgedRisks, isBeginnerMode]);
-
-  // Calculate progress toward next cent and time estimate
-  useEffect(() => {
-    if (!hasSavings || !isBeginnerMode) return;
-    
-    const totalAmount = totalStaked + totalEarnings;
-    
-    // Calculate earnings per second
-    const earningsPerSecond = (totalAmount * STABLE_APY) / SECONDS_PER_YEAR;
-    
-    // How much progress toward next cent (0.01)?
-    // We track sub-cent progress within one cent
-    const currentCents = Math.floor(totalAmount * 100);
-    const progressWithinCent = (totalAmount * 100) - currentCents; // 0.0 to 0.99...
-    
-    // Time to earn 1 cent
-    const secondsToOneCent = 0.01 / earningsPerSecond;
-    
-    // Format time remaining
-    const formatTimeRemaining = (seconds: number): string => {
-      if (seconds < 60) return `~${Math.ceil(seconds)}s`;
-      if (seconds < 3600) return `~${Math.ceil(seconds / 60)}m`;
-      if (seconds < 86400) return `~${(seconds / 3600).toFixed(1)}h`;
-      return `~${(seconds / 86400).toFixed(1)}d`;
-    };
-    
-    // Calculate time until next cent completes
-    const remainingProgress = 1 - progressWithinCent;
-    const secondsRemaining = remainingProgress * secondsToOneCent;
-    
-    setProgressToNextCent(progressWithinCent);
-    setTimeToNextCent(formatTimeRemaining(secondsRemaining));
-    progressRef.current = progressWithinCent;
-    
-    // Set up interval to animate progress bar
-    const intervalId = setInterval(() => {
-      progressRef.current += (UPDATE_INTERVAL_MS / 1000) / secondsToOneCent;
-      
-      // If we crossed 1.0, a cent was earned!
-      if (progressRef.current >= 1) {
-        progressRef.current = progressRef.current - 1; // Reset with remainder
-        // Trigger celebration - haptic feedback
-        Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-      }
-      
-      setProgressToNextCent(progressRef.current);
-      
-      // Update time remaining
-      const newRemainingProgress = 1 - progressRef.current;
-      const newSecondsRemaining = newRemainingProgress * secondsToOneCent;
-      setTimeToNextCent(formatTimeRemaining(newSecondsRemaining));
-    }, UPDATE_INTERVAL_MS);
-
-    return () => clearInterval(intervalId);
-  }, [hasSavings, isBeginnerMode, totalStaked, totalEarnings]);
 
   const pulseStyle = useAnimatedStyle(() => ({
     transform: [{ scale: pulseAnim.value }],
@@ -360,28 +299,38 @@ export default function YieldScreen() {
                     ${(totalStaked + totalEarnings).toFixed(2)}
                   </ThemedText>
                   
-                  <View style={styles.progressSection}>
+                  <View style={styles.growthInfoSection}>
                     <View style={[styles.earningNowPill, { backgroundColor: `${colors.success}15` }]}>
                       <Animated.View style={[styles.earningNowDot, { backgroundColor: colors.success }, pulseStyle]} />
                       <ThemedText style={[styles.earningNowText, { color: colors.success }]}>
-                        Earning now
+                        Earning 4.5% per year
                       </ThemedText>
                     </View>
                     
-                    <View style={styles.progressBarContainer}>
-                      <View style={[styles.progressBarBackground, { backgroundColor: `${colors.primary}15` }]}>
-                        <View 
-                          style={[
-                            styles.progressBarFill, 
-                            { 
-                              backgroundColor: colors.success,
-                              width: `${Math.min(progressToNextCent * 100, 100)}%`,
-                            }
-                          ]} 
-                        />
+                    <View style={styles.projectionRow}>
+                      <View style={styles.projectionItem}>
+                        <ThemedText style={[styles.projectionValue, { color: colors.success }]}>
+                          +${((totalStaked + totalEarnings) * STABLE_APY / 12).toFixed(2)}
+                        </ThemedText>
+                        <ThemedText style={[styles.projectionLabel, { color: secondaryTextColor }]}>
+                          per month
+                        </ThemedText>
                       </View>
-                      <ThemedText style={[styles.progressBarLabel, { color: secondaryTextColor }]}>
-                        Next 1¢ in {timeToNextCent}
+                      <View style={[styles.projectionDivider, { backgroundColor: cardBorder }]} />
+                      <View style={styles.projectionItem}>
+                        <ThemedText style={[styles.projectionValue, { color: colors.success }]}>
+                          +${((totalStaked + totalEarnings) * STABLE_APY).toFixed(2)}
+                        </ThemedText>
+                        <ThemedText style={[styles.projectionLabel, { color: secondaryTextColor }]}>
+                          per year
+                        </ThemedText>
+                      </View>
+                    </View>
+                    
+                    <View style={[styles.bankComparisonPill, { backgroundColor: `${colors.primary}10` }]}>
+                      <Feather name="award" size={12} color={colors.primary} />
+                      <ThemedText style={[styles.bankComparisonText, { color: colors.primary }]}>
+                        9x more than a typical savings account
                       </ThemedText>
                     </View>
                   </View>
@@ -1472,10 +1421,10 @@ const styles = StyleSheet.create({
     fontSize: 14,
     fontWeight: '600',
   },
-  progressSection: {
+  growthInfoSection: {
     width: '100%',
     alignItems: 'center',
-    gap: Spacing.sm,
+    gap: Spacing.md,
     marginTop: Spacing.sm,
   },
   earningNowPill: {
@@ -1492,25 +1441,40 @@ const styles = StyleSheet.create({
     borderRadius: 3,
   },
   earningNowText: {
-    fontSize: 12,
+    fontSize: 13,
     fontWeight: '600',
   },
-  progressBarContainer: {
-    width: '100%',
+  projectionRow: {
+    flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
+    justifyContent: 'center',
+    gap: Spacing.lg,
   },
-  progressBarBackground: {
-    width: '80%',
-    height: 4,
-    borderRadius: 2,
-    overflow: 'hidden',
+  projectionItem: {
+    alignItems: 'center',
   },
-  progressBarFill: {
-    height: '100%',
-    borderRadius: 2,
+  projectionValue: {
+    fontSize: 18,
+    fontWeight: '600',
   },
-  progressBarLabel: {
+  projectionLabel: {
+    fontSize: 12,
+    fontWeight: '500',
+    marginTop: 2,
+  },
+  projectionDivider: {
+    width: 1,
+    height: 32,
+  },
+  bankComparisonPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    paddingHorizontal: Spacing.md,
+    paddingVertical: 6,
+    borderRadius: BorderRadius.full,
+  },
+  bankComparisonText: {
     fontSize: 11,
     fontWeight: '500',
   },
