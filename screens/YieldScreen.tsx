@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import {
   View,
   StyleSheet,
@@ -79,11 +79,21 @@ export default function YieldScreen() {
   const [showBeginnerSaveModal, setShowBeginnerSaveModal] = useState(false);
   const [selectedPool, setSelectedPool] = useState<YieldPool | null>(null);
   const [stakeAmount, setStakeAmount] = useState('');
+  
+  // Real-time vault display with animated growth
+  const [displayAmount, setDisplayAmount] = useState(totalStaked + totalEarnings);
+  const displayAmountRef = useRef(totalStaked + totalEarnings);
+  const STABLE_APY = 0.045; // 4.5% APY for stable pool
+  const UPDATE_INTERVAL_MS = 50; // Update every 50ms for smooth animation
+  const SECONDS_PER_YEAR = 365 * 24 * 60 * 60;
 
   const primaryTextColor = isDark ? BlueprintColors.paper : BlueprintColors.ink;
   const secondaryTextColor = isDark ? BlueprintColors.frost : BlueprintColors.graphite;
   const cardBorder = isDark ? 'rgba(126, 200, 227, 0.25)' : 'rgba(74, 144, 217, 0.2)';
 
+  const hasSavings = stakedPositions.length > 0;
+  const stablePool = pools.find(p => p.riskLevel === 'low');
+  
   const pulseAnim = useSharedValue(1);
 
   useEffect(() => {
@@ -107,6 +117,36 @@ export default function YieldScreen() {
       return () => clearTimeout(timer);
     }
   }, [hasAcknowledgedRisks, isBeginnerMode]);
+
+  // Real-time vault counter animation - shows money growing like a digital clock
+  useEffect(() => {
+    // Reset display amount when actual savings change (deposit/withdraw)
+    const baseAmount = totalStaked + totalEarnings;
+    displayAmountRef.current = baseAmount;
+    setDisplayAmount(baseAmount);
+  }, [totalStaked, totalEarnings]);
+
+  useEffect(() => {
+    if (!hasSavings || !isBeginnerMode) return;
+    
+    // Calculate growth per tick: APY / seconds_per_year * (interval / 1000)
+    const growthPerTick = (displayAmountRef.current * STABLE_APY * UPDATE_INTERVAL_MS) / (SECONDS_PER_YEAR * 1000);
+    
+    const intervalId = setInterval(() => {
+      displayAmountRef.current += growthPerTick;
+      setDisplayAmount(displayAmountRef.current);
+    }, UPDATE_INTERVAL_MS);
+
+    return () => clearInterval(intervalId);
+  }, [hasSavings, isBeginnerMode, totalStaked]);
+
+  // Format amount with high precision for the ticking effect
+  const formatTickingAmount = useCallback((amount: number): string => {
+    // Show 8 decimal places to see the ticking effect
+    const formatted = amount.toFixed(8);
+    // Split into dollars and cents for styling
+    return formatted;
+  }, []);
 
   const pulseStyle = useAnimatedStyle(() => ({
     transform: [{ scale: pulseAnim.value }],
@@ -247,9 +287,6 @@ export default function YieldScreen() {
     return `${hours}h remaining`;
   };
 
-  const hasSavings = stakedPositions.length > 0;
-  const stablePool = pools.find(p => p.riskLevel === 'low');
-
   if (isBeginnerMode) {
     return (
       <ScreenScrollView>
@@ -289,20 +326,18 @@ export default function YieldScreen() {
                   <ThemedText style={[styles.beginnerHeroLabel, { color: secondaryTextColor }]}>
                     YOUR SAVINGS
                   </ThemedText>
-                  <ThemedText 
-                    style={[styles.beginnerHeroAmount, { color: primaryTextColor }]}
-                    numberOfLines={1}
-                  >
-                    ${totalStaked.toFixed(2)}
-                  </ThemedText>
-                  {totalEarnings > 0 ? (
-                    <View style={[styles.earningsPill, { backgroundColor: `${colors.success}15` }]}>
-                      <Feather name="arrow-up" size={14} color={colors.success} />
-                      <ThemedText style={[styles.earningsText, { color: colors.success }]}>
-                        +${totalEarnings.toFixed(2)} earned
-                      </ThemedText>
-                    </View>
-                  ) : null}
+                  <View style={styles.digitalClockContainer}>
+                    <Text style={[styles.digitalClockDollar, { color: primaryTextColor }]}>$</Text>
+                    <Text style={[styles.digitalClockAmount, { color: primaryTextColor }]}>
+                      {formatTickingAmount(displayAmount)}
+                    </Text>
+                  </View>
+                  <View style={[styles.growingIndicator, { backgroundColor: `${colors.success}15` }]}>
+                    <View style={[styles.growingDot, { backgroundColor: colors.success }]} />
+                    <ThemedText style={[styles.growingText, { color: colors.success }]}>
+                      Growing in real-time
+                    </ThemedText>
+                  </View>
                   <View style={styles.beginnerHeroActions}>
                     {totalEarnings >= 0.01 ? (
                       <Pressable
@@ -1388,6 +1423,41 @@ const styles = StyleSheet.create({
   earningsText: {
     fontSize: 14,
     fontWeight: '600',
+  },
+  digitalClockContainer: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    justifyContent: 'center',
+  },
+  digitalClockDollar: {
+    fontSize: 18,
+    fontWeight: '300',
+    marginTop: 4,
+    marginRight: 2,
+  },
+  digitalClockAmount: {
+    fontSize: 28,
+    fontWeight: '300',
+    fontFamily: Platform.OS === 'ios' ? 'Menlo' : 'monospace',
+    letterSpacing: -0.5,
+  },
+  growingIndicator: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    paddingHorizontal: Spacing.md,
+    paddingVertical: 6,
+    borderRadius: BorderRadius.full,
+    marginTop: Spacing.xs,
+  },
+  growingDot: {
+    width: 6,
+    height: 6,
+    borderRadius: 3,
+  },
+  growingText: {
+    fontSize: 12,
+    fontWeight: '500',
   },
   beginnerHeroActions: {
     flexDirection: 'row',
