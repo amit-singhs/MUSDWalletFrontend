@@ -987,9 +987,9 @@ const styles = StyleSheet.create({
     gap: Spacing.xs,
   },
   title: {
-    fontSize: 28,
+    fontSize: 24,
     fontWeight: '300',
-    letterSpacing: -0.5,
+    letterSpacing: -0.3,
   },
   subtitle: {
     fontSize: 15,
@@ -1408,9 +1408,9 @@ const styles = StyleSheet.create({
     marginTop: Spacing.xs,
   },
   beginnerHeroAmount: {
-    fontSize: 36,
+    fontSize: 28,
     fontWeight: '300',
-    letterSpacing: -1,
+    letterSpacing: -0.5,
   },
   beginnerHeroTitle: {
     fontSize: 20,
