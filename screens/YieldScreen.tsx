@@ -375,20 +375,6 @@ export default function YieldScreen() {
               style={styles.beginnerFeatures}
             >
               <View style={[styles.beginnerFeatureCard, { backgroundColor: glassStyle.backgroundColor, borderColor: cardBorder }]}>
-                <View style={[styles.beginnerFeatureIcon, { backgroundColor: `${colors.success}15` }]}>
-                  <Feather name="shield" size={20} color={colors.success} />
-                </View>
-                <View style={styles.beginnerFeatureText}>
-                  <ThemedText style={[styles.beginnerFeatureTitle, { color: primaryTextColor }]}>
-                    Safe & Secure
-                  </ThemedText>
-                  <ThemedText style={[styles.beginnerFeatureDesc, { color: secondaryTextColor }]}>
-                    Your money is protected
-                  </ThemedText>
-                </View>
-              </View>
-              
-              <View style={[styles.beginnerFeatureCard, { backgroundColor: glassStyle.backgroundColor, borderColor: cardBorder }]}>
                 <View style={[styles.beginnerFeatureIcon, { backgroundColor: `${colors.primary}15` }]}>
                   <Feather name="clock" size={20} color={colors.primary} />
                 </View>
@@ -1526,6 +1512,7 @@ const styles = StyleSheet.create({
     flex: 1,
     fontSize: 12,
     lineHeight: 18,
+    flexWrap: 'wrap',
   },
   beginnerSaveModalContent: {
     width: '100%',
