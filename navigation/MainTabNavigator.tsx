@@ -3,7 +3,7 @@ import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
 import { View } from "react-native";
 import HomeStackNavigator from "@/navigation/HomeStackNavigator";
 import ReceiptsStackNavigator from "@/navigation/ReceiptsStackNavigator";
-import LoyaltyStackNavigator from "@/navigation/LoyaltyStackNavigator";
+import YieldStackNavigator from "@/navigation/YieldStackNavigator";
 import SettingsStackNavigator from "@/navigation/SettingsStackNavigator";
 import { FloatingAppSwitcher } from "@/components/FloatingAppSwitcher";
 import { VenmoTabBar } from "@/components/VenmoTabBar";
@@ -11,7 +11,7 @@ import { VenmoTabBar } from "@/components/VenmoTabBar";
 export type MainTabParamList = {
   HomeTab: undefined;
   ReceiptsTab: undefined;
-  LoyaltyTab: undefined;
+  YieldTab: undefined;
   SettingsTab: undefined;
 };
 
@@ -40,9 +40,9 @@ export default function MainTabNavigator() {
           options={{ title: "Receipts" }}
         />
         <Tab.Screen
-          name="LoyaltyTab"
-          component={LoyaltyStackNavigator}
-          options={{ title: "Loyalty" }}
+          name="YieldTab"
+          component={YieldStackNavigator}
+          options={{ title: "Yield" }}
         />
         <Tab.Screen
           name="SettingsTab"

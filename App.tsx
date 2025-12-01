@@ -11,6 +11,7 @@ import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { BlueprintBackground } from "@/components/BlueprintBackground";
 import { AppProvider } from "@/contexts/AppContext";
 import { RefundProvider } from "@/contexts/RefundContext";
+import { YieldProvider } from "@/contexts/YieldContext";
 import { hasCompletedOnboarding } from "@/utils/onboarding";
 import { BlueprintColors } from "@/constants/theme";
 
@@ -68,17 +69,19 @@ export default function App() {
       <AppProvider>
         <ErrorBoundary>
           <RefundProvider>
-            <GestureHandlerRootView style={styles.root}>
-              <KeyboardProvider>
-                <BlueprintBackground intensity="subtle">
-                  <RootNavigator 
-                    showOnboarding={showOnboarding}
-                    onOnboardingComplete={handleOnboardingComplete}
-                  />
-                  <StatusBar style="auto" />
-                </BlueprintBackground>
-              </KeyboardProvider>
-            </GestureHandlerRootView>
+            <YieldProvider>
+              <GestureHandlerRootView style={styles.root}>
+                <KeyboardProvider>
+                  <BlueprintBackground intensity="subtle">
+                    <RootNavigator 
+                      showOnboarding={showOnboarding}
+                      onOnboardingComplete={handleOnboardingComplete}
+                    />
+                    <StatusBar style="auto" />
+                  </BlueprintBackground>
+                </KeyboardProvider>
+              </GestureHandlerRootView>
+            </YieldProvider>
           </RefundProvider>
         </ErrorBoundary>
       </AppProvider>
