@@ -70,7 +70,9 @@ Preferred communication style: Simple, everyday language.
 
 **Balance & Transactions**: Gradient balance card, recent transaction list with merchant categorization, NFT receipt badges, and quick actions (Receive, Send, Scan).
 **NFT Receipts**: On-chain receipt generation, searchable history, detailed views, and verification badges.
-**Yield & Staking**: Three yield pools (Stable Yield 4.5% APY, Growth Pool 8.2% APY, Alpha Vault 15.5% APY) with risk-based categorization, staking lifecycle management, earnings tracking, and first-time risk acknowledgment modal. Pools feature lock periods (none, 7 days, 30 days) and real-time yield accrual.
+**Yield & Staking**: Dual-mode experience based on display mode:
+  - **Beginner Mode ("Savings")**: Simplified single-option savings with friendly language. Tab shows "Savings" label. Hero card displays "Start Growing Your Money" or current savings amount. Single "Start Saving" CTA uses stable (low-risk) pool behind the scenes. Hides APY percentages, TVL, risk badges, and technical jargon. Simple "Add to Savings" modal without risk warnings.
+  - **Advanced Mode ("Yield")**: Full three-pool experience: Stable Yield 4.5% APY, Growth Pool 8.2% APY, Alpha Vault 15.5% APY. Tab shows "Yield" label. Risk-based categorization with LOW/MEDIUM/HIGH badges, TVL values, lock periods (none, 7 days, 30 days), first-time risk acknowledgment modal, and detailed staking information.
 **Loyalty & Rewards**: Tiered loyalty system, progress tracking, merchant-specific coupons, and points-based programs (accessible from Settings).
 **Settings & Preferences**: Profile customization, mode switching, feature toggles, and display preferences.
 **Onboarding Flow**: Two distinct flows based on user preference:
