@@ -80,12 +80,14 @@ export default function YieldScreen() {
   const [selectedPool, setSelectedPool] = useState<YieldPool | null>(null);
   const [stakeAmount, setStakeAmount] = useState('');
   
-  // Real-time vault display with animated growth
-  const [displayAmount, setDisplayAmount] = useState(totalStaked + totalEarnings);
-  const displayAmountRef = useRef(totalStaked + totalEarnings);
+  // Progress-to-next-cent tracking for honest growth visualization
+  const [progressToNextCent, setProgressToNextCent] = useState(0);
+  const [timeToNextCent, setTimeToNextCent] = useState('');
+  const [lastCelebratedAmount, setLastCelebratedAmount] = useState(0);
+  const progressRef = useRef(0);
   const STABLE_APY = 0.045; // 4.5% APY for stable pool
-  const UPDATE_INTERVAL_MS = 50; // Update every 50ms for smooth animation
   const SECONDS_PER_YEAR = 365 * 24 * 60 * 60;
+  const UPDATE_INTERVAL_MS = 100; // Update progress bar every 100ms
 
   const primaryTextColor = isDark ? BlueprintColors.paper : BlueprintColors.ink;
   const secondaryTextColor = isDark ? BlueprintColors.frost : BlueprintColors.graphite;
@@ -118,35 +120,60 @@ export default function YieldScreen() {
     }
   }, [hasAcknowledgedRisks, isBeginnerMode]);
 
-  // Real-time vault counter animation - shows money growing like a digital clock
-  useEffect(() => {
-    // Reset display amount when actual savings change (deposit/withdraw)
-    const baseAmount = totalStaked + totalEarnings;
-    displayAmountRef.current = baseAmount;
-    setDisplayAmount(baseAmount);
-  }, [totalStaked, totalEarnings]);
-
+  // Calculate progress toward next cent and time estimate
   useEffect(() => {
     if (!hasSavings || !isBeginnerMode) return;
     
-    // Calculate growth per tick: APY / seconds_per_year * (interval / 1000)
-    const growthPerTick = (displayAmountRef.current * STABLE_APY * UPDATE_INTERVAL_MS) / (SECONDS_PER_YEAR * 1000);
+    const totalAmount = totalStaked + totalEarnings;
     
+    // Calculate earnings per second
+    const earningsPerSecond = (totalAmount * STABLE_APY) / SECONDS_PER_YEAR;
+    
+    // How much progress toward next cent (0.01)?
+    // We track sub-cent progress within one cent
+    const currentCents = Math.floor(totalAmount * 100);
+    const progressWithinCent = (totalAmount * 100) - currentCents; // 0.0 to 0.99...
+    
+    // Time to earn 1 cent
+    const secondsToOneCent = 0.01 / earningsPerSecond;
+    
+    // Format time remaining
+    const formatTimeRemaining = (seconds: number): string => {
+      if (seconds < 60) return `~${Math.ceil(seconds)}s`;
+      if (seconds < 3600) return `~${Math.ceil(seconds / 60)}m`;
+      if (seconds < 86400) return `~${(seconds / 3600).toFixed(1)}h`;
+      return `~${(seconds / 86400).toFixed(1)}d`;
+    };
+    
+    // Calculate time until next cent completes
+    const remainingProgress = 1 - progressWithinCent;
+    const secondsRemaining = remainingProgress * secondsToOneCent;
+    
+    setProgressToNextCent(progressWithinCent);
+    setTimeToNextCent(formatTimeRemaining(secondsRemaining));
+    progressRef.current = progressWithinCent;
+    
+    // Set up interval to animate progress bar
     const intervalId = setInterval(() => {
-      displayAmountRef.current += growthPerTick;
-      setDisplayAmount(displayAmountRef.current);
+      progressRef.current += (UPDATE_INTERVAL_MS / 1000) / secondsToOneCent;
+      
+      // If we crossed 1.0, a cent was earned!
+      if (progressRef.current >= 1) {
+        progressRef.current = progressRef.current - 1; // Reset with remainder
+        // Trigger celebration - haptic feedback
+        Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+      }
+      
+      setProgressToNextCent(progressRef.current);
+      
+      // Update time remaining
+      const newRemainingProgress = 1 - progressRef.current;
+      const newSecondsRemaining = newRemainingProgress * secondsToOneCent;
+      setTimeToNextCent(formatTimeRemaining(newSecondsRemaining));
     }, UPDATE_INTERVAL_MS);
 
     return () => clearInterval(intervalId);
-  }, [hasSavings, isBeginnerMode, totalStaked]);
-
-  // Format amount with high precision for the ticking effect
-  const formatTickingAmount = useCallback((amount: number): string => {
-    // Show 8 decimal places to see the ticking effect
-    const formatted = amount.toFixed(8);
-    // Split into dollars and cents for styling
-    return formatted;
-  }, []);
+  }, [hasSavings, isBeginnerMode, totalStaked, totalEarnings]);
 
   const pulseStyle = useAnimatedStyle(() => ({
     transform: [{ scale: pulseAnim.value }],
@@ -326,18 +353,39 @@ export default function YieldScreen() {
                   <ThemedText style={[styles.beginnerHeroLabel, { color: secondaryTextColor }]}>
                     YOUR SAVINGS
                   </ThemedText>
-                  <View style={styles.digitalClockContainer}>
-                    <Text style={[styles.digitalClockDollar, { color: primaryTextColor }]}>$</Text>
-                    <Text style={[styles.digitalClockAmount, { color: primaryTextColor }]}>
-                      {formatTickingAmount(displayAmount)}
-                    </Text>
+                  <ThemedText 
+                    style={[styles.beginnerHeroAmount, { color: primaryTextColor }]}
+                    numberOfLines={1}
+                  >
+                    ${(totalStaked + totalEarnings).toFixed(2)}
+                  </ThemedText>
+                  
+                  <View style={styles.progressSection}>
+                    <View style={[styles.earningNowPill, { backgroundColor: `${colors.success}15` }]}>
+                      <Animated.View style={[styles.earningNowDot, { backgroundColor: colors.success }, pulseStyle]} />
+                      <ThemedText style={[styles.earningNowText, { color: colors.success }]}>
+                        Earning now
+                      </ThemedText>
+                    </View>
+                    
+                    <View style={styles.progressBarContainer}>
+                      <View style={[styles.progressBarBackground, { backgroundColor: `${colors.primary}15` }]}>
+                        <View 
+                          style={[
+                            styles.progressBarFill, 
+                            { 
+                              backgroundColor: colors.success,
+                              width: `${Math.min(progressToNextCent * 100, 100)}%`,
+                            }
+                          ]} 
+                        />
+                      </View>
+                      <ThemedText style={[styles.progressBarLabel, { color: secondaryTextColor }]}>
+                        Next 1¢ in {timeToNextCent}
+                      </ThemedText>
+                    </View>
                   </View>
-                  <View style={[styles.growingIndicator, { backgroundColor: `${colors.success}15` }]}>
-                    <View style={[styles.growingDot, { backgroundColor: colors.success }]} />
-                    <ThemedText style={[styles.growingText, { color: colors.success }]}>
-                      Growing in real-time
-                    </ThemedText>
-                  </View>
+
                   <View style={styles.beginnerHeroActions}>
                     {totalEarnings >= 0.01 ? (
                       <Pressable
@@ -1424,39 +1472,46 @@ const styles = StyleSheet.create({
     fontSize: 14,
     fontWeight: '600',
   },
-  digitalClockContainer: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    justifyContent: 'center',
+  progressSection: {
+    width: '100%',
+    alignItems: 'center',
+    gap: Spacing.sm,
+    marginTop: Spacing.sm,
   },
-  digitalClockDollar: {
-    fontSize: 18,
-    fontWeight: '300',
-    marginTop: 4,
-    marginRight: 2,
-  },
-  digitalClockAmount: {
-    fontSize: 28,
-    fontWeight: '300',
-    fontFamily: Platform.OS === 'ios' ? 'Menlo' : 'monospace',
-    letterSpacing: -0.5,
-  },
-  growingIndicator: {
+  earningNowPill: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
     paddingHorizontal: Spacing.md,
     paddingVertical: 6,
     borderRadius: BorderRadius.full,
-    marginTop: Spacing.xs,
   },
-  growingDot: {
+  earningNowDot: {
     width: 6,
     height: 6,
     borderRadius: 3,
   },
-  growingText: {
+  earningNowText: {
     fontSize: 12,
+    fontWeight: '600',
+  },
+  progressBarContainer: {
+    width: '100%',
+    alignItems: 'center',
+    gap: 4,
+  },
+  progressBarBackground: {
+    width: '80%',
+    height: 4,
+    borderRadius: 2,
+    overflow: 'hidden',
+  },
+  progressBarFill: {
+    height: '100%',
+    borderRadius: 2,
+  },
+  progressBarLabel: {
+    fontSize: 11,
     fontWeight: '500',
   },
   beginnerHeroActions: {
