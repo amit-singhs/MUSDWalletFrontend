@@ -16,8 +16,10 @@ import Animated, {
   withSpring,
   withSequence,
   withTiming,
+  withRepeat,
   FadeIn,
   FadeInDown,
+  FadeInUp,
 } from 'react-native-reanimated';
 import * as Haptics from 'expo-haptics';
 
@@ -53,6 +55,9 @@ export default function YieldScreen() {
   const { isDark } = useTheme();
   const colors = isDark ? Colors.dark : Colors.light;
   const glassStyle = isDark ? GlassEffect.dark : GlassEffect.light;
+  const { viewMode } = useApp();
+  const isBeginnerMode = viewMode === 'beginner';
+  
   const {
     pools,
     stakedPositions,
@@ -71,6 +76,7 @@ export default function YieldScreen() {
 
   const [showRiskModal, setShowRiskModal] = useState(false);
   const [showStakeModal, setShowStakeModal] = useState(false);
+  const [showBeginnerSaveModal, setShowBeginnerSaveModal] = useState(false);
   const [selectedPool, setSelectedPool] = useState<YieldPool | null>(null);
   const [stakeAmount, setStakeAmount] = useState('');
 
@@ -78,16 +84,33 @@ export default function YieldScreen() {
   const secondaryTextColor = isDark ? BlueprintColors.frost : BlueprintColors.graphite;
   const cardBorder = isDark ? 'rgba(126, 200, 227, 0.25)' : 'rgba(74, 144, 217, 0.2)';
 
+  const pulseAnim = useSharedValue(1);
+
   useEffect(() => {
     refreshYieldEarnings();
   }, []);
 
   useEffect(() => {
-    if (!hasAcknowledgedRisks && pools.length > 0) {
+    pulseAnim.value = withRepeat(
+      withSequence(
+        withTiming(1.02, { duration: 1500 }),
+        withTiming(1, { duration: 1500 })
+      ),
+      -1,
+      true
+    );
+  }, []);
+
+  useEffect(() => {
+    if (!hasAcknowledgedRisks && pools.length > 0 && !isBeginnerMode) {
       const timer = setTimeout(() => setShowRiskModal(true), 500);
       return () => clearTimeout(timer);
     }
-  }, [hasAcknowledgedRisks]);
+  }, [hasAcknowledgedRisks, isBeginnerMode]);
+
+  const pulseStyle = useAnimatedStyle(() => ({
+    transform: [{ scale: pulseAnim.value }],
+  }));
 
   const handlePoolPress = (pool: YieldPool) => {
     if (!hasAcknowledgedRisks) {
@@ -100,58 +123,80 @@ export default function YieldScreen() {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
   };
 
+  const handleBeginnerSave = () => {
+    const stablePool = pools.find(p => p.riskLevel === 'low');
+    if (stablePool) {
+      setSelectedPool(stablePool);
+      setStakeAmount('');
+      setShowBeginnerSaveModal(true);
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    }
+  };
+
   const handleStake = async () => {
     if (!selectedPool) return;
     
     const amount = parseFloat(stakeAmount);
     if (isNaN(amount) || amount <= 0) {
-      showError('Invalid Amount', 'Please enter a valid amount to stake.');
+      showError(isBeginnerMode ? 'Enter an Amount' : 'Invalid Amount', 
+        isBeginnerMode ? 'Please enter how much you want to save.' : 'Please enter a valid amount to stake.');
       return;
     }
 
     if (amount < selectedPool.minDeposit) {
-      showError('Minimum Not Met', `Minimum deposit is $${selectedPool.minDeposit.toFixed(2)}`);
+      showError(isBeginnerMode ? 'Minimum Amount' : 'Minimum Not Met', 
+        `The minimum amount is $${selectedPool.minDeposit.toFixed(2)}`);
       return;
     }
 
     if (amount > walletBalance) {
-      showError('Insufficient Balance', 'You do not have enough funds in your wallet.');
+      showError(isBeginnerMode ? 'Not Enough Money' : 'Insufficient Balance', 
+        isBeginnerMode ? 'You don\'t have enough in your wallet.' : 'You do not have enough funds in your wallet.');
       return;
     }
 
-    const success = sendFunds(amount, `Yield: ${selectedPool.name}`);
+    const success = sendFunds(amount, isBeginnerMode ? 'Savings' : `Yield: ${selectedPool.name}`);
     if (success) {
       await stake(selectedPool.id, amount);
       setShowStakeModal(false);
+      setShowBeginnerSaveModal(false);
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
       showSuccess(
-        'Staked Successfully',
-        `$${amount.toFixed(2)} has been staked in ${selectedPool.name}. ${selectedPool.lockPeriodDays > 0 ? `Lock period: ${selectedPool.lockPeriodDays} days.` : 'No lock period.'}`
+        isBeginnerMode ? 'Money Added' : 'Staked Successfully',
+        isBeginnerMode 
+          ? `$${amount.toFixed(2)} is now earning for you. You can withdraw anytime.`
+          : `$${amount.toFixed(2)} has been staked in ${selectedPool.name}. ${selectedPool.lockPeriodDays > 0 ? `Lock period: ${selectedPool.lockPeriodDays} days.` : 'No lock period.'}`
       );
     } else {
-      showError('Stake Failed', 'Unable to process your stake. Please try again.');
+      showError(isBeginnerMode ? 'Something Went Wrong' : 'Stake Failed', 
+        'Please try again.');
     }
   };
 
   const handleUnstake = (positionId: string, poolName: string) => {
     showConfirm(
-      'Unstake Position',
-      `Are you sure you want to unstake from ${poolName}? Your principal and earnings will be returned to your wallet.`,
+      isBeginnerMode ? 'Withdraw Savings?' : 'Unstake Position',
+      isBeginnerMode 
+        ? 'Your savings and any earnings will be moved back to your wallet.'
+        : `Are you sure you want to unstake from ${poolName}? Your principal and earnings will be returned to your wallet.`,
       async () => {
         const result = await unstake(positionId);
         if (result.success) {
           addFunds(result.amount + result.earnings);
           Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
           showSuccess(
-            'Unstaked Successfully',
-            `$${result.amount.toFixed(2)} principal + $${result.earnings.toFixed(2)} earnings returned to wallet.`
+            isBeginnerMode ? 'Money Withdrawn' : 'Unstaked Successfully',
+            isBeginnerMode 
+              ? `$${(result.amount + result.earnings).toFixed(2)} has been added to your wallet.`
+              : `$${result.amount.toFixed(2)} principal + $${result.earnings.toFixed(2)} earnings returned to wallet.`
           );
         } else {
-          showError('Unstake Failed', 'Position is still locked or an error occurred.');
+          showError(isBeginnerMode ? 'Cannot Withdraw Yet' : 'Unstake Failed', 
+            isBeginnerMode ? 'Your savings need a bit more time. Try again later.' : 'Position is still locked or an error occurred.');
         }
       },
       undefined,
-      'Unstake',
+      isBeginnerMode ? 'Withdraw' : 'Unstake',
       'Cancel'
     );
   };
@@ -161,9 +206,15 @@ export default function YieldScreen() {
     if (claimed > 0) {
       addFunds(claimed);
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-      showSuccess('Yield Claimed', `$${claimed.toFixed(2)} has been added to your wallet.`);
+      showSuccess(
+        isBeginnerMode ? 'Earnings Collected' : 'Yield Claimed', 
+        `$${claimed.toFixed(2)} has been added to your wallet.`
+      );
     } else {
-      showError('No Yield', 'No yield available to claim at this time.');
+      showError(
+        isBeginnerMode ? 'No Earnings Yet' : 'No Yield', 
+        isBeginnerMode ? 'Check back soon - your money is still growing.' : 'No yield available to claim at this time.'
+      );
     }
   };
 
@@ -195,6 +246,301 @@ export default function YieldScreen() {
     if (days > 0) return `${days}d ${hours}h`;
     return `${hours}h remaining`;
   };
+
+  const hasSavings = stakedPositions.length > 0;
+  const stablePool = pools.find(p => p.riskLevel === 'low');
+
+  if (isBeginnerMode) {
+    return (
+      <ScreenScrollView>
+        <View style={styles.container}>
+          <View style={styles.header}>
+            <ThemedText style={[styles.title, { color: colors.primary }]}>
+              Savings
+            </ThemedText>
+            <ThemedText style={[styles.subtitle, { color: secondaryTextColor }]}>
+              Grow your money while you sleep
+            </ThemedText>
+          </View>
+
+          <Animated.View 
+            entering={FadeInDown.delay(100).springify()}
+            style={[
+              styles.beginnerHeroCard,
+              {
+                backgroundColor: glassStyle.backgroundColor,
+                borderColor: cardBorder,
+              },
+            ]}
+          >
+            {Platform.OS === 'ios' ? (
+              <BlurView intensity={20} tint={isDark ? 'dark' : 'light'} style={StyleSheet.absoluteFill} />
+            ) : null}
+            <View style={styles.beginnerHeroContent}>
+              <View style={[styles.beginnerIconCircle, { backgroundColor: `${colors.primary}15` }]}>
+                <Feather name="trending-up" size={32} color={colors.primary} />
+              </View>
+              
+              {hasSavings ? (
+                <>
+                  <ThemedText style={[styles.beginnerHeroLabel, { color: secondaryTextColor }]}>
+                    YOUR SAVINGS
+                  </ThemedText>
+                  <ThemedText style={[styles.beginnerHeroAmount, { color: primaryTextColor }]}>
+                    ${totalStaked.toFixed(2)}
+                  </ThemedText>
+                  {totalEarnings > 0 ? (
+                    <View style={[styles.earningsPill, { backgroundColor: `${colors.success}15` }]}>
+                      <Feather name="arrow-up" size={14} color={colors.success} />
+                      <ThemedText style={[styles.earningsText, { color: colors.success }]}>
+                        +${totalEarnings.toFixed(2)} earned
+                      </ThemedText>
+                    </View>
+                  ) : null}
+                </>
+              ) : (
+                <>
+                  <ThemedText style={[styles.beginnerHeroTitle, { color: primaryTextColor }]}>
+                    Start Growing Your Money
+                  </ThemedText>
+                  <ThemedText style={[styles.beginnerHeroDescription, { color: secondaryTextColor }]}>
+                    Put your digital dollars to work and earn a little extra over time.
+                  </ThemedText>
+                </>
+              )}
+            </View>
+          </Animated.View>
+
+          <Animated.View entering={FadeInUp.delay(200).springify()}>
+            <Pressable
+              onPress={handleBeginnerSave}
+              style={({ pressed }) => [
+                styles.beginnerCTAButton,
+                { backgroundColor: colors.primary, opacity: pressed ? 0.9 : 1 },
+              ]}
+            >
+              <Feather name={hasSavings ? "plus" : "dollar-sign"} size={20} color="#FFFFFF" />
+              <Text style={styles.beginnerCTAText}>
+                {hasSavings ? 'Add More to Savings' : 'Start Saving'}
+              </Text>
+            </Pressable>
+          </Animated.View>
+
+          {hasSavings ? (
+            <View style={styles.beginnerPositionsSection}>
+              <ThemedText style={[styles.beginnerSectionTitle, { color: primaryTextColor }]}>
+                Your Savings
+              </ThemedText>
+              {stakedPositions.map((position, index) => {
+                const pool = getPoolById(position.poolId);
+                if (!pool) return null;
+                const isUnlocked = new Date() >= position.unlockDate;
+                
+                return (
+                  <Animated.View
+                    key={position.id}
+                    entering={FadeInDown.delay(300 + index * 50).springify()}
+                    style={[
+                      styles.beginnerPositionCard,
+                      {
+                        backgroundColor: glassStyle.backgroundColor,
+                        borderColor: cardBorder,
+                      },
+                    ]}
+                  >
+                    <View style={styles.beginnerPositionHeader}>
+                      <View style={[styles.beginnerPositionIcon, { backgroundColor: `${colors.success}15` }]}>
+                        <Feather name="trending-up" size={20} color={colors.success} />
+                      </View>
+                      <View style={styles.beginnerPositionInfo}>
+                        <ThemedText style={[styles.beginnerPositionAmount, { color: primaryTextColor }]}>
+                          ${position.amount.toFixed(2)}
+                        </ThemedText>
+                        {position.earnedYield > 0.001 ? (
+                          <ThemedText style={[styles.beginnerPositionEarnings, { color: colors.success }]}>
+                            +${position.earnedYield.toFixed(2)} earned
+                          </ThemedText>
+                        ) : (
+                          <ThemedText style={[styles.beginnerPositionEarnings, { color: secondaryTextColor }]}>
+                            Growing...
+                          </ThemedText>
+                        )}
+                      </View>
+                    </View>
+
+                    <View style={styles.beginnerPositionActions}>
+                      {position.earnedYield >= 0.01 ? (
+                        <Pressable
+                          onPress={() => handleClaimYield(position.id)}
+                          style={({ pressed }) => [
+                            styles.beginnerActionButton,
+                            { backgroundColor: `${colors.success}15`, borderColor: colors.success },
+                            pressed && { opacity: 0.8 },
+                          ]}
+                        >
+                          <Feather name="download" size={16} color={colors.success} />
+                          <Text style={[styles.beginnerActionText, { color: colors.success }]}>
+                            Collect Earnings
+                          </Text>
+                        </Pressable>
+                      ) : null}
+                      {isUnlocked ? (
+                        <Pressable
+                          onPress={() => handleUnstake(position.id, pool.name)}
+                          style={({ pressed }) => [
+                            styles.beginnerActionButton,
+                            { backgroundColor: `${colors.primary}15`, borderColor: colors.primary },
+                            pressed && { opacity: 0.8 },
+                          ]}
+                        >
+                          <Feather name="arrow-left" size={16} color={colors.primary} />
+                          <Text style={[styles.beginnerActionText, { color: colors.primary }]}>
+                            Withdraw
+                          </Text>
+                        </Pressable>
+                      ) : null}
+                    </View>
+                  </Animated.View>
+                );
+              })}
+            </View>
+          ) : (
+            <Animated.View 
+              entering={FadeInUp.delay(300).springify()}
+              style={styles.beginnerFeatures}
+            >
+              <View style={[styles.beginnerFeatureCard, { backgroundColor: glassStyle.backgroundColor, borderColor: cardBorder }]}>
+                <View style={[styles.beginnerFeatureIcon, { backgroundColor: `${colors.success}15` }]}>
+                  <Feather name="shield" size={20} color={colors.success} />
+                </View>
+                <View style={styles.beginnerFeatureText}>
+                  <ThemedText style={[styles.beginnerFeatureTitle, { color: primaryTextColor }]}>
+                    Safe & Secure
+                  </ThemedText>
+                  <ThemedText style={[styles.beginnerFeatureDesc, { color: secondaryTextColor }]}>
+                    Your money is protected
+                  </ThemedText>
+                </View>
+              </View>
+              
+              <View style={[styles.beginnerFeatureCard, { backgroundColor: glassStyle.backgroundColor, borderColor: cardBorder }]}>
+                <View style={[styles.beginnerFeatureIcon, { backgroundColor: `${colors.primary}15` }]}>
+                  <Feather name="clock" size={20} color={colors.primary} />
+                </View>
+                <View style={styles.beginnerFeatureText}>
+                  <ThemedText style={[styles.beginnerFeatureTitle, { color: primaryTextColor }]}>
+                    Withdraw Anytime
+                  </ThemedText>
+                  <ThemedText style={[styles.beginnerFeatureDesc, { color: secondaryTextColor }]}>
+                    No lock-up period
+                  </ThemedText>
+                </View>
+              </View>
+              
+              <View style={[styles.beginnerFeatureCard, { backgroundColor: glassStyle.backgroundColor, borderColor: cardBorder }]}>
+                <View style={[styles.beginnerFeatureIcon, { backgroundColor: `${colors.warning}15` }]}>
+                  <Feather name="zap" size={20} color={colors.warning} />
+                </View>
+                <View style={styles.beginnerFeatureText}>
+                  <ThemedText style={[styles.beginnerFeatureTitle, { color: primaryTextColor }]}>
+                    Automatic Growth
+                  </ThemedText>
+                  <ThemedText style={[styles.beginnerFeatureDesc, { color: secondaryTextColor }]}>
+                    Earnings add up daily
+                  </ThemedText>
+                </View>
+              </View>
+            </Animated.View>
+          )}
+
+          <View style={[styles.beginnerNote, { borderColor: cardBorder }]}>
+            <Feather name="info" size={14} color={secondaryTextColor} />
+            <ThemedText style={[styles.beginnerNoteText, { color: secondaryTextColor }]}>
+              Your savings may vary in value. Only save money you're comfortable with.
+            </ThemedText>
+          </View>
+        </View>
+
+        <Modal
+          visible={showBeginnerSaveModal}
+          transparent
+          animationType="fade"
+          onRequestClose={() => setShowBeginnerSaveModal(false)}
+        >
+          <View style={styles.modalOverlay}>
+            <View style={[
+              styles.beginnerSaveModalContent,
+              {
+                backgroundColor: isDark ? BlueprintColors.midnight : BlueprintColors.paper,
+                borderColor: cardBorder,
+              },
+            ]}>
+              <View style={[styles.beginnerModalIcon, { backgroundColor: `${colors.primary}15` }]}>
+                <Feather name="trending-up" size={28} color={colors.primary} />
+              </View>
+
+              <ThemedText style={[styles.beginnerModalTitle, { color: primaryTextColor }]}>
+                Add to Savings
+              </ThemedText>
+
+              <ThemedText style={[styles.beginnerModalSubtitle, { color: secondaryTextColor }]}>
+                How much would you like to save?
+              </ThemedText>
+
+              <View style={styles.inputContainer}>
+                <View style={[styles.inputWrapper, { borderColor: cardBorder, backgroundColor: glassStyle.backgroundColor }]}>
+                  <ThemedText style={[styles.inputPrefix, { color: primaryTextColor }]}>$</ThemedText>
+                  <TextInput
+                    style={[styles.input, { color: primaryTextColor }]}
+                    value={stakeAmount}
+                    onChangeText={setStakeAmount}
+                    keyboardType="decimal-pad"
+                    placeholder="0.00"
+                    placeholderTextColor={secondaryTextColor}
+                    autoFocus
+                  />
+                  <Pressable
+                    onPress={() => setStakeAmount(walletBalance.toFixed(2))}
+                    style={[styles.maxButton, { backgroundColor: `${colors.primary}15` }]}
+                  >
+                    <Text style={[styles.maxButtonText, { color: colors.primary }]}>ALL</Text>
+                  </Pressable>
+                </View>
+                <ThemedText style={[styles.balanceHint, { color: secondaryTextColor }]}>
+                  Available in wallet: ${walletBalance.toFixed(2)}
+                </ThemedText>
+              </View>
+
+              <View style={styles.beginnerModalActions}>
+                <Pressable
+                  onPress={() => setShowBeginnerSaveModal(false)}
+                  style={({ pressed }) => [
+                    styles.beginnerModalCancel,
+                    { borderColor: cardBorder },
+                    pressed && { opacity: 0.8 },
+                  ]}
+                >
+                  <Text style={[styles.beginnerModalCancelText, { color: primaryTextColor }]}>Cancel</Text>
+                </Pressable>
+                <Pressable
+                  onPress={handleStake}
+                  style={({ pressed }) => [
+                    styles.beginnerModalConfirm,
+                    { backgroundColor: colors.primary, opacity: pressed ? 0.9 : 1 },
+                  ]}
+                >
+                  <Feather name="check" size={18} color="#FFFFFF" />
+                  <Text style={styles.beginnerModalConfirmText}>Save</Text>
+                </Pressable>
+              </View>
+            </View>
+          </View>
+        </Modal>
+
+        <DialogComponent />
+      </ScreenScrollView>
+    );
+  }
 
   return (
     <ScreenScrollView>
@@ -889,12 +1235,10 @@ const styles = StyleSheet.create({
   riskItemText: {
     flex: 1,
     fontSize: 14,
-    lineHeight: 20,
   },
   riskModalFooter: {
     fontSize: 12,
     textAlign: 'center',
-    fontStyle: 'italic',
     marginBottom: Spacing.lg,
   },
   acknowledgeButton: {
@@ -902,8 +1246,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: Spacing.sm,
-    width: '100%',
     paddingVertical: Spacing.md,
+    paddingHorizontal: Spacing.xl,
     borderRadius: BorderRadius.md,
     marginBottom: Spacing.sm,
   },
@@ -943,7 +1287,7 @@ const styles = StyleSheet.create({
   },
   stakeModalApy: {
     fontSize: 14,
-    fontWeight: '600',
+    fontWeight: '500',
   },
   warningBanner: {
     flexDirection: 'row',
@@ -956,34 +1300,34 @@ const styles = StyleSheet.create({
   },
   warningText: {
     flex: 1,
-    fontSize: 13,
+    fontSize: 12,
     lineHeight: 18,
   },
   inputContainer: {
-    gap: Spacing.sm,
     marginBottom: Spacing.lg,
   },
   inputLabel: {
     fontSize: 13,
     fontWeight: '500',
+    marginBottom: Spacing.sm,
   },
   inputWrapper: {
     flexDirection: 'row',
     alignItems: 'center',
-    borderWidth: 1,
     borderRadius: BorderRadius.md,
+    borderWidth: 1,
     paddingHorizontal: Spacing.md,
-    height: 52,
   },
   inputPrefix: {
-    fontSize: 24,
+    fontSize: 20,
     fontWeight: '300',
-    marginRight: 4,
+    marginRight: Spacing.xs,
   },
   input: {
     flex: 1,
-    fontSize: 24,
+    fontSize: 20,
     fontWeight: '300',
+    paddingVertical: Spacing.md,
   },
   maxButton: {
     paddingHorizontal: Spacing.sm,
@@ -996,6 +1340,7 @@ const styles = StyleSheet.create({
   },
   balanceHint: {
     fontSize: 12,
+    marginTop: Spacing.xs,
   },
   lockInfo: {
     flexDirection: 'row',
@@ -1023,7 +1368,7 @@ const styles = StyleSheet.create({
   },
   cancelStakeText: {
     fontSize: 16,
-    fontWeight: '600',
+    fontWeight: '500',
   },
   confirmStakeButton: {
     flex: 1,
@@ -1035,6 +1380,223 @@ const styles = StyleSheet.create({
     borderRadius: BorderRadius.md,
   },
   confirmStakeText: {
+    color: '#FFFFFF',
+    fontSize: 16,
+    fontWeight: '600',
+  },
+  beginnerHeroCard: {
+    borderRadius: BorderRadius.xl,
+    borderWidth: 1,
+    overflow: 'hidden',
+  },
+  beginnerHeroContent: {
+    padding: Spacing.xl,
+    alignItems: 'center',
+    gap: Spacing.md,
+  },
+  beginnerIconCircle: {
+    width: 72,
+    height: 72,
+    borderRadius: 36,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  beginnerHeroLabel: {
+    fontSize: 11,
+    fontWeight: '600',
+    letterSpacing: 1,
+    marginTop: Spacing.xs,
+  },
+  beginnerHeroAmount: {
+    fontSize: 36,
+    fontWeight: '300',
+    letterSpacing: -1,
+  },
+  beginnerHeroTitle: {
+    fontSize: 20,
+    fontWeight: '600',
+    textAlign: 'center',
+  },
+  beginnerHeroDescription: {
+    fontSize: 15,
+    textAlign: 'center',
+    lineHeight: 22,
+    paddingHorizontal: Spacing.md,
+  },
+  earningsPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    paddingHorizontal: Spacing.md,
+    paddingVertical: 6,
+    borderRadius: BorderRadius.full,
+  },
+  earningsText: {
+    fontSize: 14,
+    fontWeight: '600',
+  },
+  beginnerCTAButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: Spacing.sm,
+    paddingVertical: Spacing.lg,
+    borderRadius: BorderRadius.lg,
+  },
+  beginnerCTAText: {
+    color: '#FFFFFF',
+    fontSize: 17,
+    fontWeight: '600',
+  },
+  beginnerPositionsSection: {
+    gap: Spacing.md,
+  },
+  beginnerSectionTitle: {
+    fontSize: 17,
+    fontWeight: '600',
+    marginBottom: Spacing.xs,
+  },
+  beginnerPositionCard: {
+    borderRadius: BorderRadius.lg,
+    borderWidth: 1,
+    padding: Spacing.lg,
+    gap: Spacing.md,
+  },
+  beginnerPositionHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.md,
+  },
+  beginnerPositionIcon: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  beginnerPositionInfo: {
+    flex: 1,
+  },
+  beginnerPositionAmount: {
+    fontSize: 20,
+    fontWeight: '500',
+  },
+  beginnerPositionEarnings: {
+    fontSize: 14,
+    marginTop: 2,
+  },
+  beginnerPositionActions: {
+    flexDirection: 'row',
+    gap: Spacing.sm,
+  },
+  beginnerActionButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    paddingHorizontal: Spacing.md,
+    paddingVertical: Spacing.sm,
+    borderRadius: BorderRadius.md,
+    borderWidth: 1,
+  },
+  beginnerActionText: {
+    fontSize: 14,
+    fontWeight: '600',
+  },
+  beginnerFeatures: {
+    gap: Spacing.md,
+  },
+  beginnerFeatureCard: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.md,
+    padding: Spacing.lg,
+    borderRadius: BorderRadius.lg,
+    borderWidth: 1,
+  },
+  beginnerFeatureIcon: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  beginnerFeatureText: {
+    flex: 1,
+  },
+  beginnerFeatureTitle: {
+    fontSize: 15,
+    fontWeight: '600',
+  },
+  beginnerFeatureDesc: {
+    fontSize: 13,
+    marginTop: 2,
+  },
+  beginnerNote: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: Spacing.sm,
+    paddingTop: Spacing.md,
+    borderTopWidth: 1,
+  },
+  beginnerNoteText: {
+    flex: 1,
+    fontSize: 12,
+    lineHeight: 18,
+  },
+  beginnerSaveModalContent: {
+    width: '100%',
+    maxWidth: 340,
+    borderRadius: BorderRadius.xl,
+    borderWidth: 1,
+    padding: Spacing.xl,
+    alignItems: 'center',
+  },
+  beginnerModalIcon: {
+    width: 56,
+    height: 56,
+    borderRadius: 28,
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginBottom: Spacing.md,
+  },
+  beginnerModalTitle: {
+    fontSize: 20,
+    fontWeight: '600',
+    marginBottom: Spacing.xs,
+  },
+  beginnerModalSubtitle: {
+    fontSize: 14,
+    textAlign: 'center',
+    marginBottom: Spacing.lg,
+  },
+  beginnerModalActions: {
+    flexDirection: 'row',
+    gap: Spacing.md,
+    marginTop: Spacing.md,
+    width: '100%',
+  },
+  beginnerModalCancel: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingVertical: Spacing.md,
+    borderRadius: BorderRadius.md,
+    borderWidth: 1,
+  },
+  beginnerModalCancelText: {
+    fontSize: 16,
+    fontWeight: '500',
+  },
+  beginnerModalConfirm: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: Spacing.sm,
+    paddingVertical: Spacing.md,
+    borderRadius: BorderRadius.md,
+  },
+  beginnerModalConfirmText: {
     color: '#FFFFFF',
     fontSize: 16,
     fontWeight: '600',

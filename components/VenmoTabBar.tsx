@@ -97,6 +97,9 @@ export function VenmoTabBar({
     if (route.name === "ReceiptsTab" && isBeginnerMode && !isPOS) {
       label = "Activity";
     }
+    if (route.name === "YieldTab" && isBeginnerMode) {
+      label = "Savings";
+    }
 
     return (
       <Pressable
