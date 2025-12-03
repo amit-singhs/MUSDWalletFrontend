@@ -254,6 +254,29 @@ export default function HomeScreen({ navigation }: HomeScreenProps) {
           </View>
         </View>
 
+        <Pressable
+          onPress={() => navigation.navigate("Savings")}
+          style={({ pressed }) => [
+            styles.savingsPill,
+            { 
+              backgroundColor: glassBackground.backgroundColor,
+              borderColor: glassBackground.borderColor,
+              opacity: pressed ? 0.8 : 1 
+            }
+          ]}
+        >
+          <View style={[styles.savingsIconBg, { backgroundColor: `${colors.success}15` }]}>
+            <Feather name="trending-up" size={14} color={colors.success} />
+          </View>
+          <ThemedText style={[styles.savingsPillText, { color: theme.text }]}>
+            {isBeginnerMode ? 'Savings' : 'Yield'}
+          </ThemedText>
+          <ThemedText style={[styles.savingsApy, { color: colors.success }]}>
+            3.0% APY
+          </ThemedText>
+          <Feather name="chevron-right" size={14} color={theme.textSecondary} />
+        </Pressable>
+
         {isBeginnerMode ? (
           <View style={styles.beginnerActions}>
             {hasNoBalance ? (
@@ -668,6 +691,31 @@ const styles = StyleSheet.create({
   balanceSubtitle: {
     ...Typography.caption,
     marginTop: Spacing.xs,
+  },
+  savingsPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingVertical: Spacing.sm,
+    paddingHorizontal: Spacing.md,
+    borderRadius: BorderRadius.full,
+    borderWidth: 1,
+    gap: Spacing.sm,
+    alignSelf: 'center',
+  },
+  savingsIconBg: {
+    width: 24,
+    height: 24,
+    borderRadius: 12,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  savingsPillText: {
+    ...Typography.small,
+    fontWeight: '500',
+  },
+  savingsApy: {
+    ...Typography.small,
+    fontWeight: '600',
   },
   beginnerActions: {
     gap: Spacing.md,

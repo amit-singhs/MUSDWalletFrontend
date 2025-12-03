@@ -90,7 +90,7 @@ export function VenmoTabBar({
     if (route.name === "HomeTab") iconName = "home";
     else if (route.name === "ReceiptsTab") iconName = "file-text";
     else if (route.name === "YieldTab") iconName = "trending-up";
-    else if (route.name === "P2PTab") iconName = "users";
+    else if (route.name === "P2PTab") iconName = "repeat";
     else if (route.name === "LoyaltyTab") iconName = "award";
     else if (route.name === "DashboardTab") iconName = "grid";
     else if (route.name === "PaymentTab") iconName = "dollar-sign";
@@ -107,11 +107,8 @@ export function VenmoTabBar({
     if (route.name === "ReceiptsTab" && isBeginnerMode && !isPOS) {
       label = "Activity";
     }
-    if (route.name === "YieldTab" && isBeginnerMode) {
-      label = "Savings";
-    }
     if (route.name === "P2PTab") {
-      label = "Market";
+      label = "Buy/Sell";
     }
 
     return (

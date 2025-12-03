@@ -5,9 +5,11 @@ import SendScreen from "@/screens/SendScreen";
 import ReceiveScreen from "@/screens/ReceiveScreen";
 import ScanScreen from "@/screens/ScanScreen";
 import PaymentScreen from "@/screens/PaymentScreen";
+import YieldScreen from "@/screens/YieldScreen";
 import { RefundScanScreen } from "@/screens/RefundScanScreen";
 import { HeaderTitle } from "@/components/HeaderTitle";
 import { useTheme } from "@/hooks/useTheme";
+import { useApp } from "@/contexts/AppContext";
 import { getCommonScreenOptions } from "@/navigation/screenOptions";
 
 export type HomeStackParamList = {
@@ -16,6 +18,7 @@ export type HomeStackParamList = {
   Receive: undefined;
   Scan: undefined;
   RefundScan: undefined;
+  Savings: undefined;
   Payment: {
     qrData: {
       type: string;
@@ -31,6 +34,8 @@ const Stack = createNativeStackNavigator<HomeStackParamList>();
 
 export default function HomeStackNavigator() {
   const { theme, isDark } = useTheme();
+  const { viewMode } = useApp();
+  const isBeginnerMode = viewMode === 'beginner';
 
   return (
     <Stack.Navigator
@@ -66,6 +71,14 @@ export default function HomeStackNavigator() {
         component={ScanScreen}
         options={{
           headerTitle: "Scan to Pay",
+          presentation: "modal",
+        }}
+      />
+      <Stack.Screen
+        name="Savings"
+        component={YieldScreen}
+        options={{
+          headerTitle: isBeginnerMode ? "Savings" : "Earn Yield",
           presentation: "modal",
         }}
       />
