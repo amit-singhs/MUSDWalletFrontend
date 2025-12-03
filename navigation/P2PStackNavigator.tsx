@@ -6,6 +6,7 @@ import { P2POffer, Trade } from "@/contexts/P2PMarketplaceContext";
 
 import MarketplaceScreen from "@/screens/p2p/MarketplaceScreen";
 import BuyOffersScreen from "@/screens/p2p/BuyOffersScreen";
+import SellOffersScreen from "@/screens/p2p/SellOffersScreen";
 import CreateOfferScreen from "@/screens/p2p/CreateOfferScreen";
 import TradeScreen from "@/screens/p2p/TradeScreen";
 import MyTradesScreen from "@/screens/p2p/MyTradesScreen";
@@ -14,7 +15,8 @@ import TraderProfileScreen from "@/screens/p2p/TraderProfileScreen";
 export type P2PStackParamList = {
   Marketplace: undefined;
   BuyOffers: { amount?: number };
-  CreateOffer: { editOfferId?: string };
+  SellOffers: { amount?: number };
+  CreateOffer: { editOfferId?: string; offerType?: 'buy' | 'sell' };
   Trade: { tradeId: string };
   MyTrades: { initialTab?: 'active' | 'completed' | 'cancelled' | 'disputed' };
   TraderProfile: { userId: string };
@@ -36,6 +38,11 @@ export default function P2PStackNavigator() {
         name="BuyOffers"
         component={BuyOffersScreen}
         options={{ title: "Buy MUSD" }}
+      />
+      <Stack.Screen
+        name="SellOffers"
+        component={SellOffersScreen}
+        options={{ title: "Sell MUSD" }}
       />
       <Stack.Screen
         name="CreateOffer"
