@@ -52,7 +52,15 @@ Preferred communication style: Simple, everyday language.
   - **Advanced Mode ("Yield")**: Full three-pool experience with risk categorization, TVL, lock periods, and detailed staking information.
 **Loyalty & Rewards**: Tiered system, progress tracking, merchant-specific coupons.
 **Settings & Preferences**: Profile customization, mode switching, feature toggles.
-**Onboarding Flow**:
+**Stage 1 Onboarding (Conversational Questions)**:
+  - 6-screen conversational flow that runs before wallet creation
+  - Screens: Currency Selection → Devaluation Awareness → Pain Points → Dollar Frequency → Current Method (conditional) → Pivot
+  - Auto-advance on single selections; multi-select (Pain Points) requires Continue button
+  - Conditional skip: CurrentMethodScreen skipped if user has no pain points AND never needed dollars
+  - Two Pivot variants: Version A ("What if you could hold dollars?") for users with pain points/dollar use; Version B for new users
+  - Data persisted to AsyncStorage for later personalization
+  - Files: `utils/onboardingData.ts`, `navigation/Stage1OnboardingNavigator.tsx`, `screens/onboarding/stage1/*`
+**Onboarding Flow (Wallet Creation)**:
   - **Simple Mode ("Digital Dollars")**: Story-driven narrative with 5 illustrated screens explaining digital dollars.
   - **Advanced Mode ("I know what crypto is")**: Seed phrase generation and blockchain education.
 **POS Onboarding**: Role-based tutorials for Owners and Employees.
