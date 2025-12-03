@@ -18,6 +18,7 @@ import { ThemedText } from "@/components/ThemedText";
 import { Spacing, BorderRadius, Colors, Typography, BlueprintColors, GlassEffect, Shadow } from "@/constants/theme";
 import { useTheme } from "@/hooks/useTheme";
 import { useApp } from "@/contexts/AppContext";
+import { useP2PMarketplace } from "@/contexts/P2PMarketplaceContext";
 import { HomeStackParamList } from "@/navigation/HomeStackNavigator";
 
 const BACKUP_NUDGE_DISMISSED_KEY = '@bluedolla_backup_nudge_dismissed';
@@ -30,7 +31,10 @@ export default function HomeScreen({ navigation }: HomeScreenProps) {
   const { theme, isDark } = useTheme();
   const colors = isDark ? Colors.dark : Colors.light;
   const { viewMode, walletBalance, hasBackedUpSeedPhrase, setHasBackedUpSeedPhrase, transactions, incomingFunds, mergeIncomingFunds } = useApp();
+  const { getPendingActions, activeTrades } = useP2PMarketplace();
   const rootNavigation = useNavigation();
+  
+  const pendingP2PActions = getPendingActions();
   
   const [showActionsSheet, setShowActionsSheet] = useState(false);
   const [showBackupModal, setShowBackupModal] = useState(false);
@@ -147,6 +151,33 @@ export default function HomeScreen({ navigation }: HomeScreenProps) {
   return (
     <ScreenScrollView>
       <View style={styles.container}>
+        {pendingP2PActions.length > 0 ? (
+          <Pressable
+            onPress={() => (rootNavigation.navigate as any)("P2PTab", { screen: "MyTrades", params: { initialTab: 'active' } })}
+            style={[
+              styles.p2pNudgeBanner,
+              { backgroundColor: `${colors.warning}15`, borderColor: colors.warning }
+            ]}
+          >
+            <View style={styles.p2pNudgeIcon}>
+              <Feather name="alert-circle" size={20} color={colors.warning} />
+            </View>
+            <View style={styles.p2pNudgeContent}>
+              <ThemedText style={[styles.p2pNudgeTitle, { color: colors.warning }]}>
+                {pendingP2PActions.length === 1 ? 'Trade needs action' : `${pendingP2PActions.length} trades need action`}
+              </ThemedText>
+              <ThemedText style={[styles.p2pNudgeSubtitle, { color: theme.textSecondary }]}>
+                {pendingP2PActions[0].buyerId === 'current' && pendingP2PActions[0].status === 'payment_pending'
+                  ? `Send payment to @${pendingP2PActions[0].sellerUsername}`
+                  : pendingP2PActions[0].status === 'payment_sent'
+                    ? `Confirm payment from @${pendingP2PActions[0].buyerUsername}`
+                    : 'View trade details'}
+              </ThemedText>
+            </View>
+            <Feather name="chevron-right" size={20} color={colors.warning} />
+          </Pressable>
+        ) : null}
+
         <View style={styles.headerRow}>
           <ThemedText style={[styles.walletTitle, { color: colors.primary }]}>
             Blue Dollar
@@ -879,5 +910,33 @@ const styles = StyleSheet.create({
   },
   sheetCloseText: {
     ...Typography.button,
+  },
+  p2pNudgeBanner: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    padding: Spacing.md,
+    borderRadius: BorderRadius.lg,
+    borderWidth: 1,
+    gap: Spacing.md,
+    marginBottom: Spacing.sm,
+  },
+  p2pNudgeIcon: {
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    backgroundColor: 'rgba(255, 179, 0, 0.15)',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  p2pNudgeContent: {
+    flex: 1,
+  },
+  p2pNudgeTitle: {
+    fontSize: 14,
+    fontWeight: '600',
+  },
+  p2pNudgeSubtitle: {
+    fontSize: 12,
+    marginTop: 2,
   },
 });
