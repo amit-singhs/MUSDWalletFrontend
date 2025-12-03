@@ -12,6 +12,7 @@ import { BlueprintBackground } from "@/components/BlueprintBackground";
 import { AppProvider } from "@/contexts/AppContext";
 import { RefundProvider } from "@/contexts/RefundContext";
 import { YieldProvider } from "@/contexts/YieldContext";
+import { P2PMarketplaceProvider } from "@/contexts/P2PMarketplaceContext";
 import { hasCompletedOnboarding } from "@/utils/onboarding";
 import { BlueprintColors } from "@/constants/theme";
 
@@ -70,17 +71,19 @@ export default function App() {
         <ErrorBoundary>
           <RefundProvider>
             <YieldProvider>
-              <GestureHandlerRootView style={styles.root}>
-                <KeyboardProvider>
-                  <BlueprintBackground intensity="subtle">
-                    <RootNavigator 
-                      showOnboarding={showOnboarding}
-                      onOnboardingComplete={handleOnboardingComplete}
-                    />
-                    <StatusBar style="auto" />
-                  </BlueprintBackground>
-                </KeyboardProvider>
-              </GestureHandlerRootView>
+              <P2PMarketplaceProvider>
+                <GestureHandlerRootView style={styles.root}>
+                  <KeyboardProvider>
+                    <BlueprintBackground intensity="subtle">
+                      <RootNavigator 
+                        showOnboarding={showOnboarding}
+                        onOnboardingComplete={handleOnboardingComplete}
+                      />
+                      <StatusBar style="auto" />
+                    </BlueprintBackground>
+                  </KeyboardProvider>
+                </GestureHandlerRootView>
+              </P2PMarketplaceProvider>
             </YieldProvider>
           </RefundProvider>
         </ErrorBoundary>

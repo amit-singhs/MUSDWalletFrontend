@@ -26,11 +26,16 @@ const SCAN_BUTTON_SIZE = 56;
 const SCAN_BUTTON_BORDER = 3;
 const TAB_BAR_HEIGHT = 54;
 
+interface VenmoTabBarProps extends BottomTabBarProps {
+  pendingP2PCount?: number;
+}
+
 export function VenmoTabBar({
   state,
   descriptors,
   navigation,
-}: BottomTabBarProps) {
+  pendingP2PCount = 0,
+}: VenmoTabBarProps) {
   const { theme, isDark } = useTheme();
   const colors = isDark ? Colors.dark : Colors.light;
   const { viewMode, themePreference } = useApp();
@@ -61,7 +66,7 @@ export function VenmoTabBar({
   const tabBarHeight = TAB_BAR_HEIGHT + insets.bottom;
   const scanButtonColor = colors.primary;
 
-  const renderTab = (route: typeof state.routes[0], index: number) => {
+  const renderTab = (route: typeof state.routes[0], index: number, hasBadge: boolean = false) => {
     const { options } = descriptors[route.key];
     const isFocused = state.index === index;
 
@@ -81,6 +86,7 @@ export function VenmoTabBar({
     if (route.name === "HomeTab") iconName = "home";
     else if (route.name === "ReceiptsTab") iconName = "file-text";
     else if (route.name === "YieldTab") iconName = "trending-up";
+    else if (route.name === "P2PTab") iconName = "users";
     else if (route.name === "LoyaltyTab") iconName = "award";
     else if (route.name === "DashboardTab") iconName = "grid";
     else if (route.name === "PaymentTab") iconName = "dollar-sign";
@@ -100,6 +106,9 @@ export function VenmoTabBar({
     if (route.name === "YieldTab" && isBeginnerMode) {
       label = "Savings";
     }
+    if (route.name === "P2PTab") {
+      label = "Market";
+    }
 
     return (
       <Pressable
@@ -116,6 +125,13 @@ export function VenmoTabBar({
             size={22}
             color={isFocused ? colors.primary : colors.tabIconDefault}
           />
+          {hasBadge ? (
+            <View style={[styles.badge, { backgroundColor: colors.error }]}>
+              {pendingP2PCount > 0 && pendingP2PCount <= 9 ? (
+                <ThemedText style={styles.badgeText}>{pendingP2PCount}</ThemedText>
+              ) : null}
+            </View>
+          ) : null}
         </View>
         <ThemedText
           style={[
@@ -221,7 +237,11 @@ export function VenmoTabBar({
           </ThemedText>
         </View>
 
-        {rightTabs.map((route, index) => renderTab(route, index + 2))}
+        {rightTabs.map((route, index) => {
+          const actualIndex = index + leftTabs.length;
+          const hasBadge = route.name === "P2PTab" && pendingP2PCount > 0;
+          return renderTab(route, actualIndex, hasBadge);
+        })}
       </View>
     </View>
   );
@@ -261,6 +281,21 @@ const styles = StyleSheet.create({
     borderRadius: 14,
     alignItems: "center",
     justifyContent: "center",
+  },
+  badge: {
+    position: 'absolute',
+    top: -2,
+    right: -2,
+    minWidth: 8,
+    height: 8,
+    borderRadius: 4,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  badgeText: {
+    color: '#FFFFFF',
+    fontSize: 8,
+    fontWeight: '700',
   },
   tabLabel: {
     ...Typography.caption,

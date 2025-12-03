@@ -1,0 +1,403 @@
+# P2P Marketplace Specification — Additions
+
+## Seller Trade Requirements
+
+Sellers can set criteria that buyers must meet before initiating a trade. This filters out counterparties the seller doesn’t want to trade with.
+
+### Setting Requirements
+
+When creating or editing an offer, seller sees:
+
+```
+WHO CAN TRADE WITH YOU
+
+Anyone can see your offer.
+Only people who meet your requirements can start a trade.
+
+Account requirements:
+[ ] Email verified
+[ ] Phone verified
+[ ] Identity verified
+
+Trading history:
+Minimum completed trades: [0 ▼]
+Options: 0, 5, 10, 25, 50, 100, 250
+
+Completion rate:
+Minimum completion rate: [Any ▼]
+Options: Any, 90%, 95%, 98%
+
+Account age:
+Minimum account age: [Any ▼]
+Options: Any, 7 days, 30 days, 90 days, 180 days
+
+[Preview: X% of users can trade with you]
+```
+
+The preview percentage helps sellers understand they’re not setting requirements so strict that nobody qualifies.
+
+### Requirement Combinations
+
+Sellers can combine any requirements. Examples:
+
+**Casual seller:**
+
+- No requirements (anyone can trade)
+
+**Cautious seller:**
+
+- Email verified
+- Minimum 10 trades
+- 90% completion rate
+
+**High-volume trader:**
+
+- Identity verified
+- Minimum 100 trades
+- 98% completion rate
+- Account age 90+ days
+
+### Buyer Experience — Viewing Offers
+
+When buyer browses offers, they see all offers but cannot initiate trade on offers where they don’t meet requirements.
+
+**Offer they qualify for:**
+
+```
+@ChidiTrades
+Rate: ₦1,520/$1
+847 trades · 99.2% completion
+[Start Trade]
+```
+
+**Offer they don’t qualify for:**
+
+```
+@LagosExchange
+Rate: ₦1,515/$1
+1,247 trades · 99.8% completion
+
+You don't meet requirements:
+✓ Email verified
+✗ Minimum 50 trades (you have 12)
+✓ 95% completion rate
+
+[View Only]
+```
+
+The buyer sees exactly what they’re missing. This motivates them to build their trading history rather than feeling arbitrarily rejected.
+
+### Buyer Experience — Filtering
+
+Buyers can filter offer list to show only offers they qualify for:
+
+```
+Show offers:
+[All offers] [Only available to me]
+```
+
+Default is “Only available to me” so new users don’t see a marketplace full of offers they can’t access.
+
+### Requirement Display on Offer
+
+When viewing full offer details:
+
+```
+@LagosExchange
+Rate: ₦1,515/$1
+...
+
+REQUIREMENTS TO TRADE
+
+✓ Email verified
+✓ Phone verified
+✗ 50+ completed trades
+✓ 95%+ completion rate
+✓ Account age 30+ days
+
+You meet 4 of 5 requirements.
+Complete 38 more trades to qualify.
+```
+
+-----
+
+## Pending Trade Nudges
+
+When user has an active trade requiring their action, surface this clearly throughout the app.
+
+### Home Screen Nudge
+
+If user has pending action, show at top of home screen above balance:
+
+```
+┌─────────────────────────────────────┐
+│ ⚠ ACTION NEEDED                     │
+│                                     │
+│ Trade with @ChidiTrades             │
+│ Waiting for you to confirm payment  │
+│ Time remaining: 47 minutes          │
+│                                     │
+│ [Go to Trade]                       │
+└─────────────────────────────────────┘
+
+$340.00
+...rest of home screen...
+```
+
+This banner is persistent and cannot be dismissed. It disappears only when action is taken or trade resolves.
+
+### Navigation Badge
+
+The marketplace navigation icon shows a badge when action is needed:
+
+```
+[Home] [Send] [Receive] [Market •] [More]
+```
+
+The dot/badge indicates “something needs your attention.”
+
+### Pending Action States
+
+**For buyer:**
+
+|Trade State                     |Nudge Message                                                         |
+|--------------------------------|----------------------------------------------------------------------|
+|Trade started, payment not sent |“Send ₦[amount] to @[Username]. [X] minutes remaining.”               |
+|Payment sent, waiting for seller|“Waiting for @[Username] to confirm. No action needed.”               |
+|Seller says not received        |“@[Username] hasn’t seen your payment. Check details or open dispute.”|
+|Dispute open, evidence needed   |“Submit evidence for dispute #[ID]. [X] hours remaining.”             |
+
+**For seller:**
+
+|Trade State                       |Nudge Message                                                       |
+|----------------------------------|--------------------------------------------------------------------|
+|Trade started, waiting for payment|“Waiting for @[Username] to pay. No action needed yet.”             |
+|Buyer marked payment sent         |“Check for ₦[amount] from @[Username]. Confirm or dispute.”         |
+|Approaching timeout               |“Confirm payment now or trade will escalate. [X] minutes remaining.”|
+|Dispute open, evidence needed     |“Submit evidence for dispute #[ID]. [X] hours remaining.”           |
+
+### Nudge Escalation
+
+**First 50% of time window:**
+
+- Banner on home screen
+- Badge on navigation
+- No push notification yet
+
+**After 50% of time elapsed:**
+
+- Push notification: “Your trade with @[Username] needs attention. [X] minutes remaining.”
+
+**After 75% of time elapsed:**
+
+- Second push notification: “Trade will [cancel/escalate] in [X] minutes if no action.”
+
+**After 90% of time elapsed:**
+
+- Final push notification: “Last chance: [X] minutes to [action needed] before [consequence].”
+
+### Lock Screen / Notification Center
+
+Push notifications for trade actions are high priority and show:
+
+```
+DollarPocket
+Trade action needed
+@ChidiTrades is waiting for payment confirmation.
+23 minutes remaining.
+[Confirm] [View Trade]
+```
+
+Quick action buttons let user confirm directly from notification if possible, without opening full app.
+
+### In-App Interstitial
+
+If user opens app and has pending action, show interstitial before anything else:
+
+```
+┌─────────────────────────────────────┐
+│                                     │
+│  You have a trade waiting          │
+│                                     │
+│  @ChidiTrades                       │
+│  $50 purchase                       │
+│                                     │
+│  They've confirmed your payment.    │
+│  Waiting for you to...              │
+│                                     │
+│  Actually wait — this state means   │
+│  no action needed from buyer.       │
+│                                     │
+│  Let me redo this:                  │
+│                                     │
+└─────────────────────────────────────┘
+```
+
+Let me reconsider. The interstitial should only appear when action IS needed:
+
+```
+┌─────────────────────────────────────┐
+│                                     │
+│  TRADE WAITING FOR YOU              │
+│                                     │
+│  Selling $50 to @BuyerName          │
+│                                     │
+│  They say they've sent ₦76,000.     │
+│  Check your bank account.           │
+│                                     │
+│  Time to respond: 34 minutes        │
+│                                     │
+│  [I've Received It]                 │
+│  [I Haven't Received It]            │
+│  [View Full Trade]                  │
+│                                     │
+└─────────────────────────────────────┘
+```
+
+User cannot dismiss this and access rest of app until they either take an action or tap “View Full Trade” to see details.
+
+### Multiple Pending Trades
+
+If user has multiple trades needing action:
+
+```
+┌─────────────────────────────────────┐
+│ ⚠ 2 TRADES NEED ACTION              │
+│                                     │
+│ 1. Buying $50 from @ChidiTrades     │
+│    Send payment · 28 min left       │
+│                                     │
+│ 2. Selling $20 to @Grace            │
+│    Confirm receipt · 43 min left    │
+│                                     │
+│ [View All Active Trades]            │
+└─────────────────────────────────────┘
+```
+
+Sorted by urgency (least time remaining first).
+
+-----
+
+## Revised Offer Creation Flow
+
+With requirements added, the full offer creation becomes:
+
+```
+CREATE SELL OFFER
+
+AMOUNT
+Amount available: $[input]
+Your balance: $340
+
+RATE
+Your rate: ₦[input] per $1
+Market rate now: ₦1,518
+
+PAYMENT
+How will you receive naira?
+[x] Bank transfer
+[ ] Mobile money
+
+Bank details:
+Bank: [select]
+Account: [input]
+Name: [auto-filled from verification]
+
+REQUIREMENTS
+Who can trade with you?
+
+[ ] Email verified
+[ ] Phone verified
+[x] Minimum 10 trades
+[x] 90%+ completion rate
+[ ] Account age 30+ days
+
+[Preview: 67% of users qualify]
+
+TERMS
+Your terms (optional):
+[textarea]
+Example: "Available weekdays 9am-6pm. 
+No payment reference needed."
+
+[Create Offer]
+```
+
+-----
+
+## Revised Buyer Offer List
+
+With requirements filtering:
+
+```
+BUY MUSD
+
+I want to buy: $[50]
+
+Showing: [Only available to me ▼]
+
+23 offers available to you
+47 offers total (24 have requirements you don't meet)
+
+┌─────────────────────────────────────┐
+│ @ChidiTrades                        │
+│ ₦1,520/$1 · You pay: ₦76,000       │
+│ 847 trades · 99.2% · 9 min avg     │
+│ ● Online now                        │
+│ [Start Trade]                       │
+└─────────────────────────────────────┘
+
+┌─────────────────────────────────────┐
+│ @LagosExchange                      │
+│ ₦1,518/$1 · You pay: ₦75,900       │
+│ 1,247 trades · 99.8% · 6 min avg   │
+│ ● Online now                        │
+│ 🔒 Requires: 50 trades (you: 12)   │
+│ [View Only]                         │
+└─────────────────────────────────────┘
+```
+
+When filtered to “Only available to me,” the second offer wouldn’t appear at all.
+
+-----
+
+## Building Toward Requirements
+
+When user doesn’t qualify for an offer they want, show path to qualification:
+
+```
+You don't qualify for this offer yet.
+
+@LagosExchange requires:
+✗ 50+ completed trades
+
+You have: 12 trades
+
+To build your history:
+• Trade with sellers who have no requirements
+• 38 more trades to reach 50
+
+[Show offers with no requirements]
+```
+
+This guides new users toward appropriate counterparties rather than leaving them stuck.
+
+-----
+
+## Requirement Recommendations
+
+When user creates first offer, suggest sensible defaults:
+
+```
+SUGGESTED REQUIREMENTS
+
+Most sellers like you use:
+• Email verified ✓
+• Minimum 5 trades
+• 90%+ completion rate
+
+This filters out brand new accounts while
+keeping 72% of users eligible.
+
+[Use Suggested] [Customize] [No Requirements]
+```

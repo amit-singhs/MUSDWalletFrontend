@@ -1,0 +1,639 @@
+import React, { useState, useEffect } from "react";
+import { View, StyleSheet, Pressable, TextInput, Text, Platform } from "react-native";
+import { BlurView } from "expo-blur";
+import { Feather } from "@expo/vector-icons";
+import { useNavigation, useRoute, RouteProp } from "@react-navigation/native";
+import { NativeStackNavigationProp } from "@react-navigation/native-stack";
+import Animated, { FadeInDown } from "react-native-reanimated";
+import * as Haptics from "expo-haptics";
+import * as Clipboard from 'expo-clipboard';
+
+import { ScreenScrollView } from "@/components/ScreenScrollView";
+import { ThemedText } from "@/components/ThemedText";
+import { useTheme } from "@/hooks/useTheme";
+import { useP2PMarketplace, Trade } from "@/contexts/P2PMarketplaceContext";
+import { Spacing, BorderRadius, Colors, BlueprintColors } from "@/constants/theme";
+import { P2PStackParamList } from "@/navigation/P2PStackNavigator";
+
+type NavigationProp = NativeStackNavigationProp<P2PStackParamList>;
+type RouteType = RouteProp<P2PStackParamList, 'Trade'>;
+
+export default function TradeScreen() {
+  const navigation = useNavigation<NavigationProp>();
+  const route = useRoute<RouteType>();
+  const { theme, isDark } = useTheme();
+  const colors = isDark ? Colors.dark : Colors.light;
+  const { 
+    trades, 
+    markPaymentSent, 
+    confirmPaymentReceived, 
+    cancelTrade,
+    sendMessage,
+  } = useP2PMarketplace();
+
+  const trade = trades.find(t => t.id === route.params.tradeId);
+  const [messageText, setMessageText] = useState('');
+  const [timeRemaining, setTimeRemaining] = useState('');
+
+  const primaryTextColor = isDark ? BlueprintColors.paper : BlueprintColors.ink;
+  const secondaryTextColor = isDark ? BlueprintColors.frost : BlueprintColors.graphite;
+  const cardBg = isDark ? 'rgba(26, 92, 149, 0.4)' : 'rgba(248, 251, 253, 0.85)';
+  const cardBorder = isDark ? 'rgba(126, 200, 227, 0.25)' : 'rgba(74, 144, 217, 0.2)';
+
+  const isBuyer = trade?.buyerId === 'current';
+  const isSeller = trade?.sellerId === 'current';
+
+  useEffect(() => {
+    if (!trade) return;
+
+    const updateTimer = () => {
+      const deadline = trade.status === 'payment_pending' 
+        ? trade.paymentDeadline 
+        : trade.confirmationDeadline;
+      
+      if (!deadline) return;
+
+      const diff = deadline.getTime() - Date.now();
+      if (diff <= 0) {
+        setTimeRemaining('Expired');
+        return;
+      }
+
+      const minutes = Math.floor(diff / 60000);
+      const seconds = Math.floor((diff % 60000) / 1000);
+      setTimeRemaining(`${minutes}:${seconds.toString().padStart(2, '0')}`);
+    };
+
+    updateTimer();
+    const interval = setInterval(updateTimer, 1000);
+    return () => clearInterval(interval);
+  }, [trade]);
+
+  if (!trade) {
+    return (
+      <View style={[styles.container, { justifyContent: 'center', alignItems: 'center' }]}>
+        <ThemedText style={{ color: primaryTextColor }}>Trade not found</ThemedText>
+      </View>
+    );
+  }
+
+  const handleCopyDetails = async () => {
+    const text = `Bank: ${trade.paymentDetails.bankName}\nAccount: ${trade.paymentDetails.accountNumber}\nName: ${trade.paymentDetails.accountName}`;
+    await Clipboard.setStringAsync(text);
+    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+  };
+
+  const handleMarkPaid = () => {
+    markPaymentSent(trade.id);
+    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+  };
+
+  const handleConfirmReceived = () => {
+    confirmPaymentReceived(trade.id);
+    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+  };
+
+  const handleCancel = () => {
+    cancelTrade(trade.id);
+    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
+    navigation.goBack();
+  };
+
+  const handleSendMessage = () => {
+    if (!messageText.trim()) return;
+    sendMessage(trade.id, messageText.trim());
+    setMessageText('');
+  };
+
+  const formatTime = (date?: Date) => {
+    if (!date) return '';
+    return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  };
+
+  const getStatusColor = () => {
+    switch (trade.status) {
+      case 'payment_pending': return colors.warning;
+      case 'payment_sent': return colors.primary;
+      case 'completed': return colors.success;
+      case 'cancelled': return colors.error;
+      case 'disputed': return colors.error;
+      default: return secondaryTextColor;
+    }
+  };
+
+  const getStatusLabel = () => {
+    switch (trade.status) {
+      case 'payment_pending': return isBuyer ? 'Send Payment' : 'Waiting for Payment';
+      case 'payment_sent': return isBuyer ? 'Waiting for Confirmation' : 'Confirm Payment';
+      case 'completed': return 'Completed';
+      case 'cancelled': return 'Cancelled';
+      case 'disputed': return 'Disputed';
+      default: return trade.status;
+    }
+  };
+
+  return (
+    <ScreenScrollView>
+      <View style={styles.container}>
+        <View style={[styles.header, { backgroundColor: `${getStatusColor()}15`, borderColor: getStatusColor() }]}>
+          <View style={styles.headerTop}>
+            <ThemedText style={[styles.tradeId, { color: secondaryTextColor }]}>
+              TRADE #{trade.id.slice(0, 8).toUpperCase()}
+            </ThemedText>
+            <View style={[styles.statusBadge, { backgroundColor: getStatusColor() }]}>
+              <ThemedText style={styles.statusText}>{getStatusLabel()}</ThemedText>
+            </View>
+          </View>
+          <ThemedText style={[styles.headerTitle, { color: primaryTextColor }]}>
+            {isBuyer ? 'Buying' : 'Selling'} ${trade.amount} {isBuyer ? 'from' : 'to'} @{isBuyer ? trade.sellerUsername : trade.buyerUsername}
+          </ThemedText>
+          {timeRemaining && trade.status !== 'completed' && trade.status !== 'cancelled' ? (
+            <View style={styles.timerRow}>
+              <Feather name="clock" size={14} color={colors.warning} />
+              <ThemedText style={[styles.timerText, { color: colors.warning }]}>
+                Time remaining: {timeRemaining}
+              </ThemedText>
+            </View>
+          ) : null}
+        </View>
+
+        <Animated.View entering={FadeInDown.delay(100).springify()}>
+          <View style={[styles.timeline, { backgroundColor: cardBg, borderColor: cardBorder }]}>
+            {Platform.OS === 'ios' ? (
+              <BlurView intensity={20} tint={isDark ? 'dark' : 'light'} style={StyleSheet.absoluteFill} />
+            ) : null}
+            <ThemedText style={[styles.sectionTitle, { color: primaryTextColor }]}>
+              Progress
+            </ThemedText>
+            
+            <View style={styles.timelineItem}>
+              <View style={[styles.timelineDot, { backgroundColor: colors.success }]} />
+              <View style={styles.timelineContent}>
+                <ThemedText style={[styles.timelineLabel, { color: primaryTextColor }]}>
+                  Trade started
+                </ThemedText>
+                <ThemedText style={[styles.timelineTime, { color: secondaryTextColor }]}>
+                  {formatTime(trade.timeline.initiated)} - ${trade.amount} locked in escrow
+                </ThemedText>
+              </View>
+            </View>
+
+            <View style={styles.timelineLine} />
+
+            <View style={styles.timelineItem}>
+              <View style={[
+                styles.timelineDot, 
+                { backgroundColor: trade.timeline.paymentSent ? colors.success : (trade.status === 'payment_pending' ? colors.warning : secondaryTextColor) }
+              ]} />
+              <View style={styles.timelineContent}>
+                <ThemedText style={[styles.timelineLabel, { color: primaryTextColor }]}>
+                  {isBuyer ? 'Send payment' : 'Waiting for payment'}
+                </ThemedText>
+                {trade.timeline.paymentSent ? (
+                  <ThemedText style={[styles.timelineTime, { color: secondaryTextColor }]}>
+                    {formatTime(trade.timeline.paymentSent)}
+                  </ThemedText>
+                ) : trade.status === 'payment_pending' ? (
+                  <ThemedText style={[styles.timelineTime, { color: colors.warning }]}>
+                    NOW
+                  </ThemedText>
+                ) : null}
+              </View>
+            </View>
+
+            <View style={styles.timelineLine} />
+
+            <View style={styles.timelineItem}>
+              <View style={[
+                styles.timelineDot, 
+                { backgroundColor: trade.timeline.paymentConfirmed ? colors.success : (trade.status === 'payment_sent' ? colors.warning : secondaryTextColor) }
+              ]} />
+              <View style={styles.timelineContent}>
+                <ThemedText style={[styles.timelineLabel, { color: primaryTextColor }]}>
+                  Payment confirmed
+                </ThemedText>
+                {trade.timeline.paymentConfirmed ? (
+                  <ThemedText style={[styles.timelineTime, { color: secondaryTextColor }]}>
+                    {formatTime(trade.timeline.paymentConfirmed)}
+                  </ThemedText>
+                ) : null}
+              </View>
+            </View>
+
+            <View style={styles.timelineLine} />
+
+            <View style={styles.timelineItem}>
+              <View style={[
+                styles.timelineDot, 
+                { backgroundColor: trade.status === 'completed' ? colors.success : secondaryTextColor }
+              ]} />
+              <View style={styles.timelineContent}>
+                <ThemedText style={[styles.timelineLabel, { color: primaryTextColor }]}>
+                  Complete
+                </ThemedText>
+                {trade.timeline.completed ? (
+                  <ThemedText style={[styles.timelineTime, { color: colors.success }]}>
+                    ${trade.amount} released
+                  </ThemedText>
+                ) : null}
+              </View>
+            </View>
+          </View>
+        </Animated.View>
+
+        {isBuyer && trade.status === 'payment_pending' ? (
+          <Animated.View entering={FadeInDown.delay(150).springify()}>
+            <View style={[styles.paymentCard, { backgroundColor: cardBg, borderColor: cardBorder }]}>
+              <ThemedText style={[styles.sectionTitle, { color: primaryTextColor }]}>
+                Payment Instructions
+              </ThemedText>
+              <ThemedText style={[styles.paymentAmount, { color: colors.primary }]}>
+                Send exactly {"\u20A6"}{trade.localAmount.toLocaleString()}
+              </ThemedText>
+              
+              <View style={styles.paymentDetails}>
+                <View style={styles.paymentRow}>
+                  <ThemedText style={[styles.paymentLabel, { color: secondaryTextColor }]}>Bank</ThemedText>
+                  <ThemedText style={[styles.paymentValue, { color: primaryTextColor }]}>
+                    {trade.paymentDetails.bankName}
+                  </ThemedText>
+                </View>
+                <View style={styles.paymentRow}>
+                  <ThemedText style={[styles.paymentLabel, { color: secondaryTextColor }]}>Account</ThemedText>
+                  <ThemedText style={[styles.paymentValue, { color: primaryTextColor }]}>
+                    {trade.paymentDetails.accountNumber}
+                  </ThemedText>
+                </View>
+                <View style={styles.paymentRow}>
+                  <ThemedText style={[styles.paymentLabel, { color: secondaryTextColor }]}>Name</ThemedText>
+                  <ThemedText style={[styles.paymentValue, { color: primaryTextColor }]}>
+                    {trade.paymentDetails.accountName}
+                  </ThemedText>
+                </View>
+              </View>
+
+              <Pressable
+                onPress={handleCopyDetails}
+                style={[styles.copyButton, { borderColor: cardBorder }]}
+              >
+                <Feather name="copy" size={16} color={colors.primary} />
+                <Text style={[styles.copyButtonText, { color: colors.primary }]}>Copy Details</Text>
+              </Pressable>
+            </View>
+          </Animated.View>
+        ) : null}
+
+        {isSeller && trade.status === 'payment_sent' ? (
+          <Animated.View entering={FadeInDown.delay(150).springify()}>
+            <View style={[styles.confirmCard, { backgroundColor: `${colors.warning}15`, borderColor: colors.warning }]}>
+              <Feather name="alert-circle" size={24} color={colors.warning} />
+              <ThemedText style={[styles.confirmTitle, { color: primaryTextColor }]}>
+                Buyer says they've sent {"\u20A6"}{trade.localAmount.toLocaleString()}
+              </ThemedText>
+              <ThemedText style={[styles.confirmSubtitle, { color: secondaryTextColor }]}>
+                Check your {trade.paymentDetails.bankName} account for the payment
+              </ThemedText>
+            </View>
+          </Animated.View>
+        ) : null}
+
+        <Animated.View entering={FadeInDown.delay(200).springify()}>
+          <View style={[styles.chatSection, { backgroundColor: cardBg, borderColor: cardBorder }]}>
+            <ThemedText style={[styles.sectionTitle, { color: primaryTextColor }]}>
+              Messages
+            </ThemedText>
+            
+            {trade.messages.length === 0 ? (
+              <ThemedText style={[styles.noMessages, { color: secondaryTextColor }]}>
+                No messages yet. Say hi to your trading partner!
+              </ThemedText>
+            ) : (
+              <View style={styles.messagesList}>
+                {trade.messages.map(msg => (
+                  <View 
+                    key={msg.id}
+                    style={[
+                      styles.messageBubble,
+                      msg.senderId === 'current' ? styles.myMessage : styles.theirMessage,
+                      { backgroundColor: msg.senderId === 'current' ? colors.primary : `${colors.primary}20` },
+                    ]}
+                  >
+                    <ThemedText style={[
+                      styles.messageText,
+                      { color: msg.senderId === 'current' ? '#FFFFFF' : primaryTextColor },
+                    ]}>
+                      {msg.message}
+                    </ThemedText>
+                    <ThemedText style={[
+                      styles.messageTime,
+                      { color: msg.senderId === 'current' ? 'rgba(255,255,255,0.7)' : secondaryTextColor },
+                    ]}>
+                      {formatTime(msg.timestamp)}
+                    </ThemedText>
+                  </View>
+                ))}
+              </View>
+            )}
+
+            <View style={[styles.messageInput, { borderColor: cardBorder }]}>
+              <TextInput
+                style={[styles.input, { color: primaryTextColor }]}
+                value={messageText}
+                onChangeText={setMessageText}
+                placeholder="Type a message..."
+                placeholderTextColor={secondaryTextColor}
+              />
+              <Pressable onPress={handleSendMessage} style={[styles.sendButton, { backgroundColor: colors.primary }]}>
+                <Feather name="send" size={18} color="#FFFFFF" />
+              </Pressable>
+            </View>
+          </View>
+        </Animated.View>
+
+        <View style={styles.actions}>
+          {isBuyer && trade.status === 'payment_pending' ? (
+            <>
+              <Pressable
+                onPress={handleMarkPaid}
+                style={[styles.primaryAction, { backgroundColor: colors.success }]}
+              >
+                <Feather name="check" size={20} color="#FFFFFF" />
+                <Text style={styles.actionText}>I've Sent Payment</Text>
+              </Pressable>
+              <Pressable
+                onPress={handleCancel}
+                style={[styles.secondaryAction, { borderColor: colors.error }]}
+              >
+                <Text style={[styles.secondaryActionText, { color: colors.error }]}>Cancel Trade</Text>
+              </Pressable>
+            </>
+          ) : null}
+
+          {isSeller && trade.status === 'payment_sent' ? (
+            <>
+              <Pressable
+                onPress={handleConfirmReceived}
+                style={[styles.primaryAction, { backgroundColor: colors.success }]}
+              >
+                <Feather name="check" size={20} color="#FFFFFF" />
+                <Text style={styles.actionText}>I've Received Payment</Text>
+              </Pressable>
+              <Pressable
+                style={[styles.secondaryAction, { borderColor: colors.warning }]}
+              >
+                <Text style={[styles.secondaryActionText, { color: colors.warning }]}>I Haven't Received It</Text>
+              </Pressable>
+              <Pressable
+                style={[styles.secondaryAction, { borderColor: colors.error }]}
+              >
+                <Text style={[styles.secondaryActionText, { color: colors.error }]}>Open Dispute</Text>
+              </Pressable>
+            </>
+          ) : null}
+
+          {trade.status === 'completed' ? (
+            <View style={[styles.completedBanner, { backgroundColor: `${colors.success}15` }]}>
+              <Feather name="check-circle" size={24} color={colors.success} />
+              <ThemedText style={[styles.completedText, { color: colors.success }]}>
+                Trade completed successfully!
+              </ThemedText>
+            </View>
+          ) : null}
+        </View>
+      </View>
+    </ScreenScrollView>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    padding: Spacing.lg,
+    gap: Spacing.md,
+  },
+  header: {
+    borderRadius: BorderRadius.lg,
+    borderWidth: 1,
+    padding: Spacing.lg,
+  },
+  headerTop: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: Spacing.sm,
+  },
+  tradeId: {
+    fontSize: 12,
+    fontWeight: '600',
+    letterSpacing: 0.5,
+  },
+  statusBadge: {
+    paddingHorizontal: Spacing.sm,
+    paddingVertical: 4,
+    borderRadius: BorderRadius.sm,
+  },
+  statusText: {
+    color: '#FFFFFF',
+    fontSize: 11,
+    fontWeight: '600',
+  },
+  headerTitle: {
+    fontSize: 18,
+    fontWeight: '600',
+  },
+  timerRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.xs,
+    marginTop: Spacing.sm,
+  },
+  timerText: {
+    fontSize: 14,
+    fontWeight: '600',
+  },
+  timeline: {
+    borderRadius: BorderRadius.lg,
+    borderWidth: 1,
+    padding: Spacing.lg,
+    overflow: 'hidden',
+  },
+  sectionTitle: {
+    fontSize: 14,
+    fontWeight: '600',
+    marginBottom: Spacing.md,
+  },
+  timelineItem: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: Spacing.md,
+  },
+  timelineDot: {
+    width: 12,
+    height: 12,
+    borderRadius: 6,
+    marginTop: 4,
+  },
+  timelineContent: {
+    flex: 1,
+  },
+  timelineLabel: {
+    fontSize: 14,
+    fontWeight: '500',
+  },
+  timelineTime: {
+    fontSize: 12,
+    marginTop: 2,
+  },
+  timelineLine: {
+    width: 2,
+    height: 20,
+    backgroundColor: 'rgba(128,128,128,0.3)',
+    marginLeft: 5,
+    marginVertical: 4,
+  },
+  paymentCard: {
+    borderRadius: BorderRadius.lg,
+    borderWidth: 1,
+    padding: Spacing.lg,
+  },
+  paymentAmount: {
+    fontSize: 24,
+    fontWeight: '600',
+    marginBottom: Spacing.md,
+  },
+  paymentDetails: {
+    gap: Spacing.sm,
+    marginBottom: Spacing.md,
+  },
+  paymentRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+  },
+  paymentLabel: {
+    fontSize: 14,
+  },
+  paymentValue: {
+    fontSize: 14,
+    fontWeight: '600',
+  },
+  copyButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: Spacing.xs,
+    paddingVertical: Spacing.sm,
+    borderRadius: BorderRadius.md,
+    borderWidth: 1,
+  },
+  copyButtonText: {
+    fontSize: 14,
+    fontWeight: '600',
+  },
+  confirmCard: {
+    borderRadius: BorderRadius.lg,
+    borderWidth: 1,
+    padding: Spacing.lg,
+    alignItems: 'center',
+    gap: Spacing.sm,
+  },
+  confirmTitle: {
+    fontSize: 16,
+    fontWeight: '600',
+    textAlign: 'center',
+  },
+  confirmSubtitle: {
+    fontSize: 14,
+    textAlign: 'center',
+  },
+  chatSection: {
+    borderRadius: BorderRadius.lg,
+    borderWidth: 1,
+    padding: Spacing.lg,
+  },
+  noMessages: {
+    fontSize: 14,
+    textAlign: 'center',
+    paddingVertical: Spacing.lg,
+  },
+  messagesList: {
+    gap: Spacing.sm,
+    marginBottom: Spacing.md,
+  },
+  messageBubble: {
+    maxWidth: '80%',
+    padding: Spacing.sm,
+    borderRadius: BorderRadius.md,
+  },
+  myMessage: {
+    alignSelf: 'flex-end',
+  },
+  theirMessage: {
+    alignSelf: 'flex-start',
+  },
+  messageText: {
+    fontSize: 14,
+  },
+  messageTime: {
+    fontSize: 10,
+    marginTop: 4,
+    alignSelf: 'flex-end',
+  },
+  messageInput: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.sm,
+    borderTopWidth: 1,
+    paddingTop: Spacing.md,
+  },
+  input: {
+    flex: 1,
+    fontSize: 14,
+    paddingVertical: Spacing.sm,
+  },
+  sendButton: {
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  actions: {
+    gap: Spacing.sm,
+    marginTop: Spacing.sm,
+  },
+  primaryAction: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: Spacing.sm,
+    paddingVertical: Spacing.lg,
+    borderRadius: BorderRadius.lg,
+  },
+  actionText: {
+    color: '#FFFFFF',
+    fontSize: 16,
+    fontWeight: '600',
+  },
+  secondaryAction: {
+    alignItems: 'center',
+    paddingVertical: Spacing.md,
+    borderRadius: BorderRadius.lg,
+    borderWidth: 1,
+  },
+  secondaryActionText: {
+    fontSize: 15,
+    fontWeight: '600',
+  },
+  completedBanner: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: Spacing.sm,
+    paddingVertical: Spacing.lg,
+    borderRadius: BorderRadius.lg,
+  },
+  completedText: {
+    fontSize: 16,
+    fontWeight: '600',
+  },
+});

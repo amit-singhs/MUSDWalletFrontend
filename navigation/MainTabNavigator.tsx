@@ -4,6 +4,7 @@ import { View } from "react-native";
 import HomeStackNavigator from "@/navigation/HomeStackNavigator";
 import ReceiptsStackNavigator from "@/navigation/ReceiptsStackNavigator";
 import YieldStackNavigator from "@/navigation/YieldStackNavigator";
+import P2PStackNavigator from "@/navigation/P2PStackNavigator";
 import SettingsStackNavigator from "@/navigation/SettingsStackNavigator";
 import { FloatingAppSwitcher } from "@/components/FloatingAppSwitcher";
 import { VenmoTabBar } from "@/components/VenmoTabBar";
@@ -12,6 +13,7 @@ export type MainTabParamList = {
   HomeTab: undefined;
   ReceiptsTab: undefined;
   YieldTab: undefined;
+  P2PTab: undefined;
   SettingsTab: undefined;
 };
 
@@ -37,12 +39,17 @@ export default function MainTabNavigator() {
         <Tab.Screen
           name="ReceiptsTab"
           component={ReceiptsStackNavigator}
-          options={{ title: "Receipts" }}
+          options={{ title: "Activity" }}
         />
         <Tab.Screen
           name="YieldTab"
           component={YieldStackNavigator}
           options={{ title: "Yield" }}
+        />
+        <Tab.Screen
+          name="P2PTab"
+          component={P2PStackNavigator}
+          options={{ title: "Market" }}
         />
         <Tab.Screen
           name="SettingsTab"
@@ -53,4 +60,3 @@ export default function MainTabNavigator() {
     </View>
   );
 }
-

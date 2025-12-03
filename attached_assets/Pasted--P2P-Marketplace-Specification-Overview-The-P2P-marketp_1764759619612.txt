@@ -1,0 +1,706 @@
+# P2P Marketplace Specification
+
+## Overview
+
+The P2P marketplace allows users to buy and sell stablecoin (MUSD) directly with other users, using local currency payment methods. The marketplace is the primary on-ramp and off-ramp for the wallet.
+
+-----
+
+## User Roles
+
+**Buyer:** User who wants to acquire MUSD by paying local currency
+
+**Seller:** User who wants to convert MUSD to local currency
+
+Any user can be both buyer and seller. There is no separate “trader” account type.
+
+-----
+
+## Core Screens
+
+### 1. Marketplace Entry
+
+Accessed from main navigation. Shows two primary paths:
+
+```
+BUY MUSD
+Pay with local currency, receive dollars
+
+SELL MUSD  
+Send dollars, receive local currency
+```
+
+Below the two options, show current market snapshot:
+
+```
+Sellers online now: [number]
+Buyers online now: [number]
+Best buy rate: [rate]
+Best sell rate: [rate]
+Trades completed today: [number]
+```
+
+-----
+
+### 2. Buy Flow — Offer List
+
+When user taps “Buy MUSD,” show:
+
+**Input field at top:**
+
+```
+I want to buy: $[amount]
+```
+
+User enters desired amount. List below updates to show offers that can fill this amount.
+
+**Offer cards show:**
+
+```
+[Username]
+[Reputation: X trades, X% completion]
+Rate: ₦[rate] per $1
+You pay: ₦[calculated total]
+Payment methods: [icons/labels]
+Average release time: [X] minutes
+Online: [now / last seen X ago]
+```
+
+Offers sorted by: Best rate (default), Fastest release, Most trades, Online now
+
+**Filters available:**
+
+- Payment method (bank transfer, mobile money, cash)
+- Minimum trader reputation
+- Online now only
+
+-----
+
+### 3. Buy Flow — Trade Initiation
+
+When user selects an offer:
+
+```
+BUY FROM [Username]
+
+Amount: $[X]
+Rate: ₦[rate]/$1
+You pay: ₦[total]
+Payment method: [method]
+
+[Username]'s terms:
+[Free text terms set by seller, e.g., "Bank transfer only, 
+weekdays 9am-5pm, no payment reference needed"]
+
+Estimated completion: [X] minutes
+This trader's completion rate: [X]%
+```
+
+**Action button:**
+
+```
+[Start Trade]
+```
+
+Tapping “Start Trade” creates the trade and locks seller’s MUSD in escrow.
+
+-----
+
+### 4. Active Trade — Buyer View
+
+Once trade is initiated:
+
+**Header:**
+
+```
+TRADE #[ID]
+Buying $[amount] from [Username]
+Status: [current status]
+```
+
+**Progress tracker (vertical timeline):**
+
+```
+● Trade started — [timestamp]
+  $[amount] locked in escrow
+  
+● Waiting for your payment — NOW
+  Send ₦[amount] to seller
+  
+○ Payment confirmed
+  Seller confirms receipt
+  
+○ Complete
+  $[amount] released to you
+```
+
+**Payment instructions panel:**
+
+```
+Send exactly ₦[amount] to:
+
+Bank: [bank name]
+Account: [account number]
+Name: [account holder name]
+
+[Copy details]
+
+Payment reference: [if required]
+```
+
+**Actions:**
+
+```
+[I've Sent Payment]
+```
+
+Once tapped, status changes. Countdown begins for seller to confirm.
+
+```
+[Cancel Trade]
+```
+
+Available only before payment is marked sent. Returns escrowed funds to seller.
+
+**Chat panel:**
+
+Simple in-trade messaging between buyer and seller. Messages stored only for duration of trade plus 7 days for dispute purposes.
+
+-----
+
+### 5. Active Trade — Seller View
+
+Seller sees same progress tracker. Their actions are:
+
+**Before buyer pays:**
+
+```
+Waiting for buyer to send ₦[amount]
+Time remaining: [countdown]
+
+[Cancel Trade]
+```
+
+Cancel available if buyer doesn’t pay within time limit.
+
+**After buyer marks payment sent:**
+
+```
+Buyer says they've sent ₦[amount]
+
+Check your [payment method] for:
+Amount: ₦[amount]
+From: [buyer's name if known]
+
+[I've Received Payment] — releases MUSD to buyer
+[I Haven't Received It] — keeps trade open, extends time
+[Open Dispute] — escalates to resolution
+```
+
+-----
+
+### 6. Trade Completion
+
+When seller confirms receipt:
+
+**Buyer sees:**
+
+```
+TRADE COMPLETE
+
+You received: $[amount]
+You paid: ₦[total]
+Rate: ₦[rate]/$1
+Time: [X] minutes
+
+Trade #[ID] with [Username]
+[timestamp]
+```
+
+Show breakdown of what happened:
+
+```
+Timeline:
+[timestamp] Trade started, $[X] locked
+[timestamp] You sent payment
+[timestamp] Seller confirmed
+[timestamp] $[X] released to you
+
+For [X] minutes, neither of you could cheat.
+The escrow held until payment was confirmed.
+```
+
+**Prompt to rate:**
+
+```
+How was this trade?
+
+[Positive] [Negative]
+
+Optional: Add a note (private to you)
+```
+
+-----
+
+### 7. Sell Flow — Create Offer
+
+When user taps “Sell MUSD”:
+
+**Option A: Accept existing buy requests**
+
+Show list of buyers looking for MUSD, similar format to buy offer list.
+
+**Option B: Create sell offer**
+
+```
+CREATE SELL OFFER
+
+Amount available: $[amount]
+(max: your balance minus reserved)
+
+Your rate: ₦[input] per $1
+Current market rate: ₦[rate]
+
+Payment methods you accept:
+[x] Bank transfer
+[ ] Mobile money  
+[ ] Cash meetup
+
+Your payment details:
+Bank: [input]
+Account: [input]
+Name: [auto-filled or input]
+
+Your terms (optional):
+[free text: hours available, preferences, etc.]
+
+[Create Offer]
+```
+
+Creating offer does NOT lock funds yet. Funds lock when a buyer initiates trade.
+
+-----
+
+### 8. Sell Flow — Managing Offers
+
+Sellers can view and manage their active offers:
+
+```
+YOUR OFFERS
+
+$500 at ₦1,520/$1
+Status: Active
+Views: 23 | Inquiries: 3
+
+[Edit] [Pause] [Delete]
+```
+
+**Pause:** Temporarily hides offer without deleting
+**Edit:** Change rate, amount, terms
+**Delete:** Removes offer entirely
+
+-----
+
+### 9. My Trades
+
+Central location for all trade activity:
+
+**Tabs:**
+
+- Active (trades in progress)
+- Completed
+- Cancelled
+- Disputed
+
+**Active trades show:**
+
+```
+[Buy/Sell] $[amount] [with/from] [Username]
+Status: [status]
+Time in current status: [duration]
+[View Trade]
+```
+
+**Completed trades show:**
+
+```
+[Buy/Sell] $[amount] [with/from] [Username]
+[timestamp]
+Rate: ₦[rate]/$1
+Duration: [X] minutes
+[View Details]
+```
+
+-----
+
+### 10. Trader Profile
+
+When viewing any trader (tap on username anywhere):
+
+```
+[Username]
+
+Member since: [date]
+Trades completed: [number]
+Completion rate: [X]%
+Average release time: [X] minutes
+
+Recent activity:
+[X] trades this week
+[X] trades this month
+Last trade: [timestamp]
+
+Typical rates:
+Buy: ₦[avg rate]
+Sell: ₦[avg rate]
+
+[Start Trade with Username]
+```
+
+No public reviews/comments. Only aggregate statistics. This prevents fake review gaming and protects privacy.
+
+-----
+
+### 11. Your Reputation
+
+User’s own trading statistics:
+
+```
+YOUR TRADING STATS
+
+Trades completed: [number]
+As buyer: [number]
+As seller: [number]
+
+Completion rate: [X]%
+Trades cancelled by you: [number]
+Trades cancelled by counterparty: [number]
+
+Average release time (as seller): [X] minutes
+Average payment time (as buyer): [X] minutes
+
+Disputes: [number]
+Won: [X] | Lost: [X] | Resolved: [X]
+
+Your reputation affects:
+• Whether traders accept you
+• Your position in offer listings
+• Your trade limits
+```
+
+-----
+
+### 12. Disputes
+
+When either party opens dispute:
+
+```
+DISPUTE #[ID]
+
+Trade: $[amount] between [Buyer] and [Seller]
+Opened by: [party]
+Reason: [selected reason]
+
+Status: Under review
+
+What happens now:
+1. Both parties can submit evidence
+2. A reviewer examines the case
+3. Decision made within [X] hours
+4. Funds released to winner
+```
+
+**Evidence submission:**
+
+```
+SUBMIT EVIDENCE
+
+Upload screenshots, receipts, or documents
+showing your side of the trade.
+
+[Upload files]
+
+Add explanation:
+[text area]
+
+[Submit Evidence]
+```
+
+**Dispute reasons (predefined):**
+
+- Payment sent but not acknowledged
+- Payment not received
+- Wrong amount sent
+- Payment reversed/cancelled
+- Trader unresponsive
+- Other (explain)
+
+-----
+
+## Escrow Mechanics
+
+**When funds lock:**
+
+- Buyer initiates trade → Seller’s offered MUSD locks
+
+**When funds release:**
+
+- Seller taps “I’ve Received Payment” → MUSD releases to buyer
+- Dispute resolved in buyer’s favor → MUSD releases to buyer
+- Dispute resolved in seller’s favor → MUSD returns to seller
+
+**Time limits:**
+
+- Buyer must mark payment sent within: 30 minutes (configurable by seller)
+- Seller must confirm receipt within: 60 minutes after buyer marks sent
+- If seller doesn’t respond: Buyer can escalate to dispute
+- If buyer doesn’t pay: Seller can cancel, funds return
+
+**What escrow prevents:**
+
+- Seller cannot withdraw MUSD once trade starts
+- Buyer cannot access MUSD until seller confirms
+- Neither party can unilaterally cancel after payment is marked sent
+
+-----
+
+## Trade Limits
+
+**New users (0-5 trades):**
+
+- Max per trade: $50
+- Max active trades: 1
+- Must trade with established traders only (50+ trades)
+
+**Developing users (6-25 trades):**
+
+- Max per trade: $200
+- Max active trades: 3
+
+**Established users (26+ trades):**
+
+- Max per trade: $1,000
+- Max active trades: 10
+
+**Trusted traders (100+ trades, 98%+ completion):**
+
+- Max per trade: $5,000
+- Max active trades: 25
+
+Limits can be adjusted based on identity verification tiers if implemented.
+
+-----
+
+## Trust Mechanisms
+
+**Completion rate:**
+Percentage of initiated trades that completed successfully. Cancellations before payment count partially against seller if excessive.
+
+**Average release time:**
+How quickly seller confirms payment after buyer marks sent. Displayed prominently. Slower sellers appear lower in listings.
+
+**Trade volume:**
+Total number of completed trades. More trades = more trust.
+
+**Account age:**
+Newer accounts cannot access highest limits or appear at top of listings regardless of trade count.
+
+**No subjective reviews:**
+Only objective metrics. No star ratings or written reviews. This prevents:
+
+- Fake positive reviews
+- Extortion via negative review threats
+- Review manipulation
+
+-----
+
+## Notifications
+
+**Trade initiated (seller):**
+“[Username] wants to buy $[amount]. Respond within [time].”
+
+**Payment marked sent (seller):**
+“[Username] says they’ve sent ₦[amount]. Check your [payment method].”
+
+**Payment confirmed (buyer):**
+“[Username] confirmed your payment. $[amount] is now in your wallet.”
+
+**Trade timeout warning:**
+“Your trade with [Username] will auto-cancel in [time] if no action.”
+
+**Dispute opened:**
+“A dispute has been opened on trade #[ID]. Submit evidence within [time].”
+
+**Dispute resolved:**
+“Dispute #[ID] resolved. $[amount] [released to you / returned to seller].”
+
+-----
+
+## Offer Visibility
+
+**Online status:**
+
+- “Online now” = app open or activity in last 5 minutes
+- “Last seen X minutes ago” = recent but not active
+- “Last seen X hours ago” = may be slow to respond
+- “Offline” = more than 24 hours
+
+**Offer ranking factors:**
+
+1. Online status (online now ranks highest)
+1. Rate competitiveness
+1. Completion rate
+1. Average release time
+1. Trade volume
+1. Account age
+
+Users can re-sort by any single factor.
+
+-----
+
+## Payment Methods
+
+Support varies by region. Initial set:
+
+**Nigeria:**
+
+- Bank transfer (all major banks)
+- Mobile money (OPay, PalmPay, Kuda)
+
+**Kenya:**
+
+- M-Pesa
+- Bank transfer
+
+**Philippines:**
+
+- GCash
+- Bank transfer
+- PayMaya
+
+**Pakistan:**
+
+- JazzCash
+- EasyPaisa
+- Bank transfer
+
+Payment method icons and labels should be recognizable to local users.
+
+-----
+
+## Edge Cases
+
+**Seller goes offline during trade:**
+
+- Trade continues normally
+- Buyer can still mark payment sent
+- If seller doesn’t respond within time limit, buyer can escalate
+
+**Buyer’s payment fails/reverses:**
+
+- Seller marks “Haven’t received” or opens dispute
+- Evidence reviewed
+- If payment verifiably failed, MUSD returns to seller
+
+**Both parties unresponsive:**
+
+- Trade auto-cancels after extended timeout
+- MUSD returns to seller
+- Both parties’ metrics affected
+
+**Partial payment:**
+
+- Seller should mark “Haven’t received” and explain
+- Dispute resolution determines outcome
+- Generally: trade fails, MUSD returns to seller, buyer must recover partial payment directly
+
+**Duplicate/extra payment:**
+
+- Out of scope for escrow
+- Seller expected to return extra via same payment method
+- Dispute system can document but cannot enforce
+
+-----
+
+## Data Displayed on Home Screen
+
+After P2P is implemented, the main wallet home screen should show:
+
+```
+EXIT ROUTES
+
+P2P Marketplace
+[X] sellers online | Best rate: ₦[rate]
+
+Your trusted traders
+[X] online now
+
+[Quick sell $X]
+```
+
+This surfaces the P2P marketplace as one of the user’s available “exit routes” — ways to convert to local currency when needed.
+
+-----
+
+## First Trade Experience
+
+User’s first P2P trade should include contextual information:
+
+**Before initiating first buy:**
+
+```
+Your first trade
+
+When you start this trade:
+• Seller's $[amount] locks immediately
+• You send payment to their account  
+• They confirm, you receive dollars
+
+The lock protects you both.
+```
+
+**After completing first trade:**
+
+```
+Trade complete: $[amount] received
+
+What just happened:
+[timestamp] Trade started
+[timestamp] $[amount] locked (seller couldn't take it back)
+[timestamp] You sent ₦[amount]
+[timestamp] Seller confirmed
+[timestamp] $[amount] released to you
+
+Total time: [X] minutes
+Neither of you could cheat.
+```
+
+This teaches escrow through their own experience, using their own transaction data.
+
+-----
+
+## Success Metrics
+
+The marketplace is working well when:
+
+- Average trade completion time < 20 minutes
+- Completion rate > 95%
+- Dispute rate < 2%
+- Repeat trade rate > 60% (users trade more than once)
+- Liquidity depth sufficient to fill $500 order instantly at any time
+
+-----
+
+## What This Specification Does Not Cover
+
+- Technical implementation details
+- API structure
+- Database schema
+- Smart contract code
+- Server architecture
+- Security implementation specifics
+- Chat/messaging infrastructure
+- Notification delivery mechanism
+- Dispute reviewer selection/management
+- Regional rollout strategy
+- Regulatory compliance specifics​​​​​​​​​​​​​​​​
