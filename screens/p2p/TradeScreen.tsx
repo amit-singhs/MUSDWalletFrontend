@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { View, StyleSheet, Pressable, TextInput, Text, Platform } from "react-native";
+import { View, StyleSheet, Pressable, TextInput, Text, Platform, Modal } from "react-native";
 import { BlurView } from "expo-blur";
 import { Feather } from "@expo/vector-icons";
 import { useNavigation, useRoute, RouteProp } from "@react-navigation/native";
@@ -35,6 +35,7 @@ export default function TradeScreen() {
   const trade = trades.find(t => t.id === route.params.tradeId);
   const [messageText, setMessageText] = useState('');
   const [timeRemaining, setTimeRemaining] = useState('');
+  const [showConfirmModal, setShowConfirmModal] = useState(false);
 
   const primaryTextColor = isDark ? BlueprintColors.paper : BlueprintColors.ink;
   const secondaryTextColor = isDark ? BlueprintColors.frost : BlueprintColors.graphite;
@@ -94,7 +95,13 @@ export default function TradeScreen() {
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
   };
 
+  const handleShowConfirmModal = () => {
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+    setShowConfirmModal(true);
+  };
+
   const handleConfirmReceived = () => {
+    setShowConfirmModal(false);
     confirmPaymentReceived(trade.id);
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
   };
@@ -428,7 +435,7 @@ export default function TradeScreen() {
           {isSeller && trade.status === 'payment_sent' ? (
             <View style={styles.sellerActions}>
               <Pressable
-                onPress={handleConfirmReceived}
+                onPress={handleShowConfirmModal}
                 style={[styles.primaryAction, { backgroundColor: colors.success }]}
               >
                 <Feather name="check" size={20} color="#FFFFFF" />
@@ -551,6 +558,52 @@ export default function TradeScreen() {
           </Animated.View>
         ) : null}
       </View>
+
+      <Modal
+        visible={showConfirmModal}
+        transparent
+        animationType="fade"
+        onRequestClose={() => setShowConfirmModal(false)}
+      >
+        <View style={styles.modalOverlay}>
+          <View style={[styles.confirmModal, { backgroundColor: isDark ? BlueprintColors.midnight : BlueprintColors.paper, borderColor: cardBorder }]}>
+            <View style={[styles.confirmModalIcon, { backgroundColor: `${colors.warning}20` }]}>
+              <Feather name="alert-triangle" size={32} color={colors.warning} />
+            </View>
+            
+            <ThemedText style={[styles.confirmModalTitle, { color: primaryTextColor }]}>
+              Are you absolutely sure?
+            </ThemedText>
+            
+            <ThemedText style={[styles.confirmModalText, { color: secondaryTextColor }]}>
+              This action is irreversible. Once you confirm, the funds held in escrow will be released to the buyer immediately.
+            </ThemedText>
+            
+            <View style={[styles.confirmModalWarning, { backgroundColor: `${colors.error}10`, borderColor: colors.error }]}>
+              <Feather name="alert-circle" size={16} color={colors.error} />
+              <ThemedText style={[styles.confirmModalWarningText, { color: colors.error }]}>
+                Only confirm if you have verified the full payment of {"\u20A6"}{trade?.localAmount.toLocaleString()} in your account
+              </ThemedText>
+            </View>
+
+            <View style={styles.confirmModalActions}>
+              <Pressable
+                onPress={() => setShowConfirmModal(false)}
+                style={[styles.confirmModalCancel, { borderColor: cardBorder }]}
+              >
+                <Text style={[styles.confirmModalCancelText, { color: primaryTextColor }]}>Go Back</Text>
+              </Pressable>
+              <Pressable
+                onPress={handleConfirmReceived}
+                style={[styles.confirmModalConfirm, { backgroundColor: colors.success }]}
+              >
+                <Feather name="check" size={18} color="#FFFFFF" />
+                <Text style={styles.confirmModalConfirmText}>Yes, Release Funds</Text>
+              </Pressable>
+            </View>
+          </View>
+        </View>
+      </Modal>
     </ScreenScrollView>
   );
 }
@@ -899,5 +952,86 @@ const styles = StyleSheet.create({
     fontSize: 12,
     fontStyle: 'italic',
     textAlign: 'center',
+  },
+  modalOverlay: {
+    flex: 1,
+    backgroundColor: 'rgba(0, 0, 0, 0.6)',
+    justifyContent: 'center',
+    alignItems: 'center',
+    padding: Spacing.lg,
+  },
+  confirmModal: {
+    width: '100%',
+    maxWidth: 360,
+    borderRadius: BorderRadius.xl,
+    borderWidth: 1,
+    padding: Spacing.xl,
+    alignItems: 'center',
+  },
+  confirmModalIcon: {
+    width: 64,
+    height: 64,
+    borderRadius: 32,
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginBottom: Spacing.lg,
+  },
+  confirmModalTitle: {
+    fontSize: 20,
+    fontWeight: '700',
+    textAlign: 'center',
+    marginBottom: Spacing.sm,
+  },
+  confirmModalText: {
+    fontSize: 14,
+    textAlign: 'center',
+    lineHeight: 20,
+    marginBottom: Spacing.lg,
+  },
+  confirmModalWarning: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: Spacing.sm,
+    padding: Spacing.md,
+    borderRadius: BorderRadius.md,
+    borderWidth: 1,
+    marginBottom: Spacing.lg,
+  },
+  confirmModalWarningText: {
+    flex: 1,
+    fontSize: 13,
+    fontWeight: '500',
+    lineHeight: 18,
+  },
+  confirmModalActions: {
+    flexDirection: 'row',
+    gap: Spacing.sm,
+    width: '100%',
+  },
+  confirmModalCancel: {
+    flex: 1,
+    paddingVertical: Spacing.md,
+    borderRadius: BorderRadius.lg,
+    borderWidth: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  confirmModalCancelText: {
+    fontSize: 15,
+    fontWeight: '600',
+  },
+  confirmModalConfirm: {
+    flex: 1,
+    flexDirection: 'row',
+    gap: Spacing.xs,
+    paddingVertical: Spacing.md,
+    borderRadius: BorderRadius.lg,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  confirmModalConfirmText: {
+    color: '#FFFFFF',
+    fontSize: 15,
+    fontWeight: '600',
   },
 });
