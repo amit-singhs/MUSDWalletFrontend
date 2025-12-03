@@ -7,6 +7,7 @@ import { StatusBar } from "expo-status-bar";
 import { LinearGradient } from "expo-linear-gradient";
 
 import RootNavigator from "@/navigation/RootNavigator";
+import Stage1OnboardingNavigator from "@/navigation/Stage1OnboardingNavigator";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { BlueprintBackground } from "@/components/BlueprintBackground";
 import { AppProvider } from "@/contexts/AppContext";
@@ -14,10 +15,12 @@ import { RefundProvider } from "@/contexts/RefundContext";
 import { YieldProvider } from "@/contexts/YieldContext";
 import { P2PMarketplaceProvider } from "@/contexts/P2PMarketplaceContext";
 import { hasCompletedOnboarding } from "@/utils/onboarding";
+import { isStage1Complete } from "@/utils/onboardingData";
 import { BlueprintColors } from "@/constants/theme";
 
 export default function App() {
   const [isLoading, setIsLoading] = useState(true);
+  const [showStage1Onboarding, setShowStage1Onboarding] = useState(false);
   const [showOnboarding, setShowOnboarding] = useState(false);
 
   useEffect(() => {
@@ -28,21 +31,40 @@ export default function App() {
   const checkOnboardingStatus = async () => {
     console.log('[App] Checking onboarding status...');
     try {
-      const completed = await hasCompletedOnboarding();
-      console.log('[App] Onboarding completed?:', completed);
-      setShowOnboarding(!completed);
-      console.log('[App] Will show onboarding?:', !completed);
+      const stage1Complete = await isStage1Complete();
+      console.log('[App] Stage 1 onboarding completed?:', stage1Complete);
+      
+      if (!stage1Complete) {
+        console.log('[App] Showing Stage 1 onboarding (conversational questions)');
+        setShowStage1Onboarding(true);
+        setShowOnboarding(false);
+      } else {
+        const walletOnboardingComplete = await hasCompletedOnboarding();
+        console.log('[App] Wallet onboarding completed?:', walletOnboardingComplete);
+        setShowStage1Onboarding(false);
+        setShowOnboarding(!walletOnboardingComplete);
+      }
     } catch (error) {
       console.error('[App] Error checking onboarding status:', error);
-      setShowOnboarding(false); // Default to main app if error
+      setShowStage1Onboarding(false);
+      setShowOnboarding(false);
     } finally {
       setIsLoading(false);
       console.log('[App] === APP INITIALIZATION COMPLETED ===');
     }
   };
 
+  const handleStage1Complete = async () => {
+    console.log('[App] === STAGE 1 ONBOARDING COMPLETED ===');
+    setShowStage1Onboarding(false);
+    
+    const walletOnboardingComplete = await hasCompletedOnboarding();
+    console.log('[App] Wallet onboarding completed?:', walletOnboardingComplete);
+    setShowOnboarding(!walletOnboardingComplete);
+  };
+
   const handleOnboardingComplete = () => {
-    console.log('[App] === ONBOARDING COMPLETED ===');
+    console.log('[App] === WALLET ONBOARDING COMPLETED ===');
     console.log('[App] Hiding onboarding and showing main app');
     setShowOnboarding(false);
   };
@@ -61,6 +83,21 @@ export default function App() {
             <ActivityIndicator size="large" color={BlueprintColors.azure} />
           </View>
         </GestureHandlerRootView>
+      </SafeAreaProvider>
+    );
+  }
+
+  if (showStage1Onboarding) {
+    return (
+      <SafeAreaProvider>
+        <AppProvider>
+          <ErrorBoundary>
+            <GestureHandlerRootView style={styles.root}>
+              <Stage1OnboardingNavigator onComplete={handleStage1Complete} />
+              <StatusBar style="light" />
+            </GestureHandlerRootView>
+          </ErrorBoundary>
+        </AppProvider>
       </SafeAreaProvider>
     );
   }

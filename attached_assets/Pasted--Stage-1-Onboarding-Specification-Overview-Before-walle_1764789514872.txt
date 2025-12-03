@@ -1,0 +1,516 @@
+# Stage 1 Onboarding Specification
+
+## Overview
+
+Before wallet creation, users complete a short question flow. This flow helps users articulate their own financial pain points and primes them for understanding what the app offers. Answers are stored and referenced later in the app experience.
+
+The flow should feel like a conversation, not a form. One question at a time. No progress bars. No “Step 1 of 5” indicators.
+
+-----
+
+## Entry Point
+
+User opens app for first time. No splash screen with features. No logo animation. Straight into first question after brief app load.
+
+-----
+
+## Screen 1: Currency Selection
+
+```
+┌─────────────────────────────────────┐
+│                                     │
+│                                     │
+│                                     │
+│  What currency do you earn in?      │
+│                                     │
+│                                     │
+│  [🇳🇬 Nigerian Naira]               │
+│                                     │
+│  [🇰🇪 Kenyan Shilling]              │
+│                                     │
+│  [🇵🇭 Philippine Peso]              │
+│                                     │
+│  [🇵🇰 Pakistani Rupee]              │
+│                                     │
+│  [🇬🇭 Ghanaian Cedi]                │
+│                                     │
+│  [Other]                            │
+│                                     │
+│                                     │
+│                                     │
+└─────────────────────────────────────┘
+```
+
+**Behavior:**
+
+- Tapping any currency immediately advances to next screen
+- “Other” opens a searchable list of all supported currencies
+- Selection is stored as `user.local_currency`
+- App uses this for all future local currency displays and P2P marketplace defaults
+
+**Design notes:**
+
+- Show currencies most relevant to initial launch markets at top
+- Flag emojis for quick visual recognition
+- Large tap targets, one per row
+- No “Next” button — selection itself advances
+
+-----
+
+## Screen 2: Devaluation Experience
+
+```
+┌─────────────────────────────────────┐
+│                                     │
+│                                     │
+│                                     │
+│  In the last year, has the [Naira]  │
+│  lost value against the dollar?     │
+│                                     │
+│                                     │
+│                                     │
+│  [Yes, a lot]                       │
+│                                     │
+│  [Yes, some]                        │
+│                                     │
+│  [Not really]                       │
+│                                     │
+│  [I don't know]                     │
+│                                     │
+│                                     │
+│                                     │
+│                                     │
+└─────────────────────────────────────┘
+```
+
+**Behavior:**
+
+- Currency name in question dynamically inserted from Screen 1 selection
+- Tapping any option immediately advances to next screen
+- Selection stored as `user.devaluation_awareness`
+
+**Values:**
+
+|Selection   |Stored Value|
+|------------|------------|
+|Yes, a lot  |`high`      |
+|Yes, some   |`moderate`  |
+|Not really  |`low`       |
+|I don’t know|`unaware`   |
+
+**Design notes:**
+
+- No judgment on any answer
+- “I don’t know” is a valid response, not hidden or discouraged
+
+-----
+
+## Screen 3: Pain Point Identification
+
+```
+┌─────────────────────────────────────┐
+│                                     │
+│                                     │
+│  Have any of these happened to you? │
+│                                     │
+│  Select all that apply.             │
+│                                     │
+│                                     │
+│  [ ] Saved money, then watched it   │
+│      buy less over time             │
+│                                     │
+│  [ ] Needed dollars but couldn't    │
+│      get them easily                │
+│                                     │
+│  [ ] Lost money to a bad exchange   │
+│      or scam                        │
+│                                     │
+│  [ ] Sent money and it took days    │
+│      to arrive                      │
+│                                     │
+│  [ ] Worried about money sitting    │
+│      in a bank                      │
+│                                     │
+│                                     │
+│  [None of these]                    │
+│                                     │
+│  [Continue]                         │
+│                                     │
+└─────────────────────────────────────┘
+```
+
+**Behavior:**
+
+- Multiple selection allowed
+- Checkboxes toggle on/off
+- “None of these” is mutually exclusive — selecting it deselects others and vice versa
+- “Continue” button appears after any selection (including “None of these”)
+- Selections stored as `user.pain_points` array
+
+**Values:**
+
+|Selection                        |Stored Value       |
+|---------------------------------|-------------------|
+|Saved money, watched it buy less |`inflation_loss`   |
+|Needed dollars, couldn’t get them|`access_difficulty`|
+|Lost money to bad exchange/scam  |`scam_victim`      |
+|Sent money, took days            |`slow_transfers`   |
+|Worried about money in bank      |`bank_distrust`    |
+|None of these                    |`none`             |
+
+**Design notes:**
+
+- This is the only screen with a “Continue” button because it allows multiple selections
+- “None of these” should not make user feel unwelcome — it’s valid
+- Checkboxes should have clear selected/unselected states
+- Tapping the text should toggle checkbox, not just the checkbox itself
+
+-----
+
+## Screen 4: Dollar Access Frequency
+
+```
+┌─────────────────────────────────────┐
+│                                     │
+│                                     │
+│                                     │
+│  How often do you need dollars?     │
+│                                     │
+│                                     │
+│                                     │
+│  [Often — for work, suppliers,      │
+│   or regular expenses]              │
+│                                     │
+│  [Sometimes — for occasional        │
+│   purchases or travel]              │
+│                                     │
+│  [Rarely — just want to save        │
+│   in something stable]              │
+│                                     │
+│  [Never needed them before]         │
+│                                     │
+│                                     │
+│                                     │
+│                                     │
+└─────────────────────────────────────┘
+```
+
+**Behavior:**
+
+- Single selection, advances immediately on tap
+- Stored as `user.dollar_need_frequency`
+
+**Values:**
+
+|Selection               |Stored Value    |
+|------------------------|----------------|
+|Often                   |`frequent`      |
+|Sometimes               |`occasional`    |
+|Rarely                  |`savings_only`  |
+|Never needed them before|`new_to_dollars`|
+
+**Design notes:**
+
+- Descriptions in smaller text help user self-identify
+- No wrong answer — each maps to valid use case
+
+-----
+
+## Screen 5: Current Method
+
+Only shown if user selected anything other than “None of these” on Screen 3 AND anything other than “Never needed them before” on Screen 4.
+
+```
+┌─────────────────────────────────────┐
+│                                     │
+│                                     │
+│                                     │
+│  How do you usually get dollars     │
+│  when you need them?                │
+│                                     │
+│                                     │
+│  [Bank or forex bureau]             │
+│                                     │
+│  [Someone I know who has dollars]   │
+│                                     │
+│  [Online trader or app]             │
+│                                     │
+│  [I receive them from abroad]       │
+│                                     │
+│  [I don't — I just deal with        │
+│   not having them]                  │
+│                                     │
+│                                     │
+│                                     │
+│                                     │
+└─────────────────────────────────────┘
+```
+
+**Behavior:**
+
+- Single selection, advances immediately on tap
+- Stored as `user.current_dollar_source`
+
+**Values:**
+
+|Selection           |Stored Value          |
+|--------------------|----------------------|
+|Bank or forex bureau|`formal_exchange`     |
+|Someone I know      |`personal_network`    |
+|Online trader or app|`existing_p2p`        |
+|Receive from abroad |`remittance_recipient`|
+|I don’t             |`unmet_need`          |
+
+**Skip logic:**
+
+If user selected “None of these” on Screen 3 OR “Never needed them before” on Screen 4, skip directly to Screen 6.
+
+-----
+
+## Screen 6: The Pivot
+
+This screen acknowledges what they’ve shared and pivots to what the app offers. No feature list. Just one clear statement.
+
+**Version A — For users who expressed pain points:**
+
+```
+┌─────────────────────────────────────┐
+│                                     │
+│                                     │
+│                                     │
+│                                     │
+│                                     │
+│  What if you could hold dollars     │
+│  on your phone?                     │
+│                                     │
+│  Real dollars. Yours. Stable.       │
+│                                     │
+│  Buy them when you want.            │
+│  Send them in seconds.              │
+│  Sell them when you need [Naira].   │
+│                                     │
+│                                     │
+│                                     │
+│                                     │
+│  [Show me]                          │
+│                                     │
+│                                     │
+│                                     │
+└─────────────────────────────────────┘
+```
+
+**Version B — For users who selected “None of these” / “Never needed dollars”:**
+
+```
+┌─────────────────────────────────────┐
+│                                     │
+│                                     │
+│                                     │
+│                                     │
+│                                     │
+│  This app lets you hold dollars     │
+│  on your phone.                     │
+│                                     │
+│  Real dollars. Yours. Stable.       │
+│                                     │
+│  Buy them from other people.        │
+│  Send them in seconds.              │
+│  Sell them when you need [Naira].   │
+│                                     │
+│                                     │
+│                                     │
+│                                     │
+│  [Show me]                          │
+│                                     │
+│                                     │
+│                                     │
+└─────────────────────────────────────┘
+```
+
+**Behavior:**
+
+- Currency name dynamically inserted from Screen 1
+- “Show me” advances to wallet creation flow (separate specification)
+
+**Design notes:**
+
+- Generous whitespace
+- Text should breathe
+- “Show me” is low-pressure language, not “Sign up now” or “Get started”
+
+-----
+
+## Data Storage
+
+All answers stored in user profile:
+
+```
+user.onboarding = {
+  local_currency: "NGN",
+  devaluation_awareness: "high",
+  pain_points: ["inflation_loss", "access_difficulty", "scam_victim"],
+  dollar_need_frequency: "frequent",
+  current_dollar_source: "personal_network",
+  completed_at: "2025-03-15T14:23:00Z"
+}
+```
+
+-----
+
+## Using Stored Data
+
+### Immediate Use
+
+**Currency display:**
+All local currency values shown in user’s selected currency throughout app.
+
+**P2P marketplace defaults:**
+User’s local currency pre-selected in marketplace filters.
+
+### Later Use — Contextual Messaging
+
+The home screen message slot can reference user’s stated pain points with their actual data:
+
+**If user selected “inflation_loss” and has been holding 30+ days:**
+
+```
+You said you've watched savings lose value.
+
+Since [date], the [Naira] dropped [X]%.
+Your $[amount] stayed $[amount].
+```
+
+**If user selected “access_difficulty” and has completed P2P trades:**
+
+```
+You said getting dollars was hard.
+
+You've bought dollars [X] times now.
+Average time: [X] minutes.
+```
+
+**If user selected “scam_victim” after first P2P trade:**
+
+```
+You said you've lost money to bad exchanges.
+
+Your trade with @[Username] just completed:
+- Their $[X] locked before you paid
+- Released only after they confirmed
+- Neither of you could cheat
+```
+
+**If user selected “slow_transfers” after first send:**
+
+```
+You said transfers used to take days.
+
+You just sent $[X] to [Name].
+It arrived in [X] seconds.
+```
+
+**If user selected “bank_distrust”:**
+
+```
+Your $[amount] is not in a bank.
+It's on your phone, controlled by your keys.
+We can't freeze it. We can't take it.
+```
+
+### Later Use — Feature Recommendations
+
+**If user selected “savings_only” for dollar need:**
+Prompt yield activation earlier:
+
+```
+You said you want something stable to save in.
+
+Your $[X] has been sitting for [X] days.
+It could be earning while it sits.
+
+[Learn about yield]
+```
+
+**If user selected “remittance_recipient”:**
+Emphasize receive functionality and showing QR code:
+
+```
+Getting paid from abroad?
+
+Share your QR code with them.
+They can send dollars directly.
+No intermediary. No fees beyond the network.
+
+[Show my QR code]
+```
+
+-----
+
+## Skip / Exit Behavior
+
+**If user tries to exit during questions:**
+
+No modal or “Are you sure?” prompt. Just let them leave. App state resets.
+
+**If user reopens app after abandoning questions:**
+
+Start from Screen 1 again. No partial state saved until wallet is created.
+
+**If user has already created wallet and reinstalls:**
+
+Skip onboarding entirely. Wallet recovery flow instead.
+
+-----
+
+## Localization Notes
+
+Questions should be translated for each supported language/region.
+
+**Currency-specific adjustments:**
+
+- Currency names in local language
+- Screen 2 may need regional context (e.g., referencing specific devaluation events users would recognize)
+- Screen 5 options may vary by region (different local payment methods, different informal exchange norms)
+
+**Regional pain point variations:**
+
+Some regions may have additional relevant pain points:
+
+- Capital controls (“Government limits how much you can buy”)
+- Account freezes (“Bank froze your account without explanation”)
+- Remittance costs (“High fees to receive money from abroad”)
+
+These can be added to Screen 3 for specific regions where relevant.
+
+-----
+
+## Metrics
+
+Track completion rates between each screen:
+
+|Transition                |Healthy Rate|
+|--------------------------|------------|
+|Screen 1 → 2              |> 95%       |
+|Screen 2 → 3              |> 90%       |
+|Screen 3 → 4              |> 85%       |
+|Screen 4 → 5/6            |> 85%       |
+|Screen 5 → 6              |> 90%       |
+|Screen 6 → Wallet creation|> 80%       |
+
+If any transition drops significantly below these rates, investigate:
+
+- Is the question confusing?
+- Are options not resonating?
+- Is load time causing abandonment?
+
+-----
+
+## What This Specification Does Not Cover
+
+- Visual design (colors, typography, spacing values)
+- Animation and transitions between screens
+- Accessibility implementation details
+- Wallet creation flow
+- Backend API structure for storing onboarding data
+- Analytics implementation
+- A/B testing framework for question variations​​​​​​​​​​​​​​​​
