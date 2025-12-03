@@ -36,6 +36,9 @@ export default function TradeScreen() {
   const [messageText, setMessageText] = useState('');
   const [timeRemaining, setTimeRemaining] = useState('');
   const [showConfirmModal, setShowConfirmModal] = useState(false);
+  const [showDisputeModal, setShowDisputeModal] = useState(false);
+  const [pendingDisputeReason, setPendingDisputeReason] = useState<DisputeReason | null>(null);
+  const [showSettleModal, setShowSettleModal] = useState(false);
 
   const primaryTextColor = isDark ? BlueprintColors.paper : BlueprintColors.ink;
   const secondaryTextColor = isDark ? BlueprintColors.frost : BlueprintColors.graphite;
@@ -112,22 +115,53 @@ export default function TradeScreen() {
     navigation.goBack();
   };
 
-  const handleSellerDispute = (reason: DisputeReason) => {
+  const getDisputeExplanation = (reason: DisputeReason): string => {
     const explanations: Record<DisputeReason, string> = {
       'payment_not_received': 'I have not received any payment in my account',
       'wrong_amount': 'The amount received does not match the expected amount',
       'payment_reversed': 'The payment was reversed after being received',
-      'trader_unresponsive': 'The buyer is not responding to messages',
+      'trader_unresponsive': isSeller ? 'The buyer is not responding to messages' : 'Seller has not responded within the deadline',
       'payment_sent_not_acknowledged': 'Seller has not acknowledged my payment',
       'other': 'Other issue with this trade',
     };
-    openDispute(trade.id, reason, explanations[reason]);
-    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
+    return explanations[reason];
   };
 
-  const handleBuyerDisputeUnresponsive = () => {
-    openDispute(trade.id, 'trader_unresponsive' as DisputeReason, 'Seller has not responded within the deadline');
+  const getDisputeReasonLabel = (reason: DisputeReason): string => {
+    const labels: Record<DisputeReason, string> = {
+      'payment_not_received': 'Payment Not Received',
+      'wrong_amount': 'Wrong Amount Received',
+      'payment_reversed': 'Payment Was Reversed',
+      'trader_unresponsive': 'Trader Unresponsive',
+      'payment_sent_not_acknowledged': 'Payment Not Acknowledged',
+      'other': 'Other Issue',
+    };
+    return labels[reason];
+  };
+
+  const handleShowDisputeModal = (reason: DisputeReason) => {
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+    setPendingDisputeReason(reason);
+    setShowDisputeModal(true);
+  };
+
+  const handleConfirmDispute = () => {
+    if (!pendingDisputeReason) return;
+    setShowDisputeModal(false);
+    openDispute(trade.id, pendingDisputeReason, getDisputeExplanation(pendingDisputeReason));
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
+    setPendingDisputeReason(null);
+  };
+
+  const handleShowSettleModal = () => {
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+    setShowSettleModal(true);
+  };
+
+  const handleSettleDispute = () => {
+    setShowSettleModal(false);
+    confirmPaymentReceived(trade.id);
+    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
   };
 
   const handleSendMessage = () => {
@@ -416,7 +450,7 @@ export default function TradeScreen() {
               
               {confirmationDeadlineExpired ? (
                 <Pressable
-                  onPress={handleBuyerDisputeUnresponsive}
+                  onPress={() => handleShowDisputeModal('trader_unresponsive')}
                   style={[styles.secondaryAction, { borderColor: colors.error, marginTop: Spacing.md }]}
                 >
                   <Feather name="alert-triangle" size={16} color={colors.error} />
@@ -448,7 +482,7 @@ export default function TradeScreen() {
                 </ThemedText>
                 <View style={styles.disputeButtons}>
                   <Pressable
-                    onPress={() => handleSellerDispute('payment_not_received')}
+                    onPress={() => handleShowDisputeModal('payment_not_received')}
                     style={[styles.disputeButton, { borderColor: colors.error }]}
                   >
                     <Feather name="x-circle" size={14} color={colors.error} />
@@ -457,7 +491,7 @@ export default function TradeScreen() {
                     </Text>
                   </Pressable>
                   <Pressable
-                    onPress={() => handleSellerDispute('wrong_amount')}
+                    onPress={() => handleShowDisputeModal('wrong_amount')}
                     style={[styles.disputeButton, { borderColor: colors.warning }]}
                   >
                     <Feather name="alert-circle" size={14} color={colors.warning} />
@@ -480,14 +514,36 @@ export default function TradeScreen() {
           ) : null}
 
           {trade.status === 'disputed' ? (
-            <View style={[styles.disputedBanner, { backgroundColor: `${colors.error}15` }]}>
-              <Feather name="alert-octagon" size={24} color={colors.error} />
-              <ThemedText style={[styles.disputedText, { color: colors.error }]}>
-                Trade is under dispute
-              </ThemedText>
-              <ThemedText style={[styles.disputedSubtext, { color: secondaryTextColor }]}>
-                Our support team will review the case
-              </ThemedText>
+            <View style={styles.disputedSection}>
+              <View style={[styles.disputedBanner, { backgroundColor: `${colors.error}15` }]}>
+                <Feather name="alert-octagon" size={24} color={colors.error} />
+                <ThemedText style={[styles.disputedText, { color: colors.error }]}>
+                  Trade is under dispute
+                </ThemedText>
+                <ThemedText style={[styles.disputedSubtext, { color: secondaryTextColor }]}>
+                  Our support team will review the case
+                </ThemedText>
+              </View>
+              
+              <View style={[styles.settleCard, { backgroundColor: `${colors.success}10`, borderColor: colors.success }]}>
+                <Feather name="check-circle" size={20} color={colors.success} />
+                <View style={styles.settleContent}>
+                  <ThemedText style={[styles.settleTitle, { color: primaryTextColor }]}>
+                    Issue resolved?
+                  </ThemedText>
+                  <ThemedText style={[styles.settleDesc, { color: secondaryTextColor }]}>
+                    If the payment has now arrived or the issue was resolved, you can settle this trade
+                  </ThemedText>
+                </View>
+              </View>
+              
+              <Pressable
+                onPress={handleShowSettleModal}
+                style={[styles.settleButton, { backgroundColor: colors.success }]}
+              >
+                <Feather name="check" size={18} color="#FFFFFF" />
+                <Text style={styles.settleButtonText}>Mark as Settled</Text>
+              </Pressable>
             </View>
           ) : null}
         </View>
@@ -599,6 +655,104 @@ export default function TradeScreen() {
               >
                 <Feather name="check" size={18} color="#FFFFFF" />
                 <Text style={styles.confirmModalConfirmText}>Yes, Release Funds</Text>
+              </Pressable>
+            </View>
+          </View>
+        </View>
+      </Modal>
+
+      <Modal
+        visible={showDisputeModal}
+        transparent
+        animationType="fade"
+        onRequestClose={() => setShowDisputeModal(false)}
+      >
+        <View style={styles.modalOverlay}>
+          <View style={[styles.confirmModal, { backgroundColor: isDark ? BlueprintColors.midnight : BlueprintColors.paper, borderColor: cardBorder }]}>
+            <View style={[styles.confirmModalIcon, { backgroundColor: `${colors.error}20` }]}>
+              <Feather name="alert-octagon" size={32} color={colors.error} />
+            </View>
+            
+            <ThemedText style={[styles.confirmModalTitle, { color: primaryTextColor }]}>
+              Open a Dispute?
+            </ThemedText>
+            
+            <ThemedText style={[styles.confirmModalText, { color: secondaryTextColor }]}>
+              You are about to open a dispute for:{'\n'}
+              <Text style={{ fontWeight: '600', color: primaryTextColor }}>
+                {pendingDisputeReason ? getDisputeReasonLabel(pendingDisputeReason) : ''}
+              </Text>
+            </ThemedText>
+            
+            <View style={[styles.confirmModalWarning, { backgroundColor: `${colors.warning}10`, borderColor: colors.warning }]}>
+              <Feather name="info" size={16} color={colors.warning} />
+              <ThemedText style={[styles.confirmModalWarningText, { color: colors.warning }]}>
+                Disputes are reviewed by our support team. You'll need to provide evidence to support your claim. False disputes may affect your reputation.
+              </ThemedText>
+            </View>
+
+            <View style={styles.confirmModalActions}>
+              <Pressable
+                onPress={() => {
+                  setShowDisputeModal(false);
+                  setPendingDisputeReason(null);
+                }}
+                style={[styles.confirmModalCancel, { borderColor: cardBorder }]}
+              >
+                <Text style={[styles.confirmModalCancelText, { color: primaryTextColor }]}>Cancel</Text>
+              </Pressable>
+              <Pressable
+                onPress={handleConfirmDispute}
+                style={[styles.confirmModalConfirm, { backgroundColor: colors.error }]}
+              >
+                <Feather name="alert-triangle" size={18} color="#FFFFFF" />
+                <Text style={styles.confirmModalConfirmText}>Open Dispute</Text>
+              </Pressable>
+            </View>
+          </View>
+        </View>
+      </Modal>
+
+      <Modal
+        visible={showSettleModal}
+        transparent
+        animationType="fade"
+        onRequestClose={() => setShowSettleModal(false)}
+      >
+        <View style={styles.modalOverlay}>
+          <View style={[styles.confirmModal, { backgroundColor: isDark ? BlueprintColors.midnight : BlueprintColors.paper, borderColor: cardBorder }]}>
+            <View style={[styles.confirmModalIcon, { backgroundColor: `${colors.success}20` }]}>
+              <Feather name="check-circle" size={32} color={colors.success} />
+            </View>
+            
+            <ThemedText style={[styles.confirmModalTitle, { color: primaryTextColor }]}>
+              Settle This Trade?
+            </ThemedText>
+            
+            <ThemedText style={[styles.confirmModalText, { color: secondaryTextColor }]}>
+              By settling, you confirm that the issue has been resolved and you've received the payment. The funds will be released to the buyer.
+            </ThemedText>
+            
+            <View style={[styles.confirmModalWarning, { backgroundColor: `${colors.primary}10`, borderColor: colors.primary }]}>
+              <Feather name="info" size={16} color={colors.primary} />
+              <ThemedText style={[styles.confirmModalWarningText, { color: colors.primary }]}>
+                This will close the dispute and complete the trade. This action cannot be undone.
+              </ThemedText>
+            </View>
+
+            <View style={styles.confirmModalActions}>
+              <Pressable
+                onPress={() => setShowSettleModal(false)}
+                style={[styles.confirmModalCancel, { borderColor: cardBorder }]}
+              >
+                <Text style={[styles.confirmModalCancelText, { color: primaryTextColor }]}>Go Back</Text>
+              </Pressable>
+              <Pressable
+                onPress={handleSettleDispute}
+                style={[styles.confirmModalConfirm, { backgroundColor: colors.success }]}
+              >
+                <Feather name="check" size={18} color="#FFFFFF" />
+                <Text style={styles.confirmModalConfirmText}>Yes, Settle Trade</Text>
               </Pressable>
             </View>
           </View>
@@ -893,6 +1047,42 @@ const styles = StyleSheet.create({
   },
   completedText: {
     fontSize: 16,
+    fontWeight: '600',
+  },
+  disputedSection: {
+    gap: Spacing.md,
+  },
+  settleCard: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    padding: Spacing.md,
+    borderRadius: BorderRadius.lg,
+    borderWidth: 1,
+    gap: Spacing.md,
+  },
+  settleContent: {
+    flex: 1,
+  },
+  settleTitle: {
+    fontSize: 14,
+    fontWeight: '600',
+  },
+  settleDesc: {
+    fontSize: 13,
+    marginTop: 2,
+    lineHeight: 18,
+  },
+  settleButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: Spacing.sm,
+    paddingVertical: Spacing.md,
+    borderRadius: BorderRadius.lg,
+  },
+  settleButtonText: {
+    color: '#FFFFFF',
+    fontSize: 15,
     fontWeight: '600',
   },
   disputedBanner: {
