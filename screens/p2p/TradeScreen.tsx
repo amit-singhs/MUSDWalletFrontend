@@ -11,7 +11,7 @@ import * as Clipboard from 'expo-clipboard';
 import { ScreenScrollView } from "@/components/ScreenScrollView";
 import { ThemedText } from "@/components/ThemedText";
 import { useTheme } from "@/hooks/useTheme";
-import { useP2PMarketplace, Trade } from "@/contexts/P2PMarketplaceContext";
+import { useP2PMarketplace, Trade, DisputeReason } from "@/contexts/P2PMarketplaceContext";
 import { Spacing, BorderRadius, Colors, BlueprintColors } from "@/constants/theme";
 import { P2PStackParamList } from "@/navigation/P2PStackNavigator";
 
@@ -29,6 +29,7 @@ export default function TradeScreen() {
     confirmPaymentReceived, 
     cancelTrade,
     sendMessage,
+    openDispute,
   } = useP2PMarketplace();
 
   const trade = trades.find(t => t.id === route.params.tradeId);
@@ -97,6 +98,11 @@ export default function TradeScreen() {
     cancelTrade(trade.id);
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
     navigation.goBack();
+  };
+
+  const handleInitiateDispute = () => {
+    openDispute(trade.id, 'payment_not_received' as DisputeReason, 'Payment was not received in my account');
+    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
   };
 
   const handleSendMessage = () => {
@@ -369,6 +375,24 @@ export default function TradeScreen() {
             </>
           ) : null}
 
+          {isBuyer && trade.status === 'payment_sent' ? (
+            <>
+              <Pressable
+                onPress={handleConfirmReceived}
+                style={[styles.primaryAction, { backgroundColor: colors.success }]}
+              >
+                <Feather name="check" size={20} color="#FFFFFF" />
+                <Text style={styles.actionText}>Yes, I've Received the Money</Text>
+              </Pressable>
+              <Pressable
+                onPress={handleInitiateDispute}
+                style={[styles.secondaryAction, { borderColor: colors.error }]}
+              >
+                <Text style={[styles.secondaryActionText, { color: colors.error }]}>No, I Haven't Received It - Dispute</Text>
+              </Pressable>
+            </>
+          ) : null}
+
           {isSeller && trade.status === 'payment_sent' ? (
             <>
               <Pressable
@@ -377,16 +401,6 @@ export default function TradeScreen() {
               >
                 <Feather name="check" size={20} color="#FFFFFF" />
                 <Text style={styles.actionText}>I've Received Payment</Text>
-              </Pressable>
-              <Pressable
-                style={[styles.secondaryAction, { borderColor: colors.warning }]}
-              >
-                <Text style={[styles.secondaryActionText, { color: colors.warning }]}>I Haven't Received It</Text>
-              </Pressable>
-              <Pressable
-                style={[styles.secondaryAction, { borderColor: colors.error }]}
-              >
-                <Text style={[styles.secondaryActionText, { color: colors.error }]}>Open Dispute</Text>
               </Pressable>
             </>
           ) : null}
@@ -433,7 +447,7 @@ export default function TradeScreen() {
                 </ThemedText>
               ) : null}
 
-              {trade.status === 'payment_sent' && isBuyer ? (
+              {trade.status === 'payment_sent' && isSeller ? (
                 <Pressable
                   onPress={() => {
                     confirmPaymentReceived(trade.id);
@@ -442,13 +456,26 @@ export default function TradeScreen() {
                   style={styles.demoButton}
                 >
                   <Feather name="check-circle" size={16} color="#92400E" />
-                  <Text style={styles.demoButtonText}>Simulate: Seller Confirmed Receipt</Text>
+                  <Text style={styles.demoButtonText}>Simulate: Buyer Confirmed Receipt</Text>
                 </Pressable>
               ) : null}
 
               {trade.status === 'payment_sent' && isSeller ? (
+                <Pressable
+                  onPress={() => {
+                    openDispute(trade.id, 'payment_not_received' as DisputeReason, 'Buyer claims payment not received');
+                    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+                  }}
+                  style={[styles.demoButton, { marginTop: Spacing.sm }]}
+                >
+                  <Feather name="alert-circle" size={16} color="#92400E" />
+                  <Text style={styles.demoButtonText}>Simulate: Buyer Opens Dispute</Text>
+                </Pressable>
+              ) : null}
+
+              {trade.status === 'payment_sent' && isBuyer ? (
                 <ThemedText style={[styles.demoHint, { color: '#92400E' }]}>
-                  You're the seller - use "I've Received Payment" above to release escrow
+                  You're the buyer - use the buttons above to confirm receipt or open a dispute
                 </ThemedText>
               ) : null}
             </View>
