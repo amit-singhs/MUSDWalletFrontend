@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { View, StyleSheet, Pressable, TextInput, Switch, Text, ScrollView } from "react-native";
 import { Feather } from "@expo/vector-icons";
-import { useNavigation } from "@react-navigation/native";
+import { useNavigation, useRoute, RouteProp } from "@react-navigation/native";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import * as Haptics from "expo-haptics";
 
@@ -14,6 +14,7 @@ import { Spacing, BorderRadius, Colors, BlueprintColors } from "@/constants/them
 import { P2PStackParamList } from "@/navigation/P2PStackNavigator";
 
 type NavigationProp = NativeStackNavigationProp<P2PStackParamList>;
+type RouteType = RouteProp<P2PStackParamList, 'CreateOffer'>;
 
 const PAYMENT_METHODS: { id: PaymentMethod; label: string; icon: keyof typeof Feather.glyphMap }[] = [
   { id: 'bank_transfer', label: 'Bank Transfer', icon: 'credit-card' },
@@ -27,10 +28,14 @@ const MIN_AGE_OPTIONS = [0, 7, 30, 90, 180];
 
 export default function CreateOfferScreen() {
   const navigation = useNavigation<NavigationProp>();
+  const route = useRoute<RouteType>();
   const { theme, isDark } = useTheme();
   const colors = isDark ? Colors.dark : Colors.light;
   const { createOffer, currentUser } = useP2PMarketplace();
   const { walletBalance } = useApp();
+
+  const offerType = route.params?.offerType || 'sell';
+  const isBuyOffer = offerType === 'buy';
 
   const [amount, setAmount] = useState('');
   const [rate, setRate] = useState('1520');
@@ -79,7 +84,7 @@ export default function CreateOfferScreen() {
     };
 
     createOffer({
-      type: 'sell',
+      type: offerType,
       amount: parseFloat(amount),
       availableAmount: parseFloat(amount),
       rate: parseFloat(rate),
@@ -102,9 +107,16 @@ export default function CreateOfferScreen() {
   return (
     <ScreenKeyboardAwareScrollView>
       <View style={styles.container}>
+        <View style={[styles.typeBanner, { backgroundColor: isBuyOffer ? `${colors.success}15` : `${colors.primary}15`, borderColor: isBuyOffer ? colors.success : colors.primary }]}>
+          <Feather name={isBuyOffer ? "download" : "upload"} size={20} color={isBuyOffer ? colors.success : colors.primary} />
+          <ThemedText style={[styles.typeBannerText, { color: isBuyOffer ? colors.success : colors.primary }]}>
+            {isBuyOffer ? "Creating a BUY offer - you want to buy MUSD" : "Creating a SELL offer - you're listing MUSD for sale"}
+          </ThemedText>
+        </View>
+
         <View style={[styles.section, { backgroundColor: cardBg, borderColor: cardBorder }]}>
           <ThemedText style={[styles.sectionTitle, { color: primaryTextColor }]}>
-            AMOUNT
+            {isBuyOffer ? "AMOUNT TO BUY" : "AMOUNT TO SELL"}
           </ThemedText>
           <View style={styles.inputRow}>
             <ThemedText style={[styles.currencySymbol, { color: primaryTextColor }]}>$</ThemedText>
@@ -117,9 +129,11 @@ export default function CreateOfferScreen() {
               placeholderTextColor={secondaryTextColor}
             />
           </View>
-          <ThemedText style={[styles.hint, { color: secondaryTextColor }]}>
-            Your balance: ${walletBalance.toFixed(2)}
-          </ThemedText>
+          {isBuyOffer ? null : (
+            <ThemedText style={[styles.hint, { color: secondaryTextColor }]}>
+              Your balance: ${walletBalance.toFixed(2)}
+            </ThemedText>
+          )}
         </View>
 
         <View style={[styles.section, { backgroundColor: cardBg, borderColor: cardBorder }]}>
@@ -148,7 +162,7 @@ export default function CreateOfferScreen() {
             PAYMENT METHODS
           </ThemedText>
           <ThemedText style={[styles.hint, { color: secondaryTextColor, marginBottom: Spacing.sm }]}>
-            How will you receive naira?
+            {isBuyOffer ? "How will you pay naira?" : "How will you receive naira?"}
           </ThemedText>
           {PAYMENT_METHODS.map(method => (
             <Pressable
@@ -176,7 +190,7 @@ export default function CreateOfferScreen() {
         {selectedMethods.includes('bank_transfer') ? (
           <View style={[styles.section, { backgroundColor: cardBg, borderColor: cardBorder }]}>
             <ThemedText style={[styles.sectionTitle, { color: primaryTextColor }]}>
-              BANK DETAILS
+              {isBuyOffer ? "YOUR BANK DETAILS (for receiving MUSD payment proof)" : "BANK DETAILS (where sellers will send payment)"}
             </ThemedText>
             <View style={styles.inputGroup}>
               <ThemedText style={[styles.inputLabel, { color: secondaryTextColor }]}>Bank</ThemedText>
@@ -333,7 +347,7 @@ export default function CreateOfferScreen() {
           ]}
         >
           <Feather name="plus" size={20} color="#FFFFFF" />
-          <Text style={styles.createButtonText}>Create Offer</Text>
+          <Text style={styles.createButtonText}>{isBuyOffer ? "Create Buy Offer" : "Create Sell Offer"}</Text>
         </Pressable>
       </View>
     </ScreenKeyboardAwareScrollView>
@@ -345,6 +359,19 @@ const styles = StyleSheet.create({
     flex: 1,
     padding: Spacing.lg,
     gap: Spacing.md,
+  },
+  typeBanner: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.sm,
+    padding: Spacing.md,
+    borderRadius: BorderRadius.lg,
+    borderWidth: 1,
+  },
+  typeBannerText: {
+    fontSize: 13,
+    fontWeight: '500',
+    flex: 1,
   },
   section: {
     borderRadius: BorderRadius.lg,

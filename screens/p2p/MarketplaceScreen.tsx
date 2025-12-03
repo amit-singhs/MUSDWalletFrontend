@@ -1,5 +1,5 @@
-import React from "react";
-import { View, StyleSheet, Pressable, Platform } from "react-native";
+import React, { useState } from "react";
+import { View, StyleSheet, Pressable, Platform, Modal, Text } from "react-native";
 import { BlurView } from "expo-blur";
 import { Feather } from "@expo/vector-icons";
 import { useNavigation } from "@react-navigation/native";
@@ -15,12 +15,15 @@ import { Spacing, BorderRadius, Colors, BlueprintColors } from "@/constants/them
 import { P2PStackParamList } from "@/navigation/P2PStackNavigator";
 
 type NavigationProp = NativeStackNavigationProp<P2PStackParamList>;
+type ActionModalType = 'buy' | 'sell' | null;
 
 export default function MarketplaceScreen() {
   const navigation = useNavigation<NavigationProp>();
   const { theme, isDark } = useTheme();
   const colors = isDark ? Colors.dark : Colors.light;
   const { marketStats, activeTrades, myOffers, getUserTier, getTradeLimits } = useP2PMarketplace();
+
+  const [actionModal, setActionModal] = useState<ActionModalType>(null);
 
   const primaryTextColor = isDark ? BlueprintColors.paper : BlueprintColors.ink;
   const secondaryTextColor = isDark ? BlueprintColors.frost : BlueprintColors.graphite;
@@ -32,12 +35,30 @@ export default function MarketplaceScreen() {
 
   const handleBuy = () => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-    navigation.navigate("BuyOffers", {});
+    setActionModal('buy');
   };
 
   const handleSell = () => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-    navigation.navigate("CreateOffer", {});
+    setActionModal('sell');
+  };
+
+  const handleBuyAction = (action: 'take' | 'create') => {
+    setActionModal(null);
+    if (action === 'take') {
+      navigation.navigate("BuyOffers", {});
+    } else {
+      navigation.navigate("CreateOffer", { offerType: 'buy' });
+    }
+  };
+
+  const handleSellAction = (action: 'take' | 'create') => {
+    setActionModal(null);
+    if (action === 'take') {
+      navigation.navigate("SellOffers", {});
+    } else {
+      navigation.navigate("CreateOffer", { offerType: 'sell' });
+    }
   };
 
   const formatNumber = (num: number) => {
@@ -249,6 +270,119 @@ export default function MarketplaceScreen() {
           </View>
         </Animated.View>
       </View>
+
+      <Modal
+        visible={actionModal !== null}
+        transparent
+        animationType="fade"
+        onRequestClose={() => setActionModal(null)}
+      >
+        <Pressable 
+          style={styles.modalOverlay} 
+          onPress={() => setActionModal(null)}
+        >
+          <View style={[styles.modalContent, { backgroundColor: isDark ? BlueprintColors.midnight : BlueprintColors.paper, borderColor: cardBorder }]}>
+            {actionModal === 'buy' ? (
+              <>
+                <View style={styles.modalHeader}>
+                  <Feather name="download" size={24} color={colors.success} />
+                  <ThemedText style={[styles.modalTitle, { color: primaryTextColor }]}>
+                    Buy MUSD
+                  </ThemedText>
+                </View>
+                <ThemedText style={[styles.modalSubtitle, { color: secondaryTextColor }]}>
+                  How would you like to buy?
+                </ThemedText>
+
+                <Pressable
+                  onPress={() => handleBuyAction('take')}
+                  style={[styles.modalOption, { backgroundColor: `${colors.success}10`, borderColor: colors.success }]}
+                >
+                  <Feather name="search" size={20} color={colors.success} />
+                  <View style={styles.modalOptionContent}>
+                    <Text style={[styles.modalOptionTitle, { color: primaryTextColor }]}>
+                      Browse Sell Offers
+                    </Text>
+                    <Text style={[styles.modalOptionDesc, { color: secondaryTextColor }]}>
+                      See sellers listing MUSD and take their offer
+                    </Text>
+                  </View>
+                  <Feather name="chevron-right" size={20} color={colors.success} />
+                </Pressable>
+
+                <Pressable
+                  onPress={() => handleBuyAction('create')}
+                  style={[styles.modalOption, { backgroundColor: cardBg, borderColor: cardBorder }]}
+                >
+                  <Feather name="plus-circle" size={20} color={colors.primary} />
+                  <View style={styles.modalOptionContent}>
+                    <Text style={[styles.modalOptionTitle, { color: primaryTextColor }]}>
+                      Create Buy Offer
+                    </Text>
+                    <Text style={[styles.modalOptionDesc, { color: secondaryTextColor }]}>
+                      Post your own rate and wait for sellers
+                    </Text>
+                  </View>
+                  <Feather name="chevron-right" size={20} color={secondaryTextColor} />
+                </Pressable>
+              </>
+            ) : null}
+
+            {actionModal === 'sell' ? (
+              <>
+                <View style={styles.modalHeader}>
+                  <Feather name="upload" size={24} color={colors.primary} />
+                  <ThemedText style={[styles.modalTitle, { color: primaryTextColor }]}>
+                    Sell MUSD
+                  </ThemedText>
+                </View>
+                <ThemedText style={[styles.modalSubtitle, { color: secondaryTextColor }]}>
+                  How would you like to sell?
+                </ThemedText>
+
+                <Pressable
+                  onPress={() => handleSellAction('take')}
+                  style={[styles.modalOption, { backgroundColor: `${colors.primary}10`, borderColor: colors.primary }]}
+                >
+                  <Feather name="users" size={20} color={colors.primary} />
+                  <View style={styles.modalOptionContent}>
+                    <Text style={[styles.modalOptionTitle, { color: primaryTextColor }]}>
+                      Browse Buy Offers
+                    </Text>
+                    <Text style={[styles.modalOptionDesc, { color: secondaryTextColor }]}>
+                      See buyers looking for MUSD and sell to them
+                    </Text>
+                  </View>
+                  <Feather name="chevron-right" size={20} color={colors.primary} />
+                </Pressable>
+
+                <Pressable
+                  onPress={() => handleSellAction('create')}
+                  style={[styles.modalOption, { backgroundColor: cardBg, borderColor: cardBorder }]}
+                >
+                  <Feather name="plus-circle" size={20} color={colors.success} />
+                  <View style={styles.modalOptionContent}>
+                    <Text style={[styles.modalOptionTitle, { color: primaryTextColor }]}>
+                      Create Sell Offer
+                    </Text>
+                    <Text style={[styles.modalOptionDesc, { color: secondaryTextColor }]}>
+                      List your MUSD and wait for buyers
+                    </Text>
+                  </View>
+                  <Feather name="chevron-right" size={20} color={secondaryTextColor} />
+                </Pressable>
+              </>
+            ) : null}
+
+            <Pressable
+              onPress={() => setActionModal(null)}
+              style={[styles.modalCancel, { borderColor: cardBorder }]}
+            >
+              <Text style={[styles.modalCancelText, { color: secondaryTextColor }]}>Cancel</Text>
+            </Pressable>
+          </View>
+        </Pressable>
+      </Modal>
     </ScreenScrollView>
   );
 }
@@ -429,5 +563,61 @@ const styles = StyleSheet.create({
     fontSize: 16,
     fontWeight: '600',
     marginTop: 2,
+  },
+  modalOverlay: {
+    flex: 1,
+    backgroundColor: 'rgba(0,0,0,0.6)',
+    justifyContent: 'flex-end',
+    padding: Spacing.lg,
+  },
+  modalContent: {
+    borderRadius: BorderRadius.xl,
+    borderWidth: 1,
+    padding: Spacing.lg,
+    gap: Spacing.md,
+  },
+  modalHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.sm,
+    marginBottom: Spacing.xs,
+  },
+  modalTitle: {
+    fontSize: 20,
+    fontWeight: '600',
+  },
+  modalSubtitle: {
+    fontSize: 14,
+    marginBottom: Spacing.sm,
+  },
+  modalOption: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    padding: Spacing.md,
+    borderRadius: BorderRadius.lg,
+    borderWidth: 1,
+    gap: Spacing.md,
+  },
+  modalOptionContent: {
+    flex: 1,
+  },
+  modalOptionTitle: {
+    fontSize: 15,
+    fontWeight: '600',
+  },
+  modalOptionDesc: {
+    fontSize: 12,
+    marginTop: 2,
+  },
+  modalCancel: {
+    paddingVertical: Spacing.md,
+    borderRadius: BorderRadius.lg,
+    borderWidth: 1,
+    alignItems: 'center',
+    marginTop: Spacing.sm,
+  },
+  modalCancelText: {
+    fontSize: 15,
+    fontWeight: '500',
   },
 });
