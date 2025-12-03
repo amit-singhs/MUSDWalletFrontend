@@ -35,7 +35,7 @@ export default function GetStartedScreen({ onGetStarted, topPadding = 0, footerP
         <Text style={[styles.title, { color: primaryTextColor }]}>Ready to Start!</Text>
         
         <Text style={[styles.description, { color: secondaryTextColor }]}>
-          Join thousands of users already enjoying seamless BlueDolla transactions
+          Join thousands of users already enjoying seamless BlueDollar transactions
         </Text>
         
         <View style={styles.featuresGrid}>

@@ -83,7 +83,7 @@ export default function POSDashboardScreen() {
               </View>
             </View>
           </View>
-          <Text style={[styles.storeName, { color: isDark ? BlueprintColors.paper : BlueprintColors.ink }]}>BlueDolla</Text>
+          <Text style={[styles.storeName, { color: isDark ? BlueprintColors.paper : BlueprintColors.ink }]}>BlueDollar</Text>
         </View>
 
         {/* Primary Action - New Sale Circular Button */}

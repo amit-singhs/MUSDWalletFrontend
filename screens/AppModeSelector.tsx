@@ -108,7 +108,7 @@ export default function AppModeSelector() {
               </LinearGradient>
             </View>
           </View>
-          <Text style={styles.title}>BlueDolla</Text>
+          <Text style={styles.title}>BlueDollar</Text>
           <Text style={styles.subtitle}>CHOOSE YOUR EXPERIENCE</Text>
         </View>
 

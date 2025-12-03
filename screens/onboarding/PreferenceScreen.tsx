@@ -123,7 +123,7 @@ export default function PreferenceScreen({ onContinue, topPadding = 0, footerPro
     >
       <View style={styles.content}>
         <Text style={[styles.title, { color: textColor }]}>
-          How would you like to use BlueDolla?
+          How would you like to use BlueDollar?
         </Text>
 
         <View style={styles.optionsContainer}>

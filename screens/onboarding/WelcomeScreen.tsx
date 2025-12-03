@@ -29,14 +29,14 @@ export default function WelcomeScreen({ topPadding = 0, footerProps }: WelcomeSc
           </View>
         </View>
         
-        <Text style={[styles.title, { color: primaryTextColor }]}>Welcome to BlueDolla</Text>
+        <Text style={[styles.title, { color: primaryTextColor }]}>Welcome to BlueDollar</Text>
         
         <Text style={[styles.subtitle, { color: BlueprintColors.azure }]}>
           Your gateway to digital dollars on Bitcoin Cash
         </Text>
         
         <Text style={[styles.description, { color: secondaryTextColor }]}>
-          Experience the future of payments with BlueDolla and MUSD - secure and seamless transactions
+          Experience the future of payments with BlueDollar and MUSD - secure and seamless transactions
         </Text>
         
       </View>

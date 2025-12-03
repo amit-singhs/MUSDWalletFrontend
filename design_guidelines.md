@@ -1,8 +1,8 @@
-# Blue Dollar - Blueprint Design System
+# BlueDollar - Blueprint Design System
 
 ## Design Philosophy
 
-Blue Dollar embraces a **Blueprint Aesthetic** - clean, precise, and architectural. The design honors the "Blue Dollar" name through a restrained palette of blues, creating the feel of viewing a high-end architectural blueprint rendered in modern glass and light.
+BlueDollar embraces a **Blueprint Aesthetic** - clean, precise, and architectural. The design honors the "BlueDollar" name through a restrained palette of blues, creating the feel of viewing a high-end architectural blueprint rendered in modern glass and light.
 
 ### Core Principles
 
@@ -24,7 +24,7 @@ Blue Dollar embraces a **Blueprint Aesthetic** - clean, precise, and architectur
 | `navy` | #0F2847 | Dark mode surfaces |
 | `midnight` | #1A3A5C | Dark mode elevated surfaces |
 | `steel` | #2B5278 | Interactive element base |
-| `azure` | #4A90D9 | **Primary accent** - The Blue Dollar blue |
+| `azure` | #4A90D9 | **Primary accent** - The BlueDollar blue |
 | `cyan` | #7EC8E3 | Luminous highlights |
 | `frost` | #B8DCF0 | Glow effects, light accents |
 

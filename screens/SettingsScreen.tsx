@@ -120,7 +120,7 @@ export default function SettingsScreen({ navigation }: SettingsScreenProps) {
               <Feather name="user" size={24} color="#FFFFFF" />
             </View>
             <View style={styles.profileInfo}>
-              <Text style={[styles.profileName, { color: primaryText }]}>BlueDolla User</Text>
+              <Text style={[styles.profileName, { color: primaryText }]}>BlueDollar User</Text>
               {!isBeginnerMode ? (
                 <Text style={[styles.profileId, { color: secondaryText }]}>
                   Wallet ID: USR_001

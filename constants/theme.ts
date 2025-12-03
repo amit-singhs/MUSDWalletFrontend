@@ -1,10 +1,10 @@
 import { Platform } from "react-native";
 
 /**
- * Blueprint Design System for Blue Dollar
+ * Blueprint Design System for BlueDollar
  * 
  * A refined, restrained color palette inspired by architectural blueprints.
- * Honors the "Blue Dollar" name with precision typography and structural detailing.
+ * Honors the "BlueDollar" name with precision typography and structural detailing.
  */
 
 // Blueprint Color Palette - Strictly limited for cohesion
@@ -14,7 +14,7 @@ export const BlueprintColors = {
   navy: "#0A4A7D",          // Blueprint paper color - true blueprint blue
   midnight: "#1A5C95",      // Mid-tone blue for surfaces
   steel: "#2B5278",         // Interactive elements base
-  azure: "#4A90D9",         // Primary accent - the "Blue Dollar" blue
+  azure: "#4A90D9",         // Primary accent - the "BlueDollar" blue
   cyan: "#7EC8E3",          // Luminous highlight for emphasis
   frost: "#B8DCF0",         // Subtle glow effects
   

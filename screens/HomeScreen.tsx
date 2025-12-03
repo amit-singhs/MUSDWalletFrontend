@@ -180,7 +180,7 @@ export default function HomeScreen({ navigation }: HomeScreenProps) {
 
         <View style={styles.headerRow}>
           <ThemedText style={[styles.walletTitle, { color: colors.primary }]}>
-            Blue Dollar
+            BlueDollar
           </ThemedText>
           {isBeginnerMode ? (
             <ThemedText style={[styles.tagline, { color: theme.textSecondary }]}>
