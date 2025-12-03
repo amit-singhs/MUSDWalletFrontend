@@ -6,6 +6,13 @@ BlueDollar is a dual-mode React Native mobile application for customers and merc
 ## User Preferences
 Preferred communication style: Simple, everyday language.
 
+## Configuration & Constants
+- **Single Source of Truth**: App name and version defined in `constants/config.ts`
+  - `APP_NAME = 'BlueDollar'` - Used throughout the app instead of hardcoding
+  - `APP_VERSION = '1.0.0'` - Used in version displays and settings
+- All screens import and use these constants to ensure consistency
+- To change app name/version: Update only `constants/config.ts`, all screens automatically reflect the change
+
 ## System Architecture
 
 ### Frontend Architecture

@@ -6,6 +6,7 @@ import { SettingsSection, SettingItem } from "@/components/SettingsSection";
 import { Card } from "@/components/Card";
 import { useConfirmationDialog } from "@/components/ConfirmationDialog";
 import { Spacing, BorderRadius, Colors, BlueprintColors } from "@/constants/theme";
+import { APP_NAME, APP_VERSION } from "@/constants/config";
 import { useApp, ThemePreference } from "@/contexts/AppContext";
 import { useTheme } from "@/hooks/useTheme";
 import { Feather } from "@expo/vector-icons";
@@ -120,7 +121,7 @@ export default function SettingsScreen({ navigation }: SettingsScreenProps) {
               <Feather name="user" size={24} color="#FFFFFF" />
             </View>
             <View style={styles.profileInfo}>
-              <Text style={[styles.profileName, { color: primaryText }]}>BlueDollar User</Text>
+              <Text style={[styles.profileName, { color: primaryText }]}>{APP_NAME} User</Text>
               {!isBeginnerMode ? (
                 <Text style={[styles.profileId, { color: secondaryText }]}>
                   Wallet ID: USR_001
@@ -261,7 +262,7 @@ export default function SettingsScreen({ navigation }: SettingsScreenProps) {
               <SettingItem
                 label="Version"
                 type="info"
-                value="1.0.0"
+                value={APP_VERSION}
                 icon="info"
               />
               <SettingItem
@@ -351,7 +352,7 @@ export default function SettingsScreen({ navigation }: SettingsScreenProps) {
 
         <View style={styles.versionInfo}>
           <Text style={[styles.versionText, { color: secondaryText }]}>
-            BlueDolla v1.0.0
+            {APP_NAME} v{APP_VERSION}
           </Text>
         </View>
       </View>

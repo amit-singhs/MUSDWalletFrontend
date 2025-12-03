@@ -16,6 +16,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { ScreenScrollView } from "@/components/ScreenScrollView";
 import { ThemedText } from "@/components/ThemedText";
 import { Spacing, BorderRadius, Colors, Typography, BlueprintColors, GlassEffect, Shadow } from "@/constants/theme";
+import { APP_NAME } from "@/constants/config";
 import { useTheme } from "@/hooks/useTheme";
 import { useApp } from "@/contexts/AppContext";
 import { useP2PMarketplace } from "@/contexts/P2PMarketplaceContext";
@@ -180,7 +181,7 @@ export default function HomeScreen({ navigation }: HomeScreenProps) {
 
         <View style={styles.headerRow}>
           <ThemedText style={[styles.walletTitle, { color: colors.primary }]}>
-            BlueDollar
+            {APP_NAME}
           </ThemedText>
           {isBeginnerMode ? (
             <ThemedText style={[styles.tagline, { color: theme.textSecondary }]}>

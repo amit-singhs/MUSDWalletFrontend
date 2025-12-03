@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { View, StyleSheet, Pressable, ScrollView, ActivityIndicator, Text } from 'react-native';
 import { useTheme } from '@/hooks/useTheme';
 import { Spacing, BorderRadius, BlueprintColors, Typography } from '@/constants/theme';
+import { APP_NAME } from '@/constants/config';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import type { FooterProps } from '@/navigation/OnboardingNavigator';
 
@@ -123,7 +124,7 @@ export default function PreferenceScreen({ onContinue, topPadding = 0, footerPro
     >
       <View style={styles.content}>
         <Text style={[styles.title, { color: textColor }]}>
-          How would you like to use BlueDollar?
+          How would you like to use {APP_NAME}?
         </Text>
 
         <View style={styles.optionsContainer}>

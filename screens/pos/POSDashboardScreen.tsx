@@ -4,6 +4,7 @@ import { useNavigation } from '@react-navigation/native';
 import { ThemedText } from '@/components/ThemedText';
 import { Card } from '@/components/Card';
 import { Spacing, BorderRadius, Colors, Elevation, BlueprintColors } from '@/constants/theme';
+import { APP_NAME } from '@/constants/config';
 import { useTheme } from '@/hooks/useTheme';
 import { Feather } from '@expo/vector-icons';
 import { ScreenScrollView } from '@/components/ScreenScrollView';
@@ -83,7 +84,7 @@ export default function POSDashboardScreen() {
               </View>
             </View>
           </View>
-          <Text style={[styles.storeName, { color: isDark ? BlueprintColors.paper : BlueprintColors.ink }]}>BlueDollar</Text>
+          <Text style={[styles.storeName, { color: isDark ? BlueprintColors.paper : BlueprintColors.ink }]}>{APP_NAME}</Text>
         </View>
 
         {/* Primary Action - New Sale Circular Button */}

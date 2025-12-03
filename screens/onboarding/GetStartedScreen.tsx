@@ -2,6 +2,7 @@ import React from 'react';
 import { View, StyleSheet, ScrollView, Pressable, Text } from 'react-native';
 import { useTheme } from '@/hooks/useTheme';
 import { Spacing, BorderRadius, BlueprintColors } from '@/constants/theme';
+import { APP_NAME } from '@/constants/config';
 import { Feather } from '@expo/vector-icons';
 import type { FooterProps } from '@/navigation/OnboardingNavigator';
 
@@ -35,7 +36,7 @@ export default function GetStartedScreen({ onGetStarted, topPadding = 0, footerP
         <Text style={[styles.title, { color: primaryTextColor }]}>Ready to Start!</Text>
         
         <Text style={[styles.description, { color: secondaryTextColor }]}>
-          Join thousands of users already enjoying seamless BlueDollar transactions
+          Join thousands of users already enjoying seamless {APP_NAME} transactions
         </Text>
         
         <View style={styles.featuresGrid}>

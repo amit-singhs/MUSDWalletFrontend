@@ -2,6 +2,7 @@ import React from 'react';
 import { View, StyleSheet, ScrollView, Text } from 'react-native';
 import { useTheme } from '@/hooks/useTheme';
 import { Spacing, BorderRadius, BlueprintColors } from '@/constants/theme';
+import { APP_NAME } from '@/constants/config';
 import { Feather } from '@expo/vector-icons';
 import type { FooterProps } from '@/navigation/OnboardingNavigator';
 
@@ -29,14 +30,14 @@ export default function WelcomeScreen({ topPadding = 0, footerProps }: WelcomeSc
           </View>
         </View>
         
-        <Text style={[styles.title, { color: primaryTextColor }]}>Welcome to BlueDollar</Text>
+        <Text style={[styles.title, { color: primaryTextColor }]}>Welcome to {APP_NAME}</Text>
         
         <Text style={[styles.subtitle, { color: BlueprintColors.azure }]}>
           Your gateway to digital dollars on Bitcoin Cash
         </Text>
         
         <Text style={[styles.description, { color: secondaryTextColor }]}>
-          Experience the future of payments with BlueDollar and MUSD - secure and seamless transactions
+          Experience the future of payments with {APP_NAME} and MUSD - secure and seamless transactions
         </Text>
         
       </View>

@@ -4,6 +4,7 @@ import { useNavigation } from '@react-navigation/native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Card } from '@/components/Card';
 import { Spacing, BorderRadius, BlueprintColors, Typography, Colors } from '@/constants/theme';
+import { APP_NAME } from '@/constants/config';
 import { useTheme } from '@/hooks/useTheme';
 import { useApp } from '@/contexts/AppContext';
 import { Feather } from '@expo/vector-icons';
@@ -108,7 +109,7 @@ export default function AppModeSelector() {
               </LinearGradient>
             </View>
           </View>
-          <Text style={styles.title}>BlueDollar</Text>
+          <Text style={styles.title}>{APP_NAME}</Text>
           <Text style={styles.subtitle}>CHOOSE YOUR EXPERIENCE</Text>
         </View>
 
