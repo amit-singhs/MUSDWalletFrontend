@@ -57,7 +57,13 @@ Preferred communication style: Simple, everyday language.
   - **Advanced Mode ("I know what crypto is")**: Seed phrase generation and blockchain education.
 **POS Onboarding**: Role-based tutorials for Owners and Employees.
 **Synchronous Refund System**: POS-based system for immediate, physical-store refunds via QR scan.
-**P2P Marketplace**: Peer-to-peer trading system for MUSD with local currency, including market stats, buy/sell offers, trade management, escrow, and a rating system.
+**P2P Marketplace**: Peer-to-peer trading system for MUSD with local currency featuring bidirectional offer architecture:
+  - **Bidirectional Trading**: Users can either CREATE offers or TAKE existing offers on both BUY and SELL sides
+  - **BUY MUSD Flow**: Browse sell offers (take) OR create buy offer (list your rate and wait for sellers)
+  - **SELL MUSD Flow**: Browse buy offers (take) OR create sell offer (list your MUSD for sale)
+  - **Navigation**: MarketplaceScreen → action modals → BuyOffersScreen/SellOffersScreen/CreateOfferScreen
+  - **Screens**: `BuyOffersScreen` (shows SELL offers), `SellOffersScreen` (shows BUY offers), `CreateOfferScreen` (supports both types via `offerType` param)
+  - **Features**: Market stats, trade management, escrow, rating system, trader requirements, qualification filtering
 
 ### POS Refund Flow
 **Rolling Cash Register (P2SH Smart Contract)**: Uses Token-Based Access Control (TBAC) with Badge NFTs (CashTokens) for authorization.

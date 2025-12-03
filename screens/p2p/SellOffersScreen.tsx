@@ -71,7 +71,6 @@ export default function SellOffersScreen() {
       switch (sortBy) {
         case 'rate': return b.rate - a.rate;
         case 'speed': return a.avgReleaseTime - b.avgReleaseTime;
-        case 'trades': return b.avgReleaseTime - a.avgReleaseTime;
         case 'online': return (b.isOnline ? 1 : 0) - (a.isOnline ? 1 : 0);
         default: return 0;
       }
