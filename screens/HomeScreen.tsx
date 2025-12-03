@@ -272,7 +272,7 @@ export default function HomeScreen({ navigation }: HomeScreenProps) {
             {isBeginnerMode ? 'Savings' : 'Yield'}
           </ThemedText>
           <ThemedText style={[styles.savingsApy, { color: colors.success }]}>
-            3.0% APY
+            12% APY
           </ThemedText>
           <Feather name="chevron-right" size={14} color={theme.textSecondary} />
         </Pressable>

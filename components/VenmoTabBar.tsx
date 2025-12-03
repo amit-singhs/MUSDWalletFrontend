@@ -89,7 +89,6 @@ export function VenmoTabBar({
     let iconName: keyof typeof Feather.glyphMap = "circle";
     if (route.name === "HomeTab") iconName = "home";
     else if (route.name === "ReceiptsTab") iconName = "file-text";
-    else if (route.name === "YieldTab") iconName = "trending-up";
     else if (route.name === "P2PTab") iconName = "repeat";
     else if (route.name === "LoyaltyTab") iconName = "award";
     else if (route.name === "DashboardTab") iconName = "grid";
