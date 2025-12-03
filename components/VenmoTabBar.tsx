@@ -17,6 +17,7 @@ import Animated, {
 import * as Haptics from "expo-haptics";
 import { useTheme } from "@/hooks/useTheme";
 import { useApp } from "@/contexts/AppContext";
+import { useP2PMarketplace } from "@/contexts/P2PMarketplaceContext";
 import { ThemedText } from "@/components/ThemedText";
 import { Spacing, Colors, Typography, BlueprintColors, Shadow } from "@/constants/theme";
 import type { BottomTabBarProps } from "@react-navigation/bottom-tabs";
@@ -39,7 +40,10 @@ export function VenmoTabBar({
   const { theme, isDark } = useTheme();
   const colors = isDark ? Colors.dark : Colors.light;
   const { viewMode, themePreference } = useApp();
+  const { getPendingActions } = useP2PMarketplace();
   const insets = useSafeAreaInsets();
+  
+  const actualPendingP2PCount = getPendingActions().length;
   const buttonScale = useSharedValue(1);
   const isBeginnerMode = viewMode === 'beginner';
 
@@ -127,8 +131,8 @@ export function VenmoTabBar({
           />
           {hasBadge ? (
             <View style={[styles.badge, { backgroundColor: colors.error }]}>
-              {pendingP2PCount > 0 && pendingP2PCount <= 9 ? (
-                <ThemedText style={styles.badgeText}>{pendingP2PCount}</ThemedText>
+              {actualPendingP2PCount > 0 && actualPendingP2PCount <= 9 ? (
+                <ThemedText style={styles.badgeText}>{actualPendingP2PCount}</ThemedText>
               ) : null}
             </View>
           ) : null}
@@ -239,7 +243,7 @@ export function VenmoTabBar({
 
         {rightTabs.map((route, index) => {
           const actualIndex = index + leftTabs.length;
-          const hasBadge = route.name === "P2PTab" && pendingP2PCount > 0;
+          const hasBadge = route.name === "P2PTab" && actualPendingP2PCount > 0;
           return renderTab(route, actualIndex, hasBadge);
         })}
       </View>
