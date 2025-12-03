@@ -43,6 +43,7 @@ export default function TradeScreen() {
 
   const isBuyer = trade?.buyerId === 'current';
   const isSeller = trade?.sellerId === 'current';
+  const [confirmationDeadlineExpired, setConfirmationDeadlineExpired] = useState(false);
 
   useEffect(() => {
     if (!trade) return;
@@ -57,9 +58,13 @@ export default function TradeScreen() {
       const diff = deadline.getTime() - Date.now();
       if (diff <= 0) {
         setTimeRemaining('Expired');
+        if (trade.status === 'payment_sent' && trade.confirmationDeadline) {
+          setConfirmationDeadlineExpired(true);
+        }
         return;
       }
 
+      setConfirmationDeadlineExpired(false);
       const minutes = Math.floor(diff / 60000);
       const seconds = Math.floor((diff % 60000) / 1000);
       setTimeRemaining(`${minutes}:${seconds.toString().padStart(2, '0')}`);
@@ -100,8 +105,21 @@ export default function TradeScreen() {
     navigation.goBack();
   };
 
-  const handleInitiateDispute = () => {
-    openDispute(trade.id, 'payment_not_received' as DisputeReason, 'Payment was not received in my account');
+  const handleSellerDispute = (reason: DisputeReason) => {
+    const explanations: Record<DisputeReason, string> = {
+      'payment_not_received': 'I have not received any payment in my account',
+      'wrong_amount': 'The amount received does not match the expected amount',
+      'payment_reversed': 'The payment was reversed after being received',
+      'trader_unresponsive': 'The buyer is not responding to messages',
+      'payment_sent_not_acknowledged': 'Seller has not acknowledged my payment',
+      'other': 'Other issue with this trade',
+    };
+    openDispute(trade.id, reason, explanations[reason]);
+    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
+  };
+
+  const handleBuyerDisputeUnresponsive = () => {
+    openDispute(trade.id, 'trader_unresponsive' as DisputeReason, 'Seller has not responded within the deadline');
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
   };
 
@@ -376,25 +394,39 @@ export default function TradeScreen() {
           ) : null}
 
           {isBuyer && trade.status === 'payment_sent' ? (
-            <>
-              <Pressable
-                onPress={handleConfirmReceived}
-                style={[styles.primaryAction, { backgroundColor: colors.success }]}
-              >
-                <Feather name="check" size={20} color="#FFFFFF" />
-                <Text style={styles.actionText}>Yes, I've Received the Money</Text>
-              </Pressable>
-              <Pressable
-                onPress={handleInitiateDispute}
-                style={[styles.secondaryAction, { borderColor: colors.error }]}
-              >
-                <Text style={[styles.secondaryActionText, { color: colors.error }]}>No, I Haven't Received It - Dispute</Text>
-              </Pressable>
-            </>
+            <View style={styles.waitingSection}>
+              <View style={[styles.waitingCard, { backgroundColor: `${colors.primary}15`, borderColor: colors.primary }]}>
+                <Feather name="clock" size={24} color={colors.primary} />
+                <View style={styles.waitingContent}>
+                  <ThemedText style={[styles.waitingTitle, { color: primaryTextColor }]}>
+                    Waiting for seller to confirm
+                  </ThemedText>
+                  <ThemedText style={[styles.waitingDesc, { color: secondaryTextColor }]}>
+                    The seller will verify they received your payment
+                  </ThemedText>
+                </View>
+              </View>
+              
+              {confirmationDeadlineExpired ? (
+                <Pressable
+                  onPress={handleBuyerDisputeUnresponsive}
+                  style={[styles.secondaryAction, { borderColor: colors.error, marginTop: Spacing.md }]}
+                >
+                  <Feather name="alert-triangle" size={16} color={colors.error} />
+                  <Text style={[styles.secondaryActionText, { color: colors.error, marginLeft: Spacing.xs }]}>
+                    Seller Not Responding - Open Dispute
+                  </Text>
+                </Pressable>
+              ) : (
+                <ThemedText style={[styles.waitingHint, { color: secondaryTextColor }]}>
+                  If the seller doesn't respond by the deadline, you'll be able to open a dispute
+                </ThemedText>
+              )}
+            </View>
           ) : null}
 
           {isSeller && trade.status === 'payment_sent' ? (
-            <>
+            <View style={styles.sellerActions}>
               <Pressable
                 onPress={handleConfirmReceived}
                 style={[styles.primaryAction, { backgroundColor: colors.success }]}
@@ -402,7 +434,33 @@ export default function TradeScreen() {
                 <Feather name="check" size={20} color="#FFFFFF" />
                 <Text style={styles.actionText}>I've Received Payment</Text>
               </Pressable>
-            </>
+              
+              <View style={styles.disputeOptions}>
+                <ThemedText style={[styles.disputeLabel, { color: secondaryTextColor }]}>
+                  Didn't receive payment?
+                </ThemedText>
+                <View style={styles.disputeButtons}>
+                  <Pressable
+                    onPress={() => handleSellerDispute('payment_not_received')}
+                    style={[styles.disputeButton, { borderColor: colors.error }]}
+                  >
+                    <Feather name="x-circle" size={14} color={colors.error} />
+                    <Text style={[styles.disputeButtonText, { color: colors.error }]}>
+                      No Payment
+                    </Text>
+                  </Pressable>
+                  <Pressable
+                    onPress={() => handleSellerDispute('wrong_amount')}
+                    style={[styles.disputeButton, { borderColor: colors.warning }]}
+                  >
+                    <Feather name="alert-circle" size={14} color={colors.warning} />
+                    <Text style={[styles.disputeButtonText, { color: colors.warning }]}>
+                      Wrong Amount
+                    </Text>
+                  </Pressable>
+                </View>
+              </View>
+            </View>
           ) : null}
 
           {trade.status === 'completed' ? (
@@ -410,6 +468,18 @@ export default function TradeScreen() {
               <Feather name="check-circle" size={24} color={colors.success} />
               <ThemedText style={[styles.completedText, { color: colors.success }]}>
                 Trade completed successfully!
+              </ThemedText>
+            </View>
+          ) : null}
+
+          {trade.status === 'disputed' ? (
+            <View style={[styles.disputedBanner, { backgroundColor: `${colors.error}15` }]}>
+              <Feather name="alert-octagon" size={24} color={colors.error} />
+              <ThemedText style={[styles.disputedText, { color: colors.error }]}>
+                Trade is under dispute
+              </ThemedText>
+              <ThemedText style={[styles.disputedSubtext, { color: secondaryTextColor }]}>
+                Our support team will review the case
               </ThemedText>
             </View>
           ) : null}
@@ -447,35 +517,34 @@ export default function TradeScreen() {
                 </ThemedText>
               ) : null}
 
-              {trade.status === 'payment_sent' && isSeller ? (
-                <Pressable
-                  onPress={() => {
-                    confirmPaymentReceived(trade.id);
-                    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-                  }}
-                  style={styles.demoButton}
-                >
-                  <Feather name="check-circle" size={16} color="#92400E" />
-                  <Text style={styles.demoButtonText}>Simulate: Buyer Confirmed Receipt</Text>
-                </Pressable>
-              ) : null}
-
-              {trade.status === 'payment_sent' && isSeller ? (
-                <Pressable
-                  onPress={() => {
-                    openDispute(trade.id, 'payment_not_received' as DisputeReason, 'Buyer claims payment not received');
-                    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-                  }}
-                  style={[styles.demoButton, { marginTop: Spacing.sm }]}
-                >
-                  <Feather name="alert-circle" size={16} color="#92400E" />
-                  <Text style={styles.demoButtonText}>Simulate: Buyer Opens Dispute</Text>
-                </Pressable>
-              ) : null}
-
               {trade.status === 'payment_sent' && isBuyer ? (
+                <>
+                  <Pressable
+                    onPress={() => {
+                      confirmPaymentReceived(trade.id);
+                      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+                    }}
+                    style={styles.demoButton}
+                  >
+                    <Feather name="check-circle" size={16} color="#92400E" />
+                    <Text style={styles.demoButtonText}>Simulate: Seller Confirms Payment</Text>
+                  </Pressable>
+                  <Pressable
+                    onPress={() => {
+                      openDispute(trade.id, 'payment_not_received' as DisputeReason, 'Seller claims payment not received');
+                      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+                    }}
+                    style={[styles.demoButton, { marginTop: Spacing.sm }]}
+                  >
+                    <Feather name="alert-circle" size={16} color="#92400E" />
+                    <Text style={styles.demoButtonText}>Simulate: Seller Opens Dispute</Text>
+                  </Pressable>
+                </>
+              ) : null}
+
+              {trade.status === 'payment_sent' && isSeller ? (
                 <ThemedText style={[styles.demoHint, { color: '#92400E' }]}>
-                  You're the buyer - use the buttons above to confirm receipt or open a dispute
+                  You're the seller - use the buttons above to confirm payment or open a dispute
                 </ThemedText>
               ) : null}
             </View>
@@ -696,13 +765,69 @@ const styles = StyleSheet.create({
     fontWeight: '600',
   },
   secondaryAction: {
+    flexDirection: 'row',
     alignItems: 'center',
+    justifyContent: 'center',
     paddingVertical: Spacing.md,
     borderRadius: BorderRadius.lg,
     borderWidth: 1,
   },
   secondaryActionText: {
     fontSize: 15,
+    fontWeight: '600',
+  },
+  waitingSection: {
+    gap: Spacing.md,
+  },
+  waitingCard: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    padding: Spacing.lg,
+    borderRadius: BorderRadius.lg,
+    borderWidth: 1,
+    gap: Spacing.md,
+  },
+  waitingContent: {
+    flex: 1,
+  },
+  waitingTitle: {
+    fontSize: 15,
+    fontWeight: '600',
+  },
+  waitingDesc: {
+    fontSize: 13,
+    marginTop: 2,
+  },
+  waitingHint: {
+    fontSize: 12,
+    textAlign: 'center',
+    fontStyle: 'italic',
+  },
+  sellerActions: {
+    gap: Spacing.lg,
+  },
+  disputeOptions: {
+    alignItems: 'center',
+    gap: Spacing.sm,
+  },
+  disputeLabel: {
+    fontSize: 13,
+  },
+  disputeButtons: {
+    flexDirection: 'row',
+    gap: Spacing.sm,
+  },
+  disputeButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.xs,
+    paddingVertical: Spacing.sm,
+    paddingHorizontal: Spacing.md,
+    borderRadius: BorderRadius.md,
+    borderWidth: 1,
+  },
+  disputeButtonText: {
+    fontSize: 13,
     fontWeight: '600',
   },
   completedBanner: {
@@ -716,6 +841,20 @@ const styles = StyleSheet.create({
   completedText: {
     fontSize: 16,
     fontWeight: '600',
+  },
+  disputedBanner: {
+    alignItems: 'center',
+    gap: Spacing.sm,
+    paddingVertical: Spacing.lg,
+    borderRadius: BorderRadius.lg,
+  },
+  disputedText: {
+    fontSize: 16,
+    fontWeight: '600',
+  },
+  disputedSubtext: {
+    fontSize: 13,
+    textAlign: 'center',
   },
   demoSection: {
     borderRadius: BorderRadius.lg,
