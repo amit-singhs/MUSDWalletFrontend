@@ -400,6 +400,60 @@ export default function TradeScreen() {
             </View>
           ) : null}
         </View>
+
+        {trade.status !== 'completed' && trade.status !== 'cancelled' ? (
+          <Animated.View entering={FadeInDown.delay(250).springify()}>
+            <View style={[styles.demoSection, { backgroundColor: 'rgba(234, 179, 8, 0.15)', borderColor: '#EAB308' }]}>
+              <View style={styles.demoHeader}>
+                <Feather name="play-circle" size={18} color="#EAB308" />
+                <ThemedText style={styles.demoTitle}>
+                  Prototype Demo Controls
+                </ThemedText>
+              </View>
+              <ThemedText style={[styles.demoSubtitle, { color: secondaryTextColor }]}>
+                Simulate the other party's actions to explore the flow
+              </ThemedText>
+
+              {trade.status === 'payment_pending' && isSeller ? (
+                <Pressable
+                  onPress={() => {
+                    markPaymentSent(trade.id);
+                    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+                  }}
+                  style={styles.demoButton}
+                >
+                  <Feather name="credit-card" size={16} color="#92400E" />
+                  <Text style={styles.demoButtonText}>Simulate: Buyer Sent Payment</Text>
+                </Pressable>
+              ) : null}
+
+              {trade.status === 'payment_pending' && isBuyer ? (
+                <ThemedText style={[styles.demoHint, { color: '#92400E' }]}>
+                  You're the buyer - use "I've Sent Payment" above first
+                </ThemedText>
+              ) : null}
+
+              {trade.status === 'payment_sent' && isBuyer ? (
+                <Pressable
+                  onPress={() => {
+                    confirmPaymentReceived(trade.id);
+                    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+                  }}
+                  style={styles.demoButton}
+                >
+                  <Feather name="check-circle" size={16} color="#92400E" />
+                  <Text style={styles.demoButtonText}>Simulate: Seller Confirmed Receipt</Text>
+                </Pressable>
+              ) : null}
+
+              {trade.status === 'payment_sent' && isSeller ? (
+                <ThemedText style={[styles.demoHint, { color: '#92400E' }]}>
+                  You're the seller - use "I've Received Payment" above to release escrow
+                </ThemedText>
+              ) : null}
+            </View>
+          </Animated.View>
+        ) : null}
       </View>
     </ScreenScrollView>
   );
@@ -635,5 +689,49 @@ const styles = StyleSheet.create({
   completedText: {
     fontSize: 16,
     fontWeight: '600',
+  },
+  demoSection: {
+    borderRadius: BorderRadius.lg,
+    borderWidth: 2,
+    borderStyle: 'dashed',
+    padding: Spacing.lg,
+    marginTop: Spacing.md,
+  },
+  demoHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.sm,
+    marginBottom: Spacing.xs,
+  },
+  demoTitle: {
+    fontSize: 14,
+    fontWeight: '700',
+    color: '#EAB308',
+    textTransform: 'uppercase',
+    letterSpacing: 0.5,
+  },
+  demoSubtitle: {
+    fontSize: 12,
+    marginBottom: Spacing.md,
+  },
+  demoButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: Spacing.sm,
+    backgroundColor: '#EAB308',
+    paddingVertical: Spacing.md,
+    paddingHorizontal: Spacing.lg,
+    borderRadius: BorderRadius.md,
+  },
+  demoButtonText: {
+    color: '#92400E',
+    fontSize: 14,
+    fontWeight: '600',
+  },
+  demoHint: {
+    fontSize: 12,
+    fontStyle: 'italic',
+    textAlign: 'center',
   },
 });
