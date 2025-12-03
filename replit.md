@@ -1,7 +1,7 @@
-# MUSD Wallet
+# BlueDollar
 
 ## Overview
-MUSD Wallet is a dual-mode React Native mobile application for customers and merchants, built with Expo. It offers a **Customer Wallet Mode** for managing digital dollars (MUSD), viewing receipts, and processing refunds, and a **Merchant POS Mode** for accepting payments, issuing NFT receipts, and managing transactions. The application is local-first, requires no authentication, and stores all data on-device. Key features include a mode selector, user-selectable themes, NFT receipts, P2P marketplace, and a synchronous QR-based refund system. The project aims to deliver a streamlined, user-friendly digital payment experience for both consumers and businesses.
+BlueDollar is a dual-mode React Native mobile application for customers and merchants, built with Expo. It offers a **Customer Wallet Mode** for managing digital dollars (MUSD), viewing receipts, and processing refunds, and a **Merchant POS Mode** for accepting payments, issuing NFT receipts, and managing transactions. The application is local-first, requires no authentication, and stores all data on-device. Key features include a mode selector, user-selectable themes, NFT receipts, P2P marketplace, and a synchronous QR-based refund system. The project aims to deliver a streamlined, user-friendly digital payment experience for both consumers and businesses.
 
 ## User Preferences
 Preferred communication style: Simple, everyday language.
