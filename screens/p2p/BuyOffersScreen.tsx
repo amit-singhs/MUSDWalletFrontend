@@ -346,6 +346,36 @@ export default function BuyOffersScreen() {
             </ThemedText>
           </View>
         ) : null}
+
+        <Animated.View 
+          entering={FadeInDown.delay(200).springify()}
+          style={styles.createOfferSection}
+        >
+          <Pressable
+            onPress={() => {
+              Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+              navigation.navigate("CreateOffer", { offerType: 'buy' });
+            }}
+            style={({ pressed }) => [
+              styles.createOfferCard,
+              { backgroundColor: cardBg, borderColor: cardBorder },
+              pressed && { opacity: 0.8 },
+            ]}
+          >
+            <View style={[styles.createOfferIcon, { backgroundColor: `${colors.primary}15` }]}>
+              <Feather name="plus-circle" size={24} color={colors.primary} />
+            </View>
+            <View style={styles.createOfferContent}>
+              <ThemedText style={[styles.createOfferTitle, { color: primaryTextColor }]}>
+                Create Your Own Offer
+              </ThemedText>
+              <ThemedText style={[styles.createOfferDesc, { color: secondaryTextColor }]}>
+                Set your own rate and wait for sellers to come to you
+              </ThemedText>
+            </View>
+            <Feather name="chevron-right" size={20} color={secondaryTextColor} />
+          </Pressable>
+        </Animated.View>
       </View>
 
       <Modal
@@ -646,8 +676,38 @@ const styles = StyleSheet.create({
   },
   emptyState: {
     alignItems: 'center',
-    paddingVertical: Spacing.xxl,
+    paddingVertical: Spacing['2xl'],
     gap: Spacing.md,
+  },
+  createOfferSection: {
+    marginTop: Spacing.lg,
+  },
+  createOfferCard: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    padding: Spacing.md,
+    borderRadius: BorderRadius.lg,
+    borderWidth: 1,
+    borderStyle: 'dashed',
+    gap: Spacing.md,
+  },
+  createOfferIcon: {
+    width: 48,
+    height: 48,
+    borderRadius: 24,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  createOfferContent: {
+    flex: 1,
+  },
+  createOfferTitle: {
+    fontSize: 15,
+    fontWeight: '600',
+  },
+  createOfferDesc: {
+    fontSize: 13,
+    marginTop: 2,
   },
   emptyTitle: {
     fontSize: 18,
