@@ -14,14 +14,12 @@ import { AppProvider } from "@/contexts/AppContext";
 import { RefundProvider } from "@/contexts/RefundContext";
 import { YieldProvider } from "@/contexts/YieldContext";
 import { P2PMarketplaceProvider } from "@/contexts/P2PMarketplaceContext";
-import { hasCompletedOnboarding } from "@/utils/onboarding";
 import { isStage1Complete } from "@/utils/onboardingData";
 import { BlueprintColors } from "@/constants/theme";
 
 export default function App() {
   const [isLoading, setIsLoading] = useState(true);
   const [showStage1Onboarding, setShowStage1Onboarding] = useState(false);
-  const [showOnboarding, setShowOnboarding] = useState(false);
 
   useEffect(() => {
     console.log('[App] === APP INITIALIZATION STARTED ===');
@@ -37,36 +35,23 @@ export default function App() {
       if (!stage1Complete) {
         console.log('[App] Showing Stage 1 onboarding (conversational questions)');
         setShowStage1Onboarding(true);
-        setShowOnboarding(false);
       } else {
-        const walletOnboardingComplete = await hasCompletedOnboarding();
-        console.log('[App] Wallet onboarding completed?:', walletOnboardingComplete);
+        console.log('[App] Stage 1 complete - proceeding to app mode selection');
         setShowStage1Onboarding(false);
-        setShowOnboarding(!walletOnboardingComplete);
       }
     } catch (error) {
       console.error('[App] Error checking onboarding status:', error);
       setShowStage1Onboarding(false);
-      setShowOnboarding(false);
     } finally {
       setIsLoading(false);
       console.log('[App] === APP INITIALIZATION COMPLETED ===');
     }
   };
 
-  const handleStage1Complete = async () => {
+  const handleStage1Complete = () => {
     console.log('[App] === STAGE 1 ONBOARDING COMPLETED ===');
+    console.log('[App] Proceeding to app mode selection');
     setShowStage1Onboarding(false);
-    
-    const walletOnboardingComplete = await hasCompletedOnboarding();
-    console.log('[App] Wallet onboarding completed?:', walletOnboardingComplete);
-    setShowOnboarding(!walletOnboardingComplete);
-  };
-
-  const handleOnboardingComplete = () => {
-    console.log('[App] === WALLET ONBOARDING COMPLETED ===');
-    console.log('[App] Hiding onboarding and showing main app');
-    setShowOnboarding(false);
   };
 
   if (isLoading) {
@@ -112,10 +97,7 @@ export default function App() {
                 <GestureHandlerRootView style={styles.root}>
                   <KeyboardProvider>
                     <BlueprintBackground intensity="subtle">
-                      <RootNavigator 
-                        showOnboarding={showOnboarding}
-                        onOnboardingComplete={handleOnboardingComplete}
-                      />
+                      <RootNavigator />
                       <StatusBar style="auto" />
                     </BlueprintBackground>
                   </KeyboardProvider>

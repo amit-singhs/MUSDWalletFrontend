@@ -5,7 +5,6 @@ import { useApp } from '@/contexts/AppContext';
 import MainTabNavigator from '@/navigation/MainTabNavigator';
 import POSNavigator from '@/navigation/POSNavigator';
 import AppModeSelector from '@/screens/AppModeSelector';
-import OnboardingNavigator from '@/navigation/OnboardingNavigator';
 
 const Stack = createNativeStackNavigator();
 
@@ -18,24 +17,11 @@ const TransparentTheme = {
   },
 };
 
-interface RootNavigatorProps {
-  showOnboarding: boolean;
-  onOnboardingComplete: () => void;
-}
-
-export default function RootNavigator({ showOnboarding, onOnboardingComplete }: RootNavigatorProps) {
+export default function RootNavigator() {
   const { appMode } = useApp();
   
   console.log('[RootNavigator] === NAVIGATION DECISION ===');
   console.log('[RootNavigator] Current appMode:', appMode);
-  console.log('[RootNavigator] Show onboarding?:', showOnboarding);
-
-  // Show onboarding if needed (after mode selection) - special case without NavigationContainer
-  if (appMode !== null && showOnboarding) {
-    console.log('[RootNavigator] App mode selected:', appMode, '- showing onboarding');
-    console.log('[RootNavigator] === RENDERING ONBOARDING ===');
-    return <OnboardingNavigator onComplete={onOnboardingComplete} />;
-  }
 
   // Determine which screen to show
   let initialRouteName = 'AppModeSelector';
