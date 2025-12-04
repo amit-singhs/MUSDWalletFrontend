@@ -1,8 +1,7 @@
 import React from 'react';
-import { View, Text, StyleSheet, Pressable, Platform } from 'react-native';
+import { View, Text, StyleSheet, Pressable, ScrollView } from 'react-native';
 import Animated, { FadeInUp, FadeInDown } from 'react-native-reanimated';
 import { Feather } from '@expo/vector-icons';
-import { useTheme } from '@/hooks/useTheme';
 import { Colors, BlueprintColors, Spacing, BorderRadius, Typography } from '@/constants/theme';
 import { SUPPORTED_CURRENCIES, LocalCurrency, CurrencyInfo } from '@/utils/onboardingData';
 
@@ -11,12 +10,11 @@ interface Props {
 }
 
 export default function CurrencySelectionScreen({ onSelect }: Props) {
-  const { isDark } = useTheme();
-  const colors = isDark ? Colors.dark : Colors.light;
-  const primaryTextColor = isDark ? BlueprintColors.paper : BlueprintColors.ink;
-  const secondaryTextColor = isDark ? BlueprintColors.frost : BlueprintColors.graphite;
-  const cardBg = isDark ? `${BlueprintColors.midnight}CC` : `${BlueprintColors.paper}F0`;
-  const cardBorder = isDark ? `${BlueprintColors.cyan}30` : `${BlueprintColors.azure}20`;
+  const colors = Colors.dark;
+  const primaryTextColor = BlueprintColors.paper;
+  const secondaryTextColor = BlueprintColors.frost;
+  const cardBg = `${BlueprintColors.midnight}CC`;
+  const cardBorder = `${BlueprintColors.cyan}30`;
 
   const handleSelect = (currency: CurrencyInfo) => {
     onSelect(currency.code);
@@ -27,7 +25,11 @@ export default function CurrencySelectionScreen({ onSelect }: Props) {
   };
 
   return (
-    <View style={styles.container}>
+    <ScrollView 
+      style={styles.container}
+      contentContainerStyle={styles.contentContainer}
+      showsVerticalScrollIndicator={false}
+    >
       <Animated.View 
         entering={FadeInDown.delay(100).springify()}
         style={styles.questionContainer}
@@ -85,19 +87,21 @@ export default function CurrencySelectionScreen({ onSelect }: Props) {
           </Pressable>
         </Animated.View>
       </View>
-    </View>
+    </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
+  },
+  contentContainer: {
     paddingHorizontal: Spacing.xl,
-    paddingTop: Spacing['3xl'],
-    justifyContent: 'flex-start',
+    paddingTop: Spacing.xl,
+    paddingBottom: Spacing['2xl'],
   },
   questionContainer: {
-    marginBottom: Spacing['3xl'],
+    marginBottom: Spacing.xl,
   },
   question: {
     ...Typography.displayMedium,

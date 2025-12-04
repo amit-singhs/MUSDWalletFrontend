@@ -180,13 +180,14 @@ export default function Stage1OnboardingNavigator({ onComplete }: Props) {
 
   return (
     <View style={styles.container}>
-      <BlueprintBackground />
-      <View style={[
-        styles.contentContainer,
-        { paddingTop: insets.top, paddingBottom: insets.bottom }
-      ]}>
-        {renderScreen()}
-      </View>
+      <BlueprintBackground>
+        <View style={[
+          styles.contentContainer,
+          { paddingTop: insets.top, paddingBottom: insets.bottom }
+        ]}>
+          {renderScreen()}
+        </View>
+      </BlueprintBackground>
     </View>
   );
 }

@@ -1,8 +1,7 @@
 import React from 'react';
-import { View, Text, StyleSheet, Pressable } from 'react-native';
+import { View, Text, StyleSheet, Pressable, ScrollView } from 'react-native';
 import Animated, { FadeIn, FadeInUp } from 'react-native-reanimated';
 import { Feather } from '@expo/vector-icons';
-import { useTheme } from '@/hooks/useTheme';
 import { Colors, BlueprintColors, Spacing, BorderRadius, Typography } from '@/constants/theme';
 import { getCurrencyName, LocalCurrency } from '@/utils/onboardingData';
 
@@ -13,11 +12,10 @@ interface Props {
 }
 
 export default function PivotScreen({ currency, showVersionA, onContinue }: Props) {
-  const { isDark } = useTheme();
-  const colors = isDark ? Colors.dark : Colors.light;
-  const primaryTextColor = isDark ? BlueprintColors.paper : BlueprintColors.ink;
-  const secondaryTextColor = isDark ? BlueprintColors.frost : BlueprintColors.graphite;
-  const accentColor = isDark ? BlueprintColors.cyan : BlueprintColors.azure;
+  const colors = Colors.dark;
+  const primaryTextColor = BlueprintColors.paper;
+  const secondaryTextColor = BlueprintColors.frost;
+  const accentColor = BlueprintColors.cyan;
 
   const currencyName = getCurrencyName(currency);
 
@@ -97,7 +95,7 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     paddingHorizontal: Spacing.xl,
-    paddingTop: Spacing['4xl'],
+    paddingTop: Spacing.xl,
     paddingBottom: Spacing['2xl'],
     justifyContent: 'space-between',
   },

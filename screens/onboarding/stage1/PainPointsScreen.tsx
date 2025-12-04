@@ -1,8 +1,7 @@
 import React, { useState } from 'react';
-import { View, Text, StyleSheet, Pressable } from 'react-native';
+import { View, Text, StyleSheet, Pressable, ScrollView } from 'react-native';
 import Animated, { FadeInUp, FadeInDown } from 'react-native-reanimated';
 import { Feather } from '@expo/vector-icons';
-import { useTheme } from '@/hooks/useTheme';
 import { Colors, BlueprintColors, Spacing, BorderRadius, Typography } from '@/constants/theme';
 import { PainPoint } from '@/utils/onboardingData';
 
@@ -24,12 +23,11 @@ const OPTIONS: OptionItem[] = [
 ];
 
 export default function PainPointsScreen({ onContinue }: Props) {
-  const { isDark } = useTheme();
-  const colors = isDark ? Colors.dark : Colors.light;
-  const primaryTextColor = isDark ? BlueprintColors.paper : BlueprintColors.ink;
-  const secondaryTextColor = isDark ? BlueprintColors.frost : BlueprintColors.graphite;
-  const cardBg = isDark ? `${BlueprintColors.midnight}CC` : `${BlueprintColors.paper}F0`;
-  const cardBorder = isDark ? `${BlueprintColors.cyan}30` : `${BlueprintColors.azure}20`;
+  const colors = Colors.dark;
+  const primaryTextColor = BlueprintColors.paper;
+  const secondaryTextColor = BlueprintColors.frost;
+  const cardBg = `${BlueprintColors.midnight}CC`;
+  const cardBorder = `${BlueprintColors.cyan}30`;
 
   const [selected, setSelected] = useState<Set<PainPoint>>(new Set());
   const [noneSelected, setNoneSelected] = useState(false);
@@ -65,7 +63,11 @@ export default function PainPointsScreen({ onContinue }: Props) {
   };
 
   return (
-    <View style={styles.container}>
+    <ScrollView 
+      style={styles.container}
+      contentContainerStyle={styles.contentContainer}
+      showsVerticalScrollIndicator={false}
+    >
       <Animated.View 
         entering={FadeInDown.delay(100).springify()}
         style={styles.questionContainer}
@@ -161,19 +163,21 @@ export default function PainPointsScreen({ onContinue }: Props) {
           </Pressable>
         </Animated.View>
       ) : null}
-    </View>
+    </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
+  },
+  contentContainer: {
     paddingHorizontal: Spacing.xl,
-    paddingTop: Spacing['2xl'],
-    justifyContent: 'flex-start',
+    paddingTop: Spacing.xl,
+    paddingBottom: Spacing['2xl'],
   },
   questionContainer: {
-    marginBottom: Spacing['2xl'],
+    marginBottom: Spacing.xl,
   },
   question: {
     ...Typography.displayMedium,
