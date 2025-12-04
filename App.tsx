@@ -7,51 +7,30 @@ import { StatusBar } from "expo-status-bar";
 import { LinearGradient } from "expo-linear-gradient";
 
 import RootNavigator from "@/navigation/RootNavigator";
-import Stage1OnboardingNavigator from "@/navigation/Stage1OnboardingNavigator";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { BlueprintBackground } from "@/components/BlueprintBackground";
 import { AppProvider } from "@/contexts/AppContext";
 import { RefundProvider } from "@/contexts/RefundContext";
 import { YieldProvider } from "@/contexts/YieldContext";
 import { P2PMarketplaceProvider } from "@/contexts/P2PMarketplaceContext";
-import { isStage1Complete } from "@/utils/onboardingData";
 import { BlueprintColors } from "@/constants/theme";
 
 export default function App() {
   const [isLoading, setIsLoading] = useState(true);
-  const [showStage1Onboarding, setShowStage1Onboarding] = useState(false);
 
   useEffect(() => {
     console.log('[App] === APP INITIALIZATION STARTED ===');
-    checkOnboardingStatus();
+    initializeApp();
   }, []);
 
-  const checkOnboardingStatus = async () => {
-    console.log('[App] Checking onboarding status...');
+  const initializeApp = async () => {
     try {
-      const stage1Complete = await isStage1Complete();
-      console.log('[App] Stage 1 onboarding completed?:', stage1Complete);
-      
-      if (!stage1Complete) {
-        console.log('[App] Showing Stage 1 onboarding (conversational questions)');
-        setShowStage1Onboarding(true);
-      } else {
-        console.log('[App] Stage 1 complete - proceeding to app mode selection');
-        setShowStage1Onboarding(false);
-      }
-    } catch (error) {
-      console.error('[App] Error checking onboarding status:', error);
-      setShowStage1Onboarding(false);
-    } finally {
       setIsLoading(false);
       console.log('[App] === APP INITIALIZATION COMPLETED ===');
+    } catch (error) {
+      console.error('[App] Error during initialization:', error);
+      setIsLoading(false);
     }
-  };
-
-  const handleStage1Complete = () => {
-    console.log('[App] === STAGE 1 ONBOARDING COMPLETED ===');
-    console.log('[App] Proceeding to app mode selection');
-    setShowStage1Onboarding(false);
   };
 
   if (isLoading) {
@@ -72,20 +51,6 @@ export default function App() {
     );
   }
 
-  if (showStage1Onboarding) {
-    return (
-      <SafeAreaProvider>
-        <AppProvider>
-          <ErrorBoundary>
-            <GestureHandlerRootView style={styles.root}>
-              <Stage1OnboardingNavigator onComplete={handleStage1Complete} />
-              <StatusBar style="light" />
-            </GestureHandlerRootView>
-          </ErrorBoundary>
-        </AppProvider>
-      </SafeAreaProvider>
-    );
-  }
 
   return (
     <SafeAreaProvider>
