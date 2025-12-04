@@ -1,12 +1,43 @@
 import React, { createContext, useContext, useState, useEffect, useCallback, ReactNode } from 'react';
-import {
-  getWalletClient,
-  WalletClientInstance,
-  WalletEntity,
-  WalletMeta,
-  TransactionEntity,
-  ValidBchNetwork,
-} from '../wallet-adapter';
+import { Platform } from 'react-native';
+
+type ValidBchNetwork = 'mainnet' | 'chipnet' | 'testnet3' | 'testnet4';
+
+interface WalletEntity {
+  walletHash: string;
+  name: string;
+  balance: bigint;
+  created_at: string;
+  key_viewed_at: string;
+  mnemonic: string;
+  passphrase: string;
+  derivation: string;
+  key_verified_at: string;
+  prefix: string;
+  network: ValidBchNetwork;
+  nonce: number;
+  genesis_height: number | null;
+  spendable_balance: bigint;
+}
+
+interface WalletMeta {
+  walletHash: string;
+  name: string;
+  balance: bigint;
+  created_at: string;
+  key_viewed_at: string;
+}
+
+interface TransactionEntity {
+  txid: string;
+  address: string;
+  height: number;
+  amount: bigint;
+  fee: bigint;
+  timestamp: number;
+  memo: string | null;
+  direction: 'incoming' | 'outgoing';
+}
 
 interface WalletContextType {
   isInitialized: boolean;
@@ -58,7 +89,6 @@ export function WalletProvider({ children }: WalletProviderProps) {
   const [receiveAddress, setReceiveAddress] = useState<string>('');
   const [transactions, setTransactions] = useState<TransactionEntity[]>([]);
   const [network, setNetworkState] = useState<ValidBchNetwork>('mainnet');
-  const [client, setClient] = useState<WalletClientInstance | null>(null);
 
   const balanceSatoshis = Number(balance);
   const balanceBCH = (balanceSatoshis / 100_000_000).toFixed(8);
@@ -73,36 +103,9 @@ export function WalletProvider({ children }: WalletProviderProps) {
         setIsLoading(true);
         setError(null);
 
-        const walletClient = getWalletClient();
-        setClient(walletClient);
-
-        walletClient.subscribeToBalanceUpdates((newBalance) => {
-          setBalance(newBalance);
-        });
-
-        walletClient.subscribeToConnectionUpdates((connected) => {
-          setIsConnected(connected);
-        });
-
-        const activeWallet = await walletClient.init();
+        console.log('[WalletContext] Initializing wallet context...');
+        console.log('[WalletContext] Platform:', Platform.OS);
         
-        if (activeWallet) {
-          setWallet(activeWallet);
-          setNetworkState(walletClient.getNetwork());
-          
-          const addr = await walletClient.getReceiveAddress();
-          setReceiveAddress(addr);
-
-          const bal = await walletClient.getBalance();
-          setBalance(bal);
-
-          const txs = await walletClient.getTransactions();
-          setTransactions(txs);
-        }
-
-        const walletList = await walletClient.listWallets();
-        setWallets(walletList);
-
         setIsInitialized(true);
       } catch (e) {
         console.error('[WalletContext] Init error:', e);
@@ -119,218 +122,53 @@ export function WalletProvider({ children }: WalletProviderProps) {
     name?: string,
     passphrase?: string
   ): Promise<WalletEntity | null> => {
-    if (!client) return null;
-
-    try {
-      setIsLoading(true);
-      setError(null);
-
-      const newWallet = await client.createWallet(name, passphrase);
-      setWallet(newWallet);
-
-      const addr = await client.getReceiveAddress();
-      setReceiveAddress(addr);
-
-      const walletList = await client.listWallets();
-      setWallets(walletList);
-
-      return newWallet;
-    } catch (e) {
-      console.error('[WalletContext] Create wallet error:', e);
-      setError(e instanceof Error ? e.message : 'Failed to create wallet');
-      return null;
-    } finally {
-      setIsLoading(false);
-    }
-  }, [client]);
+    console.log('[WalletContext] createWallet called - wallet integration pending');
+    return null;
+  }, []);
 
   const importWallet = useCallback(async (
     mnemonic: string,
     name?: string,
     passphrase?: string
   ): Promise<WalletEntity | null> => {
-    if (!client) return null;
-
-    try {
-      setIsLoading(true);
-      setError(null);
-
-      const newWallet = await client.importWallet(mnemonic, name, passphrase);
-      setWallet(newWallet);
-
-      const addr = await client.getReceiveAddress();
-      setReceiveAddress(addr);
-
-      const walletList = await client.listWallets();
-      setWallets(walletList);
-
-      return newWallet;
-    } catch (e) {
-      console.error('[WalletContext] Import wallet error:', e);
-      setError(e instanceof Error ? e.message : 'Failed to import wallet');
-      return null;
-    } finally {
-      setIsLoading(false);
-    }
-  }, [client]);
+    console.log('[WalletContext] importWallet called - wallet integration pending');
+    return null;
+  }, []);
 
   const deleteWalletFn = useCallback(async (walletHash: string): Promise<void> => {
-    if (!client) return;
-
-    try {
-      setIsLoading(true);
-      setError(null);
-
-      await client.deleteWallet(walletHash);
-
-      const activeWallet = await client.getActiveWallet();
-      setWallet(activeWallet);
-
-      const walletList = await client.listWallets();
-      setWallets(walletList);
-
-      if (activeWallet) {
-        const addr = await client.getReceiveAddress();
-        setReceiveAddress(addr);
-      }
-    } catch (e) {
-      console.error('[WalletContext] Delete wallet error:', e);
-      setError(e instanceof Error ? e.message : 'Failed to delete wallet');
-    } finally {
-      setIsLoading(false);
-    }
-  }, [client]);
+    console.log('[WalletContext] deleteWallet called - wallet integration pending');
+  }, []);
 
   const switchWallet = useCallback(async (walletHash: string): Promise<void> => {
-    if (!client) return;
-
-    try {
-      setIsLoading(true);
-      setError(null);
-
-      await client.setActiveWallet(walletHash);
-
-      const activeWallet = await client.getActiveWallet();
-      setWallet(activeWallet);
-
-      const addr = await client.getReceiveAddress();
-      setReceiveAddress(addr);
-
-      const bal = await client.getBalance();
-      setBalance(bal);
-
-      const txs = await client.getTransactions();
-      setTransactions(txs);
-    } catch (e) {
-      console.error('[WalletContext] Switch wallet error:', e);
-      setError(e instanceof Error ? e.message : 'Failed to switch wallet');
-    } finally {
-      setIsLoading(false);
-    }
-  }, [client]);
+    console.log('[WalletContext] switchWallet called - wallet integration pending');
+  }, []);
 
   const connect = useCallback(async (): Promise<boolean> => {
-    if (!client) return false;
-
-    try {
-      setError(null);
-      const success = await client.connect();
-      setIsConnected(success);
-      return success;
-    } catch (e) {
-      console.error('[WalletContext] Connect error:', e);
-      setError(e instanceof Error ? e.message : 'Failed to connect');
-      return false;
-    }
-  }, [client]);
+    console.log('[WalletContext] connect called - wallet integration pending');
+    return false;
+  }, []);
 
   const disconnect = useCallback(async (): Promise<void> => {
-    if (!client) return;
-
-    try {
-      await client.disconnect();
-      setIsConnected(false);
-    } catch (e) {
-      console.error('[WalletContext] Disconnect error:', e);
-    }
-  }, [client]);
+    console.log('[WalletContext] disconnect called - wallet integration pending');
+  }, []);
 
   const sync = useCallback(async (): Promise<void> => {
-    if (!client) return;
-
-    try {
-      setIsSyncing(true);
-      setError(null);
-
-      if (!client.isConnected()) {
-        await client.connect();
-      }
-
-      await client.syncWallet();
-
-      const bal = await client.getBalance();
-      setBalance(bal);
-
-      const txs = await client.getTransactions();
-      setTransactions(txs);
-    } catch (e) {
-      console.error('[WalletContext] Sync error:', e);
-      setError(e instanceof Error ? e.message : 'Failed to sync wallet');
-    } finally {
-      setIsSyncing(false);
-    }
-  }, [client]);
+    console.log('[WalletContext] sync called - wallet integration pending');
+  }, []);
 
   const getMnemonic = useCallback(async (): Promise<string | null> => {
-    if (!client || !wallet) return null;
-
-    try {
-      return await client.getMnemonic(wallet.walletHash);
-    } catch (e) {
-      console.error('[WalletContext] Get mnemonic error:', e);
-      return null;
-    }
-  }, [client, wallet]);
+    console.log('[WalletContext] getMnemonic called - wallet integration pending');
+    return null;
+  }, [wallet]);
 
   const setNetwork = useCallback(async (newNetwork: ValidBchNetwork): Promise<void> => {
-    if (!client) return;
-
-    try {
-      setIsLoading(true);
-      await client.setNetwork(newNetwork);
-      setNetworkState(newNetwork);
-    } catch (e) {
-      console.error('[WalletContext] Set network error:', e);
-      setError(e instanceof Error ? e.message : 'Failed to set network');
-    } finally {
-      setIsLoading(false);
-    }
-  }, [client]);
+    console.log('[WalletContext] setNetwork called - wallet integration pending');
+    setNetworkState(newNetwork);
+  }, []);
 
   const refresh = useCallback(async (): Promise<void> => {
-    if (!client) return;
-
-    try {
-      const activeWallet = await client.getActiveWallet();
-      setWallet(activeWallet);
-
-      if (activeWallet) {
-        const addr = await client.getReceiveAddress();
-        setReceiveAddress(addr);
-
-        const bal = await client.getBalance();
-        setBalance(bal);
-
-        const txs = await client.getTransactions();
-        setTransactions(txs);
-      }
-
-      const walletList = await client.listWallets();
-      setWallets(walletList);
-    } catch (e) {
-      console.error('[WalletContext] Refresh error:', e);
-    }
-  }, [client]);
+    console.log('[WalletContext] refresh called - wallet integration pending');
+  }, []);
 
   const value: WalletContextType = {
     isInitialized,
