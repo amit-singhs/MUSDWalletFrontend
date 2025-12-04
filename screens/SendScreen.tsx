@@ -9,7 +9,6 @@ import { BlueprintBackground } from "@/components/BlueprintBackground";
 import { Spacing, BorderRadius, Typography, BlueprintColors } from "@/constants/theme";
 import { useTheme } from "@/hooks/useTheme";
 import { useApp } from "@/contexts/AppContext";
-import { useWalletContext } from "@/contexts/WalletContext";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { HomeStackParamList } from "@/navigation/HomeStackNavigator";
 
@@ -20,7 +19,6 @@ type SendScreenProps = {
 export default function SendScreen({ navigation }: SendScreenProps) {
   const { theme, isDark } = useTheme();
   const { viewMode, walletBalance, incomingFunds, mergeIncomingFunds, sendFunds } = useApp();
-  const { balanceMUSD, hasWallet, isNativePlatform } = useWalletContext();
 
   const glassCardBackground = isDark ? 'rgba(26, 92, 149, 0.4)' : 'rgba(248, 251, 253, 0.85)';
   const glassCardBorder = isDark ? 'rgba(126, 200, 227, 0.25)' : 'rgba(74, 144, 217, 0.2)';
@@ -40,13 +38,8 @@ export default function SendScreen({ navigation }: SendScreenProps) {
     }
   }, [incomingFunds, mergeIncomingFunds]);
 
-  // Use real wallet balance on native platforms with wallet, fallback to AppContext balance
-  const displayBalance = isNativePlatform && hasWallet 
-    ? parseFloat(balanceMUSD) 
-    : walletBalance;
-  
   // Include pending incoming funds in available balance calculation
-  const effectiveBalance = displayBalance + (incomingFunds?.amount || 0);
+  const effectiveBalance = walletBalance + (incomingFunds?.amount || 0);
   
   const parsedAmount = parseFloat(amount) || 0;
   const hasInsufficientBalance = parsedAmount > effectiveBalance;
@@ -100,35 +93,6 @@ export default function SendScreen({ navigation }: SendScreenProps) {
             variant="customer"
             onDone={handleDone}
           />
-        </ScreenScrollView>
-      </BlueprintBackground>
-    );
-  }
-
-  if (isNativePlatform && !hasWallet) {
-    return (
-      <BlueprintBackground intensity="subtle">
-        <ScreenScrollView>
-          <View style={styles.noWalletContainer}>
-            <View style={[styles.noWalletIcon, { backgroundColor: `${BlueprintColors.azure}20` }]}>
-              <Feather name="alert-circle" size={32} color={BlueprintColors.azure} />
-            </View>
-            <Text style={[styles.noWalletTitle, { color: isDark ? BlueprintColors.paper : BlueprintColors.ink }]}>
-              No Wallet Connected
-            </Text>
-            <Text style={[styles.noWalletMessage, { color: isDark ? BlueprintColors.frost : BlueprintColors.graphite }]}>
-              Create or connect a wallet first to send funds.
-            </Text>
-            <Pressable
-              onPress={() => navigation.goBack()}
-              style={({ pressed }) => [
-                styles.noWalletButton,
-                { backgroundColor: BlueprintColors.azure, opacity: pressed ? 0.8 : 1 }
-              ]}
-            >
-              <Text style={styles.noWalletButtonText}>Go Back</Text>
-            </Pressable>
-          </View>
         </ScreenScrollView>
       </BlueprintBackground>
     );
@@ -459,43 +423,5 @@ const styles = StyleSheet.create({
     fontSize: Typography.body.fontSize,
     fontWeight: "500",
     flex: 1,
-  },
-  noWalletContainer: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    padding: Spacing.xl,
-    marginTop: Spacing['3xl'],
-  },
-  noWalletIcon: {
-    width: 72,
-    height: 72,
-    borderRadius: 36,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: Spacing.lg,
-  },
-  noWalletTitle: {
-    fontSize: Typography.titleMedium.fontSize,
-    fontWeight: '600',
-    textAlign: 'center',
-    marginBottom: Spacing.sm,
-  },
-  noWalletMessage: {
-    fontSize: Typography.body.fontSize,
-    textAlign: 'center',
-    lineHeight: 22,
-    marginBottom: Spacing.xl,
-    paddingHorizontal: Spacing.lg,
-  },
-  noWalletButton: {
-    paddingVertical: Spacing.md,
-    paddingHorizontal: Spacing['2xl'],
-    borderRadius: BorderRadius.sm,
-  },
-  noWalletButtonText: {
-    fontSize: Typography.button.fontSize,
-    fontWeight: Typography.button.fontWeight,
-    color: '#FFFFFF',
   },
 });

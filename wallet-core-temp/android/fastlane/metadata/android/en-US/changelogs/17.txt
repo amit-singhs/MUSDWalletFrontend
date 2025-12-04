@@ -1,2 +1,0 @@
-- Added translations for most major languages
-- Added haptic feedback when scanning and sending transactions

@@ -10,7 +10,6 @@ import RootNavigator from "@/navigation/RootNavigator";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { BlueprintBackground } from "@/components/BlueprintBackground";
 import { AppProvider } from "@/contexts/AppContext";
-import { WalletProvider } from "@/contexts/WalletContext";
 import { RefundProvider } from "@/contexts/RefundContext";
 import { YieldProvider } from "@/contexts/YieldContext";
 import { P2PMarketplaceProvider } from "@/contexts/P2PMarketplaceContext";
@@ -57,10 +56,9 @@ export default function App() {
     <SafeAreaProvider>
       <AppProvider>
         <ErrorBoundary>
-          <WalletProvider>
-            <RefundProvider>
-              <YieldProvider>
-                <P2PMarketplaceProvider>
+          <RefundProvider>
+            <YieldProvider>
+              <P2PMarketplaceProvider>
                 <GestureHandlerRootView style={styles.root}>
                   <KeyboardProvider>
                     <BlueprintBackground intensity="subtle">
@@ -69,10 +67,9 @@ export default function App() {
                     </BlueprintBackground>
                   </KeyboardProvider>
                 </GestureHandlerRootView>
-                </P2PMarketplaceProvider>
-              </YieldProvider>
-            </RefundProvider>
-          </WalletProvider>
+              </P2PMarketplaceProvider>
+            </YieldProvider>
+          </RefundProvider>
         </ErrorBoundary>
       </AppProvider>
     </SafeAreaProvider>

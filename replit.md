@@ -86,33 +86,6 @@ Preferred communication style: Simple, everyday language.
 **QR Manager Approval Flow**: Manager scans an approval QR to contribute their Badge NFT for over-limit refunds, with a 5-minute expiry.
 **Vault Management**: Hot wallet for active refunds, cold wallet for secure storage, sweep function, and daily allowance reset.
 
-### Wallet Core Integration (Selene.cash)
-**Architecture**: Vendored BCH wallet core from Selene.cash open-source project.
-**Directory Structure**:
-- `/wallet-core/`: Extracted Selene services (HdNodeService, ElectrumService, types)
-- `/wallet-adapter/`: React Native bridge layer (StorageService, WalletClient facade)
-- `/hooks/useWallet.ts`: React hook for consuming wallet state
-- `/contexts/WalletContext.tsx`: Provider for wallet state management
-
-**Platform Compatibility**:
-- **Native (iOS/Android via Expo Go)**: Full BCH wallet functionality using @bitauth/libauth, bip39, and @electrum-cash/network
-- **Web**: Stub implementation only - native crypto libraries incompatible with web bundler
-- Platform detection via `Platform.OS === 'web'` prevents native module loading on web
-
-**Key Services**:
-- `HdNodeService`: HD wallet derivation and key management
-- `ElectrumService`: Electrum server connections for balance/transaction queries
-- `StorageService`: Async storage (wallet list) and secure storage (seeds/keys)
-- `WalletClient`: Facade exposing init(), createWallet(), getBalance(), sendTransaction()
-
-**Current Status**: WalletContext fully integrated with wallet-adapter on native platforms. Real wallet features (create wallet, sync balance, receive addresses) work on iOS/Android via Expo Go. Web uses demo mode with mock data. Transaction sending uses demo mode pending wallet-adapter enhancement.
-
-**Screen Integration**:
-- `HomeScreen`: Uses real balance from WalletContext on native; fallback to AppContext on web
-- `ReceiveScreen`: Uses real wallet address from WalletContext on native; fallback to demo on web  
-- `SendScreen`: Uses real balance display from WalletContext; transaction sending uses demo mode
-- `ScanScreen`: Real expo-camera QR scanning on native; simulation on web
-
 ### System Design Choices
 **Error Handling**: Top-level `ErrorBoundary`.
 **Platform-Specifics**: iOS blur effects, haptics, SF Symbols; Android edge-to-edge, adaptive icons; Web single-page application output.

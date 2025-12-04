@@ -20,7 +20,6 @@ import { useTheme } from "@/hooks/useTheme";
 import { useCelebration } from "@/hooks/useCelebration";
 import { useApp } from "@/contexts/AppContext";
 import { useRefund } from "@/contexts/RefundContext";
-import { useWalletContext } from "@/contexts/WalletContext";
 
 type ReceiveState = 'waiting' | 'receiving' | 'received';
 
@@ -28,7 +27,6 @@ export default function ReceiveScreen() {
   const { theme, isDark } = useTheme();
   const { viewMode, addFunds, addTransaction } = useApp();
   const { pendingRefund, setPendingRefund } = useRefund();
-  const { receiveAddress, hasWallet, isNativePlatform } = useWalletContext();
   const navigation = useNavigation();
   const { showConfetti, celebrate, hideConfetti, reset: resetCelebration } = useCelebration();
   const colors = isDark ? Colors.dark : Colors.light;
@@ -111,12 +109,11 @@ export default function ReceiveScreen() {
     opacity: pulseOpacity.value,
   }));
 
-  const mockAddress = "bitcoincash:qp3wjpa3tjlj042z2wv7hahsldgwhwy0rq9sywjpyy";
-  const mockLegacyAddress = "1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa";
+  const mockAddress = viewMode === "advanced"
+    ? "bitcoincash:qp3wjpa3tjlj042z2wv7hahsldgwhwy0rq9sywjpyy"
+    : "bitcoincash:qp...h8x9";
   
-  const displayAddress = isNativePlatform && hasWallet && receiveAddress
-    ? (viewMode === "advanced" ? receiveAddress : `${receiveAddress.slice(0, 16)}...${receiveAddress.slice(-4)}`)
-    : (viewMode === "advanced" ? mockAddress : "bitcoincash:qp...h8x9");
+  const mockLegacyAddress = "1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa";
 
   const handleDone = () => {
     setReceiveState('waiting');
@@ -231,32 +228,6 @@ export default function ReceiveScreen() {
     );
   }
 
-  if (isNativePlatform && !hasWallet) {
-    return (
-      <BlueprintBackground intensity="subtle">
-        <ScreenScrollView>
-          <View style={styles.stateContainer}>
-            <View style={[styles.stateIcon, { backgroundColor: isDark ? 'rgba(26, 92, 149, 0.5)' : 'rgba(74, 144, 217, 0.15)' }]}>
-              <Feather name="inbox" size={48} color={BlueprintColors.azure} />
-            </View>
-            <Text style={[styles.stateTitle, { color: isDark ? BlueprintColors.paper : BlueprintColors.ink }]}>
-              No Wallet Found
-            </Text>
-            <Text style={[styles.stateSubtitle, { color: isDark ? BlueprintColors.frost : BlueprintColors.graphite, textAlign: 'center', paddingHorizontal: Spacing.xl }]}>
-              Create a wallet first to receive payments. Go to Settings to set up your wallet.
-            </Text>
-            <Pressable
-              onPress={() => navigation.goBack()}
-              style={[styles.doneButton, { backgroundColor: BlueprintColors.azure }]}
-            >
-              <Text style={styles.doneButtonText}>Go Back</Text>
-            </Pressable>
-          </View>
-        </ScreenScrollView>
-      </BlueprintBackground>
-    );
-  }
-
   return (
     <BlueprintBackground intensity="subtle">
       <ScreenScrollView>
@@ -314,7 +285,7 @@ export default function ReceiveScreen() {
             onPress={() => {}}
           >
             <Text style={[styles.address, { color: isDark ? BlueprintColors.paper : BlueprintColors.ink }]} numberOfLines={viewMode === "advanced" ? 2 : 1}>
-              {displayAddress}
+              {mockAddress}
             </Text>
             <Feather name="copy" size={20} color={BlueprintColors.azure} />
           </Pressable>
@@ -399,6 +370,35 @@ export default function ReceiveScreen() {
               keyboardType="decimal-pad"
             />
           </View>
+        </View>
+
+        <View style={[styles.divider, { backgroundColor: glassCardBorder }]} />
+
+        <View style={styles.simulateSection}>
+          <Text style={[styles.simulateLabel, { color: BlueprintColors.warning }]}>
+            Demo: Simulate Receiving Money
+          </Text>
+          <Pressable
+            style={({ pressed }) => [
+              styles.receiveMoneyButton,
+              { backgroundColor: BlueprintColors.warning },
+              pressed && styles.pressed,
+            ]}
+            onPress={() => {
+              const amount = 17;
+              addFunds(amount);
+              addTransaction('receive', amount, 'Demo Transfer');
+              setReceivedAmount(amount);
+              setReceiveState('receiving');
+              setTimeout(() => {
+                setReceiveState('received');
+                celebrate();
+              }, 2000);
+            }}
+          >
+            <Feather name="arrow-down" size={20} color={BlueprintColors.ink} />
+            <Text style={[styles.receiveMoneyButtonText, { color: BlueprintColors.ink }]}>Receive $17</Text>
+          </Pressable>
         </View>
 
           <Pressable
@@ -659,5 +659,32 @@ const styles = StyleSheet.create({
     fontFamily: "monospace",
     flex: 1,
     textAlign: "right",
+  },
+  divider: {
+    height: 1,
+    marginVertical: Spacing.xl,
+  },
+  simulateSection: {
+    gap: Spacing.md,
+    marginBottom: Spacing.lg,
+  },
+  simulateLabel: {
+    fontSize: Typography.caption.fontSize,
+    fontWeight: "600",
+    textTransform: "uppercase",
+    letterSpacing: 0.5,
+  },
+  receiveMoneyButton: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    padding: Spacing.lg,
+    borderRadius: BorderRadius.sm,
+    gap: Spacing.sm,
+  },
+  receiveMoneyButtonText: {
+    fontSize: Typography.button.fontSize,
+    fontWeight: Typography.button.fontWeight,
+    color: "#FFFFFF",
   },
 });
