@@ -20,6 +20,7 @@ import { APP_NAME } from "@/constants/config";
 import { useTheme } from "@/hooks/useTheme";
 import { useApp } from "@/contexts/AppContext";
 import { useP2PMarketplace } from "@/contexts/P2PMarketplaceContext";
+import { useWalletContext } from "@/contexts/WalletContext";
 import { HomeStackParamList } from "@/navigation/HomeStackNavigator";
 
 const BACKUP_NUDGE_DISMISSED_KEY = '@bluedolla_backup_nudge_dismissed';
@@ -33,7 +34,12 @@ export default function HomeScreen({ navigation }: HomeScreenProps) {
   const colors = isDark ? Colors.dark : Colors.light;
   const { viewMode, walletBalance, hasBackedUpSeedPhrase, setHasBackedUpSeedPhrase, transactions, incomingFunds, mergeIncomingFunds } = useApp();
   const { getPendingActions, activeTrades } = useP2PMarketplace();
+  const { balanceMUSD, hasWallet, isNativePlatform, isSyncing, sync } = useWalletContext();
   const rootNavigation = useNavigation();
+  
+  const displayBalance = isNativePlatform && hasWallet 
+    ? parseFloat(balanceMUSD) 
+    : walletBalance;
   
   const pendingP2PActions = getPendingActions();
   
@@ -42,9 +48,9 @@ export default function HomeScreen({ navigation }: HomeScreenProps) {
   const [backupNudgeDismissed, setBackupNudgeDismissed] = useState(true);
   const hasShownModalRef = useRef(false);
 
-  const shouldShowBackupNudge = walletBalance > 0 && !hasBackedUpSeedPhrase && !backupNudgeDismissed;
+  const shouldShowBackupNudge = displayBalance > 0 && !hasBackedUpSeedPhrase && !backupNudgeDismissed;
   const isBeginnerMode = viewMode === 'beginner';
-  const hasNoBalance = walletBalance === 0;
+  const hasNoBalance = displayBalance === 0;
 
   useEffect(() => {
     const checkDismissedState = async () => {
@@ -242,7 +248,7 @@ export default function HomeScreen({ navigation }: HomeScreenProps) {
                 $
               </ThemedText>
               <ThemedText style={[styles.balanceAmount, { color: theme.text }]}>
-                {walletBalance.toLocaleString('en-US', { minimumFractionDigits: 2 })}
+                {displayBalance.toLocaleString('en-US', { minimumFractionDigits: 2 })}
               </ThemedText>
             </View>
             
@@ -252,6 +258,30 @@ export default function HomeScreen({ navigation }: HomeScreenProps) {
               </ThemedText>
             ) : null}
           </View>
+          
+          {isNativePlatform && hasWallet ? (
+            <Pressable
+              onPress={sync}
+              disabled={isSyncing}
+              style={({ pressed }) => [
+                styles.syncButton,
+                { 
+                  backgroundColor: isSyncing ? `${colors.primary}40` : `${colors.primary}20`,
+                  opacity: pressed && !isSyncing ? 0.8 : 1 
+                }
+              ]}
+            >
+              <Feather 
+                name="refresh-cw" 
+                size={14} 
+                color={colors.primary}
+                style={isSyncing ? { transform: [{ rotate: '45deg' }] } : undefined}
+              />
+              <ThemedText style={[styles.syncButtonText, { color: colors.primary }]}>
+                {isSyncing ? 'Syncing...' : 'Sync Wallet'}
+              </ThemedText>
+            </Pressable>
+          ) : null}
         </View>
 
         <Pressable
@@ -691,6 +721,20 @@ const styles = StyleSheet.create({
   balanceSubtitle: {
     ...Typography.caption,
     marginTop: Spacing.xs,
+  },
+  syncButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingVertical: Spacing.xs,
+    paddingHorizontal: Spacing.md,
+    borderRadius: BorderRadius.full,
+    gap: Spacing.xs,
+    marginTop: Spacing.sm,
+  },
+  syncButtonText: {
+    ...Typography.caption,
+    fontWeight: '500',
   },
   savingsPill: {
     flexDirection: 'row',
