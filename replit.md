@@ -105,7 +105,13 @@ Preferred communication style: Simple, everyday language.
 - `StorageService`: Async storage (wallet list) and secure storage (seeds/keys)
 - `WalletClient`: Facade exposing init(), createWallet(), getBalance(), sendTransaction()
 
-**Current Status**: WalletContext stub integrated; full native wallet functions pending connection to wallet-adapter layer on native platforms only.
+**Current Status**: WalletContext fully integrated with wallet-adapter on native platforms. Real wallet features (create wallet, sync balance, receive addresses) work on iOS/Android via Expo Go. Web uses demo mode with mock data. Transaction sending uses demo mode pending wallet-adapter enhancement.
+
+**Screen Integration**:
+- `HomeScreen`: Uses real balance from WalletContext on native; fallback to AppContext on web
+- `ReceiveScreen`: Uses real wallet address from WalletContext on native; fallback to demo on web  
+- `SendScreen`: Uses real balance display from WalletContext; transaction sending uses demo mode
+- `ScanScreen`: Real expo-camera QR scanning on native; simulation on web
 
 ### System Design Choices
 **Error Handling**: Top-level `ErrorBoundary`.
