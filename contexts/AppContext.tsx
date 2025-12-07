@@ -1,6 +1,20 @@
 import React, { createContext, useContext, useState, ReactNode, useEffect } from "react";
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Receipt, RefundRequest, RefundStatus, MOCK_RECEIPTS } from '@/constants/mockData';
+import {
+  FamilyContact,
+  RemittanceOnboardingData,
+  SenderLocation,
+  loadRemittanceOnboardingData,
+  saveRemittanceOnboardingData,
+  loadDollarName,
+  saveDollarName,
+  loadFamilyContacts,
+  saveFamilyContacts,
+  DOLLAR_NAME_KEY,
+  FAMILY_CONTACTS_KEY,
+  REMITTANCE_ONBOARDING_KEY,
+} from '@/utils/onboardingData';
 
 // Wallet Transaction Types
 export interface WalletTransaction {
@@ -136,6 +150,15 @@ interface AppContextType {
   merchantConfigureRefund: (amount: number) => void;
   completeRefund: () => void;
   resetRefundSession: () => void;
+  // Remittance features
+  dollarName: string | null;
+  setDollarName: (name: string) => void;
+  familyContacts: FamilyContact[];
+  addFamilyContact: (contact: Omit<FamilyContact, 'id' | 'invitedAt' | 'status'>) => Promise<void>;
+  updateFamilyContactStatus: (id: string, status: 'invited' | 'pending' | 'active') => void;
+  sendReminder: (contactId: string) => void;
+  remittanceProfile: RemittanceOnboardingData | null;
+  setRemittanceProfile: (data: RemittanceOnboardingData) => void;
 }
 
 const AppContext = createContext<AppContextType | undefined>(undefined);
@@ -172,6 +195,11 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [badgeType, setBadgeTypeState] = useState<BadgeType>('employee');
   const [vaultState, setVaultState] = useState<VaultState>(INITIAL_VAULT_STATE);
   const [receipts, setReceipts] = useState<Receipt[]>(MOCK_RECEIPTS);
+
+  // Remittance state
+  const [dollarName, setDollarNameState] = useState<string | null>(null);
+  const [familyContacts, setFamilyContacts] = useState<FamilyContact[]>([]);
+  const [remittanceProfile, setRemittanceProfileState] = useState<RemittanceOnboardingData | null>(null);
 
   // Add funds to wallet (triggers incoming animation)
   const addFunds = (amount: number) => {
@@ -319,6 +347,28 @@ export function AppProvider({ children }: { children: ReactNode }) {
           console.log('[AppContext] Setting POS view mode from storage:', storedPosViewMode);
           setPosViewModeState(storedPosViewMode as 'beginner' | 'advanced');
         }
+
+        // Load remittance data
+        const storedDollarName = await loadDollarName();
+        console.log('[AppContext] Stored dollar name from AsyncStorage:', storedDollarName);
+        if (storedDollarName) {
+          console.log('[AppContext] Setting dollar name from storage:', storedDollarName);
+          setDollarNameState(storedDollarName);
+        }
+
+        const storedFamilyContacts = await loadFamilyContacts();
+        console.log('[AppContext] Stored family contacts from AsyncStorage:', storedFamilyContacts.length, 'contacts');
+        if (storedFamilyContacts.length > 0) {
+          console.log('[AppContext] Setting family contacts from storage');
+          setFamilyContacts(storedFamilyContacts);
+        }
+
+        const storedRemittanceProfile = await loadRemittanceOnboardingData();
+        console.log('[AppContext] Stored remittance profile from AsyncStorage:', storedRemittanceProfile ? 'found' : 'not found');
+        if (storedRemittanceProfile) {
+          console.log('[AppContext] Setting remittance profile from storage');
+          setRemittanceProfileState(storedRemittanceProfile);
+        }
         
         console.log('[AppContext] === SETTINGS LOADED SUCCESSFULLY ===');
       } catch (error) {
@@ -414,6 +464,77 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
   // Legacy alias for backward compatibility
   const setStaffRole = setBadgeType;
+
+  // Remittance functions
+  const setDollarName = async (name: string) => {
+    console.log('[AppContext] Setting dollar name to:', name);
+    setDollarNameState(name);
+    try {
+      await saveDollarName(name);
+      console.log('[AppContext] Dollar name saved successfully');
+    } catch (error) {
+      console.error('[AppContext] Error saving dollar name:', error);
+    }
+  };
+
+  const addFamilyContactToState = async (contact: Omit<FamilyContact, 'id' | 'invitedAt' | 'status'>) => {
+    console.log('[AppContext] Adding family contact:', contact.name);
+    const newContact: FamilyContact = {
+      ...contact,
+      id: `contact_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`,
+      status: 'invited',
+      invitedAt: new Date().toISOString(),
+    };
+    const updatedContacts = [...familyContacts, newContact];
+    setFamilyContacts(updatedContacts);
+    try {
+      await saveFamilyContacts(updatedContacts);
+      console.log('[AppContext] Family contact added successfully:', newContact.id);
+    } catch (error) {
+      console.error('[AppContext] Error saving family contacts:', error);
+    }
+  };
+
+  const updateFamilyContactStatus = async (id: string, status: 'invited' | 'pending' | 'active') => {
+    console.log('[AppContext] Updating contact status:', id, status);
+    const updatedContacts = familyContacts.map(contact => 
+      contact.id === id ? { ...contact, status } : contact
+    );
+    setFamilyContacts(updatedContacts);
+    try {
+      await saveFamilyContacts(updatedContacts);
+      console.log('[AppContext] Contact status updated successfully');
+    } catch (error) {
+      console.error('[AppContext] Error updating contact status:', error);
+    }
+  };
+
+  const sendReminder = async (contactId: string) => {
+    console.log('[AppContext] Sending reminder to contact:', contactId);
+    const updatedContacts = familyContacts.map(contact => 
+      contact.id === contactId 
+        ? { ...contact, lastReminderAt: new Date().toISOString() } 
+        : contact
+    );
+    setFamilyContacts(updatedContacts);
+    try {
+      await saveFamilyContacts(updatedContacts);
+      console.log('[AppContext] Reminder sent and saved successfully');
+    } catch (error) {
+      console.error('[AppContext] Error saving reminder:', error);
+    }
+  };
+
+  const setRemittanceProfile = async (data: RemittanceOnboardingData) => {
+    console.log('[AppContext] Setting remittance profile');
+    setRemittanceProfileState(data);
+    try {
+      await saveRemittanceOnboardingData(data);
+      console.log('[AppContext] Remittance profile saved successfully');
+    } catch (error) {
+      console.error('[AppContext] Error saving remittance profile:', error);
+    }
+  };
 
   // Submit a refund request for a receipt
   const submitRefundRequest = (receiptId: string, reason: string, amount: number) => {
@@ -688,6 +809,15 @@ export function AppProvider({ children }: { children: ReactNode }) {
         merchantConfigureRefund,
         completeRefund,
         resetRefundSession,
+        // Remittance features
+        dollarName,
+        setDollarName,
+        familyContacts,
+        addFamilyContact: addFamilyContactToState,
+        updateFamilyContactStatus,
+        sendReminder,
+        remittanceProfile,
+        setRemittanceProfile,
       }}
     >
       {children}

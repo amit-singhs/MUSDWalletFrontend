@@ -1,0 +1,965 @@
+# DollarPocket: Remittance Edition
+
+-----
+
+## The Shifted Transformation
+
+**Before (Ordinary World):**
+
+- Waits for money from family abroad
+- Goes to Western Union, waits in line
+- 7-10% disappears to fees
+- Takes 2-3 days to arrive
+- Converts at bad rates
+- Doesn’t know exactly when money lands
+- Feels dependent, passive, at mercy of systems
+
+**After (New Ordinary World):**
+
+- Money arrives instantly on phone
+- Gets the FULL amount sent (no fees disappear)
+- Holds in dollars, converts when rates are good
+- Cashes out through local people when ready
+- Feels connected, dignified, in control
+
+**The Core Transformation:** From remittance-waiter to dollar-receiver.
+
+-----
+
+## The Critical Insight
+
+The receiver downloads the app.
+But the SENDER must also change behavior.
+
+This means the monomyth has two phases:
+
+1. **The Receiver’s Journey:** Understand → Sign up → Prepare to receive
+1. **The Evangelism Quest:** Convince family abroad to send differently
+
+The receiver becomes the MENTOR for their sender. The app must equip them for this.
+
+-----
+
+## Part 1: The Receiver’s Onboarding
+
+### Stage 1: Ordinary World
+
+App opens:
+
+```
+┌─────────────────────────────────────┐
+│                                     │
+│                                     │
+│                                     │
+│     Do you receive money from       │
+│     family or friends abroad?       │
+│                                     │
+│         [Yes, regularly]            │
+│         [Sometimes]                 │
+│         [Not yet]                   │
+│                                     │
+│                                     │
+└─────────────────────────────────────┘
+```
+
+If “Yes, regularly” or “Sometimes”:
+
+```
+┌─────────────────────────────────────┐
+│                                     │
+│                                     │
+│    How do you usually receive?      │
+│                                     │
+│    ○ Western Union / MoneyGram      │
+│    ○ Bank transfer                  │
+│    ○ Mobile money (M-Pesa, etc.)    │
+│    ○ Someone brings cash            │
+│    ○ Other apps                     │
+│                                     │
+│                                     │
+└─────────────────────────────────────┘
+```
+
+Then:
+
+```
+┌─────────────────────────────────────┐
+│                                     │
+│    When your family sends $100,     │
+│    how much do you actually get?    │
+│                                     │
+│    ○ About $100                     │
+│    ○ Around $90-95                  │
+│    ○ Around $85-90                  │
+│    ○ Less than $85                  │
+│    ○ I'm not sure                   │
+│                                     │
+│                                     │
+└─────────────────────────────────────┘
+```
+
+The response:
+
+```
+┌─────────────────────────────────────┐
+│                                     │
+│                                     │
+│    When your family sends $100      │
+│    through Western Union:           │
+│                                     │
+│    They pay:        $100 + $8 fee   │
+│    You receive:     ₦145,000        │
+│    At a rate of:    ₦1,450/$1       │
+│    Real rate today: ₦1,570/$1       │
+│                                     │
+│    Lost to fees & bad rates: ~15%   │
+│                                     │
+│    That's $15 of every $100         │
+│    that disappears.                 │
+│                                     │
+│              [Continue]             │
+│                                     │
+└─────────────────────────────────────┘
+```
+
+Then:
+
+```
+┌─────────────────────────────────────┐
+│                                     │
+│    If your family sends you         │
+│    $200/month:                      │
+│                                     │
+│    You lose ~$30/month to fees      │
+│    That's $360/year                 │
+│                                     │
+│    $360 that your family worked     │
+│    for. Gone.                       │
+│                                     │
+│              [Continue]             │
+│                                     │
+└─────────────────────────────────────┘
+```
+
+The ordinary world is established: **Your family’s hard-earned money is being eaten by fees.**
+
+-----
+
+### Stage 2: The Call
+
+```
+┌─────────────────────────────────────┐
+│                                     │
+│                                     │
+│    What if you received the         │
+│    full amount?                     │
+│                                     │
+│    $100 sent = $100 received.       │
+│                                     │
+│    Instantly. To your phone.        │
+│    No lines. No waiting.            │
+│    No fees disappearing.            │
+│                                     │
+│              [How?]                 │
+│                                     │
+│                                     │
+└─────────────────────────────────────┘
+```
+
+```
+┌─────────────────────────────────────┐
+│                                     │
+│    Your family sends you dollars    │
+│    directly—phone to phone.         │
+│                                     │
+│    You receive real US dollars.     │
+│    Hold them. Watch them stay       │
+│    stable while Naira falls.        │
+│                                     │
+│    When you need Naira, trade       │
+│    with local people at real        │
+│    market rates.                    │
+│                                     │
+│    No middleman. No Western Union.  │
+│    Just your family → you.          │
+│                                     │
+│          [I want this]              │
+│       [I have questions]            │
+│                                     │
+└─────────────────────────────────────┘
+```
+
+-----
+
+### Stage 3: Refusal (Questions)
+
+If they tap “I have questions”:
+
+```
+┌─────────────────────────────────────┐
+│                                     │
+│        What's on your mind?         │
+│                                     │
+│   ○ How will my family send?        │
+│   ○ Is this safe?                   │
+│   ○ How do I get Naira from this?   │
+│   ○ Is this legal?                  │
+│   ○ What's the catch?               │
+│                                     │
+│                                     │
+└─────────────────────────────────────┘
+```
+
+**“How will my family send?”**
+
+```
+┌─────────────────────────────────────┐
+│                                     │
+│    Your family downloads the        │
+│    same app. They add dollars       │
+│    from their US bank account.      │
+│                                     │
+│    Then they send to your           │
+│    dollar name—like $grace—         │
+│    or your phone number.            │
+│                                     │
+│    You'll help them set it up.      │
+│    We'll give you exactly what      │
+│    to tell them.                    │
+│                                     │
+│              [Okay]                 │
+│                                     │
+└─────────────────────────────────────┘
+```
+
+**“How do I get Naira from this?”**
+
+```
+┌─────────────────────────────────────┐
+│                                     │
+│    When you want Naira, you         │
+│    trade with local people          │
+│    through the app.                 │
+│                                     │
+│    They want dollars.               │
+│    You want Naira.                  │
+│    You trade directly.              │
+│                                     │
+│    The app protects both of you     │
+│    with a lockbox—no one can        │
+│    cheat.                           │
+│                                     │
+│    You get real market rates,       │
+│    not Western Union rates.         │
+│                                     │
+│              [Okay]                 │
+│                                     │
+└─────────────────────────────────────┘
+```
+
+**“What’s the catch?”**
+
+```
+┌─────────────────────────────────────┐
+│                                     │
+│    No catch. Here's how we work:    │
+│                                     │
+│    We make a small amount when      │
+│    your dollars grow (you keep      │
+│    most of the growth).             │
+│                                     │
+│    That's it.                       │
+│                                     │
+│    We don't charge to send.         │
+│    We don't charge to receive.      │
+│    We don't take a cut of your      │
+│    family's money.                  │
+│                                     │
+│    We win when you hold dollars     │
+│    here. So we want you to be       │
+│    happy.                           │
+│                                     │
+│              [Okay]                 │
+│                                     │
+└─────────────────────────────────────┘
+```
+
+-----
+
+### Stage 4: Crossing the Threshold
+
+```
+┌─────────────────────────────────────┐
+│                                     │
+│      Let's set up your account      │
+│                                     │
+│      What's your phone number?      │
+│                                     │
+│      +234 [________________]        │
+│                                     │
+│      Your family will send to       │
+│      this number (or your           │
+│      dollar name).                  │
+│                                     │
+│              [Continue]             │
+│                                     │
+└─────────────────────────────────────┘
+```
+
+After verification:
+
+```
+┌─────────────────────────────────────┐
+│                                     │
+│       Pick your dollar name         │
+│                                     │
+│   This is how family sends to you:  │
+│                                     │
+│            $[________]              │
+│                                     │
+│   Easy to say over the phone.       │
+│   Like: $grace or $mama.emeka       │
+│                                     │
+│              [Continue]             │
+│                                     │
+└─────────────────────────────────────┘
+```
+
+```
+┌─────────────────────────────────────┐
+│                                     │
+│                                     │
+│            Welcome.                 │
+│                                     │
+│         You are $grace              │
+│                                     │
+│    Your family can now send         │
+│    dollars directly to you.         │
+│                                     │
+│                                     │
+└─────────────────────────────────────┘
+```
+
+-----
+
+### Stage 5: The Evangelism Quest (This is the Ordeal)
+
+Here’s where the remittance version differs fundamentally. The receiver can’t DO anything until the sender is onboarded. So the ordeal is **convincing family to change.**
+
+```
+┌─────────────────────────────────────┐
+│                                     │
+│              $0.00                  │
+│                                     │
+│    You're ready to receive.         │
+│    Now let's get your family        │
+│    ready to send.                   │
+│                                     │
+│    Who sends you money most         │
+│    often?                           │
+│                                     │
+│    [👤 Add family member]           │
+│                                     │
+│                                     │
+└─────────────────────────────────────┘
+```
+
+They tap and enter:
+
+```
+┌─────────────────────────────────────┐
+│                                     │
+│        Add family member            │
+│                                     │
+│    Name: [Brother - Emeka____]      │
+│                                     │
+│    Where are they?                  │
+│    ○ United States                  │
+│    ○ United Kingdom                 │
+│    ○ Canada                         │
+│    ○ Europe                         │
+│    ○ Gulf States (UAE, Saudi...)    │
+│    ○ Other                          │
+│                                     │
+│              [Continue]             │
+│                                     │
+└─────────────────────────────────────┘
+```
+
+Now the app arms them:
+
+```
+┌─────────────────────────────────────┐
+│                                     │
+│    Help Emeka switch to sending     │
+│    through DollarPocket             │
+│                                     │
+│    We know this is a conversation.  │
+│    Here's what usually works:       │
+│                                     │
+│    ┌─────────────────────────────┐  │
+│    │ 📱 Send him the app link    │  │
+│    │    with a personal message  │  │
+│    └─────────────────────────────┘  │
+│                                     │
+│    ┌─────────────────────────────┐  │
+│    │ 💬 Talking points           │  │
+│    │    What to say when he asks │  │
+│    └─────────────────────────────┘  │
+│                                     │
+│    ┌─────────────────────────────┐  │
+│    │ 🧮 Show him the math        │  │
+│    │    How much he'll save      │  │
+│    └─────────────────────────────┘  │
+│                                     │
+└─────────────────────────────────────┘
+```
+
+**“Send him the app link”:**
+
+```
+┌─────────────────────────────────────┐
+│                                     │
+│    Send this to Emeka:              │
+│                                     │
+│  ┌───────────────────────────────┐  │
+│  │ Hey Emeka,                    │  │
+│  │                               │  │
+│  │ I set up a new way for you   │  │
+│  │ to send me money. No more    │  │
+│  │ Western Union fees.          │  │
+│  │                               │  │
+│  │ You send $100, I get $100.   │  │
+│  │ Instantly.                   │  │
+│  │                               │  │
+│  │ My dollar name is $grace     │  │
+│  │                               │  │
+│  │ Download here:               │  │
+│  │ [link]                       │  │
+│  │                               │  │
+│  │ Can you try it next time?    │  │
+│  └───────────────────────────────┘  │
+│                                     │
+│    [✏️ Edit] [📤 Send via WhatsApp] │
+│              [📋 Copy]              │
+│                                     │
+└─────────────────────────────────────┘
+```
+
+**“Talking points”:**
+
+```
+┌─────────────────────────────────────┐
+│                                     │
+│    When Emeka asks questions:       │
+│                                     │
+│    "Is it safe?"                    │
+│    → "It's like PayPal but I get    │
+│       dollars directly. There's     │
+│       no company in the middle      │
+│       taking fees."                 │
+│                                     │
+│    "How does it work?"              │
+│    → "You download the app, add     │
+│       money from your bank, and     │
+│       send to $grace. That's it.    │
+│       I get it instantly."          │
+│                                     │
+│    "What if something goes wrong?"  │
+│    → "The money is protected by     │
+│       a lockbox. It can't           │
+│       disappear. And you can        │
+│       start small—try $20."         │
+│                                     │
+│    "I'm used to Western Union"      │
+│    → "I know. But you're paying     │
+│       $15+ on every $100. That's    │
+│       money you worked hard for.    │
+│       Just try once?"               │
+│                                     │
+└─────────────────────────────────────┘
+```
+
+**“Show him the math”:**
+
+```
+┌─────────────────────────────────────┐
+│                                     │
+│    Send this comparison:            │
+│                                     │
+│  ┌───────────────────────────────┐  │
+│  │                               │  │
+│  │  Emeka sends $200/month:      │  │
+│  │                               │  │
+│  │  WESTERN UNION:               │  │
+│  │  Fee: $12                     │  │
+│  │  Bad rate: lose ~$18          │  │
+│  │  I receive: ~$170 worth       │  │
+│  │                               │  │
+│  │  DOLLARPOCKET:                │  │
+│  │  Fee: $0                      │  │
+│  │  I receive: $200              │  │
+│  │  (I cash out at real rates)   │  │
+│  │                               │  │
+│  │  YEARLY SAVINGS: ~$360        │  │
+│  │                               │  │
+│  └───────────────────────────────┘  │
+│                                     │
+│          [📤 Share image]           │
+│                                     │
+└─────────────────────────────────────┘
+```
+
+The app generates a shareable image with this comparison.
+
+-----
+
+### Stage 6: Waiting (The Threshold Guardian)
+
+The receiver has done what they can. Now they wait.
+
+```
+┌─────────────────────────────────────┐
+│                                     │
+│              $0.00                  │
+│                                     │
+│    ⏳ Waiting for Emeka             │
+│                                     │
+│    We'll notify you the moment      │
+│    he sends.                        │
+│                                     │
+│    ┌─────────────────────────────┐  │
+│    │ 🔔 Remind Emeka             │  │
+│    │    (It's been 3 days)       │  │
+│    └─────────────────────────────┘  │
+│                                     │
+│    ┌─────────────────────────────┐  │
+│    │ ➕ Add another family       │  │
+│    │    member                   │  │
+│    └─────────────────────────────┘  │
+│                                     │
+└─────────────────────────────────────┘
+```
+
+This waiting state is honest. The app doesn’t pretend. It acknowledges: you need your sender to act.
+
+**The reminder:**
+
+```
+┌─────────────────────────────────────┐
+│                                     │
+│    Gentle reminder for Emeka:       │
+│                                     │
+│  ┌───────────────────────────────┐  │
+│  │ Hey, did you get a chance to  │  │
+│  │ look at that app? I'm ready   │  │
+│  │ to receive whenever you try.  │  │
+│  │                               │  │
+│  │ My dollar name: $grace        │  │
+│  └───────────────────────────────┘  │
+│                                     │
+│          [📤 Send reminder]         │
+│                                     │
+└─────────────────────────────────────┘
+```
+
+-----
+
+### Stage 7: The Ordeal Resolved (First Remittance)
+
+Push notification:
+
+```
+┌─────────────────────────────────────┐
+│                                     │
+│  💵 $50 received from Emeka         │
+│                                     │
+└─────────────────────────────────────┘
+```
+
+They open the app:
+
+```
+┌─────────────────────────────────────┐
+│                                     │
+│                                     │
+│              $50.00                 │
+│             ≈ ₦78,500               │
+│                                     │
+│    From Emeka • Just now            │
+│                                     │
+│    He sent $50.                     │
+│    You received $50.                │
+│    Nothing lost.                    │
+│                                     │
+│              [Continue]             │
+│                                     │
+│                                     │
+└─────────────────────────────────────┘
+```
+
+Haptic. Pause. Let it land.
+
+```
+┌─────────────────────────────────────┐
+│                                     │
+│    If this was Western Union:       │
+│                                     │
+│    Emeka pays:    $50 + $6 fee      │
+│    You receive:   ~$42 worth        │
+│                                     │
+│    Through DollarPocket:            │
+│                                     │
+│    Emeka paid:    $50               │
+│    You received:  $50               │
+│                                     │
+│    You kept: $8 more this time.     │
+│                                     │
+│              [Continue]             │
+│                                     │
+└─────────────────────────────────────┘
+```
+
+Make the savings CONCRETE. Every single time.
+
+-----
+
+### Stage 8: The Return (New Ordinary World)
+
+Now the receiver inhabits their new world:
+
+```
+┌─────────────────────────────────────┐
+│                                     │
+│              $50.00                 │
+│             ≈ ₦78,500               │
+│                                     │
+│                                     │
+│     ┌─────────┐    ┌─────────┐     │
+│     │  Send   │    │ Request │     │
+│     └─────────┘    └─────────┘     │
+│                                     │
+│     ┌─────────┐    ┌─────────┐     │
+│     │  Add $  │    │ Cash Out│     │
+│     └─────────┘    └─────────┘     │
+│                                     │
+│─────────────────────────────────────│
+│  Today                              │
+│  ↑ $50 from Emeka           ✓       │
+│                                     │
+└─────────────────────────────────────┘
+```
+
+The steady state is:
+
+- Receive from family abroad
+- Hold in dollars
+- Cash out when needed
+- Watch dollars grow slightly over time
+
+-----
+
+## Part 2: The Sender’s Experience (Abroad)
+
+The sender in the US/UK/etc. downloads because their family member asked them to. Their journey is different.
+
+### Sender Onboarding
+
+```
+┌─────────────────────────────────────┐
+│                                     │
+│                                     │
+│    Someone invited you to send      │
+│    them money on DollarPocket.      │
+│                                     │
+│    ┌─────────────────────────────┐  │
+│    │ $grace invited you          │  │
+│    │ (Grace Okonkwo)             │  │
+│    └─────────────────────────────┘  │
+│                                     │
+│    Or enter their dollar name:      │
+│    $[________________]              │
+│                                     │
+│              [Continue]             │
+│                                     │
+└─────────────────────────────────────┘
+```
+
+If they came from a link, the recipient is pre-filled.
+
+```
+┌─────────────────────────────────────┐
+│                                     │
+│    You're about to save money.      │
+│                                     │
+│    When you send $100 through       │
+│    Western Union:                   │
+│                                     │
+│    You pay:     ~$112               │
+│    Grace gets:  ~$85 worth          │
+│                                     │
+│    Through DollarPocket:            │
+│                                     │
+│    You pay:     $100                │
+│    Grace gets:  $100                │
+│                                     │
+│    Same money. She gets more.       │
+│                                     │
+│              [Set up account]       │
+│                                     │
+└─────────────────────────────────────┘
+```
+
+The sender’s motivation: **your family gets more.**
+
+```
+┌─────────────────────────────────────┐
+│                                     │
+│    Connect your bank or card        │
+│                                     │
+│    This is how you'll add dollars   │
+│    to send.                         │
+│                                     │
+│    [🏦 Connect bank account]        │
+│    (ACH - free, takes 1-2 days)     │
+│                                     │
+│    [💳 Connect debit card]          │
+│    (Instant, small fee)             │
+│                                     │
+│                                     │
+└─────────────────────────────────────┘
+```
+
+After setup:
+
+```
+┌─────────────────────────────────────┐
+│                                     │
+│    You're ready to send.            │
+│                                     │
+│    $grace is waiting.               │
+│                                     │
+│    How much do you want to send?    │
+│                                     │
+│    $[________]                      │
+│                                     │
+│    [Send first transfer]            │
+│                                     │
+└─────────────────────────────────────┘
+```
+
+The sender’s onboarding is shorter. Their motivation is pre-established (family asked). Their ordeal is smaller (connect bank). Their return is: I’m now someone who sends money directly to family.
+
+-----
+
+## Part 3: The Dual Steady State
+
+### Receiver’s Steady State (Nigeria)
+
+```
+┌─────────────────────────────────────┐
+│                                     │
+│             $247.50                 │
+│            ≈ ₦389,000               │
+│                                     │
+│   ┌─────────────────────────────┐   │
+│   │ 💵 Emeka usually sends      │   │
+│   │    around the 15th.         │   │
+│   │    That's in 4 days.        │   │
+│   └─────────────────────────────┘   │
+│                                     │
+│     ┌─────────┐    ┌─────────┐     │
+│     │  Send   │    │ Request │     │
+│     └─────────┘    └─────────┘     │
+│                                     │
+│     ┌─────────┐    ┌─────────┐     │
+│     │  Add $  │    │ Cash Out│     │
+│     └─────────┘    └─────────┘     │
+│                                     │
+│─────────────────────────────────────│
+│  This month                         │
+│  ↑ $200 from Emeka         Dec 1    │
+│  ↓ $85 cash out            Dec 3    │
+│  + $0.47 growth            Dec 5    │
+│                                     │
+│  Total kept vs WU this year: $127   │
+│                                     │
+└─────────────────────────────────────┘
+```
+
+The app learns patterns. It knows when Emeka usually sends. It shows cumulative savings vs. the old way.
+
+**The “Request” feature (remittance-specific):**
+
+```
+┌─────────────────────────────────────┐
+│                                     │
+│        Request from Emeka           │
+│                                     │
+│    How much do you need?            │
+│                                     │
+│    $[100_____]                      │
+│                                     │
+│    Add a note (optional):           │
+│    [School fees due Friday___]      │
+│                                     │
+│           [Send request]            │
+│                                     │
+└─────────────────────────────────────┘
+```
+
+Emeka receives:
+
+```
+┌─────────────────────────────────────┐
+│                                     │
+│  💬 $grace requested $100           │
+│     "School fees due Friday"        │
+│                                     │
+│     [Send $100] [Reply]             │
+│                                     │
+└─────────────────────────────────────┘
+```
+
+This acknowledges the reality: remittances are often for specific needs. The app supports that communication.
+
+-----
+
+### Sender’s Steady State (USA)
+
+```
+┌─────────────────────────────────────┐
+│                                     │
+│              $85.00                 │
+│         Ready to send               │
+│                                     │
+│   ┌─────────────────────────────┐   │
+│   │ 📨 Grace requested $100     │   │
+│   │    "School fees due Friday" │   │
+│   │    [Send now]               │   │
+│   └─────────────────────────────┘   │
+│                                     │
+│─────────────────────────────────────│
+│                                     │
+│    Your recipients:                 │
+│                                     │
+│    $grace (sister)                  │
+│    Last sent: Dec 1 • $200          │
+│                                     │
+│    $mama (mother)                   │
+│    Last sent: Nov 15 • $150         │
+│                                     │
+│           [+ Add recipient]         │
+│                                     │
+│─────────────────────────────────────│
+│  This year you've sent: $2,340      │
+│  They received:         $2,340      │
+│  Old way they'd get:   ~$1,990      │
+│  Extra they kept:        $350       │
+│                                     │
+└─────────────────────────────────────┘
+```
+
+The sender’s steady state is oriented around:
+
+- Pending requests from family
+- Quick send to saved recipients
+- Impact tracking (how much more family received)
+
+-----
+
+## Part 4: Key Feature Differences (Remittance Edition)
+
+|Feature            |Original DollarPocket          |Remittance Edition              |
+|-------------------|-------------------------------|--------------------------------|
+|Primary user       |Person in weak-currency country|Receiver of international money |
+|Core action        |Buy dollars locally            |Receive dollars from abroad     |
+|On-ramp            |P2P marketplace                |Family abroad sends             |
+|Off-ramp           |P2P marketplace                |P2P marketplace (same)          |
+|Sender experience  |Not emphasized                 |First-class, streamlined        |
+|Request feature    |Basic                          |Core feature with notes/context |
+|Pattern recognition|Not emphasized                 |Predicts send dates, amounts    |
+|Savings tracking   |Vs. inflation                  |Vs. Western Union fees          |
+|Invitation flow    |Simple share                   |Guided evangelism toolkit       |
+|Waiting state      |Not really                     |Explicit “waiting for sender” UI|
+
+-----
+
+## Part 5: The Emotional Journeys
+
+### Receiver’s Emotional Journey
+
+|Stage           |Feeling                                            |
+|----------------|---------------------------------------------------|
+|First open      |“Another money app…”                               |
+|Fee revelation  |“Wait, I’m losing HOW much?!”                      |
+|The call        |“This sounds amazing but my brother has to change…”|
+|Evangelism tools|“Okay, I can do this. I’ll talk to him.”           |
+|Waiting         |“I hope he actually tries it…”                     |
+|First receive   |“It worked. I got the full $50. Oh my god.”        |
+|Running total   |“We’ve saved $127 this year. That’s real money.”   |
+|Steady state    |“This is just how Emeka sends me money now.”       |
+
+### Sender’s Emotional Journey
+
+|Stage         |Feeling                                            |
+|--------------|---------------------------------------------------|
+|Getting asked |“Grace wants me to try some new thing…”            |
+|Fee revelation|“She’s only getting $85 of my $100??”              |
+|Setup         |“This is pretty easy actually”                     |
+|First send    |“She got it instantly. And the full amount.”       |
+|Running total |“I’ve sent $2,000. She kept $300 more than before.”|
+|Steady state  |“This is just how I send money home now.”          |
+
+-----
+
+## Part 6: The Monomyth Structure (Remittance Edition)
+
+|Stage         |Receiver                          |Sender                          |
+|--------------|----------------------------------|--------------------------------|
+|Ordinary World|Losing money to WU fees           |Family losing money to fees     |
+|Call          |“What if you got the full amount?”|“Grace asked me to try this”    |
+|Threshold     |Create account, dollar name       |Connect bank, save Grace        |
+|Ordeal        |Convince sender to change         |Trust new system with real money|
+|Allies        |App’s evangelism tools            |Grace’s guidance                |
+|Return        |First successful receive          |First successful send           |
+|New World     |Direct dollar reception           |Direct dollar sending           |
+
+The key insight: **In remittance, the receiver evangelizes the sender.** The receiver crosses the threshold first, then becomes the mentor for the sender’s journey.
+
+-----
+
+## Part 7: Growth Through Network Effects
+
+```
+┌─────────────────────────────────────┐
+│                                     │
+│    Your family network              │
+│                                     │
+│    ✓ Emeka (brother) - sending      │
+│    ✓ Mama - receiving from you      │
+│    ⏳ Aunty Ngozi - invited         │
+│    ⏳ Cousin James (UK) - invited   │
+│                                     │
+│    When your whole family uses      │
+│    DollarPocket, money flows        │
+│    freely between all of you.       │
+│                                     │
+│    No fees. No delays. Just family. │
+│                                     │
+│         [Invite more family]        │
+│                                     │
+└─────────────────────────────────────┘
+```
+
+The remittance use case naturally creates networks. One receiver invites multiple senders (siblings abroad). One sender invites multiple receivers (mother, siblings at home). The network grows through family units.
+
+-----
+
+This is DollarPocket: Remittance Edition.
+
+The core transformation shifts from “inflation victim → stability holder” to “fee victim → full-amount receiver.”
+
+The monomyth structure shifts to include evangelism as the ordeal—the receiver must convert their sender.
+
+Want me to develop any aspect further?​​​​​​​​​​​​​​​​
