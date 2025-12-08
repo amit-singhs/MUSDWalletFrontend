@@ -137,6 +137,18 @@ export default function CollectionBoxScreen({ navigation }: CollectionBoxScreenP
           </Text>
 
           <Pressable
+            onPress={() => navigation.navigate("CollectionBoxHelp")}
+            style={({ pressed }) => [
+              styles.helpLink,
+              { opacity: pressed ? 0.7 : 1 },
+            ]}
+          >
+            <Text style={[styles.helpLinkText, { color: BlueprintColors.azure }]}>
+              What is this?
+            </Text>
+          </Pressable>
+
+          <Pressable
             onPress={handleSend}
             disabled={!canSend}
             style={({ pressed }) => [
@@ -228,6 +240,15 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     paddingHorizontal: Spacing.xl,
     lineHeight: 22,
+  },
+  helpLink: {
+    alignItems: 'center',
+    paddingVertical: Spacing.xs,
+  },
+  helpLinkText: {
+    fontSize: Typography.body.fontSize,
+    fontWeight: '500',
+    textDecorationLine: 'underline',
   },
   sendButton: {
     flexDirection: 'row',

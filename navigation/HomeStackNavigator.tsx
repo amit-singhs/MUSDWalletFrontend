@@ -12,6 +12,7 @@ import EvangelismToolkitScreen from "@/screens/EvangelismToolkitScreen";
 import RequestMoneyScreen from "@/screens/RequestMoneyScreen";
 import CollectionBoxScreen from "@/screens/CollectionBoxScreen";
 import CollectionBoxSendScreen from "@/screens/CollectionBoxSendScreen";
+import CollectionBoxHelpScreen from "@/screens/CollectionBoxHelpScreen";
 import { HeaderTitle } from "@/components/HeaderTitle";
 import { useTheme } from "@/hooks/useTheme";
 import { useApp } from "@/contexts/AppContext";
@@ -29,6 +30,7 @@ export type HomeStackParamList = {
   RequestMoney: { contactId?: string };
   CollectionBox: undefined;
   CollectionBoxSend: undefined;
+  CollectionBoxHelp: undefined;
   Payment: {
     qrData: {
       type: string;
@@ -145,6 +147,14 @@ export default function HomeStackNavigator() {
         component={CollectionBoxSendScreen}
         options={{
           headerTitle: "Send from Collection Box",
+          presentation: "modal",
+        }}
+      />
+      <Stack.Screen
+        name="CollectionBoxHelp"
+        component={CollectionBoxHelpScreen}
+        options={{
+          headerTitle: "What is Collection Box?",
           presentation: "modal",
         }}
       />
