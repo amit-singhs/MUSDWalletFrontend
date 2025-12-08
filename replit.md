@@ -105,8 +105,15 @@ Preferred communication style: Simple, everyday language.
     - Scannable QR code generated via AnimatedQRCode component
     - Copy and Share buttons for address
     - Helper text: "A separate address for receiving funds apart from your main balance."
+    - "What is this?" link navigates to help screen
     - Regional terms footer: "Also known as" with Ajo, Esusu, Chama, Stokvel, Committee, Tanda, Paluwagan
     - Navigate to CollectionBoxSendScreen via "SEND FROM THIS BALANCE" button
+  - **CollectionBoxHelpScreen** (`screens/CollectionBoxHelpScreen.tsx`):
+    - Header: "What is Collection Box?"
+    - Localized explanation text based on device locale (expo-localization)
+    - Supported regions: Nigeria (ajo/esusu), Kenya (chamas), South Africa (stokvels), Pakistan (committees), India (committees/chit funds), Philippines (paluwagan), Mexico (tandas), Latin America (Spanish), Default (English)
+    - Localization uses `languageTag` and `regionCode` from expo-localization for accurate detection
+    - "GOT IT" button dismisses and returns to Collection Box screen
   - **CollectionBoxSendScreen** (`screens/CollectionBoxSendScreen.tsx`):
     - Available balance display with "From Collection Box" subtitle
     - Recipient address input with paste functionality
@@ -114,7 +121,7 @@ Preferred communication style: Simple, everyday language.
     - Confirmation modal showing "From: Collection Box"
     - Success/Error states after transaction
   - **HomeScreen Integration**: Collection Box shown as simple row item with balance and chevron
-  - **Navigation**: Both screens are modal presentations in HomeStackNavigator
+  - **Navigation**: All screens are modal presentations in HomeStackNavigator
 
 ### POS Refund Flow
 **Rolling Cash Register (P2SH Smart Contract)**: Uses Token-Based Access Control (TBAC) with Badge NFTs (CashTokens) for authorization.
