@@ -12,18 +12,14 @@ import Animated, {
 import { Feather } from '@expo/vector-icons';
 import * as Clipboard from 'expo-clipboard';
 import * as Haptics from 'expo-haptics';
+import { NativeStackScreenProps } from '@react-navigation/native-stack';
 
 import { ScreenScrollView } from '@/components/ScreenScrollView';
 import { Colors, BlueprintColors, Spacing, BorderRadius, Typography, Animation } from '@/constants/theme';
+import { HomeStackParamList } from '@/navigation/HomeStackNavigator';
+import { useApp } from '@/contexts/AppContext';
 
-interface FamilyContact {
-  name: string;
-}
-
-interface Props {
-  dollarName: string;
-  familyContact?: FamilyContact;
-}
+type Props = NativeStackScreenProps<HomeStackParamList, 'EvangelismToolkit'>;
 
 interface MessageItem {
   title: string;
@@ -304,27 +300,33 @@ function CopiedToast({ visible }: { visible: boolean }) {
   );
 }
 
-export default function EvangelismToolkitScreen({ dollarName, familyContact }: Props) {
+export default function EvangelismToolkitScreen({ route }: Props) {
   const [showToast, setShowToast] = useState(false);
+  const { dollarName, familyContacts } = useApp();
   
   const colors = Colors.dark;
   const primaryTextColor = BlueprintColors.paper;
   const secondaryTextColor = BlueprintColors.frost;
 
+  const contactId = route.params?.contactId;
+  const familyContact = contactId 
+    ? familyContacts.find(c => c.id === contactId) 
+    : familyContacts[0];
   const contactName = familyContact?.name || 'family';
+  const displayDollarName = dollarName || 'your-name';
 
   const messages: MessageItem[] = [
     {
       title: 'The Intro Message',
-      message: `Hey! I found a way for us to save money on transfers. Instead of using Western Union, you can send me dollars directly through an app called BlueDollar. I get to keep 100% of what you send - no fees eating into it. My dollar name is ${dollarName}. Want me to show you how it works?`,
+      message: `Hey! I found a way for us to save money on transfers. Instead of using Western Union, you can send me dollars directly through an app called BlueDollar. I get to keep 100% of what you send - no fees eating into it. My dollar name is ${displayDollarName}. Want me to show you how it works?`,
     },
     {
       title: 'The Follow-up',
-      message: `Did you get a chance to look at that app? It's really simple - you just download it and send to my dollar name: ${dollarName}. Let me know if you have any questions!`,
+      message: `Did you get a chance to look at that app? It's really simple - you just download it and send to my dollar name: ${displayDollarName}. Let me know if you have any questions!`,
     },
     {
       title: 'The Reminder',
-      message: `Just checking in! Whenever you're ready to try sending money through BlueDollar, I'm here. My dollar name: ${dollarName}`,
+      message: `Just checking in! Whenever you're ready to try sending money through BlueDollar, I'm here. My dollar name: ${displayDollarName}`,
     },
   ];
 

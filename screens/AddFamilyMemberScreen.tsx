@@ -2,14 +2,14 @@ import React, { useState } from 'react';
 import { View, Text, StyleSheet, Pressable, TextInput } from 'react-native';
 import Animated, { FadeInUp, FadeInDown } from 'react-native-reanimated';
 import { Feather } from '@expo/vector-icons';
+import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { Colors, BlueprintColors, Spacing, BorderRadius, Typography } from '@/constants/theme';
 import { ScreenKeyboardAwareScrollView } from '@/components/ScreenKeyboardAwareScrollView';
 import { SenderLocation } from '@/utils/onboardingData';
+import { HomeStackParamList } from '@/navigation/HomeStackNavigator';
+import { useApp } from '@/contexts/AppContext';
 
-interface Props {
-  onComplete: (contact: { name: string; relationship?: string; location: SenderLocation }) => void;
-  onCancel?: () => void;
-}
+type Props = NativeStackScreenProps<HomeStackParamList, 'AddFamily'>;
 
 interface LocationOption {
   value: SenderLocation;
@@ -26,7 +26,8 @@ const LOCATION_OPTIONS: LocationOption[] = [
   { value: 'other', label: 'Somewhere else', icon: 'globe' },
 ];
 
-export default function AddFamilyMemberScreen({ onComplete, onCancel }: Props) {
+export default function AddFamilyMemberScreen({ navigation }: Props) {
+  const { addFamilyContact } = useApp();
   const [name, setName] = useState('');
   const [relationship, setRelationship] = useState('');
   const [selectedLocation, setSelectedLocation] = useState<SenderLocation | null>(null);
@@ -40,13 +41,14 @@ export default function AddFamilyMemberScreen({ onComplete, onCancel }: Props) {
 
   const isValid = name.trim().length > 0 && selectedLocation !== null;
 
-  const handleSubmit = () => {
+  const handleSubmit = async () => {
     if (isValid && selectedLocation) {
-      onComplete({
+      await addFamilyContact({
         name: name.trim(),
         relationship: relationship.trim() || undefined,
         location: selectedLocation,
       });
+      navigation.goBack();
     }
   };
 

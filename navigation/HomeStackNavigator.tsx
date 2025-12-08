@@ -7,6 +7,9 @@ import ScanScreen from "@/screens/ScanScreen";
 import PaymentScreen from "@/screens/PaymentScreen";
 import YieldScreen from "@/screens/YieldScreen";
 import { RefundScanScreen } from "@/screens/RefundScanScreen";
+import AddFamilyMemberScreen from "@/screens/AddFamilyMemberScreen";
+import EvangelismToolkitScreen from "@/screens/EvangelismToolkitScreen";
+import RequestMoneyScreen from "@/screens/RequestMoneyScreen";
 import { HeaderTitle } from "@/components/HeaderTitle";
 import { useTheme } from "@/hooks/useTheme";
 import { useApp } from "@/contexts/AppContext";
@@ -19,6 +22,9 @@ export type HomeStackParamList = {
   Scan: undefined;
   RefundScan: undefined;
   Savings: undefined;
+  AddFamily: undefined;
+  EvangelismToolkit: { contactId?: string };
+  RequestMoney: { contactId?: string };
   Payment: {
     qrData: {
       type: string;
@@ -95,6 +101,30 @@ export default function HomeStackNavigator() {
         component={RefundScanScreen}
         options={{
           headerTitle: "Scan Refund QR",
+          presentation: "modal",
+        }}
+      />
+      <Stack.Screen
+        name="AddFamily"
+        component={AddFamilyMemberScreen}
+        options={{
+          headerTitle: "Add Family Member",
+          presentation: "modal",
+        }}
+      />
+      <Stack.Screen
+        name="EvangelismToolkit"
+        component={EvangelismToolkitScreen}
+        options={{
+          headerTitle: "Share with Family",
+          presentation: "modal",
+        }}
+      />
+      <Stack.Screen
+        name="RequestMoney"
+        component={RequestMoneyScreen}
+        options={{
+          headerTitle: "Request Money",
           presentation: "modal",
         }}
       />
