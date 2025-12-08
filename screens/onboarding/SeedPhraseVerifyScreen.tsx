@@ -234,7 +234,7 @@ const styles = StyleSheet.create({
     fontWeight: '300',
     textAlign: 'center',
     marginBottom: Spacing.md,
-    letterSpacing: -0.5,
+    letterSpacing: 0, // Fixed: was negative, caused clipping
   },
   description: {
     fontSize: 16,

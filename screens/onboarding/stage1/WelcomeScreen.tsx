@@ -198,7 +198,7 @@ const styles = StyleSheet.create({
     ...Typography.displayLarge,
     fontSize: 40,
     fontWeight: '500',
-    letterSpacing: -1,
+    letterSpacing: 0, // Fixed: was negative, caused clipping
   },
   nextStepContainer: {
     paddingTop: Spacing.md,

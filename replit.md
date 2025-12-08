@@ -6,6 +6,23 @@ BlueDollar is a dual-mode React Native mobile application for customers and merc
 ## User Preferences
 Preferred communication style: Simple, everyday language.
 
+## Critical Development Notes
+
+### Text Clipping Prevention (IMPORTANT)
+**NEVER use negative `letterSpacing` values in React Native styles.**
+
+**Root Cause**: React Native (especially on Android) calculates text container width using contracted letter spacing, but renders glyphs at their original width. This causes the first/last characters to be painted outside the container and get clipped.
+
+**Affected Styles**: Any text style with `letterSpacing: -0.5`, `letterSpacing: -1`, etc.
+
+**Solution**: All Typography styles in `constants/theme.ts` now use `letterSpacing: 0` for large text. When creating custom text styles, always use `letterSpacing: 0` or positive values only.
+
+**Do NOT**:
+- Add negative letterSpacing to title, heading, or display text styles
+- Copy design systems that use tight/negative tracking without adjusting for React Native
+
+**This applies to**: displayLarge, displayMedium, titleLarge, titleMedium, h1, h2, h3, h4, and any custom large text styles.
+
 ## Configuration & Constants
 - **Single Source of Truth**: App name and version defined in `constants/config.ts`
   - `APP_NAME = 'BlueDollar'` - Used throughout the app instead of hardcoding

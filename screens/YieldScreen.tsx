@@ -998,7 +998,7 @@ const styles = StyleSheet.create({
   summaryValue: {
     fontSize: 24,
     fontWeight: '300',
-    letterSpacing: -0.5,
+    letterSpacing: 0, // Fixed: was negative, caused clipping
   },
   section: {
     gap: Spacing.md,
@@ -1006,7 +1006,7 @@ const styles = StyleSheet.create({
   sectionTitle: {
     fontSize: 18,
     fontWeight: '500',
-    letterSpacing: -0.3,
+    letterSpacing: 0, // Fixed: was negative, caused clipping
   },
   poolCard: {
     borderRadius: BorderRadius.lg,

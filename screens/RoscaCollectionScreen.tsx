@@ -187,7 +187,7 @@ const styles = StyleSheet.create({
   balanceAmount: {
     fontSize: 40,
     fontWeight: '300',
-    letterSpacing: -1.5,
+    letterSpacing: 0, // Fixed: was negative, caused clipping
   },
   balanceLabel: {
     fontSize: Typography.body.fontSize,

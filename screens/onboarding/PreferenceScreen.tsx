@@ -187,7 +187,7 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     marginBottom: Spacing.xl,
     lineHeight: 34,
-    letterSpacing: -0.5,
+    letterSpacing: 0, // Fixed: was negative, caused clipping
   },
   optionsContainer: {
     width: '100%',
@@ -225,7 +225,7 @@ const styles = StyleSheet.create({
     fontWeight: '500',
     marginBottom: Spacing.xs,
     lineHeight: 24,
-    letterSpacing: -0.3,
+    letterSpacing: 0, // Fixed: was negative, caused clipping
   },
   optionSubtitle: {
     fontSize: 14,

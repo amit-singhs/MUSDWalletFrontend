@@ -170,8 +170,10 @@ export const BorderRadius = {
 /**
  * Typography System - Precision Blueprint Style
  * 
- * Letter-spacing (tracking) values create the refined, architectural feel.
- * Negative tracking for large text, positive for small/uppercase.
+ * NOTE: Negative letterSpacing causes text clipping on mobile (especially Android).
+ * React Native calculates container width from contracted spacing but renders glyphs
+ * at original width, causing first/last characters to be cut off.
+ * All large text styles now use 0 letterSpacing to prevent clipping.
  */
 export const Typography = {
   // Display - Hero numbers and headlines
@@ -179,13 +181,13 @@ export const Typography = {
     fontSize: 40,
     fontWeight: "300" as const,  // Light weight for elegance
     lineHeight: 48,
-    letterSpacing: -1.5,         // Tight tracking for large text
+    letterSpacing: 0,            // Was -1.5, changed to prevent clipping
   },
   displayMedium: {
     fontSize: 32,
     fontWeight: "300" as const,
     lineHeight: 40,
-    letterSpacing: -1,
+    letterSpacing: 0,            // Was -1, changed to prevent clipping
   },
   
   // Titles
@@ -193,13 +195,13 @@ export const Typography = {
     fontSize: 22,
     fontWeight: "500" as const,
     lineHeight: 28,
-    letterSpacing: -0.5,
+    letterSpacing: 0,            // Was -0.5, changed to prevent clipping
   },
   titleMedium: {
     fontSize: 18,
     fontWeight: "500" as const,
     lineHeight: 24,
-    letterSpacing: -0.3,
+    letterSpacing: 0,            // Was -0.3, changed to prevent clipping
   },
   
   // Legacy heading names (for compatibility)
@@ -207,25 +209,25 @@ export const Typography = {
     fontSize: 22,
     fontWeight: "600" as const,
     lineHeight: 28,
-    letterSpacing: -0.5,
+    letterSpacing: 0,            // Was -0.5, changed to prevent clipping
   },
   h2: {
     fontSize: 18,
     fontWeight: "600" as const,
     lineHeight: 24,
-    letterSpacing: -0.3,
+    letterSpacing: 0,            // Was -0.3, changed to prevent clipping
   },
   h3: {
     fontSize: 16,
     fontWeight: "600" as const,
     lineHeight: 22,
-    letterSpacing: -0.2,
+    letterSpacing: 0,            // Was -0.2, changed to prevent clipping
   },
   h4: {
     fontSize: 15,
     fontWeight: "600" as const,
     lineHeight: 20,
-    letterSpacing: -0.1,
+    letterSpacing: 0,            // Was -0.1, changed to prevent clipping
   },
   
   // Body text

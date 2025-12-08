@@ -286,14 +286,14 @@ const styles = StyleSheet.create({
     fontSize: 36,
     fontWeight: '300',
     color: BlueprintColors.paper,
-    letterSpacing: -1,
+    letterSpacing: 0, // Fixed: was negative, caused clipping
   },
   title: {
     fontSize: 28,
     fontWeight: '300',
     color: BlueprintColors.paper,
     marginBottom: Spacing.sm,
-    letterSpacing: -0.5,
+    letterSpacing: 0, // Fixed: was negative, caused clipping
   },
   subtitle: {
     fontSize: 11,
@@ -332,7 +332,7 @@ const styles = StyleSheet.create({
     fontSize: 18,
     fontWeight: '500',
     marginBottom: Spacing.xs,
-    letterSpacing: -0.3,
+    letterSpacing: 0, // Fixed: was negative, caused clipping
   },
   cardDescription: {
     fontSize: 12,

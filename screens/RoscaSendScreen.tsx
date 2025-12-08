@@ -487,7 +487,7 @@ const styles = StyleSheet.create({
   stateAmount: {
     fontSize: 40,
     fontWeight: '300',
-    letterSpacing: -1.5,
+    letterSpacing: 0, // Fixed: was negative, caused clipping
   },
   stateSubtitle: {
     fontSize: Typography.body.fontSize,

@@ -162,7 +162,7 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 24,
     fontWeight: '300',
-    letterSpacing: -0.5,
+    letterSpacing: 0, // Fixed: was negative, caused clipping
     textAlign: 'center',
     marginBottom: Spacing.sm,
     lineHeight: 32,
