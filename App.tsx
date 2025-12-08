@@ -1,10 +1,12 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import { StyleSheet, View, ActivityIndicator } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { KeyboardProvider } from "react-native-keyboard-controller";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { StatusBar } from "expo-status-bar";
 import { LinearGradient } from "expo-linear-gradient";
+import * as Font from "expo-font";
+import * as SplashScreen from "expo-splash-screen";
 
 import RootNavigator from "@/navigation/RootNavigator";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
@@ -15,8 +17,10 @@ import { YieldProvider } from "@/contexts/YieldContext";
 import { P2PMarketplaceProvider } from "@/contexts/P2PMarketplaceContext";
 import { BlueprintColors } from "@/constants/theme";
 
+SplashScreen.preventAutoHideAsync();
+
 export default function App() {
-  const [isLoading, setIsLoading] = useState(true);
+  const [appIsReady, setAppIsReady] = useState(false);
 
   useEffect(() => {
     console.log('[App] === APP INITIALIZATION STARTED ===');
@@ -25,15 +29,26 @@ export default function App() {
 
   const initializeApp = async () => {
     try {
-      setIsLoading(false);
+      await Font.loadAsync({
+        'Inter-Light': require('./assets/fonts/Inter-Light.ttf'),
+        'Inter-Regular': require('./assets/fonts/Inter-Regular.ttf'),
+      });
+      console.log('[App] Fonts loaded successfully');
+      setAppIsReady(true);
       console.log('[App] === APP INITIALIZATION COMPLETED ===');
     } catch (error) {
       console.error('[App] Error during initialization:', error);
-      setIsLoading(false);
+      setAppIsReady(true);
     }
   };
 
-  if (isLoading) {
+  const onLayoutRootView = useCallback(async () => {
+    if (appIsReady) {
+      await SplashScreen.hideAsync();
+    }
+  }, [appIsReady]);
+
+  if (!appIsReady) {
     return (
       <SafeAreaProvider>
         <GestureHandlerRootView style={styles.root}>
@@ -51,7 +66,6 @@ export default function App() {
     );
   }
 
-
   return (
     <SafeAreaProvider>
       <AppProvider>
@@ -59,7 +73,7 @@ export default function App() {
           <RefundProvider>
             <YieldProvider>
               <P2PMarketplaceProvider>
-                <GestureHandlerRootView style={styles.root}>
+                <GestureHandlerRootView style={styles.root} onLayout={onLayoutRootView}>
                   <KeyboardProvider>
                     <BlueprintBackground intensity="subtle">
                       <RootNavigator />
