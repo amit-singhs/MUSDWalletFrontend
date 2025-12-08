@@ -10,7 +10,9 @@ import {
   RemittanceOnboardingData,
   saveRemittanceOnboardingData,
   saveDollarName,
+  ONBOARDING_STAGE1_COMPLETE_KEY,
 } from '@/utils/onboardingData';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useApp } from '@/contexts/AppContext';
 
 import ReceiveFrequencyScreen from '@/screens/onboarding/stage1/ReceiveFrequencyScreen';
@@ -119,6 +121,7 @@ export default function Stage1OnboardingNavigator({ onComplete }: Props) {
     try {
       await saveRemittanceOnboardingData(data);
       await saveDollarName(chosenDollarName);
+      await AsyncStorage.setItem(ONBOARDING_STAGE1_COMPLETE_KEY, 'true');
       
       setDollarName(chosenDollarName);
       setRemittanceProfile(data);

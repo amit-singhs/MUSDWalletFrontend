@@ -23,12 +23,14 @@ export default function RootNavigator() {
   const { appMode } = useApp();
   const [showStage1Onboarding, setShowStage1Onboarding] = useState(false);
   const [isCheckingStage1, setIsCheckingStage1] = useState(false);
+  const [hasCheckedStage1, setHasCheckedStage1] = useState(false);
   
   useEffect(() => {
-    if (appMode !== null && !isCheckingStage1) {
+    if (appMode === 'wallet' && !hasCheckedStage1 && !isCheckingStage1) {
       checkStage1Status();
+      setHasCheckedStage1(true);
     }
-  }, [appMode]);
+  }, [appMode, hasCheckedStage1, isCheckingStage1]);
 
   const checkStage1Status = async () => {
     setIsCheckingStage1(true);

@@ -14,6 +14,7 @@ import {
   DOLLAR_NAME_KEY,
   FAMILY_CONTACTS_KEY,
   REMITTANCE_ONBOARDING_KEY,
+  resetOnboardingStage1,
 } from '@/utils/onboardingData';
 
 // Wallet Transaction Types
@@ -164,6 +165,7 @@ interface AppContextType {
   sendReminder: (contactId: string) => void;
   remittanceProfile: RemittanceOnboardingData | null;
   setRemittanceProfile: (data: RemittanceOnboardingData) => void;
+  logout: () => Promise<void>;
 }
 
 const AppContext = createContext<AppContextType | undefined>(undefined);
@@ -438,6 +440,32 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const resetAppMode = async () => {
     console.log('[AppContext] Resetting app mode to null');
     await setAppMode(null);
+  };
+
+  // Logout - clears all user data and onboarding
+  const logout = async () => {
+    console.log('[AppContext] === LOGOUT STARTED ===');
+    try {
+      // Clear onboarding data
+      await resetOnboardingStage1();
+      
+      // Clear remittance profile and family contacts
+      setDollarNameState(null);
+      setRemittanceProfileState(null);
+      setFamilyContacts([]);
+      
+      // Clear from storage
+      await AsyncStorage.removeItem(DOLLAR_NAME_KEY);
+      await AsyncStorage.removeItem(REMITTANCE_ONBOARDING_KEY);
+      await AsyncStorage.removeItem(FAMILY_CONTACTS_KEY);
+      
+      // Reset app mode to show selector
+      await setAppMode(null);
+      
+      console.log('[AppContext] === LOGOUT COMPLETED ===');
+    } catch (error) {
+      console.error('[AppContext] Error during logout:', error);
+    }
   };
 
   // Save display mode preference when it changes
@@ -785,6 +813,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
         appMode,
         setAppMode,
         resetAppMode,
+        logout,
         viewMode,
         setViewMode,
         posViewMode,
