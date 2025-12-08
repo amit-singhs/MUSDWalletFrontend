@@ -31,7 +31,7 @@ type HomeScreenProps = {
 export default function HomeScreen({ navigation }: HomeScreenProps) {
   const { theme, isDark } = useTheme();
   const colors = isDark ? Colors.dark : Colors.light;
-  const { viewMode, walletBalance, hasBackedUpSeedPhrase, setHasBackedUpSeedPhrase, transactions, incomingFunds, mergeIncomingFunds } = useApp();
+  const { viewMode, walletBalance, hasBackedUpSeedPhrase, setHasBackedUpSeedPhrase, transactions, incomingFunds, mergeIncomingFunds, familyContacts, dollarName, sendReminder } = useApp();
   const { getPendingActions, activeTrades } = useP2PMarketplace();
   const rootNavigation = useNavigation();
   
@@ -45,6 +45,8 @@ export default function HomeScreen({ navigation }: HomeScreenProps) {
   const shouldShowBackupNudge = walletBalance > 0 && !hasBackedUpSeedPhrase && !backupNudgeDismissed;
   const isBeginnerMode = viewMode === 'beginner';
   const hasNoBalance = walletBalance === 0;
+  const hasWaitingFamily = familyContacts.length > 0 && familyContacts.some(c => c.status === 'invited' || c.status === 'pending');
+  const primaryWaitingContact = familyContacts.find(c => c.status === 'invited' || c.status === 'pending');
 
   useEffect(() => {
     const checkDismissedState = async () => {
@@ -280,30 +282,81 @@ export default function HomeScreen({ navigation }: HomeScreenProps) {
         {isBeginnerMode ? (
           <View style={styles.beginnerActions}>
             {hasNoBalance ? (
-              <View style={styles.receiveButtonWrapper}>
-                <Animated.View 
-                  style={[
-                    styles.glowRing, 
-                    { backgroundColor: colors.primary },
-                    glowAnimatedStyle
-                  ]} 
-                />
-                <Animated.View style={buttonAnimatedStyle}>
-                  <Pressable
-                    onPress={() => navigation.navigate("Receive")}
-                    style={({ pressed }) => [
-                      styles.primaryButton,
-                      { 
-                        backgroundColor: colors.primary, 
-                        opacity: pressed ? 0.9 : 1 
-                      }
-                    ]}
-                  >
-                    <Feather name="arrow-down-left" size={20} color="#FFFFFF" />
-                    <ThemedText style={styles.primaryButtonText}>Receive Money</ThemedText>
-                  </Pressable>
-                </Animated.View>
-              </View>
+              hasWaitingFamily && primaryWaitingContact ? (
+                <View style={styles.waitingState}>
+                  <View style={styles.waitingCard}>
+                    <View style={[styles.waitingIconCircle, { backgroundColor: `${BlueprintColors.azure}15` }]}>
+                      <Feather name="clock" size={32} color={BlueprintColors.azure} />
+                    </View>
+                    
+                    <ThemedText style={[styles.waitingTitle, { color: theme.text }]}>
+                      Waiting for {primaryWaitingContact.name}
+                    </ThemedText>
+                    
+                    <ThemedText style={[styles.waitingSubtitle, { color: theme.textSecondary }]}>
+                      We'll notify you the moment they send money.
+                    </ThemedText>
+                    
+                    <Pressable
+                      onPress={() => {
+                        sendReminder(primaryWaitingContact.id);
+                      }}
+                      style={[styles.reminderButton, { borderColor: BlueprintColors.azure }]}
+                    >
+                      <Feather name="bell" size={16} color={BlueprintColors.azure} />
+                      <ThemedText style={[styles.reminderButtonText, { color: BlueprintColors.azure }]}>
+                        Send a reminder
+                      </ThemedText>
+                    </Pressable>
+                    
+                    <Pressable
+                      onPress={() => navigation.navigate("AddFamily" as any)}
+                      style={styles.addAnotherButton}
+                    >
+                      <Feather name="user-plus" size={16} color={theme.textSecondary} />
+                      <ThemedText style={[styles.addAnotherText, { color: theme.textSecondary }]}>
+                        Add another family member
+                      </ThemedText>
+                    </Pressable>
+                  </View>
+                  
+                  {dollarName ? (
+                    <View style={styles.dollarNamePill}>
+                      <ThemedText style={[styles.dollarNameLabel, { color: theme.textSecondary }]}>
+                        Your dollar name
+                      </ThemedText>
+                      <ThemedText style={[styles.dollarNameValue, { color: BlueprintColors.cyan }]}>
+                        ${dollarName}
+                      </ThemedText>
+                    </View>
+                  ) : null}
+                </View>
+              ) : (
+                <View style={styles.receiveButtonWrapper}>
+                  <Animated.View 
+                    style={[
+                      styles.glowRing, 
+                      { backgroundColor: colors.primary },
+                      glowAnimatedStyle
+                    ]} 
+                  />
+                  <Animated.View style={buttonAnimatedStyle}>
+                    <Pressable
+                      onPress={() => navigation.navigate("Receive")}
+                      style={({ pressed }) => [
+                        styles.primaryButton,
+                        { 
+                          backgroundColor: colors.primary, 
+                          opacity: pressed ? 0.9 : 1 
+                        }
+                      ]}
+                    >
+                      <Feather name="arrow-down-left" size={20} color="#FFFFFF" />
+                      <ThemedText style={styles.primaryButtonText}>Receive Money</ThemedText>
+                    </Pressable>
+                  </Animated.View>
+                </View>
+              )
             ) : (
               <View style={styles.actionButtonsRow}>
                 <Pressable
@@ -987,5 +1040,68 @@ const styles = StyleSheet.create({
   p2pNudgeSubtitle: {
     fontSize: 12,
     marginTop: 2,
+  },
+  waitingState: {
+    alignItems: 'center',
+    gap: Spacing.lg,
+  },
+  waitingCard: {
+    alignItems: 'center',
+    padding: Spacing.xl,
+    borderRadius: BorderRadius.xl,
+    backgroundColor: 'rgba(26, 92, 149, 0.6)',
+    borderWidth: 1,
+    borderColor: 'rgba(74, 144, 217, 0.2)',
+    width: '100%',
+    gap: Spacing.md,
+  },
+  waitingIconCircle: {
+    width: 64,
+    height: 64,
+    borderRadius: BorderRadius.full,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: Spacing.sm,
+  },
+  waitingTitle: {
+    ...Typography.titleLarge,
+    textAlign: 'center',
+  },
+  waitingSubtitle: {
+    ...Typography.body,
+    textAlign: 'center',
+    marginBottom: Spacing.md,
+  },
+  reminderButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.sm,
+    paddingVertical: Spacing.md,
+    paddingHorizontal: Spacing.lg,
+    borderRadius: BorderRadius.lg,
+    borderWidth: 1,
+  },
+  reminderButtonText: {
+    ...Typography.button,
+  },
+  addAnotherButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.sm,
+    paddingVertical: Spacing.sm,
+  },
+  addAnotherText: {
+    ...Typography.bodySmall,
+  },
+  dollarNamePill: {
+    alignItems: 'center',
+    gap: Spacing.xs,
+  },
+  dollarNameLabel: {
+    ...Typography.caption,
+  },
+  dollarNameValue: {
+    ...Typography.titleMedium,
+    fontWeight: '600',
   },
 });
