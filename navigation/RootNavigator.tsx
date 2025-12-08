@@ -72,8 +72,8 @@ export default function RootNavigator() {
     );
   }
 
-  // Show Stage 1 onboarding if mode selected but Stage 1 not complete
-  if (showStage1Onboarding) {
+  // Show Stage 1 onboarding only for wallet mode if Stage 1 not complete
+  if (showStage1Onboarding && appMode === 'wallet') {
     console.log('[RootNavigator] App mode selected but Stage 1 incomplete - showing Stage1 onboarding');
     console.log('[RootNavigator] === RENDERING STAGE 1 ONBOARDING ===');
     return <Stage1OnboardingNavigator onComplete={handleStage1Complete} />;
