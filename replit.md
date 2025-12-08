@@ -80,6 +80,22 @@ Preferred communication style: Simple, everyday language.
   - **Navigation**: MarketplaceScreen → action modals → BuyOffersScreen/SellOffersScreen/CreateOfferScreen
   - **Screens**: `BuyOffersScreen` (shows SELL offers), `SellOffersScreen` (shows BUY offers), `CreateOfferScreen` (supports both types via `offerType` param)
   - **Features**: Market stats, trade management, escrow, rating system, trader requirements, qualification filtering
+**ROSCA Collection (Rotating Savings and Credit Association)**:
+  - **Separate Wallet**: ROSCA has its own address and balance, separate from main wallet
+  - **State Management**: `roscaBalance`, `roscaAddress`, `addToRosca()`, `sendFromRosca()` in AppContext
+  - **RoscaCollectionScreen** (`screens/RoscaCollectionScreen.tsx`):
+    - Displays collected balance with glass card styling
+    - Real scannable QR code generated via AnimatedQRCode component from roscaAddress
+    - Copy and Share buttons for address
+    - Navigate to RoscaSendScreen via "SEND FROM THIS BALANCE" button
+  - **RoscaSendScreen** (`screens/RoscaSendScreen.tsx`):
+    - Available balance display
+    - Recipient address input with paste functionality
+    - Amount input with currency prefix and MAX button
+    - Confirmation modal before sending
+    - Success/Error states after transaction
+  - **HomeScreen Integration**: ROSCA Collection card displayed below savings pill, shows balance and navigates to collection screen
+  - **Navigation**: Both screens are modal presentations in HomeStackNavigator
 
 ### POS Refund Flow
 **Rolling Cash Register (P2SH Smart Contract)**: Uses Token-Based Access Control (TBAC) with Badge NFTs (CashTokens) for authorization.
