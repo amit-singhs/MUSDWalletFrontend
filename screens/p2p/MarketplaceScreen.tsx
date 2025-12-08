@@ -59,7 +59,11 @@ export default function MarketplaceScreen() {
     <ScreenScrollView>
       <View style={styles.container}>
         <View style={styles.header}>
-          <ThemedText style={[styles.title, { color: colors.primary }]}>
+          <ThemedText 
+            style={[styles.title, { color: colors.primary }]}
+            numberOfLines={1}
+            ellipsizeMode="tail"
+          >
             P2P Market
           </ThemedText>
           <ThemedText style={[styles.subtitle, { color: theme.textSecondary }]}>
@@ -132,11 +136,13 @@ const styles = StyleSheet.create({
   },
   header: {
     gap: Spacing.xs,
+    overflow: 'hidden',
   },
   title: {
     fontSize: 28,
     fontWeight: '300',
     letterSpacing: -0.5,
+    flexShrink: 1,
   },
   subtitle: {
     fontSize: 15,
