@@ -1,12 +1,13 @@
 import React, { useState } from "react";
-import { View, StyleSheet, Text, Pressable, Share, Platform, Modal } from "react-native";
+import { View, StyleSheet, Text, Pressable, Share, Platform } from "react-native";
 import { Feather } from "@expo/vector-icons";
 import * as Clipboard from 'expo-clipboard';
 import * as Haptics from 'expo-haptics';
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { ScreenScrollView } from "@/components/ScreenScrollView";
 import { BlueprintBackground } from "@/components/BlueprintBackground";
-import { Spacing, BorderRadius, Typography, BlueprintColors, GlassEffect } from "@/constants/theme";
+import { AnimatedQRCode } from "@/components/AnimatedQRCode";
+import { Spacing, BorderRadius, Typography, BlueprintColors } from "@/constants/theme";
 import { useTheme } from "@/hooks/useTheme";
 import { useApp } from "@/contexts/AppContext";
 import { HomeStackParamList } from "@/navigation/HomeStackNavigator";
@@ -16,16 +17,16 @@ type RoscaCollectionScreenProps = {
 };
 
 export default function RoscaCollectionScreen({ navigation }: RoscaCollectionScreenProps) {
-  const { theme, isDark } = useTheme();
-  const { roscaBalance } = useApp();
+  const { isDark } = useTheme();
+  const { roscaBalance, roscaAddress } = useApp();
   const [showCopiedToast, setShowCopiedToast] = useState(false);
 
-  const glassBackground = isDark ? GlassEffect.dark : GlassEffect.light;
   const glassCardBackground = isDark ? 'rgba(26, 92, 149, 0.4)' : 'rgba(248, 251, 253, 0.85)';
   const glassCardBorder = isDark ? 'rgba(126, 200, 227, 0.25)' : 'rgba(74, 144, 217, 0.2)';
 
-  const roscaAddress = "bitcoincash:qp4m2abcdefghijklmnopqrstuvwxyz123456789";
-  const truncatedAddress = "bitcoincash:qp4m2...";
+  const truncatedAddress = roscaAddress.length > 30 
+    ? `${roscaAddress.slice(0, 20)}...${roscaAddress.slice(-8)}` 
+    : roscaAddress;
   
   const formattedBalance = roscaBalance.toLocaleString('en-US', { 
     minimumFractionDigits: 2, 
@@ -80,38 +81,13 @@ export default function RoscaCollectionScreen({ navigation }: RoscaCollectionScr
               },
             ]}
           >
-            <View style={styles.qrCode}>
-              {[...Array(15)].map((_, row) => (
-                <View key={row} style={styles.qrRow}>
-                  {[...Array(15)].map((_, col) => {
-                    const isCorner = 
-                      (row < 3 && col < 3) ||
-                      (row < 3 && col >= 12) ||
-                      (row >= 12 && col < 3);
-                    
-                    const isPattern = 
-                      isCorner ||
-                      (row === 7 && col % 2 === 0) ||
-                      (col === 7 && row % 2 === 0) ||
-                      ((row + col) % 3 === 0 && row >= 5 && row <= 9 && col >= 5 && col <= 9) ||
-                      ((row * col) % 5 === 0);
-                      
-                    return (
-                      <View
-                        key={`${row}-${col}`}
-                        style={[
-                          styles.qrPixel,
-                          isPattern && styles.qrPixelFilled,
-                        ]}
-                      />
-                    );
-                  })}
-                </View>
-              ))}
-              <View style={styles.qrLogo}>
-                <Text style={styles.qrLogoText}>R</Text>
-              </View>
-            </View>
+            <AnimatedQRCode 
+              value={roscaAddress}
+              size={180}
+              label="ROSCA Collection"
+              showScanPulse={true}
+              showScanLine={false}
+            />
 
             <Text 
               style={[
@@ -222,45 +198,6 @@ const styles = StyleSheet.create({
     borderRadius: BorderRadius.lg,
     alignItems: 'center',
     gap: Spacing.lg,
-  },
-  qrCode: {
-    width: 220,
-    height: 220,
-    backgroundColor: "#FFFFFF",
-    padding: 10,
-    borderRadius: BorderRadius.sm,
-    position: "relative",
-  },
-  qrRow: {
-    flexDirection: "row",
-    height: 13,
-  },
-  qrPixel: {
-    width: 13,
-    height: 13,
-    backgroundColor: "#FFFFFF",
-  },
-  qrPixelFilled: {
-    backgroundColor: "#000000",
-  },
-  qrLogo: {
-    position: "absolute",
-    top: "50%",
-    left: "50%",
-    transform: [{ translateX: -18 }, { translateY: -18 }],
-    width: 36,
-    height: 36,
-    backgroundColor: "#FFFFFF",
-    borderRadius: 8,
-    alignItems: "center",
-    justifyContent: "center",
-    borderWidth: 2,
-    borderColor: BlueprintColors.azure,
-  },
-  qrLogoText: {
-    fontSize: 18,
-    fontWeight: "700",
-    color: BlueprintColors.azure,
   },
   addressText: {
     fontSize: Typography.mono.fontSize,
