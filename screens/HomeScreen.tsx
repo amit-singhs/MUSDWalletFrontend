@@ -31,7 +31,7 @@ type HomeScreenProps = {
 export default function HomeScreen({ navigation }: HomeScreenProps) {
   const { theme, isDark } = useTheme();
   const colors = isDark ? Colors.dark : Colors.light;
-  const { viewMode, walletBalance, hasBackedUpSeedPhrase, setHasBackedUpSeedPhrase, transactions, incomingFunds, mergeIncomingFunds, familyContacts, dollarName, sendReminder } = useApp();
+  const { viewMode, walletBalance, hasBackedUpSeedPhrase, setHasBackedUpSeedPhrase, transactions, incomingFunds, mergeIncomingFunds, familyContacts, dollarName, sendReminder, roscaBalance } = useApp();
   const { getPendingActions, activeTrades } = useP2PMarketplace();
   const rootNavigation = useNavigation();
   
@@ -277,6 +277,34 @@ export default function HomeScreen({ navigation }: HomeScreenProps) {
             12% APY
           </ThemedText>
           <Feather name="chevron-right" size={14} color={theme.textSecondary} />
+        </Pressable>
+
+        <Pressable
+          onPress={() => navigation.navigate("RoscaCollection")}
+          style={({ pressed }) => [
+            styles.roscaCard,
+            { 
+              backgroundColor: glassBackground.backgroundColor,
+              borderColor: glassBackground.borderColor,
+              borderWidth: glassBackground.borderWidth,
+              opacity: pressed ? 0.9 : 1 
+            }
+          ]}
+        >
+          <View style={styles.roscaLeft}>
+            <View style={[styles.roscaIconCircle, { backgroundColor: `${BlueprintColors.azure}15` }]}>
+              <Feather name="users" size={22} color={BlueprintColors.azure} />
+            </View>
+            <View style={styles.roscaInfo}>
+              <ThemedText style={[styles.roscaLabel, { color: theme.textSecondary }]}>
+                ROSCA Collection
+              </ThemedText>
+              <ThemedText style={[styles.roscaBalance, { color: theme.text }]}>
+                ${roscaBalance.toLocaleString('en-US', { minimumFractionDigits: 2 })}
+              </ThemedText>
+            </View>
+          </View>
+          <Feather name="chevron-right" size={20} color={theme.textSecondary} />
         </Pressable>
 
         {isBeginnerMode ? (
@@ -1253,5 +1281,38 @@ const styles = StyleSheet.create({
     padding: Spacing.md,
     borderRadius: BorderRadius.lg,
     gap: Spacing.xs,
+  },
+  roscaCard: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    padding: Spacing.lg,
+    borderRadius: BorderRadius.lg,
+  },
+  roscaLeft: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.md,
+    flex: 1,
+  },
+  roscaIconCircle: {
+    width: 48,
+    height: 48,
+    borderRadius: 24,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  roscaInfo: {
+    flex: 1,
+  },
+  roscaLabel: {
+    ...Typography.caption,
+    textTransform: 'uppercase',
+    letterSpacing: 0.5,
+  },
+  roscaBalance: {
+    ...Typography.titleMedium,
+    fontWeight: '700',
+    marginTop: 2,
   },
 });
