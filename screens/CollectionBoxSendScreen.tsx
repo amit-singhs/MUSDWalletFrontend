@@ -12,13 +12,13 @@ import { useTheme } from "@/hooks/useTheme";
 import { useApp } from "@/contexts/AppContext";
 import { HomeStackParamList } from "@/navigation/HomeStackNavigator";
 
-type RoscaSendScreenProps = {
-  navigation: NativeStackNavigationProp<HomeStackParamList, "RoscaSend">;
+type CollectionBoxSendScreenProps = {
+  navigation: NativeStackNavigationProp<HomeStackParamList, "CollectionBoxSend">;
 };
 
 type SendState = 'form' | 'confirming' | 'success' | 'error';
 
-export default function RoscaSendScreen({ navigation }: RoscaSendScreenProps) {
+export default function CollectionBoxSendScreen({ navigation }: CollectionBoxSendScreenProps) {
   const { theme, isDark } = useTheme();
   const { roscaBalance, sendFromRosca } = useApp();
 
@@ -159,12 +159,19 @@ export default function RoscaSendScreen({ navigation }: RoscaSendScreenProps) {
       <ScreenKeyboardAwareScrollView>
         <View style={styles.container}>
           <View style={[styles.availableBalance, { backgroundColor: glassCardBackground, borderColor: glassCardBorder }]}>
-            <Text style={[styles.availableLabel, { color: isDark ? BlueprintColors.frost : BlueprintColors.graphite }]}>
-              Available:
-            </Text>
-            <Text style={[styles.availableAmount, { color: isDark ? BlueprintColors.paper : BlueprintColors.ink }]}>
-              ${formattedBalance}
-            </Text>
+            <View style={styles.availableBalanceContent}>
+              <View style={styles.availableRow}>
+                <Text style={[styles.availableLabel, { color: isDark ? BlueprintColors.frost : BlueprintColors.graphite }]}>
+                  Available:
+                </Text>
+                <Text style={[styles.availableAmount, { color: isDark ? BlueprintColors.paper : BlueprintColors.ink }]}>
+                  ${formattedBalance}
+                </Text>
+              </View>
+              <Text style={[styles.fromLabel, { color: isDark ? BlueprintColors.frost : BlueprintColors.graphite }]}>
+                From Collection Box
+              </Text>
+            </View>
           </View>
 
           <View style={styles.form}>
@@ -313,7 +320,7 @@ export default function RoscaSendScreen({ navigation }: RoscaSendScreenProps) {
                   From:
                 </Text>
                 <Text style={[styles.modalValue, { color: BlueprintColors.azure }]}>
-                  ROSCA Collection
+                  Collection Box
                 </Text>
               </View>
 
@@ -357,12 +364,17 @@ const styles = StyleSheet.create({
     gap: Spacing.xl,
   },
   availableBalance: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: Spacing.sm,
     padding: Spacing.md,
     borderRadius: BorderRadius.sm,
     borderWidth: 1,
+  },
+  availableBalanceContent: {
+    gap: Spacing.xs,
+  },
+  availableRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.sm,
   },
   availableLabel: {
     fontSize: Typography.body.fontSize,
@@ -371,6 +383,10 @@ const styles = StyleSheet.create({
   availableAmount: {
     fontSize: Typography.bodyLarge.fontSize,
     fontWeight: '700',
+  },
+  fromLabel: {
+    fontSize: Typography.caption.fontSize,
+    fontWeight: '500',
   },
   form: {
     gap: Spacing.xl,
@@ -487,7 +503,7 @@ const styles = StyleSheet.create({
   stateAmount: {
     fontSize: 40,
     fontWeight: '300',
-    letterSpacing: 0, // Fixed: was negative, caused clipping
+    letterSpacing: 0,
   },
   stateSubtitle: {
     fontSize: Typography.body.fontSize,

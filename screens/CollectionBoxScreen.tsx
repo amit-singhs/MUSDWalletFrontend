@@ -12,11 +12,11 @@ import { useTheme } from "@/hooks/useTheme";
 import { useApp } from "@/contexts/AppContext";
 import { HomeStackParamList } from "@/navigation/HomeStackNavigator";
 
-type RoscaCollectionScreenProps = {
-  navigation: NativeStackNavigationProp<HomeStackParamList, "RoscaCollection">;
+type CollectionBoxScreenProps = {
+  navigation: NativeStackNavigationProp<HomeStackParamList, "CollectionBox">;
 };
 
-export default function RoscaCollectionScreen({ navigation }: RoscaCollectionScreenProps) {
+export default function CollectionBoxScreen({ navigation }: CollectionBoxScreenProps) {
   const { isDark } = useTheme();
   const { roscaBalance, roscaAddress } = useApp();
   const [showCopiedToast, setShowCopiedToast] = useState(false);
@@ -53,7 +53,7 @@ export default function RoscaCollectionScreen({ navigation }: RoscaCollectionScr
   };
 
   const handleSend = () => {
-    navigation.navigate("RoscaSend");
+    navigation.navigate("CollectionBoxSend");
   };
 
   const canSend = roscaBalance > 0;
@@ -65,9 +65,6 @@ export default function RoscaCollectionScreen({ navigation }: RoscaCollectionScr
           <View style={styles.balanceSection}>
             <Text style={[styles.balanceAmount, { color: isDark ? BlueprintColors.paper : BlueprintColors.ink }]}>
               ${formattedBalance}
-            </Text>
-            <Text style={[styles.balanceLabel, { color: isDark ? BlueprintColors.frost : BlueprintColors.graphite }]}>
-              Collected Balance
             </Text>
           </View>
 
@@ -84,7 +81,7 @@ export default function RoscaCollectionScreen({ navigation }: RoscaCollectionScr
             <AnimatedQRCode 
               value={roscaAddress}
               size={180}
-              label="ROSCA Collection"
+              label="Collection Box"
               showScanPulse={true}
               showScanLine={false}
             />
@@ -136,7 +133,7 @@ export default function RoscaCollectionScreen({ navigation }: RoscaCollectionScr
           </View>
 
           <Text style={[styles.helperText, { color: isDark ? BlueprintColors.frost : BlueprintColors.graphite }]}>
-            Show this QR code to collect payments from your ROSCA members.
+            A separate address for receiving funds apart from your main balance.
           </Text>
 
           <Pressable
@@ -163,6 +160,15 @@ export default function RoscaCollectionScreen({ navigation }: RoscaCollectionScr
             />
           </Pressable>
 
+          <View style={[styles.regionalTermsSection, { borderTopColor: isDark ? 'rgba(126, 200, 227, 0.15)' : 'rgba(74, 144, 217, 0.1)' }]}>
+            <Text style={[styles.alsoKnownLabel, { color: isDark ? BlueprintColors.frost : BlueprintColors.graphite }]}>
+              Also known as
+            </Text>
+            <Text style={[styles.regionalTerms, { color: isDark ? BlueprintColors.frost : BlueprintColors.graphite }]}>
+              Ajo · Esusu · Chama · Stokvel · Committee · Tanda · Paluwagan
+            </Text>
+          </View>
+
           {showCopiedToast ? (
             <View style={[styles.toast, { backgroundColor: BlueprintColors.success }]}>
               <Feather name="check" size={16} color="#FFFFFF" />
@@ -187,11 +193,7 @@ const styles = StyleSheet.create({
   balanceAmount: {
     fontSize: 40,
     fontWeight: '300',
-    letterSpacing: 0, // Fixed: was negative, caused clipping
-  },
-  balanceLabel: {
-    fontSize: Typography.body.fontSize,
-    marginTop: Spacing.xs,
+    letterSpacing: 0,
   },
   qrSection: {
     padding: Spacing.xl,
@@ -240,6 +242,21 @@ const styles = StyleSheet.create({
     fontWeight: '600',
     color: '#FFFFFF',
     letterSpacing: 0.5,
+  },
+  regionalTermsSection: {
+    alignItems: 'center',
+    paddingTop: Spacing.xl,
+    borderTopWidth: 1,
+    gap: Spacing.xs,
+  },
+  alsoKnownLabel: {
+    fontSize: Typography.caption.fontSize,
+    fontWeight: '500',
+  },
+  regionalTerms: {
+    fontSize: Typography.bodySmall.fontSize,
+    textAlign: 'center',
+    lineHeight: 20,
   },
   toast: {
     position: 'absolute',

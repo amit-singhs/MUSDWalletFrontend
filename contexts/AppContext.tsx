@@ -248,7 +248,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     setTransactions(prev => [newTransaction, ...prev]);
   };
 
-  // ROSCA Collection functions
+  // Collection Box functions (internal names kept for backward compatibility)
   const addToRosca = (amount: number) => {
     if (amount > 0) {
       setRoscaBalance(prev => prev + amount);
@@ -260,7 +260,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       return false;
     }
     setRoscaBalance(prev => prev - amount);
-    addTransaction('send', amount, `ROSCA: ${recipient.slice(0, 20)}...`);
+    addTransaction('send', amount, `Collection Box: ${recipient.slice(0, 20)}...`);
     return true;
   };
 

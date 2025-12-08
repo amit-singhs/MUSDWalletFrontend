@@ -280,31 +280,24 @@ export default function HomeScreen({ navigation }: HomeScreenProps) {
         </Pressable>
 
         <Pressable
-          onPress={() => navigation.navigate("RoscaCollection")}
+          onPress={() => navigation.navigate("CollectionBox")}
           style={({ pressed }) => [
-            styles.roscaCard,
+            styles.collectionBoxRow,
             { 
-              backgroundColor: glassBackground.backgroundColor,
-              borderColor: glassBackground.borderColor,
-              borderWidth: glassBackground.borderWidth,
-              opacity: pressed ? 0.9 : 1 
+              borderBottomColor: isDark ? 'rgba(126, 200, 227, 0.15)' : 'rgba(74, 144, 217, 0.1)',
+              opacity: pressed ? 0.7 : 1 
             }
           ]}
         >
-          <View style={styles.roscaLeft}>
-            <View style={[styles.roscaIconCircle, { backgroundColor: `${BlueprintColors.azure}15` }]}>
-              <Feather name="users" size={22} color={BlueprintColors.azure} />
-            </View>
-            <View style={styles.roscaInfo}>
-              <ThemedText style={[styles.roscaLabel, { color: theme.textSecondary }]}>
-                ROSCA Collection
-              </ThemedText>
-              <ThemedText style={[styles.roscaBalance, { color: theme.text }]}>
-                ${roscaBalance.toLocaleString('en-US', { minimumFractionDigits: 2 })}
-              </ThemedText>
-            </View>
+          <ThemedText style={[styles.collectionBoxLabel, { color: isDark ? BlueprintColors.frost : BlueprintColors.graphite }]}>
+            Collection Box
+          </ThemedText>
+          <View style={styles.collectionBoxRight}>
+            <ThemedText style={[styles.collectionBoxBalance, { color: isDark ? BlueprintColors.paper : BlueprintColors.ink }]}>
+              ${roscaBalance.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+            </ThemedText>
+            <Feather name="chevron-right" size={18} color={theme.textSecondary} />
           </View>
-          <Feather name="chevron-right" size={20} color={theme.textSecondary} />
         </Pressable>
 
         {isBeginnerMode ? (
@@ -1282,37 +1275,25 @@ const styles = StyleSheet.create({
     borderRadius: BorderRadius.lg,
     gap: Spacing.xs,
   },
-  roscaCard: {
+  collectionBoxRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    padding: Spacing.lg,
-    borderRadius: BorderRadius.lg,
+    paddingVertical: Spacing.md,
+    paddingHorizontal: Spacing.xs,
+    borderBottomWidth: 1,
   },
-  roscaLeft: {
+  collectionBoxLabel: {
+    ...Typography.body,
+    fontWeight: '500',
+  },
+  collectionBoxRight: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: Spacing.md,
-    flex: 1,
+    gap: Spacing.sm,
   },
-  roscaIconCircle: {
-    width: 48,
-    height: 48,
-    borderRadius: 24,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  roscaInfo: {
-    flex: 1,
-  },
-  roscaLabel: {
-    ...Typography.caption,
-    textTransform: 'uppercase',
-    letterSpacing: 0.5,
-  },
-  roscaBalance: {
-    ...Typography.titleMedium,
-    fontWeight: '700',
-    marginTop: 2,
+  collectionBoxBalance: {
+    ...Typography.body,
+    fontWeight: '600',
   },
 });

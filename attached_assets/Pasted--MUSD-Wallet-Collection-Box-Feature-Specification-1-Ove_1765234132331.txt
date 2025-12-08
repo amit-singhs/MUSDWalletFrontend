@@ -1,0 +1,398 @@
+---
+
+# MUSD Wallet: Collection Box Feature Specification
+
+## 1. Overview
+
+The Collection Box provides users with a secondary address separate from their main wallet balance. This address allows users to receive funds they wish to keep apart from their personal balance.
+
+## 2. Feature Summary
+
+| Element | Description |
+|---------|-------------|
+| Feature Name | Collection Box |
+| Purpose | Separate address for receiving funds apart from personal balance |
+| Core Functions | Display QR code, show balance, send from balance |
+
+## 3. Wallet Structure
+
+The wallet maintains two distinct balances:
+
+```
+┌─────────────────────────────────────┐
+│ MAIN WALLET                         │
+│ User's personal funds               │
+│ Primary address                     │
+├─────────────────────────────────────┤
+│ COLLECTION BOX                      │
+│ Funds received separately           │
+│ Secondary address                   │
+└─────────────────────────────────────┘
+```
+
+Both balances display MUSD only. The addresses are distinct and funds do not automatically mix.
+
+## 4. User Interface Specifications
+
+### 4.1 Home Screen Placement
+
+The Collection Box appears as a secondary element below the main wallet interface.
+
+```
+┌─────────────────────────────────────────┐
+│                                         │
+│              $247.50                    │
+│            Your Balance                 │
+│                                         │
+│    [+ Add]              [Send →]        │
+│                                         │
+│  ─────────────────────────────────────  │
+│                                         │
+│  [Other primary features here]          │
+│                                         │
+│  ─────────────────────────────────────  │
+│                                         │
+│  Collection Box                 $0.00 → │
+│                                         │
+└─────────────────────────────────────────┘
+```
+
+**Specifications:**
+- Appears as a simple row item, not a highlighted card
+- Shows label "Collection Box" on left
+- Shows current balance on right
+- Right chevron (→) indicates tappable
+- Tapping opens Collection Box screen
+- No special background treatment or visual emphasis
+- No icon required
+
+### 4.2 Collection Box Screen
+
+```
+┌─────────────────────────────────────────┐
+│  ← Collection Box                       │
+│                                         │
+│              $200.00                    │
+│                                         │
+│  ┌─────────────────────────────────┐   │
+│  │                                 │   │
+│  │         [QR CODE]               │   │
+│  │                                 │   │
+│  │   bitcoincash:qp4m2...         │   │
+│  │                                 │   │
+│  │   [Copy]        [Share]         │   │
+│  │                                 │   │
+│  └─────────────────────────────────┘   │
+│                                         │
+│  A separate address for receiving       │
+│  funds apart from your main balance.    │
+│                                         │
+│  [SEND FROM THIS BALANCE →]             │
+│                                         │
+├─────────────────────────────────────────┤
+│  Also known as                          │
+│  Ajo · Esusu · Chama · Stokvel ·        │
+│  Committee · Tanda · Paluwagan          │
+└─────────────────────────────────────────┘
+```
+
+**Specifications:**
+
+**Header:**
+- Back arrow returns to home screen
+- Title: "Collection Box"
+
+**Balance Display:**
+- Large balance figure
+- Updates when funds received
+- Format: Dollar sign, amount to 2 decimal places
+
+**QR Code Section:**
+- QR code displayed, minimum 200x200 points
+- QR encodes the Collection Box address in BIP-21 URI format
+- Truncated address displayed below QR code
+
+**Action Buttons:**
+- Copy button: Copies full address to clipboard
+  - On tap: Show brief toast "Address copied"
+- Share button: Opens system share sheet
+  - Share content: Full address as text
+
+**Helper Text:**
+- "A separate address for receiving funds apart from your main balance."
+
+**Send Button:**
+- Label: "SEND FROM THIS BALANCE →"
+- Disabled (grayed out) when balance is $0.00
+- Enabled when balance > $0.00
+
+**Regional Terms Footer:**
+- Light separator above
+- Label: "Also known as"
+- Terms displayed inline: Ajo · Esusu · Chama · Stokvel · Committee · Tanda · Paluwagan
+- Secondary text color, smaller font size
+- Informational only, not interactive
+
+### 4.3 Send from Collection Box Screen
+
+```
+┌─────────────────────────────────────────┐
+│  ← Send                                 │
+│                                         │
+│  Available: $200.00                     │
+│  From Collection Box                    │
+│                                         │
+│  To                                     │
+│  ┌─────────────────────────────────┐   │
+│  │ Scan QR or paste address        │   │
+│  │                            [⎘]  │   │
+│  └─────────────────────────────────┘   │
+│  [SCAN QR CODE]                         │
+│                                         │
+│  Amount                                 │
+│  ┌─────────────────────────────────┐   │
+│  │ $                          [MAX]│   │
+│  └─────────────────────────────────┘   │
+│                                         │
+│  [SEND →]                               │
+│                                         │
+└─────────────────────────────────────────┘
+```
+
+**Specifications:**
+
+**Header:**
+- Back arrow returns to Collection Box screen
+- Title: "Send"
+
+**Available Balance:**
+- Format: "Available: $X.XX"
+- Subtitle: "From Collection Box"
+
+**Recipient Field:**
+- Text input field
+- Placeholder: "Scan QR or paste address"
+- Paste button on right side
+- Validates address format on input
+
+**Scan QR Button:**
+- Opens camera for QR scanning
+- Parses BIP-21 URI format
+- Populates fields on successful scan
+
+**Amount Field:**
+- Numeric input with dollar sign prefix
+- MAX button fills with full available balance
+- Validates amount does not exceed available
+
+**Send Button:**
+- Disabled until valid address AND valid amount entered
+- On tap: Show confirmation dialog
+
+### 4.4 Send Confirmation Dialog
+
+```
+┌─────────────────────────────────────────┐
+│                                         │
+│  Confirm Send                           │
+│                                         │
+│  Amount: $200.00                        │
+│  To: bitcoincash:qp4m2abc...xyz         │
+│                                         │
+│  From: Collection Box                   │
+│                                         │
+│  [CANCEL]            [CONFIRM SEND]     │
+│                                         │
+└─────────────────────────────────────────┘
+```
+
+**Specifications:**
+- Modal dialog overlay
+- Shows amount and truncated recipient address
+- Source label: "From: Collection Box"
+- Cancel dismisses dialog
+- Confirm Send initiates transaction
+
+### 4.5 Send Success Screen
+
+```
+┌─────────────────────────────────────────┐
+│                                         │
+│               ✓                         │
+│                                         │
+│             Sent                        │
+│           $200.00                       │
+│                                         │
+│            [DONE]                       │
+│                                         │
+└─────────────────────────────────────────┘
+```
+
+**Specifications:**
+- Checkmark icon
+- Amount sent displayed
+- Done button returns to Collection Box screen
+
+### 4.6 Send Error State
+
+```
+┌─────────────────────────────────────────┐
+│                                         │
+│               ✗                         │
+│                                         │
+│        Send Failed                      │
+│                                         │
+│   Something went wrong.                 │
+│   Please try again.                     │
+│                                         │
+│           [TRY AGAIN]                   │
+│                                         │
+└─────────────────────────────────────────┘
+```
+
+**Specifications:**
+- X icon
+- Try Again returns to Send screen with fields preserved
+
+## 5. QR Code Specifications
+
+### 5.1 QR Code Display
+
+**Format:** BIP-21 URI
+
+```
+bitcoincash:<collection_box_address>
+```
+
+**QR Code Parameters:**
+- Error correction level: M (15%)
+- Minimum module size: Scannable from 30cm distance
+- Quiet zone: Minimum 4 modules
+
+### 5.2 QR Code Scanning
+
+**Accepted formats:**
+- BIP-21 URI: `bitcoincash:<address>`
+- BIP-21 URI with amount: `bitcoincash:<address>?amount=<value>`
+- Plain address: `<address>`
+
+**Behavior:**
+- If amount parameter present, populate amount field
+- If only address, populate address field only
+
+## 6. Data Display Formatting
+
+### 6.1 Balance Formatting
+
+| Balance | Display |
+|---------|---------|
+| 0 | $0.00 |
+| 200 | $200.00 |
+| 1234.5 | $1,234.50 |
+| 1234.567 | $1,234.56 |
+
+- Always show 2 decimal places
+- Use comma as thousands separator
+- Round down for display
+
+### 6.2 Address Formatting
+
+**Full address (for copy/share):**
+```
+bitcoincash:qp4m2abcdefghijklmnopqrstuvwxyz123456789
+```
+
+**Truncated address (for display):**
+```
+bitcoincash:qp4m2...
+```
+
+**Confirmation dialog truncation:**
+```
+bitcoincash:qp4m2abc...xyz
+```
+
+## 7. Regional Terms Reference
+
+| Term | Region |
+|------|--------|
+| Ajo | Nigeria (Yoruba) |
+| Esusu | Nigeria |
+| Chama | Kenya |
+| Stokvel | South Africa |
+| Committee | Pakistan, India |
+| Tanda | Latin America |
+| Paluwagan | Philippines |
+
+## 8. State Management
+
+### 8.1 Collection Box Balance
+
+- Persists across app sessions
+- Updates when transactions received
+- Deducts when send is confirmed
+- Independent from main wallet balance
+
+### 8.2 Screen States
+
+**Collection Box Screen:**
+- Balance = $0.00: Send button disabled
+- Balance > $0.00: Send button enabled
+
+**Send Screen:**
+- Empty: Send button disabled
+- Valid address + valid amount: Send button enabled
+
+## 9. Navigation Flow
+
+```
+Home Screen
+    │
+    └── Tap "Collection Box" row
+            │
+            └── Collection Box Screen
+                    │
+                    └── Tap "Send from this balance"
+                            │
+                            └── Send Screen
+                                    │
+                                    └── Confirm → Success/Error
+                                            │
+                                            └── Done → Collection Box Screen
+```
+
+## 10. Accessibility
+
+- All buttons minimum tap target 44x44 points
+- Balance figures minimum 24pt font
+- QR code sufficient contrast
+- Copy confirmation provides haptic feedback
+
+## 11. Copy and Labels Reference
+
+| Element | Text |
+|---------|------|
+| Home row label | Collection Box |
+| Screen title | Collection Box |
+| Helper text | A separate address for receiving funds apart from your main balance. |
+| Send button | SEND FROM THIS BALANCE → |
+| Copy toast | Address copied |
+| Regional terms label | Also known as |
+| Regional terms | Ajo · Esusu · Chama · Stokvel · Committee · Tanda · Paluwagan |
+| Send screen source | From Collection Box |
+| Address placeholder | Scan QR or paste address |
+| Scan button | SCAN QR CODE |
+| MAX button | MAX |
+| Confirm dialog title | Confirm Send |
+| Confirm source | From: Collection Box |
+| Cancel button | CANCEL |
+| Confirm button | CONFIRM SEND |
+| Success title | Sent |
+| Done button | DONE |
+| Error title | Send Failed |
+| Error message | Something went wrong. Please try again. |
+| Try again button | TRY AGAIN |
+
+---
+
+*End of specification*
