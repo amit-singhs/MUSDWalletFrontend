@@ -1,9 +1,10 @@
 import React, { useState, useMemo } from 'react';
-import { View, Text, StyleSheet, Pressable, TextInput } from 'react-native';
+import { View, Text, StyleSheet, Pressable, TextInput, Platform, ScrollView } from 'react-native';
 import Animated, { FadeInUp, FadeInDown, FadeIn } from 'react-native-reanimated';
 import { Feather } from '@expo/vector-icons';
+import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Colors, BlueprintColors, Spacing, BorderRadius, Typography } from '@/constants/theme';
-import { ScreenKeyboardAwareScrollView } from '@/components/ScreenKeyboardAwareScrollView';
 
 interface Props {
   onContinue: (dollarName: string) => void;
@@ -13,6 +14,9 @@ const EXAMPLE_NAMES = ['$grace', '$mama.emeka', '$firstnamelastname'];
 
 export default function DollarNameScreen({ onContinue }: Props) {
   const [dollarName, setDollarName] = useState('');
+  const insets = useSafeAreaInsets();
+
+  const Container = Platform.OS === 'web' ? ScrollView : KeyboardAwareScrollView;
 
   const colors = Colors.dark;
   const primaryTextColor = BlueprintColors.paper;
@@ -70,8 +74,16 @@ export default function DollarNameScreen({ onContinue }: Props) {
   };
 
   return (
-    <ScreenKeyboardAwareScrollView
-      contentContainerStyle={styles.contentContainer}
+    <Container
+      style={{ flex: 1, backgroundColor: 'transparent' }}
+      contentContainerStyle={[
+        styles.contentContainer,
+        {
+          paddingTop: insets.top + Spacing.xl,
+          paddingBottom: insets.bottom + Spacing.xl,
+        }
+      ]}
+      keyboardShouldPersistTaps="handled"
     >
       <Animated.View 
         entering={FadeInDown.delay(100).springify()}
@@ -188,14 +200,13 @@ export default function DollarNameScreen({ onContinue }: Props) {
           />
         </Pressable>
       </Animated.View>
-    </ScreenKeyboardAwareScrollView>
+    </Container>
   );
 }
 
 const styles = StyleSheet.create({
   contentContainer: {
-    paddingTop: Spacing.xl,
-    paddingBottom: Spacing['2xl'],
+    paddingHorizontal: Spacing.xl,
   },
   headerContainer: {
     marginBottom: Spacing.xl,

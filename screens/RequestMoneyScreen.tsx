@@ -11,12 +11,9 @@ import { Button } from '@/components/Button';
 import { Colors, BlueprintColors, Spacing, BorderRadius, Typography } from '@/constants/theme';
 import { useApp } from '@/contexts/AppContext';
 import { FamilyContact, SenderLocation } from '@/utils/onboardingData';
+import { HomeStackParamList } from '@/navigation/HomeStackNavigator';
 
-type RootStackParamList = {
-  RequestMoney: { contactId?: string } | undefined;
-};
-
-type Props = NativeStackScreenProps<RootStackParamList, 'RequestMoney'>;
+type Props = NativeStackScreenProps<HomeStackParamList, 'RequestMoney'>;
 
 const LOCATION_LABELS: Record<SenderLocation, string> = {
   united_states: 'United States',

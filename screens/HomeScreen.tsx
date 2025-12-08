@@ -284,7 +284,14 @@ export default function HomeScreen({ navigation }: HomeScreenProps) {
             {hasNoBalance ? (
               hasWaitingFamily && primaryWaitingContact ? (
                 <View style={styles.waitingState}>
-                  <View style={styles.waitingCard}>
+                  <View style={[
+                    styles.waitingCard,
+                    {
+                      backgroundColor: glassBackground.backgroundColor,
+                      borderColor: glassBackground.borderColor,
+                      borderWidth: glassBackground.borderWidth,
+                    }
+                  ]}>
                     <View style={[styles.waitingIconCircle, { backgroundColor: `${BlueprintColors.azure}15` }]}>
                       <Feather name="clock" size={32} color={BlueprintColors.azure} />
                     </View>
@@ -1049,9 +1056,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     padding: Spacing.xl,
     borderRadius: BorderRadius.xl,
-    backgroundColor: 'rgba(26, 92, 149, 0.6)',
-    borderWidth: 1,
-    borderColor: 'rgba(74, 144, 217, 0.2)',
     width: '100%',
     gap: Spacing.md,
   },

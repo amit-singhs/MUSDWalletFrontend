@@ -1,9 +1,10 @@
 import React, { useState } from 'react';
-import { View, Text, StyleSheet, Pressable, TextInput } from 'react-native';
+import { View, Text, StyleSheet, Pressable, TextInput, Platform, ScrollView } from 'react-native';
 import Animated, { FadeInUp, FadeInDown } from 'react-native-reanimated';
 import { Feather } from '@expo/vector-icons';
+import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Colors, BlueprintColors, Spacing, BorderRadius, Typography } from '@/constants/theme';
-import { ScreenKeyboardAwareScrollView } from '@/components/ScreenKeyboardAwareScrollView';
 
 interface Props {
   onContinue: (phoneNumber: string) => void;
@@ -28,7 +29,9 @@ export default function PhoneInputScreen({ onContinue }: Props) {
   const [selectedCountry, setSelectedCountry] = useState<CountryCode>(COUNTRY_CODES[0]);
   const [phoneNumber, setPhoneNumber] = useState('');
   const [showCountryPicker, setShowCountryPicker] = useState(false);
+  const insets = useSafeAreaInsets();
 
+  const Container = Platform.OS === 'web' ? ScrollView : KeyboardAwareScrollView;
   const colors = Colors.dark;
   const primaryTextColor = BlueprintColors.paper;
   const secondaryTextColor = BlueprintColors.frost;
@@ -50,8 +53,17 @@ export default function PhoneInputScreen({ onContinue }: Props) {
   };
 
   return (
-    <ScreenKeyboardAwareScrollView
-      contentContainerStyle={styles.contentContainer}
+    <Container
+      style={{ flex: 1, backgroundColor: 'transparent' }}
+      contentContainerStyle={[
+        styles.contentContainer,
+        {
+          paddingTop: insets.top + Spacing.xl,
+          paddingBottom: insets.bottom + Spacing.xl,
+          paddingHorizontal: Spacing.xl,
+        }
+      ]}
+      keyboardShouldPersistTaps="handled"
     >
       <Animated.View 
         entering={FadeInDown.delay(100).springify()}
@@ -164,7 +176,7 @@ export default function PhoneInputScreen({ onContinue }: Props) {
           />
         </Pressable>
       </Animated.View>
-    </ScreenKeyboardAwareScrollView>
+    </Container>
   );
 }
 
