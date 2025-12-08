@@ -605,8 +605,8 @@ export default function HomeScreen({ navigation }: HomeScreenProps) {
             <View style={[
               styles.backupModalContent, 
               { 
-                backgroundColor: theme.surface,
-                borderColor: colors.border,
+                backgroundColor: `${BlueprintColors.midnight}E6`,
+                borderColor: `${BlueprintColors.cyan}30`,
                 borderWidth: 1,
               }
             ]}>
@@ -662,8 +662,8 @@ export default function HomeScreen({ navigation }: HomeScreenProps) {
               style={[
                 styles.actionsSheet, 
                 { 
-                  backgroundColor: theme.surface,
-                  borderColor: colors.border,
+                  backgroundColor: `${BlueprintColors.midnight}E6`,
+                  borderColor: `${BlueprintColors.cyan}30`,
                   borderWidth: 1,
                   borderBottomWidth: 0,
                 }
