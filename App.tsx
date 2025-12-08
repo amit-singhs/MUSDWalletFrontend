@@ -5,7 +5,6 @@ import { KeyboardProvider } from "react-native-keyboard-controller";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { StatusBar } from "expo-status-bar";
 import { LinearGradient } from "expo-linear-gradient";
-import * as Font from "expo-font";
 import * as SplashScreen from "expo-splash-screen";
 
 import RootNavigator from "@/navigation/RootNavigator";
@@ -29,13 +28,8 @@ export default function App() {
 
   const initializeApp = async () => {
     try {
-      await Font.loadAsync({
-        'Inter-Light': require('./assets/fonts/Inter-Light.ttf'),
-        'Inter-Regular': require('./assets/fonts/Inter-Regular.ttf'),
-      });
-      console.log('[App] Fonts loaded successfully');
-      setAppIsReady(true);
       console.log('[App] === APP INITIALIZATION COMPLETED ===');
+      setAppIsReady(true);
     } catch (error) {
       console.error('[App] Error during initialization:', error);
       setAppIsReady(true);

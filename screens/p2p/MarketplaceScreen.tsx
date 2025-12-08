@@ -135,7 +135,7 @@ const styles = StyleSheet.create({
   },
   title: {
     fontSize: 28,
-    fontFamily: 'Inter-Light',
+    fontWeight: '400',
     letterSpacing: 0,
   },
   subtitle: {
