@@ -52,18 +52,26 @@ Preferred communication style: Simple, everyday language.
   - **Advanced Mode ("Yield")**: Full three-pool experience with risk categorization, TVL, lock periods, and detailed staking information.
 **Loyalty & Rewards**: Tiered system, progress tracking, merchant-specific coupons.
 **Settings & Preferences**: Profile customization, mode switching, feature toggles.
-**Stage 1 Onboarding (Conversational Questions)**:
-  - 6-screen conversational flow that runs before wallet creation
-  - Screens: Currency Selection → Devaluation Awareness → Pain Points → Dollar Frequency → Current Method (conditional) → Pivot
-  - Auto-advance on single selections; multi-select (Pain Points) requires Continue button
-  - Conditional skip: CurrentMethodScreen skipped if user has no pain points AND never needed dollars
-  - Two Pivot variants: Version A ("What if you could hold dollars?") for users with pain points/dollar use; Version B for new users
-  - Data persisted to AsyncStorage for later personalization
-  - Files: `utils/onboardingData.ts`, `navigation/Stage1OnboardingNavigator.tsx`, `screens/onboarding/stage1/*`
+**Stage 1 Onboarding (Remittance Edition)**:
+  - 10-screen conversational flow focused on remittance recipients
+  - Screens: ReceiveFrequency → ReceiveMethod → FeeAwareness → FeeLoss (conditional) → TheCall → Solution → FAQ → PhoneInput → DollarName → Welcome
+  - Conditional FeeLoss: Only shown if user is aware of fees (shows fee calculation)
+  - PhoneInput: Country code selector with flag emojis for Nigeria, Kenya, Philippines, Pakistan, Ghana
+  - DollarName: Choose unique $username (3-20 lowercase chars, letters/numbers/dots)
+  - Data persisted to AsyncStorage via `utils/onboardingData.ts`
+  - Files: `navigation/Stage1OnboardingNavigator.tsx`, `screens/onboarding/stage1/*`
+  - **Important**: PhoneInputScreen and DollarNameScreen use KeyboardAwareScrollView directly (not ScreenKeyboardAwareScrollView) because Stage1OnboardingNavigator has no headers/tab bars
 **Onboarding Flow (Wallet Creation)**:
   - **Simple Mode ("Digital Dollars")**: Story-driven narrative with 5 illustrated screens explaining digital dollars.
   - **Advanced Mode ("I know what crypto is")**: Seed phrase generation and blockchain education.
 **POS Onboarding**: Role-based tutorials for Owners and Employees.
+**Family Contacts & Evangelism Toolkit**:
+  - **Family Contacts**: Store family members who send money, including name, relationship, country, and preferred send method
+  - **Add Family Member Screen**: `screens/AddFamilyMemberScreen.tsx` - Add new family senders with relationship picker
+  - **Evangelism Toolkit Screen**: `screens/EvangelismToolkitScreen.tsx` - Pre-written messages, talking points, Western Union fee calculator
+  - **Request Money Screen**: `screens/RequestMoneyScreen.tsx` - Request funds with notes and quick-share (WhatsApp, SMS, clipboard)
+  - **Waiting State UI**: HomeScreen shows "Waiting for [family member]" when balance=$0 and contacts exist
+  - **Navigation**: All screens in `HomeStackNavigator` with proper TypeScript types
 **Synchronous Refund System**: POS-based system for immediate, physical-store refunds via QR scan.
 **P2P Marketplace**: Peer-to-peer trading system for MUSD with local currency featuring bidirectional offer architecture:
   - **Bidirectional Trading**: Users can either CREATE offers or TAKE existing offers on both BUY and SELL sides
