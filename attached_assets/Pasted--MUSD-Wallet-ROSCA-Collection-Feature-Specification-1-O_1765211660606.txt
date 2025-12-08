@@ -1,0 +1,425 @@
+---
+
+# MUSD Wallet: ROSCA Collection Feature Specification
+
+## 1. Overview
+
+The ROSCA Collection feature provides users with a dedicated address separate from their main wallet balance. This address is used to collect contributions during in-person ROSCA (Rotating Savings and Credit Association) meetings. The feature ensures collected funds remain visually and functionally separated from the user's personal funds.
+
+## 2. Feature Summary
+
+| Element | Description |
+|---------|-------------|
+| Purpose | Separate address for collecting ROSCA contributions |
+| Core Functions | Display QR code, show balance, send from balance |
+| User Interaction | Minimal - display and send only |
+
+## 3. Wallet Structure
+
+The wallet maintains two distinct balances:
+
+```
+┌─────────────────────────────────────┐
+│ MAIN WALLET                         │
+│ User's personal funds               │
+│ Primary address                     │
+├─────────────────────────────────────┤
+│ ROSCA COLLECTION                    │
+│ Funds collected from ROSCA members  │
+│ Separate address                    │
+└─────────────────────────────────────┘
+```
+
+Both balances display MUSD only. The addresses are distinct and funds do not automatically mix.
+
+## 4. User Interface Specifications
+
+### 4.1 Home Screen Modification
+
+Add a ROSCA Collection section below the main balance display.
+
+```
+┌─────────────────────────────────────────┐
+│                                         │
+│              $247.50                    │
+│            Your Balance                 │
+│                                         │
+│    [+ Add]              [Send →]        │
+│                                         │
+├─────────────────────────────────────────┤
+│                                         │
+│  ROSCA Collection           $0.00       │
+│  Tap to collect or send    [View →]     │
+│                                         │
+└─────────────────────────────────────────┘
+```
+
+**Specifications:**
+- Section appears below main wallet actions
+- Shows current ROSCA collection balance
+- Balance updates in real-time when funds received
+- Tapping anywhere on the section opens ROSCA Collection screen
+- Label "ROSCA Collection" is static
+- Subtitle text: "Tap to collect or send"
+
+### 4.2 ROSCA Collection Screen
+
+Primary screen for ROSCA functionality.
+
+```
+┌─────────────────────────────────────────┐
+│  ← ROSCA Collection                     │
+│                                         │
+│              $200.00                    │
+│        Collected Balance                │
+│                                         │
+│  ┌─────────────────────────────────┐   │
+│  │                                 │   │
+│  │                                 │   │
+│  │         [QR CODE]               │   │
+│  │                                 │   │
+│  │                                 │   │
+│  │   bitcoincash:qp4m2...         │   │
+│  │                                 │   │
+│  │   [Copy]        [Share]         │   │
+│  │                                 │   │
+│  └─────────────────────────────────┘   │
+│                                         │
+│  Show this QR code to collect           │
+│  payments from your ROSCA members.      │
+│                                         │
+│  [SEND FROM THIS BALANCE →]             │
+│                                         │
+└─────────────────────────────────────────┘
+```
+
+**Specifications:**
+
+**Header:**
+- Back arrow returns to home screen
+- Title: "ROSCA Collection"
+
+**Balance Display:**
+- Large, prominent balance figure
+- Label below: "Collected Balance"
+- Updates when funds received
+- Format: Dollar sign, amount to 2 decimal places
+
+**QR Code Section:**
+- QR code prominently displayed, minimum 200x200 points
+- QR encodes the ROSCA collection address in BIP-21 URI format
+- Truncated address displayed below QR code
+- Format: Show first 15 characters + "..."
+
+**Action Buttons:**
+- Copy button: Copies full address to clipboard
+  - On tap: Show brief toast "Address copied"
+- Share button: Opens system share sheet
+  - Share content: Full address as text
+
+**Helper Text:**
+- Static text: "Show this QR code to collect payments from your ROSCA members."
+
+**Send Button:**
+- Full-width button at bottom
+- Label: "SEND FROM THIS BALANCE →"
+- Disabled state (grayed out) when balance is $0.00
+- Enabled when balance > $0.00
+
+### 4.3 Send from ROSCA Balance Screen
+
+Screen for sending collected funds to the ROSCA winner.
+
+```
+┌─────────────────────────────────────────┐
+│  ← Send                                 │
+│                                         │
+│  Available: $200.00                     │
+│                                         │
+│  To                                     │
+│  ┌─────────────────────────────────┐   │
+│  │ Scan QR or paste address        │   │
+│  │                            [⎘]  │   │
+│  └─────────────────────────────────┘   │
+│  [SCAN QR CODE]                         │
+│                                         │
+│  Amount                                 │
+│  ┌─────────────────────────────────┐   │
+│  │ $                          [MAX]│   │
+│  └─────────────────────────────────┘   │
+│                                         │
+│                                         │
+│                                         │
+│  [SEND →]                               │
+│                                         │
+└─────────────────────────────────────────┘
+```
+
+**Specifications:**
+
+**Header:**
+- Back arrow returns to ROSCA Collection screen
+- Title: "Send"
+
+**Available Balance:**
+- Shows ROSCA collection balance
+- Format: "Available: $X.XX"
+- This is the maximum sendable amount
+
+**Recipient Field:**
+- Text input field
+- Placeholder: "Scan QR or paste address"
+- Paste button (clipboard icon) on right side
+- Validates address format on input
+- Shows error state for invalid addresses
+
+**Scan QR Button:**
+- Tapping opens camera for QR scanning
+- Parses BIP-21 URI format
+- Populates address field on successful scan
+- If scanned QR contains amount, populate amount field
+
+**Amount Field:**
+- Numeric input with dollar sign prefix
+- MAX button fills with full available balance
+- Validates amount does not exceed available balance
+- Shows error state if amount > available
+
+**Send Button:**
+- Disabled until valid address AND valid amount entered
+- On tap: Show confirmation dialog
+
+### 4.4 Send Confirmation Dialog
+
+```
+┌─────────────────────────────────────────┐
+│                                         │
+│  Confirm Send                           │
+│                                         │
+│  Amount: $200.00                        │
+│  To: bitcoincash:qp4m2abc...xyz         │
+│                                         │
+│  From: ROSCA Collection                 │
+│                                         │
+│  [CANCEL]            [CONFIRM SEND]     │
+│                                         │
+└─────────────────────────────────────────┘
+```
+
+**Specifications:**
+- Modal dialog overlay
+- Shows amount, truncated recipient address
+- Indicates funds are from ROSCA Collection
+- Cancel dismisses dialog
+- Confirm Send initiates transaction
+
+### 4.5 Send Success Screen
+
+```
+┌─────────────────────────────────────────┐
+│                                         │
+│                                         │
+│               ✓                         │
+│                                         │
+│             Sent                        │
+│                                         │
+│           $200.00                       │
+│                                         │
+│                                         │
+│            [DONE]                       │
+│                                         │
+└─────────────────────────────────────────┘
+```
+
+**Specifications:**
+- Full screen success state
+- Checkmark icon
+- "Sent" label
+- Amount sent
+- Done button returns to ROSCA Collection screen
+- ROSCA Collection balance should now reflect the deduction
+
+### 4.6 Send Error State
+
+If transaction fails:
+
+```
+┌─────────────────────────────────────────┐
+│                                         │
+│                                         │
+│               ✗                         │
+│                                         │
+│        Send Failed                      │
+│                                         │
+│   Something went wrong.                 │
+│   Please try again.                     │
+│                                         │
+│           [TRY AGAIN]                   │
+│                                         │
+└─────────────────────────────────────────┘
+```
+
+**Specifications:**
+- Full screen error state
+- X icon
+- "Send Failed" label
+- Generic error message
+- Try Again returns to Send screen with fields preserved
+
+## 5. QR Code Specifications
+
+### 5.1 QR Code Display (Receiving)
+
+**Format:** BIP-21 URI
+
+```
+bitcoincash:<rosca_collection_address>
+```
+
+**Example:**
+```
+bitcoincash:qp4m2abcdefghijklmnopqrstuvwxyz123456789
+```
+
+**QR Code Parameters:**
+- Error correction level: M (15%)
+- Minimum module size: Ensure scannable from 30cm distance
+- Quiet zone: Minimum 4 modules
+
+### 5.2 QR Code Scanning (Sending)
+
+**Accepted formats:**
+- BIP-21 URI: `bitcoincash:<address>`
+- BIP-21 URI with amount: `bitcoincash:<address>?amount=<value>`
+- Plain address: `<address>`
+
+**Behavior:**
+- If amount parameter present, populate amount field
+- If only address, populate address field only
+
+## 6. Data Display Formatting
+
+### 6.1 Balance Formatting
+
+| Balance | Display |
+|---------|---------|
+| 0 | $0.00 |
+| 200 | $200.00 |
+| 1234.5 | $1,234.50 |
+| 1234.567 | $1,234.56 |
+
+- Always show 2 decimal places
+- Use comma as thousands separator
+- Round down for display (do not round up)
+
+### 6.2 Address Formatting
+
+**Full address (for copy/share):**
+```
+bitcoincash:qp4m2abcdefghijklmnopqrstuvwxyz123456789
+```
+
+**Truncated address (for display):**
+```
+bitcoincash:qp4m2...
+```
+
+Show prefix + first 5 characters after prefix + "..."
+
+**Confirmation dialog truncation:**
+```
+bitcoincash:qp4m2abc...xyz
+```
+
+Show prefix + first 8 characters + "..." + last 3 characters
+
+## 7. State Management
+
+### 7.1 ROSCA Collection Balance
+
+- Persists across app sessions
+- Updates in real-time when transactions received
+- Deducts immediately when send is confirmed
+- Independent from main wallet balance
+
+### 7.2 Screen States
+
+**ROSCA Collection Screen:**
+- Default state: Shows current balance and QR
+- Empty state: Balance shows $0.00, send button disabled
+- Receiving state: Balance updates as funds arrive
+
+**Send Screen:**
+- Empty state: Both fields empty, send button disabled
+- Partial state: One field filled, send button disabled
+- Ready state: Both fields valid, send button enabled
+- Loading state: After confirm, show loading indicator
+- Success/Error: Show respective screens
+
+## 8. Navigation Flow
+
+```
+Home Screen
+    │
+    ├── [Main wallet actions remain unchanged]
+    │
+    └── Tap "ROSCA Collection"
+            │
+            └── ROSCA Collection Screen
+                    │
+                    ├── [Display QR / Copy / Share]
+                    │
+                    └── Tap "Send from this balance"
+                            │
+                            └── Send Screen
+                                    │
+                                    ├── Scan QR → Camera
+                                    │
+                                    └── Tap "Send"
+                                            │
+                                            └── Confirmation Dialog
+                                                    │
+                                                    ├── Cancel → Send Screen
+                                                    │
+                                                    └── Confirm → Success/Error
+                                                            │
+                                                            └── Done → ROSCA Collection Screen
+```
+
+## 9. Accessibility
+
+- All buttons have minimum tap target of 44x44 points
+- Balance figures use large, readable font size (minimum 24pt for main figures)
+- QR code has sufficient contrast
+- All interactive elements have descriptive labels for screen readers
+- Copy confirmation provides haptic feedback
+
+## 10. Copy and Labels
+
+| Element | Text |
+|---------|------|
+| Home section title | ROSCA Collection |
+| Home section subtitle | Tap to collect or send |
+| Screen title | ROSCA Collection |
+| Balance label | Collected Balance |
+| Helper text | Show this QR code to collect payments from your ROSCA members. |
+| Send button | SEND FROM THIS BALANCE → |
+| Copy toast | Address copied |
+| Send screen title | Send |
+| Available label | Available: $X.XX |
+| Address placeholder | Scan QR or paste address |
+| Scan button | SCAN QR CODE |
+| MAX button | MAX |
+| Confirm dialog title | Confirm Send |
+| Confirm source label | From: ROSCA Collection |
+| Cancel button | CANCEL |
+| Confirm button | CONFIRM SEND |
+| Success title | Sent |
+| Done button | DONE |
+| Error title | Send Failed |
+| Error message | Something went wrong. Please try again. |
+| Try again button | TRY AGAIN |
+
+---
+
+*End of specification*
