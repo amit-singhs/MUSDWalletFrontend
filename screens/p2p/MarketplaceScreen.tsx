@@ -135,8 +135,9 @@ const styles = StyleSheet.create({
   },
   title: {
     fontSize: 28,
-    fontWeight: '300',
-    letterSpacing: 0,
+    fontWeight: '400',
+    letterSpacing: 0.5,
+    paddingLeft: 2,
   },
   subtitle: {
     fontSize: 15,
