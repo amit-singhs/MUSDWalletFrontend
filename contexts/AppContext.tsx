@@ -119,6 +119,11 @@ interface AppContextType {
   addFunds: (amount: number) => void;
   sendFunds: (amount: number, recipient: string) => boolean;
   mergeIncomingFunds: () => void;
+  // ROSCA Collection
+  roscaBalance: number;
+  roscaAddress: string;
+  addToRosca: (amount: number) => void;
+  sendFromRosca: (amount: number, recipient: string) => boolean;
   // Seed phrase backup
   hasBackedUpSeedPhrase: boolean;
   setHasBackedUpSeedPhrase: (backed: boolean) => void;
@@ -192,6 +197,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [incomingFunds, setIncomingFunds] = useState<{ amount: number; timestamp: number } | null>(null);
   const [hasBackedUpSeedPhrase, setHasBackedUpSeedPhrase] = useState(false);
   const [transactions, setTransactions] = useState<WalletTransaction[]>([]);
+  
+  // ROSCA Collection state
+  const [roscaBalance, setRoscaBalance] = useState(125.50);
+  const roscaAddress = "bitcoincash:qp4m2abcdefghijklmnopqrstuvwxyz123456789";
   const [badgeType, setBadgeTypeState] = useState<BadgeType>('employee');
   const [vaultState, setVaultState] = useState<VaultState>(INITIAL_VAULT_STATE);
   const [receipts, setReceipts] = useState<Receipt[]>(MOCK_RECEIPTS);
@@ -235,6 +244,22 @@ export function AppProvider({ children }: { children: ReactNode }) {
       status: 'confirmed',
     };
     setTransactions(prev => [newTransaction, ...prev]);
+  };
+
+  // ROSCA Collection functions
+  const addToRosca = (amount: number) => {
+    if (amount > 0) {
+      setRoscaBalance(prev => prev + amount);
+    }
+  };
+
+  const sendFromRosca = (amount: number, recipient: string): boolean => {
+    if (amount <= 0 || amount > roscaBalance) {
+      return false;
+    }
+    setRoscaBalance(prev => prev - amount);
+    addTransaction('send', amount, `ROSCA: ${recipient.slice(0, 20)}...`);
+    return true;
   };
 
   // Legacy alias
@@ -778,6 +803,11 @@ export function AppProvider({ children }: { children: ReactNode }) {
         addFunds,
         sendFunds,
         mergeIncomingFunds,
+        // ROSCA Collection
+        roscaBalance,
+        roscaAddress,
+        addToRosca,
+        sendFromRosca,
         // Seed phrase backup
         hasBackedUpSeedPhrase,
         setHasBackedUpSeedPhrase,

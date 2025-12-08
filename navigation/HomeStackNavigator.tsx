@@ -10,6 +10,8 @@ import { RefundScanScreen } from "@/screens/RefundScanScreen";
 import AddFamilyMemberScreen from "@/screens/AddFamilyMemberScreen";
 import EvangelismToolkitScreen from "@/screens/EvangelismToolkitScreen";
 import RequestMoneyScreen from "@/screens/RequestMoneyScreen";
+import RoscaCollectionScreen from "@/screens/RoscaCollectionScreen";
+import RoscaSendScreen from "@/screens/RoscaSendScreen";
 import { HeaderTitle } from "@/components/HeaderTitle";
 import { useTheme } from "@/hooks/useTheme";
 import { useApp } from "@/contexts/AppContext";
@@ -25,6 +27,8 @@ export type HomeStackParamList = {
   AddFamily: undefined;
   EvangelismToolkit: { contactId?: string };
   RequestMoney: { contactId?: string };
+  RoscaCollection: undefined;
+  RoscaSend: undefined;
   Payment: {
     qrData: {
       type: string;
@@ -125,6 +129,22 @@ export default function HomeStackNavigator() {
         component={RequestMoneyScreen}
         options={{
           headerTitle: "Request Money",
+          presentation: "modal",
+        }}
+      />
+      <Stack.Screen
+        name="RoscaCollection"
+        component={RoscaCollectionScreen}
+        options={{
+          headerTitle: "ROSCA Collection",
+          presentation: "modal",
+        }}
+      />
+      <Stack.Screen
+        name="RoscaSend"
+        component={RoscaSendScreen}
+        options={{
+          headerTitle: "Send from ROSCA",
           presentation: "modal",
         }}
       />
