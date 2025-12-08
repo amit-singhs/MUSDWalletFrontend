@@ -339,29 +339,103 @@ export default function HomeScreen({ navigation }: HomeScreenProps) {
                   ) : null}
                 </View>
               ) : (
-                <View style={styles.receiveButtonWrapper}>
-                  <Animated.View 
-                    style={[
-                      styles.glowRing, 
-                      { backgroundColor: colors.primary },
-                      glowAnimatedStyle
-                    ]} 
-                  />
-                  <Animated.View style={buttonAnimatedStyle}>
+                <View style={styles.remittanceWelcome}>
+                  <View style={[
+                    styles.welcomeCard,
+                    {
+                      backgroundColor: glassBackground.backgroundColor,
+                      borderColor: glassBackground.borderColor,
+                      borderWidth: glassBackground.borderWidth,
+                    }
+                  ]}>
+                    <View style={[styles.welcomeIconCircle, { backgroundColor: `${BlueprintColors.cyan}15` }]}>
+                      <Feather name="users" size={28} color={BlueprintColors.cyan} />
+                    </View>
+                    
+                    <ThemedText style={[styles.welcomeTitle, { color: theme.text }]}>
+                      Add family who sends you money
+                    </ThemedText>
+                    
+                    <ThemedText style={[styles.welcomeSubtitle, { color: theme.textSecondary }]}>
+                      Tell us who sends you money so we can help you receive it faster and cheaper.
+                    </ThemedText>
+                    
                     <Pressable
-                      onPress={() => navigation.navigate("Receive")}
+                      onPress={() => navigation.navigate("AddFamily" as any)}
                       style={({ pressed }) => [
-                        styles.primaryButton,
-                        { 
-                          backgroundColor: colors.primary, 
-                          opacity: pressed ? 0.9 : 1 
+                        styles.welcomePrimaryButton,
+                        { backgroundColor: BlueprintColors.cyan, opacity: pressed ? 0.9 : 1 }
+                      ]}
+                    >
+                      <Feather name="user-plus" size={18} color={BlueprintColors.midnight} />
+                      <ThemedText style={[styles.welcomePrimaryButtonText, { color: BlueprintColors.midnight }]}>
+                        Add Family Member
+                      </ThemedText>
+                    </Pressable>
+                  </View>
+                  
+                  <View style={styles.toolkitRow}>
+                    <Pressable
+                      onPress={() => navigation.navigate("EvangelismToolkit" as any)}
+                      style={({ pressed }) => [
+                        styles.toolkitCard,
+                        {
+                          backgroundColor: glassBackground.backgroundColor,
+                          borderColor: glassBackground.borderColor,
+                          borderWidth: glassBackground.borderWidth,
+                          opacity: pressed ? 0.9 : 1,
                         }
                       ]}
                     >
-                      <Feather name="arrow-down-left" size={20} color="#FFFFFF" />
-                      <ThemedText style={styles.primaryButtonText}>Receive Money</ThemedText>
+                      <View style={[styles.toolkitIcon, { backgroundColor: `${BlueprintColors.azure}15` }]}>
+                        <Feather name="message-circle" size={20} color={BlueprintColors.azure} />
+                      </View>
+                      <ThemedText style={[styles.toolkitLabel, { color: theme.text }]}>
+                        Convince Family
+                      </ThemedText>
+                      <ThemedText style={[styles.toolkitDesc, { color: theme.textSecondary }]}>
+                        Messages and tips
+                      </ThemedText>
                     </Pressable>
-                  </Animated.View>
+                    
+                    <Pressable
+                      onPress={() => navigation.navigate("RequestMoney" as any)}
+                      style={({ pressed }) => [
+                        styles.toolkitCard,
+                        {
+                          backgroundColor: glassBackground.backgroundColor,
+                          borderColor: glassBackground.borderColor,
+                          borderWidth: glassBackground.borderWidth,
+                          opacity: pressed ? 0.9 : 1,
+                        }
+                      ]}
+                    >
+                      <View style={[styles.toolkitIcon, { backgroundColor: `${colors.success}15` }]}>
+                        <Feather name="send" size={20} color={colors.success} />
+                      </View>
+                      <ThemedText style={[styles.toolkitLabel, { color: theme.text }]}>
+                        Request Money
+                      </ThemedText>
+                      <ThemedText style={[styles.toolkitDesc, { color: theme.textSecondary }]}>
+                        Ask family to send
+                      </ThemedText>
+                    </Pressable>
+                  </View>
+                  
+                  {dollarName ? (
+                    <View style={[styles.dollarNameCard, {
+                      backgroundColor: glassBackground.backgroundColor,
+                      borderColor: glassBackground.borderColor,
+                      borderWidth: glassBackground.borderWidth,
+                    }]}>
+                      <ThemedText style={[styles.dollarNameLabel, { color: theme.textSecondary }]}>
+                        Your dollar name
+                      </ThemedText>
+                      <ThemedText style={[styles.dollarNameValue, { color: BlueprintColors.cyan }]}>
+                        ${dollarName}
+                      </ThemedText>
+                    </View>
+                  ) : null}
                 </View>
               )
             ) : (
@@ -1107,5 +1181,77 @@ const styles = StyleSheet.create({
   dollarNameValue: {
     ...Typography.titleMedium,
     fontWeight: '600',
+  },
+  remittanceWelcome: {
+    gap: Spacing.lg,
+  },
+  welcomeCard: {
+    alignItems: 'center',
+    padding: Spacing.xl,
+    borderRadius: BorderRadius.xl,
+    gap: Spacing.md,
+  },
+  welcomeIconCircle: {
+    width: 56,
+    height: 56,
+    borderRadius: BorderRadius.full,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: Spacing.xs,
+  },
+  welcomeTitle: {
+    ...Typography.titleMedium,
+    textAlign: 'center',
+  },
+  welcomeSubtitle: {
+    ...Typography.body,
+    textAlign: 'center',
+    paddingHorizontal: Spacing.md,
+  },
+  welcomePrimaryButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.sm,
+    paddingVertical: Spacing.md,
+    paddingHorizontal: Spacing.xl,
+    borderRadius: BorderRadius.lg,
+    marginTop: Spacing.sm,
+  },
+  welcomePrimaryButtonText: {
+    ...Typography.button,
+    fontWeight: '600',
+  },
+  toolkitRow: {
+    flexDirection: 'row',
+    gap: Spacing.md,
+  },
+  toolkitCard: {
+    flex: 1,
+    padding: Spacing.lg,
+    borderRadius: BorderRadius.lg,
+    alignItems: 'center',
+    gap: Spacing.sm,
+  },
+  toolkitIcon: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  toolkitLabel: {
+    ...Typography.bodySmall,
+    fontWeight: '600',
+    textAlign: 'center',
+  },
+  toolkitDesc: {
+    ...Typography.caption,
+    textAlign: 'center',
+  },
+  dollarNameCard: {
+    alignItems: 'center',
+    padding: Spacing.md,
+    borderRadius: BorderRadius.lg,
+    gap: Spacing.xs,
   },
 });
