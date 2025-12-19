@@ -1,0 +1,505 @@
+{
+  "info": {
+    "name": "BlueDollar MUSD Wallet API",
+    "description": "Complete API collection for BlueDollar backend",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{access_token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:3000/api/v1",
+      "type": "string"
+    },
+    {
+      "key": "access_token",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Register",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "url": "{{base_url}}/auth/register",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"test@example.com\",\n  \"password\": \"TestPass123!\",\n  \"display_name\": \"Test User\",\n  \"dollar_name\": \"testuser\",\n  \"phone\": \"+1234567890\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.collectionVariables.set('access_token', jsonData.data.accessToken);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "url": "{{base_url}}/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"customer@test.com\",\n  \"password\": \"TestPass123!\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Get Current User",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/auth/me"
+          }
+        },
+        {
+          "name": "Refresh Token",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "url": "{{base_url}}/auth/refresh",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"refreshToken\": \"your_refresh_token_here\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Logout",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{base_url}}/auth/logout"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Profile",
+      "item": [
+        {
+          "name": "Update Profile",
+          "request": {
+            "method": "PUT",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "url": "{{base_url}}/user/profile",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"display_name\": \"Updated Name\",\n  \"country_code\": \"US\",\n  \"bio\": \"My bio\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Complete Onboarding",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "url": "{{base_url}}/user/onboarding/stage1",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"onboarding_data\": {\n    \"receive_frequency\": \"monthly\",\n    \"current_method\": \"western_union\",\n    \"dollar_name\": \"testuser\"\n  }\n}"
+            }
+          }
+        },
+        {
+          "name": "Update App Mode",
+          "request": {
+            "method": "PUT",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "url": "{{base_url}}/user/app-mode",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"app_mode\": \"wallet\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Update Display Mode",
+          "request": {
+            "method": "PUT",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "url": "{{base_url}}/user/display-mode",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"display_mode\": \"advanced\"\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Family Contacts",
+      "item": [
+        {
+          "name": "Get All Contacts",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/family?page=1&limit=20",
+              "host": ["{{base_url}}"],
+              "path": ["family"],
+              "query": [
+                {"key": "page", "value": "1"},
+                {"key": "limit", "value": "20"}
+              ]
+            }
+          }
+        },
+        {
+          "name": "Create Contact",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "url": "{{base_url}}/family",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Mom\",\n  \"relationship\": \"Mother\",\n  \"email\": \"mom@example.com\",\n  \"phone\": \"+1234567890\",\n  \"country_code\": \"US\",\n  \"is_favorite\": true\n}"
+            }
+          }
+        },
+        {
+          "name": "Update Contact",
+          "request": {
+            "method": "PUT",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "url": "{{base_url}}/family/CONTACT_ID",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Updated Name\",\n  \"is_favorite\": false\n}"
+            }
+          }
+        },
+        {
+          "name": "Delete Contact",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{base_url}}/family/CONTACT_ID"
+          }
+        },
+        {
+          "name": "Toggle Favorite",
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "url": "{{base_url}}/family/CONTACT_ID/favorite"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Wallets",
+      "item": [
+        {
+          "name": "Create Wallet",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "url": "{{base_url}}/wallets/create",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"wallet_type\": \"main\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Import Wallet",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "url": "{{base_url}}/wallets/import",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"mnemonic\": \"your twelve word mnemonic phrase here\",\n  \"wallet_type\": \"main\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Get User Wallets",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/wallets"
+          }
+        },
+        {
+          "name": "Get Wallet Balance",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/wallets/WALLET_ID/balance"
+          }
+        },
+        {
+          "name": "Send Transaction",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "url": "{{base_url}}/wallets/send",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"wallet_id\": \"WALLET_ID\",\n  \"to_address\": \"bitcoincash:qp...\",\n  \"amount\": 1000,\n  \"unit\": \"sat\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Generate Payment Request",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "url": "{{base_url}}/wallets/payment-request",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"wallet_id\": \"WALLET_ID\",\n  \"amount\": 10.50,\n  \"description\": \"Coffee payment\"\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Transactions",
+      "item": [
+        {
+          "name": "Get All Transactions",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/transactions?page=1&limit=20&type=send&status=confirmed",
+              "host": ["{{base_url}}"],
+              "path": ["transactions"],
+              "query": [
+                {"key": "page", "value": "1"},
+                {"key": "limit", "value": "20"},
+                {"key": "type", "value": "send"},
+                {"key": "status", "value": "confirmed"}
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Transaction by ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/transactions/TRANSACTION_ID"
+          }
+        },
+        {
+          "name": "Get Transaction Statistics",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/transactions/stats?period=30d",
+              "host": ["{{base_url}}"],
+              "path": ["transactions", "stats"],
+              "query": [{"key": "period", "value": "30d"}]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Merchant",
+      "item": [
+        {
+          "name": "Register Merchant",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "url": "{{base_url}}/merchant/register",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"business_name\": \"My Coffee Shop\",\n  \"business_type\": \"Cafe\",\n  \"city\": \"San Francisco\",\n  \"country\": \"USA\",\n  \"phone\": \"+1234567890\",\n  \"email\": \"shop@example.com\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Get Merchant Profile",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/merchant/profile"
+          }
+        },
+        {
+          "name": "Update Merchant Profile",
+          "request": {
+            "method": "PUT",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "url": "{{base_url}}/merchant/profile",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"business_name\": \"Updated Shop Name\",\n  \"website\": \"https://myshop.com\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Set Staff Badge",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "url": "{{base_url}}/merchant/badge",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"badge_type\": \"owner\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Get Staff Badge",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/merchant/badge"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Refunds",
+      "item": [
+        {
+          "name": "Request Refund",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "url": "{{base_url}}/refunds/request",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"transaction_id\": \"TRANSACTION_ID\",\n  \"amount\": 10.50,\n  \"reason\": \"Product not as described\",\n  \"type\": \"async\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Get Customer Refunds",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/refunds/customer?page=1&limit=20",
+              "host": ["{{base_url}}"],
+              "path": ["refunds", "customer"],
+              "query": [
+                {"key": "page", "value": "1"},
+                {"key": "limit", "value": "20"}
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Merchant Refunds",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/refunds/merchant?page=1&limit=20&status=pending",
+              "host": ["{{base_url}}"],
+              "path": ["refunds", "merchant"],
+              "query": [
+                {"key": "page", "value": "1"},
+                {"key": "limit", "value": "20"},
+                {"key": "status", "value": "pending"}
+              ]
+            }
+          }
+        },
+        {
+          "name": "Approve/Reject Refund",
+          "request": {
+            "method": "PATCH",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "url": "{{base_url}}/refunds/REFUND_ID/status",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"approved\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Get Refund by ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/refunds/REFUND_ID"
+          }
+        },
+        {
+          "name": "Cancel Refund",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{base_url}}/refunds/REFUND_ID/cancel"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Settings",
+      "item": [
+        {
+          "name": "Get Settings",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/settings"
+          }
+        },
+        {
+          "name": "Update Settings",
+          "request": {
+            "method": "PUT",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "url": "{{base_url}}/settings",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"theme\": \"dark\",\n  \"notifications_enabled\": true,\n  \"currency_display\": \"BCH\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Reset Settings",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{base_url}}/settings/reset"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Health Check",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{base_url}}/health",
+        "auth": {"type": "noauth"}
+      }
+    }
+  ]
+}
